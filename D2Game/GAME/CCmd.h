@@ -3,6 +3,8 @@
 
 #include "../D2game.h"
 
+BOOL __fastcall CCmdStringIsTerminated(const char *psz, int nMax);
 void __fastcall ProcessClientMessage(SRVMSG *ptMsg, DWORD dwLength);
 
+void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength);
 #endif

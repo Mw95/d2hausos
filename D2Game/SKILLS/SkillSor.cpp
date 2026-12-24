@@ -1,6 +1,9 @@
+/* The statement logic of all functions that 1.10 changed follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#include <stddef.h>
 #include "../D2game.h"
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\SkillSor.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\SKILLS\\SkillSor.cpp"
 #include "D2Macros.h"
+#include "MinMax.h"
 #include "../AI/AiGeneral.h"
 #include "../AI/AiThink.h"
 #include "../GAME/Event.h"
@@ -9,517 +12,244 @@
 #include "../MISSILES/Missiles.h"
 #include "../OBJECTS/ObjMode.h"
 #include "../PLAYER/Player.h"
-#include "../PLAYER/PlrMsg.h"
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUnitDmg.h"
-#include "SkillAma.h"
+#include "../UNIT/SUnitEvent.h"
+#include "SkillAss.h"
+#include "SkillDruid.h"
+#include "SkillNec.h"
 #include "Skills.h"
 #include "SkillSor.h"
+#include "../UNIT/SUnitMsg.h"
 
-#define SKILL_SORCERESS_START	36
-#define NUM_SORCERESS_SKILLS	30
-#define MONSTER_HYDRA2			352
-#define MONSTER_HYDRA3			353
-#define STATE_FROZENARMOR		10
-#define STATE_INFERNO			12
-#define STATE_BLAZE				13
-#define STATE_ENCHANT			16
-#define STATE_CHILLINGARMOR		20
-#define STATE_ENERGYSHIELD		30
-#define STATE_THUNDERSTORM		38
-#define STATE_THUNDERSTRUCK		39
-#define STATE_FIREMASTERY		71
-#define STATE_LIGHTNINGMASTERY	72
-#define STATE_SHIVERARMOR		88
-#define NUM_ARMOR_STATES		3
-#define EVENT_PERIODIC			8
-#define EVENT_STATEEND			12
-#define MISSFLAG_POSITION		1
-#define MISSFLAG_TARGETABS		32
-#define MISSFLAG_RANGE			32768
-#define UNIT_PLAYER				0
-#define UNIT_MONSTER			1
-#define UNIT_OBJECT				2
-#define UNIT_MISSILE			3
-#define UNIT_ITEM				4
-#define PLAYERCLASS_SORCERESS	1
+#define SOUND_REFUSED			19
+#define FIND_ANY				3
+#define NUM_AURA_EVENTS			3
+#define NUM_HYDRA_HEADS			3
+#define NUM_SHIELD_DAMAGES		8
 
-static const DWORD sganArmorStates[NUM_ARMOR_STATES] =
+struct SORSTATICFIELD
 {
-	STATE_FROZENARMOR, STATE_SHIVERARMOR, STATE_CHILLINGARMOR,
+	int nLowDamage;
+	int nPercent;
+	int nLifeLimit;
+	int nLength;
+	int nElement;
 };
 
-static inline void SkillsSorRemoveArmors(UNIT *hUnit)
+struct SORSHIELDDAMAGE
 {
-	STATLIST *hList;
-	int i;
+	int nOffset;
+	BOOL fDrain;
+};
 
-	for (i = 0; i < NUM_ARMOR_STATES; i++)
-	{
-		hList = (STATLIST *)StatsFindListByState(hUnit, sganArmorStates[i]);
-		if (hList)
-		{
-			StatsUnitUnlinkList(hUnit, hList);
-			StatsListFree(hList);
-		}
-	}
+static __inline int SkillsSorReadParamSeven(int nSkill)
+{
+	SKILLSTXT *ptSkill;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return 0;
+	return ptSkill->Param[6];
+}
+
+static __inline void SkillsSorInfernoStop(GAME *ptGame, UNIT *hUnit)
+{
+	MONSTATS2TXT *ptStats;
+	int nDelay;
+
+	nDelay = 1;
+	StatsUnitSetActiveStateBit(hUnit, STATE_INFERNO, 0);
+	EventRemoveByType(ptGame, hUnit, EVENT_MODEFRAME, 0);
+	ptStats = MonStats2GetRec(UnitGetClass(hUnit));
+	if (ptStats)
+		nDelay = ptStats->InfernoLen;
+	EventAdd(ptGame, hUnit, EVENT_MODEEND, ptGame->nFrame + nDelay, 0, 0);
 }
 
 BOOL __fastcall SkillsInferno(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel, int nMissile)
 {
 	MISSILECREATE tCreate;
+	SKILLSTXT *ptSkill;
+	void *hSkill;
 	int nX;
 	int nY;
 	int nRange;
-	int nDelay;
-	int i;
 
+	ptSkill = SkillsGetRec(nSkillId);
+	if (ptSkill == NULL || nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
 	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
 		return FALSE;
-	nRange = SkillsCalcParamOneByLevel(nSkillId, nLevel);
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = MISSFLAG_RANGE | MISSFLAG_TARGETABS;
-	tCreate.eMissile = nMissile;
-	tCreate.hSource = hUnit;
-	tCreate.hSpawnLocation = hUnit;
-	tCreate.nLevel = nLevel;
-	tCreate.nDX = nX;
-	tCreate.nDY = nY;
-	tCreate.nRange = nRange >> 1;
-	MissilesCreate(ptGame, &tCreate);
-	if (hUnit->eType != UNIT_MONSTER)
+	hSkill = UnitGetSkillThirdCached(hUnit);
+	if (hSkill == NULL)
+		return FALSE;
+	if (SkillsGetNodeScratchC(hSkill))
 	{
-		UnitSetAnimSequencePos(hUnit, 8);
-		hUnit->nAnimLength = 1280;
+		nRange = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkillId, nLevel);
+		if (nRange < 1)
+			nRange = 1;
+		memset(&tCreate, 0, sizeof(tCreate));
+		tCreate.dwFlags = MISSFLAG_RANGE | MISSFLAG_TARGETABS;
+		tCreate.eMissile = nMissile;
+		tCreate.hSource = hUnit;
+		tCreate.hSpawnLocation = hUnit;
+		tCreate.nSkill = nSkillId;
+		tCreate.nLevel = nLevel;
+		tCreate.nDX = nX;
+		tCreate.nDY = nY;
+		tCreate.nRange = nRange;
+		MissilesCreate(ptGame, &tCreate);
+	}
+	SkillsSetNodeScratchC(hSkill, 1);
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
+	{
+		SUnitDelayModeEvents(ptGame, hUnit, 1);
+		return TRUE;
+	}
+	hUnit->nAnimPos = 2816;
+	if (ptGame->nFrame < SkillsGetNodeScratchC(hSkill) && StatsGetState(hUnit, STATE_INFERNO))
+	{
+		EventRemoveByType(ptGame, hUnit, EVENT_MODEEND, 0);
+		EventAdd(ptGame, hUnit, EVENT_MODEFRAME, ptGame->nFrame + 2, 4, 0);
 	}
 	else
-	{
-		UnitGetX(hUnit);
-		UnitGetY(hUnit);
-		hUnit->nAnimPos = 2816;
-		if (ptGame->nFrame < (int)SkillsGetNodeScratchC((SKILL *)UnitGetSkillThirdCached(hUnit)) && StatsGetState(hUnit, STATE_INFERNO))
-		{
-			EventRemoveByType(ptGame, hUnit, 1);
-			EventAdd(ptGame, hUnit, 0, ptGame->nFrame + 2);
-		}
-		else
-		{
-			switch (MonsterUnitGetTypeLocalIndex(hUnit))
-			{
-			default:
-				nDelay = 1;
-				break;
-			case MONSTER_IRON_WOLF:
-				nDelay = 7;
-				break;
-			case MONSTER_RATMANSHAMAN:
-				nDelay = 14;
-				break;
-			case MONSTER_DIABLO:
-				nDelay = 6;
-				break;
-			}
-			StatsUnitSetActiveStateBit(hUnit, STATE_INFERNO, 0);
-			EventRemoveByType(ptGame, hUnit, 0);
-			EventAdd(ptGame, hUnit, 1, ptGame->nFrame + nDelay);
-		}
-	}
+		SkillsSorInfernoStop(ptGame, hUnit);
 	return TRUE;
 }
 
-BOOL __fastcall SkillsInfernoUse(GAME *ptGame, UNIT *hUnit, int nLevel)
+static void __fastcall SkillsInfernoEnd(UNIT *hUnit, DWORD dwState, STATLIST *ptList)
 {
-	return SkillsInferno(ptGame, hUnit, SKILL_INFERNO, nLevel, MISSILE_INFERNOFLAME1);
+	StatsUnitSetActiveStateBit(hUnit, dwState, 0);
+	SkillsSetDone(hUnit);
 }
 
 BOOL __fastcall SkillsSorInfernoStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel, int nMissile)
 {
-	STATLIST *hState;
+	SKILLSTXT *ptSkill;
+	void *hState;
+	int nLength;
 	int nEnd;
 
-	if (hUnit->eType == UNIT_MONSTER)
-		SkillsSetNodeScratchC((SKILL *)UnitGetSkillThirdCached(hUnit), ptGame->nFrame + 20);
-	hState = (STATLIST *)StatsFindListByState(hUnit, STATE_INFERNO);
-	if (!hState)
+	ptSkill = SkillsGetRec(nSkillId);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (UnitGetType(hUnit) == UNIT_MONSTER)
+	{
+		nLength = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[1], nSkillId, nLevel);
+		if (nLength < 1)
+			nLength = 1;
+		SkillsSetNodeScratchC(UnitGetSkillThirdCached(hUnit), ptGame->nFrame + nLength);
+	}
+	hState = StatsFindListByState(hUnit, STATE_INFERNO);
+	if (hState == NULL)
 	{
 		nEnd = ptGame->nFrame + 20;
-		hState = (STATLIST *)StatsAllocList(ptGame->pMemPool, 2, nEnd, hUnit->eType, hUnit->dwId);
-		if (!hState)
+		hState = StatsAllocList(ptGame->pMemPool, 2, nEnd, UnitGetType(hUnit), UnitGetId(hUnit));
+		if (hState == NULL)
 			return FALSE;
-		EventAdd(ptGame, hUnit, EVENT_STATEEND, nEnd);
-		StatsUnitLinkList(hUnit, hState);
+		EventAdd(ptGame, hUnit, EVENT_STATEEND, nEnd, 0, 0);
+		StatsUnitLinkList(hUnit, hState, TRUE);
 		StatsSetListRemoveCallback(hState, SkillsInfernoEnd);
 		StatsSetListState(hState, STATE_INFERNO);
 		StatsUnitSetActiveStateBit(hUnit, STATE_INFERNO, 1);
+		SkillsSetNodeScratchC(UnitGetSkillThirdCached(hUnit), 0);
 		return TRUE;
 	}
-	UnitSetAnimSequencePos(hUnit, 8);
-	hUnit->nAnimLength = 1280;
+	SUnitDelayModeEvents(ptGame, hUnit, 1);
 	nEnd = ptGame->nFrame + 6;
 	StatsSetListEndFrame(hState, nEnd);
-	EventAdd(ptGame, hUnit, EVENT_STATEEND, nEnd);
+	EventAdd(ptGame, hUnit, EVENT_STATEEND, nEnd, 0, 0);
 	SkillsInferno(ptGame, hUnit, nSkillId, nLevel, nMissile);
 	return TRUE;
 }
 
-void __fastcall SkillsInfernoEnd(UNIT *hUnit, DWORD dwState)
+BOOL __fastcall SkillsInfernoStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	StatsUnitSetActiveStateBit(hUnit, dwState, 0);
-	hUnit->dwFlags0 |= 64;
-}
+	SKILLSTXT *ptSkill;
+	int nMissile;
 
-BOOL __fastcall SkillsInfernoStart(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	if (!StatsGetState(hUnit, STATE_INFERNO) && !SkillsSpendMana(hUnit, (int)SkillsGetTypeParamThree(SKILL_INFERNO) << 8))
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
 		return FALSE;
-	return SkillsSorInfernoStart(ptGame, hUnit, SKILL_INFERNO, nLevel, MISSILE_INFERNOFLAME1);
-}
-
-BOOL __fastcall SkillsFrozenArmor(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSTATE tData;
-	int i;
-
-	SkillsSorRemoveArmors(hUnit);
-	memset(&tData, 0, sizeof(tData));
-	tData.hSource = hUnit;
-	tData.hTarget = hUnit;
-	tData.nSkill = SKILL_FROZEN_ARMOR;
-	tData.nLevel = nLevel;
-	tData.nDuration = SkillsCalcParamThreeByLevel(SKILL_FROZEN_ARMOR, nLevel);
-	tData.dwStatId = 171;
-	tData.nStatValue = SkillsCalcParamOneByLevel(SKILL_FROZEN_ARMOR, nLevel);
-	tData.dwState = STATE_FROZENARMOR;
-	return (BOOL)SkillsSetState(&tData);
-}
-
-void __fastcall SkillsFrozenArmorHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
-{
-	DAMAGE tDamage;
-	int nSkill;
-	int nLevel;
-	int i;
-
-	if (hTarget->eType != UNIT_PLAYER && hTarget->eType != UNIT_MONSTER)
-		return;
-	if (hUnit->eType)
-		nSkill = SKILL_MONFROZENARMOR;
-	else
-		nSkill = SKILL_FROZEN_ARMOR;
-	nLevel = (int)SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, nSkill), 1);
-	if (!nLevel)
-		return;
-	memset(&tDamage, 0, sizeof(tDamage));
-	tDamage.nFreezeLength = SkillsCalcParamFiveByLevel(nSkill, nLevel);
-	SUnitDmgApply(ptGame, hUnit, hTarget, TRUE, &tDamage);
-	UnitAddAnimOverlay(hUnit, 42, 0);
-}
-
-BOOL __fastcall SkillsShiverArmor(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSTATE tData;
-	int i;
-
-	SkillsSorRemoveArmors(hUnit);
-	memset(&tData, 0, sizeof(tData));
-	tData.hSource = hUnit;
-	tData.hTarget = hUnit;
-	tData.nSkill = SKILL_SHIVER_ARMOR;
-	tData.nLevel = nLevel;
-	tData.nDuration = SkillsCalcParamThreeByLevel(SKILL_SHIVER_ARMOR, nLevel);
-	tData.dwStatId = 171;
-	tData.nStatValue = SkillsCalcParamOneByLevel(SKILL_SHIVER_ARMOR, nLevel);
-	tData.dwState = STATE_SHIVERARMOR;
-	return (BOOL)SkillsSetState(&tData);
-}
-
-WORD __fastcall SkillsShiverArmorHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget  )
-{
-	DAMAGE tDamage;
-	SKILL *ptSkill;
-	int nLevel;
-	int i;
-
-	ptSkill = (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_SHIVER_ARMOR);
-	if (!ptSkill)
-		return 0;
-	nLevel = (int)SkillsCalcNodeLevel(hUnit, ptSkill, 1);
-#line 319
-	D2ASSERT(hTarget);
-	memset(&tDamage, 0, sizeof(tDamage));
-	SkillsElemDamage(hUnit, &tDamage, SKILL_SHIVER_ARMOR, nLevel);
-	tDamage.dwHitClass = 61;
-	tDamage.dwFixedHitClass = 1;
-	tDamage.wFlags = 16385;
-	SUnitDmgApply(ptGame, hUnit, hTarget, TRUE, &tDamage);
-	SUnitDmgReact(ptGame, hUnit, hTarget, &tDamage);
-	UnitAddAnimOverlay(hUnit, 43, 0);
-	return tDamage.wFlags;
-}
-
-BOOL __fastcall SkillsTeleport(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	GAMEROOM *hRoom;
-	int nX;
-	int nY;
-
-	SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY);
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	if (!hRoom)
+	if (!StatsGetState(hUnit, STATE_INFERNO) && StatsUnitGetValue(hUnit, STATS_MANA, 0) < ptSkill->startmana << 8)
 		return FALSE;
-	if (DungeonRoomGetLevelId(hRoom) == 73 && UnitTestLineBlockedToPoint(hUnit, nX, nY, 2052))
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
 		return FALSE;
-	return SUnitMoveToRoom(ptGame, hUnit, NULL, nX, nY, FALSE, FALSE);
+	return SkillsSorInfernoStart(ptGame, hUnit, nSkill, nLevel, nMissile);
 }
 
-BOOL __fastcall SkillsMeteor(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsTelekinesisStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	if (!SkillsTargetSpotIsFree(ptGame, hUnit, MISSILE_METEORCENTER))
-		return FALSE;
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_METEORCENTER, 0, 0);
-	hUnit->dwFlags0 |= 64;
-	return TRUE;
-}
-
-BOOL __fastcall SkillsThunderStormStart(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILL *ptSkill;
-
-	ptSkill = (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_THUNDER_STORM);
-	if (!ptSkill)
-		return FALSE;
-	SkillsSetNodeScratchC(ptSkill, 0xFFFFFFFF);
-	SkillsSetNodeScratchD(ptSkill, 1);
-	EventRemoveByType(ptGame, hUnit, EVENT_PERIODIC);
-	return TRUE;
-}
-
-void __fastcall SUnitMsgSkillEvent(UNIT *hUnit, UNIT *hTarget, WORD wSkill, WORD wLevel, DWORD dwSeed, DWORD dwArg4, BYTE bCharges);
-
-BOOL __fastcall SkillsThunderStorm(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSTATE tData2;
-	SKILLSTXT *ptSkillsTxt;
-	SKILL *ptSkill;
+	SKILLSTXT *ptSkill;
 	UNIT *hTarget;
-	UNIT *hMissile;
-	int nPercent;
-	int i;
+	int nRange;
 
-	ptSkill = (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_THUNDER_STORM);
-	if (!ptSkill)
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget == NULL)
 		return FALSE;
-	if (StatsGetState(hUnit, STATE_THUNDERSTORM) && !SkillsGetNodeScratchD(ptSkill))
-	{
-		hTarget = SkillsFindNext(ptGame, hUnit, SkillsGetNodeScratchC(ptSkill), 15, 0);
-		if (hTarget)
-		{
-			if (!hUnit || (!DungeonRoomIsTown((DUNGEONROOM *)UnitGetPathRoom(hUnit)) && !DungeonRoomIsTown((DUNGEONROOM *)UnitGetPathRoom(hTarget))))
-			{
-				hMissile = SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_THUNDERSTORM1, (int)UnitGetX(hTarget), (int)UnitGetY(hTarget));
-				if (hMissile)
-				{
-					MissModeCollide(ptGame, hMissile, hTarget, TRUE);
-					SUnitMsgSkillEvent(hUnit, hTarget, SKILL_THUNDER_STORM, nLevel, 0, 0, 0);
-				}
-			}
-			SkillsSetNodeScratchC(ptSkill, hTarget->dwId);
-		}
-		else
-			SkillsSetNodeScratchC(ptSkill, 0xFFFFFFFF);
-	}
-	else
-	{
-		memset(&tData2, 0, sizeof(tData2));
-		tData2.hSource = hUnit;
-		tData2.hTarget = hUnit;
-		tData2.nSkill = SKILL_THUNDER_STORM;
-		tData2.nLevel = nLevel;
-		tData2.nDuration = SkillsCalcParamOneByLevel(SKILL_THUNDER_STORM, nLevel);
-		tData2.dwStatId = 31;
-		tData2.nStatValue = 0;
-		tData2.dwState = STATE_THUNDERSTORM;
-		SkillsSetState(&tData2);
-	}
-	SkillsSetNodeScratchD(ptSkill, 0);
-	ptSkillsTxt = (SKILLSTXT *)DataTblsGetSkill(SKILL_THUNDER_STORM);
-	nPercent = 100 - SkillsCalcCurveValue(nLevel, ptSkillsTxt->Param[4], ptSkillsTxt->Param[5]);
-	EventAdd(ptGame, hUnit, EVENT_PERIODIC, ptSkillsTxt->Param[3] * nPercent / 100 + ptSkillsTxt->Param[2] + ptGame->nFrame);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEnergyShield(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSTATE tData;
-	int i;
-
-	memset(&tData, 0, sizeof(tData));
-	tData.hSource = hUnit;
-	tData.hTarget = hUnit;
-	tData.nSkill = SKILL_ENERGY_SHIELD;
-	tData.nLevel = nLevel;
-	tData.nDuration = SkillsCalcParamOneByLevel(SKILL_ENERGY_SHIELD, nLevel);
-	tData.dwStatId = 31;
-	tData.nStatValue = 0;
-	tData.dwState = STATE_ENERGYSHIELD;
-	SkillsSetState(&tData);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsBlizzard(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	if (!SkillsTargetSpotIsFree(ptGame, hUnit, MISSILE_BLIZZARDCENTER))
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
 		return FALSE;
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, MISSILE_BLIZZARDCENTER, 0, 0);
+	nRange = SkillsCalcSkillsFormula(hUnit, ptSkill->aurarangecalc, nSkill, nLevel);
+	nRange *= nRange;
+	if (PathDistanceSquared(UnitReadX(hUnit), UnitReadY(hUnit), UnitReadX(hTarget), UnitReadY(hTarget)) > nRange)
+		return FALSE;
+	switch ((int)UnitGetType(hTarget))
+	{
+	case UNIT_PLAYER:
+	case UNIT_MONSTER:
+		if (!SUnitIsHostile(ptGame, hUnit, hTarget))
+			return FALSE;
+		if (DungeonRoomIsTown(UnitGetPathRoom(hTarget)))
+			return FALSE;
+		if (DungeonRoomIsTown(UnitGetPathRoom(hUnit)))
+			return FALSE;
+		break;
+	}
 	return TRUE;
 }
 
-BOOL __fastcall SkillsChillingArmor(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsThunderStormStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	SKILLSTATE tData;
-	STATLIST *hList;
-	int i;
+	void *hSkill;
 
-	SkillsSorRemoveArmors(hUnit);
-	memset(&tData, 0, sizeof(tData));
-	tData.hSource = hUnit;
-	tData.hTarget = hUnit;
-	tData.nSkill = SKILL_CHILLING_ARMOR;
-	tData.nLevel = nLevel;
-	tData.nDuration = SkillsCalcParamThreeByLevel(SKILL_CHILLING_ARMOR, nLevel);
-	tData.dwStatId = 171;
-	tData.nStatValue = SkillsCalcParamOneByLevel(SKILL_CHILLING_ARMOR, nLevel);
-	tData.dwState = STATE_CHILLINGARMOR;
-	hList = (STATLIST *)SkillsSetState(&tData);
-	if (hList)
-		StatsListSetValueB(hList, 168, nLevel);
-	return (BOOL)hList;
+	if (!SkillsGetRec(nSkill))
+		return FALSE;
+	hSkill = SkillsFindByKeyAnyItem(hUnit, nSkill);
+	if (hSkill == NULL)
+		return FALSE;
+	SkillsSetNodeScratchC(hSkill, -1);
+	SkillsSetNodeScratchD(hSkill, 1);
+	return TRUE;
 }
 
-BOOL __fastcall SkillsHydraStart(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsHydraStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	GAMEROOM *hRoom;
 	int nX;
 	int nY;
 
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	if (!hRoom)
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL)
 		return FALSE;
 	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
 		return FALSE;
-	hRoom = (GAMEROOM *)DungeonFindRoomGame(hRoom, nX, nY);
-	if (!hRoom)
+	hRoom = RoomFindAt(hRoom, nX, nY);
+	if (hRoom == NULL)
 		return FALSE;
-	if (DungeonRoomIsTown((DUNGEONROOM *)hRoom))
-		return FALSE;
-	else
-		return TRUE;
-}
-
-BOOL __fastcall SkillsHydra(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSUMMON tSummon;
-	int anClass[3];
-	int anOffsetX[3];
-	int anOffsetY[3];
-	UNIT *hPet;
-	UNIT *hOwner;
-	GAMEROOM *hRoom;
-	SKILL *hSkill;
-	int nMastery;
-	BOOL bResult;
-	int nX;
-	int nY;
-	int nEnd;
-	int i;
-
-	anClass[0] = MONSTER_HYDRA;
-	anClass[1] = MONSTER_HYDRA2;
-	anClass[2] = MONSTER_HYDRA3;
-	anOffsetX[0] = -1;
-	anOffsetX[1] = 0;
-	anOffsetX[2] = 1;
-	anOffsetY[0] = -1;
-	anOffsetY[1] = 0;
-	anOffsetY[2] = -1;
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	if (!hRoom)
-		return FALSE;
-	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
-		return FALSE;
-	hRoom = (GAMEROOM *)DungeonFindRoomGame(hRoom, nX, nY);
-	if (!hRoom)
-		return FALSE;
-	if (DungeonRoomIsTown((DUNGEONROOM *)hRoom))
-		return FALSE;
-	nEnd = SkillsCalcParamOneByLevel(SKILL_HYDRA, nLevel) + ptGame->nFrame;
-	if (hUnit->eType == UNIT_MONSTER && MonsterGetHirelingKind(hUnit))
-	{
-		hOwner = AiGetOwner(hUnit);
-		if (hOwner)
-			hUnit = hOwner;
-	}
-	memset(&tSummon, 0, sizeof(tSummon));
-	tSummon.dwFlags |= 1;
-	tSummon.hOwner = hUnit;
-	tSummon.dwAiKind = 0;
-	tSummon.dwMode = 9;
-	tSummon.dwPetType = 0;
-	bResult = FALSE;
-	for (i = 0; i < 3; i++)
-	{
-		tSummon.dwClassId = anClass[i];
-		tSummon.nX = anOffsetX[i] + nX;
-		tSummon.nY = anOffsetY[i] + nY;
-		hPet = SkillsSummon(ptGame, &tSummon);
-		if (hPet)
-		{
-			SkillsSetLevel(hPet, SKILL_HYDRA, nLevel, 1);
-			hSkill = (SKILL *)UnitGetSkillThirdCached(hUnit);
-			if (hSkill && SkillsGetNodeType(hSkill) == SKILL_HYDRA && StatsGetState(hUnit, STATE_FIREMASTERY))
-			{
-				hSkill = (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_FIRE_MASTERY);
-				if (hSkill)
-				{
-					nMastery = (int)SkillsCalcNodeLevel(hUnit, hSkill, 1);
-					SkillsSetLevel(hPet, SKILL_FIRE_MASTERY, nMastery, 1);
-				}
-			}
-			bResult = TRUE;
-			if (((MONSTERDATA *)hPet->uTypeData)->ptAi)
-				AiSetParams(((MONSTERDATA *)hPet->uTypeData)->ptAi, nEnd, -666, -666);
-			if (hUnit->eType == UNIT_MONSTER)
-				SUnitSetAlignment(hPet, 2, TRUE);
-		}
-	}
-	return bResult;
-}
-
-BOOL __fastcall SkillsFrozenOrb(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UNIT *hMissile;
-
-	hMissile = SkillsCreateMissile(ptGame, MISSILE_FROZENORB, hUnit, nLevel, 0, 0, 0, 0, 0);
-	if (hMissile)
-		MissileSetScratchFirst(hMissile, 0);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsSorNova(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsNova(ptGame, hUnit, hUnit, MISSILE_NOVA, nLevel, MissileTblsGetVel(MISSILE_NOVA));
-	hUnit->dwFlags0 |= 64;
-	return TRUE;
+	return !DungeonRoomIsTown(hRoom);
 }
 
 void __fastcall SkillsChargedBoltModify(UNIT *hMissile, DWORD dwArg)
 {
-	PATH *ptPath;
+	void *ptPath;
 	int nRange;
 
-	if (!hMissile)
+	if (hMissile == NULL)
 		return;
-	nRange = (int)MissileGetRange(hMissile);
+	nRange = MissileGetRange(hMissile);
 	if (nRange >= 78)
 	{
 		nRange = 77;
@@ -533,129 +263,406 @@ void __fastcall SkillsChargedBoltModify(UNIT *hMissile, DWORD dwArg)
 	PathCompute(ptPath, hMissile, 0);
 }
 
-BOOL __fastcall SkillsChargedBolt(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsChargedBolt(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	MISSILECREATE tCreateMissile;
+	MISSILECREATE tCreate;
+	SKILLSTXT *ptSkill;
+	int nMissile;
 	int nCount;
 	int i;
-	int j;
 
-	hUnit->dwFlags0 |= 64;
-	nCount = SkillsCalcParamOneByLevel(SKILL_CHARGED_BOLT, nLevel);
-	memset(&tCreateMissile, 0, sizeof(tCreateMissile));
-	tCreateMissile.dwFlags = MISSFLAG_POSITION | MISSFLAG_TARGETABS;
-	tCreateMissile.hSource = hUnit;
-	tCreateMissile.nX = (int)UnitGetX(hUnit);
-	tCreateMissile.nY = (int)UnitGetY(hUnit);
-	tCreateMissile.nLevel = nLevel;
-	tCreateMissile.eMissile = MISSILE_CHARGEDBOLT;
-	tCreateMissile.pfnModify = SkillsChargedBoltModify;
+	SkillsSetDone(hUnit);
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(hUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	nCount = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.dwFlags = MISSFLAG_POSITION | MISSFLAG_TARGETABS;
+	tCreate.hSource = hUnit;
+	tCreate.nX = UnitReadX(hUnit);
+	tCreate.nY = UnitReadY(hUnit);
+	tCreate.nSkill = nSkill;
+	tCreate.nLevel = nLevel;
+	tCreate.eMissile = nMissile;
+	tCreate.pfnModify = SkillsChargedBoltModify;
 	for (i = 0; i < nCount; i++)
 	{
-		tCreateMissile.dwModifyArg = (DWORD)i;
-		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreateMissile.nDX, &tCreateMissile.nDY))
-		{
-#line 789
-			D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
-			MissilesCreate(ptGame, &tCreateMissile);
-		}
+		tCreate.dwModifyArg = i;
+		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreate.nDX, &tCreate.nDY) && tCreate.nDX && tCreate.nDY)
+			MissilesCreate(ptGame, &tCreate);
 	}
 	return TRUE;
 }
 
-BOOL __fastcall SkillsBlaze(GAME *ptGame, UNIT *hUnit, int nLevel)
+void __fastcall SkillsSorArmorEnd(UNIT *hUnit, DWORD dwState, STATLIST *ptList)
 {
-	SKILLSTATE tData;
+	SUnitEventRemove(SUnitGetGame(hUnit), hUnit, 1, dwState);
+	if (!SUnitIsDead(hUnit) || !StatsUnitTestStateKept(hUnit, dwState))
+	{
+		StatsUnitSetActiveStateBit(hUnit, dwState, 0);
+#line 425
+		UnitUpdateAnimRate(hUnit, D2_THIS_FILE, __LINE__);
+		SkillsRefreshUnit(hUnit);
+	}
+}
+
+BOOL __fastcall SkillsSorArmor(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTATE tState;
+	SKILLSTXT *ptSkill;
+	void *hList;
 	int i;
 
-	memset(&tData, 0, sizeof(tData));
-	tData.hSource = hUnit;
-	tData.hTarget = hUnit;
-	tData.nSkill = SKILL_BLAZE;
-	tData.nLevel = nLevel;
-	tData.nDuration = SkillsCalcCurveParamOne(nLevel, SKILL_BLAZE);
-	tData.dwStatId = 0xFFFFFFFF;
-	tData.nStatValue = nLevel;
-	tData.dwState = STATE_BLAZE;
-	SkillsSetState(&tData);
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL || ptSkill->aurastate < 0 || ptSkill->aurastate >= sgptDataTables->nNumStates)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	SkillsEndStateGroup(hUnit, ptSkill->aurastate, TRUE);
+	memset(&tState, 0, sizeof(tState));
+	tState.hSource = hUnit;
+	tState.hTarget = hUnit;
+	tState.nSkill = nSkill;
+	tState.nLevel = nLevel;
+	tState.nDuration = SkillsCalcSkillsFormula(hUnit, ptSkill->auralencalc, nSkill, nLevel);
+	tState.dwStatId = -1;
+	tState.dwState = ptSkill->aurastate;
+	tState.pfnRemove = SkillsSorArmorEnd;
+	hList = SkillsSetState(&tState);
+	if (hList == NULL)
+		return FALSE;
+	SkillsSetAuraStats(hUnit, hList, ptSkill, nSkill, nLevel);
+	SkillsSetPassiveStats(hUnit, hList, ptSkill, nSkill, nLevel);
+	StatsListSetValueB(hList, STATS_MODIFIERLIST_SKILL, nSkill, 0);
+	StatsListSetValueB(hList, STATS_MODIFIERLIST_LEVEL, nLevel, 0);
+	if (ptSkill->auraevent[0] >= 0)
+	{
+		SUnitEventRemove(ptGame, hUnit, 1, ptSkill->aurastate);
+		for (i = 0; i < NUM_AURA_EVENTS; i++)
+		{
+			if (ptSkill->auraevent[i] < 0)
+				break;
+			SkillsAddEvent(ptGame, hUnit, ptSkill->auraevent[i], nSkill, nLevel, ptSkill->auraeventfunc[i], 1, ptSkill->aurastate);
+		}
+	}
+	StatsUnitSetActiveStateValue(hUnit, ptSkill->aurastate, 1);
+	return (BOOL)hList;
+}
+
+BOOL __fastcall SkillsInfernoUse(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	int nMissile;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	return SkillsInferno(ptGame, hUnit, nSkill, nLevel, nMissile);
+}
+
+static BOOL __fastcall SkillsSorStaticFieldAffect(struct SKILLAREA *ptArea, UNIT *hUnit)
+{
+	DAMAGE tDamage;
+	SORSTATICFIELD *ptField;
+	UNIT *hSource;
+	int nLife;
+	int nLimit;
+	int nLoss;
+	int nResist;
+	int nStat;
+	int nElement;
+
+	hSource = ptArea->hUnit;
+	ptField = (SORSTATICFIELD *)ptArea->pArg;
+	nLife = StatsUnitGetValue(hUnit, STATS_HITPOINTS, 0) >> 8;
+	if (nLife < 1)
+		return FALSE;
+	if (ptField->nLifeLimit)
+	{
+		nLimit = StatsUnitCalcMaxHp(hUnit) >> 8;
+		nLimit = UnitCalcPercent(nLimit, ptField->nLifeLimit, 100);
+		if (nLife <= nLimit)
+			return FALSE;
+	}
+	nLoss = UnitCalcPercent(nLife, ptField->nPercent, 100);
+	if (nLife - nLoss < 1)
+		nLoss = nLife - 1;
+	nLoss <<= 8;
+	if (nLoss < ptField->nLowDamage)
+		nLoss = ptField->nLowDamage;
+	memset(&tDamage, 0, sizeof(tDamage));
+	nStat = -1;
+	nElement = ptField->nElement;
+	SkillsAddElemDamage(hSource, &tDamage, nElement, nLoss, ptField->nLength, &nStat, &nElement);
+	if (nStat >= 0)
+	{
+		nResist = StatsUnitGetValue(hUnit, nStat, 0);
+		if (nResist < 0)
+			nLoss = UnitCalcPercent(nLoss, 100, 100 - nResist);
+	}
+	memset(&tDamage, 0, sizeof(tDamage));
+	SkillsAddElemDamage(hSource, &tDamage, nElement, nLoss, ptField->nLength, NULL, NULL);
+	tDamage.dwHitClass |= 13;
+	tDamage.bFixedHitClass = 1;
+	tDamage.wFlags = 16385;
+	SUnitDmgApply(ptArea->ptGame, hSource, hUnit, TRUE, &tDamage);
+	SUnitDmgReact(ptArea->ptGame, hSource, hUnit, &tDamage);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsStaticField(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SORSTATICFIELD tField;
+	SKILLSTXT *ptSkill;
+	DIFFICULTYLEVELSTXT *ptDifficulty;
+	int nRange;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	ptDifficulty = DataTblsGetDifficultyLevel(ptGame->bDifficultyLevel);
+	if (ptDifficulty == NULL)
+		return FALSE;
+	tField.nLowDamage = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[1], nSkill, nLevel);
+	tField.nPercent = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	tField.nLifeLimit = 0;
+	if (ptGame->fExpansion)
+		tField.nLifeLimit = ptDifficulty->StaticFieldMin;
+	tField.nLength = SkillsCalcELenByLevel(hUnit, nSkill, nLevel, 1);
+	tField.nElement = ptSkill->EType;
+	nRange = SkillsCalcSkillsFormula(hUnit, ptSkill->aurarangecalc, nSkill, nLevel);
+#line 627
+	SkillsForArea(ptGame, hUnit, 0, 0, nRange, ptSkill->aurafilter, SkillsSorStaticFieldAffect, &tField, FALSE, D2_THIS_FILE, __LINE__);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsTelekinesis(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	UNIT *hTarget;
+	BOOL bKnockBack;
+	int nRoll;
+	int nResult;
+	int nDone;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL || UnitGetType(hUnit) != UNIT_PLAYER || PlayerIsBusy(hUnit))
+		return FALSE;
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget == NULL)
+		return FALSE;
+	hUnit->dwFlags0 |= 64;
+	nResult = 0;
+	switch (UnitGetType(hTarget))
+	{
+	case UNIT_PLAYER:
+	case UNIT_MONSTER:
+	{
+		DAMAGE tDamage;
+
+		if (!SUnitIsHostile(ptGame, hUnit, hTarget))
+			return FALSE;
+		if (DungeonRoomIsTown(UnitGetPathRoom(hTarget)))
+			return FALSE;
+		if (DungeonRoomIsTown(UnitGetPathRoom(hUnit)))
+			return FALSE;
+		bKnockBack = FALSE;
+		nRoll = SeedRoll(&hUnit->tSeed, 100);
+		if (nRoll < SkillsReadParamTwo(nSkill))
+			bKnockBack = TRUE;
+		memset(&tDamage, 0, sizeof(tDamage));
+		SkillsPhysDamage(hUnit, &tDamage, nSkill, nLevel);
+		SkillsElemDamage(hUnit, &tDamage, nSkill, nLevel);
+		tDamage.wFlags |= ptSkill->ResultFlags;
+		tDamage.dwFlags0 |= ptSkill->HitFlags;
+		if (ptSkill->HitClass)
+			tDamage.dwHitClass = ptSkill->HitClass;
+		if (bKnockBack)
+			tDamage.wFlags |= 9;
+		SUnitDmgApply(ptGame, hUnit, hTarget, TRUE, &tDamage);
+		SUnitDmgReact(ptGame, hUnit, hTarget, &tDamage);
+		return TRUE;
+	}
+	case UNIT_ITEM:
+		if (!ITEMSIsA(hTarget, ITEMTYPE_SCROLL) && !ITEMSIsA(hTarget, ITEMTYPE_GOLD) && !ITEMSIsA(hTarget, ITEMTYPE_THROWNPOTION) && !ITEMSIsA(hTarget, ITEMTYPE_THROWN) && !ITEMSIsA(hTarget, ITEMTYPE_POTION) && !ITEMSIsA(hTarget, ITEMTYPE_KEY))
+		{
+			DungeonRoomAddNode(UnitGetPathRoom(hTarget), UnitGetType(hTarget), UnitGetId(hTarget));
+			ITEMSDataSetPage(hTarget, 255);
+			hTarget->dwFlags0 |= 4096;
+			UnitSetMode(hTarget, ITEMMODE_ONGROUND);
+			SUnitSetEvent(hUnit, SOUND_REFUSED, hUnit);
+			return TRUE;
+		}
+		ITEMSModePickupToInventory(ptGame, hUnit, UnitGetId(hTarget), &nResult);
+		return TRUE;
+	case UNIT_OBJECT:
+		ObjectModeOperate(ptGame, hUnit, (WORD)UnitGetType(hTarget), UnitGetId(hTarget), &nDone);
+		break;
+	}
+	return TRUE;
+}
+
+BOOL __fastcall SkillsSorNova(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	int nMissile;
+	int nVelocity;
+
+	SkillsSetDone(hUnit);
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(hUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	nVelocity = MissileTblsGetVel(nMissile, nLevel);
+	nVelocity += SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	SkillsNova(ptGame, hUnit, hUnit, nMissile, nSkill, nLevel, nVelocity);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsSorSelfState(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTATE tState;
+	SKILLSTXT *ptSkill;
+	void *hList;
+	int i;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (ptSkill->aurastat[0] < -1 || ptSkill->aurastat[0] >= sgptDataTables->nNumStats || ptSkill->aurastate < 0 || ptSkill->aurastate >= sgptDataTables->nNumStates)
+		return FALSE;
+	memset(&tState, 0, sizeof(tState));
+	tState.hSource = hUnit;
+	tState.hTarget = hUnit;
+	tState.nSkill = nSkill;
+	tState.nLevel = nLevel;
+	tState.nDuration = SkillsCalcSkillsFormula(hUnit, ptSkill->auralencalc, nSkill, nLevel);
+	tState.dwStatId = -1;
+	tState.nStatValue = 0;
+	tState.dwState = ptSkill->aurastate;
+	hList = SkillsSetState(&tState);
+	if (hList == NULL)
+		return FALSE;
+	SkillsSetPassiveStats(hUnit, hList, ptSkill, nSkill, nLevel);
+	StatsListSetValueB(hList, STATS_MODIFIERLIST_SKILL, nSkill, 0);
+	StatsListSetValueB(hList, STATS_MODIFIERLIST_LEVEL, nLevel, 0);
+	if (ptSkill->auraevent[0] >= 0)
+	{
+		SUnitEventRemove(ptGame, hUnit, 1, ptSkill->aurastate);
+		for (i = 0; i < NUM_AURA_EVENTS; i++)
+		{
+			if (ptSkill->auraevent[i] < 0)
+				break;
+			SkillsAddEvent(ptGame, hUnit, ptSkill->auraevent[i], nSkill, nLevel, ptSkill->auraeventfunc[i], 1, ptSkill->aurastate);
+		}
+	}
 	return TRUE;
 }
 
 void __fastcall SkillsBlazeStep(GAME *ptGame, UNIT *hUnit)
 {
 	MISSILECREATE tCreate;
-	DUNGEONROOM *hRoom;
+	SKILLSTXT *ptSkill;
+	void *hList;
+	int nSkill;
 	int nLevel;
+	int nMissile;
 	int nX;
 	int nY;
-	int i;
-	PATH *ptPath;
 
-	ptPath = hUnit->ptPath;
-	if (!StepTestSquareCrossed(ptPath))
+	if (hUnit->ptPath == NULL || !StepTestSquareCrossed(hUnit->ptPath))
 		return;
-	if (hUnit->eType == UNIT_MONSTER)
-		nLevel = (int)SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_PRIMEBLAZE), 1);
-	else
-		nLevel = (int)SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_BLAZE), 1);
-	hRoom = (DUNGEONROOM *)UnitGetPathRoom(hUnit);
-	nX = (int)UnitGetX(hUnit);
-	nY = (int)UnitGetY(hUnit);
-	if (DungeonRoomIsTown(hRoom))
+	hList = StatsFindListByState(hUnit, STATE_BLAZE);
+	if (hList == NULL)
 		return;
+	nSkill = StatsListGetValueA(hList, STATS_MODIFIERLIST_SKILL, 0);
+	nLevel = StatsListGetValueA(hList, STATS_MODIFIERLIST_LEVEL, 0);
+	if (nSkill <= 0 || nSkill >= sgptDataTables->nNumSkills)
+		return;
+	if (nLevel < 0)
+		nLevel = 1;
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return;
+	if (DungeonRoomIsTown(UnitGetPathRoom(hUnit)))
+		return;
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
 	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = MISSFLAG_POSITION | MISSFLAG_TARGETABS;
 	tCreate.hSource = hUnit;
 	tCreate.nX = nX;
 	tCreate.nY = nY;
+	tCreate.nSkill = nSkill;
 	tCreate.nLevel = nLevel;
-	tCreate.eMissile = MISSILE_BLAZE;
+	tCreate.eMissile = nMissile;
 	MissilesCreate(ptGame, &tCreate);
 }
 
-BOOL __fastcall SkillsFireWall(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsFireWall(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	MISSILECREATE tCreate;
+	SKILLSTXT *ptSkill;
 	UNIT *hTarget;
-	GAMEROOM *hRoom;
-	int nCentreX;
-	int nCentreY;
+	int nMissile;
+	DWORD nCentreX;
+	DWORD nCentreY;
 	int nDX;
 	int nDY;
-	int i;
 
-	if (!SkillsTargetSpotIsFree(ptGame, hUnit, MISSILE_FIREWALLMAKER))
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsTargetSpotIsFree(ptGame, hUnit, nMissile))
 		return FALSE;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (hTarget)
 	{
-		nCentreX = (int)UnitGetX(hTarget);
-		nCentreY = (int)UnitGetY(hTarget);
+		nCentreX = UnitReadX(hTarget);
+		nCentreY = UnitReadY(hTarget);
 	}
 	else
 	{
-		nCentreX = (int)PathGetTargetX(hUnit->ptPath);
-		nCentreY = (int)PathGetTargetY(hUnit->ptPath);
+		nCentreX = PathGetTargetX(hUnit->ptPath);
+		nCentreY = PathGetTargetY(hUnit->ptPath);
 	}
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	if (!DungeonRoomIsTown((DUNGEONROOM *)DungeonFindRoomGame(hRoom, nCentreX, nCentreY)))
+	if (!nCentreX || !nCentreY)
+		return FALSE;
+	if (DungeonRoomIsTown(RoomFindAt(UnitGetPathRoom(hUnit), nCentreX, nCentreY)))
+		return FALSE;
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.dwFlags = MISSFLAG_POSITION | MISSFLAG_TARGETABS;
+	tCreate.hSource = hUnit;
+	tCreate.nX = nCentreX;
+	tCreate.nY = nCentreY;
+	tCreate.nSkill = nSkill;
+	tCreate.nLevel = nLevel;
+	tCreate.eMissile = nMissile;
+	nDX = UnitReadX(hUnit) - nCentreX;
+	nDY = UnitReadY(hUnit) - nCentreY;
+	tCreate.nDX = nCentreX - nDY;
+	tCreate.nDY = nDX + nCentreY;
+	MissilesCreate(ptGame, &tCreate);
+	tCreate.nDX = nDY + nCentreX;
+	tCreate.nDY = nCentreY - nDX;
+	MissilesCreate(ptGame, &tCreate);
+	nMissile = ptSkill->srvmissileb;
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
 	{
-		memset(&tCreate, 0, sizeof(tCreate));
-		tCreate.dwFlags = MISSFLAG_POSITION | MISSFLAG_TARGETABS;
-		tCreate.hSource = hUnit;
-		tCreate.nX = nCentreX;
-		tCreate.nY = nCentreY;
-		tCreate.nLevel = nLevel;
-		tCreate.eMissile = MISSILE_FIREWALLMAKER;
-		nDX = (int)UnitGetX(hUnit) - nCentreX;
-		nDY = (int)UnitGetY(hUnit) - nCentreY;
-		tCreate.nDX = nCentreX - nDY;
-		tCreate.nDY = nDX + nCentreY;
-		MissilesCreate(ptGame, &tCreate);
-		tCreate.nDY = nCentreY - nDX;
-		tCreate.nDX = nDY + nCentreX;
-		MissilesCreate(ptGame, &tCreate);
-		tCreate.eMissile = MISSILE_FIREWALL;
+		tCreate.eMissile = nMissile;
 		tCreate.dwFlags = MISSFLAG_POSITION;
 		tCreate.nDX = 0;
 		tCreate.nDY = 0;
@@ -664,375 +671,466 @@ BOOL __fastcall SkillsFireWall(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-BOOL __fastcall SkillsEnchant(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEnchant(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	SKILLSTATE tData;
+	SKILLSTATE tState;
+	SKILLSTXT *ptSkill;
 	UNIT *hTarget;
+	void *hList;
+	int nValue;
 	int i;
 
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (ptSkill->aurastat[0] < -1 || ptSkill->aurastat[0] >= sgptDataTables->nNumStats || ptSkill->aurastate < 0 || ptSkill->aurastate >= sgptDataTables->nNumStates)
+		return FALSE;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
 	if (hTarget && !SUnitIsAlly(ptGame, hUnit, hTarget))
 		hTarget = hUnit;
-	if (!hTarget)
+	if (hTarget == NULL)
 		hTarget = hUnit;
-	memset(&tData, 0, sizeof(tData));
-	tData.hSource = hUnit;
-	tData.hTarget = hTarget;
-	tData.nSkill = SKILL_ENCHANT;
-	tData.nLevel = nLevel;
-	tData.nDuration = SkillsCalcParamOneByLevel(SKILL_ENCHANT, nLevel);
-	tData.dwStatId = 165;
-	tData.nStatValue = nLevel;
-	tData.dwState = STATE_ENCHANT;
-	SkillsSetState(&tData);
-	StatsUnitSetActiveStateValue(hTarget, STATE_ENCHANT, 1);
+	memset(&tState, 0, sizeof(tState));
+	tState.hSource = hUnit;
+	tState.hTarget = hTarget;
+	tState.nSkill = nSkill;
+	tState.nLevel = nLevel;
+	tState.nDuration = SkillsCalcSkillsFormula(hUnit, ptSkill->auralencalc, nSkill, nLevel);
+	tState.dwStatId = -1;
+	tState.dwState = ptSkill->aurastate;
+	hList = SkillsSetState(&tState);
+	if (hList == NULL)
+		return FALSE;
+	for (i = 0; i < 6; i++)
+	{
+		if (ptSkill->aurastat[i] >= 0 && ptSkill->aurastat[i] < sgptDataTables->nNumStats)
+		{
+			nValue = SkillsCalcSkillsFormula(hUnit, ptSkill->aurastatcalc[i], nSkill, nLevel);
+			if (nValue)
+				StatsListSetValueB(hList, ptSkill->aurastat[i], nValue, 0);
+		}
+	}
+	StatsUnitSetActiveStateValue(hTarget, ptSkill->aurastate, 1);
 	return TRUE;
 }
 
-BOOL __fastcall SkillsChainLightning(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsChainLightning(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	UNIT *hMissile;
-	DWORD dwCount;
-
-	dwCount = SkillsCalcParamThreeByLevel(SKILL_CHAIN_LIGHTNING, nLevel) / 5;
-	hUnit->dwFlags0 |= 64;
-	hMissile = SkillsCreateMissile(ptGame, MISSILE_CHAINLIGHTNING, hUnit, nLevel, 0, 0, 0, 0, 0);
-	if (hMissile)
-		MissileSetScratchFirst(hMissile, dwCount);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsStaticField(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	GAMEROOM *pRoom;
-	UNITFINDARGS tArgs;
-	UNITFINDDATA tFind;
-	DAMAGE tDamage;
 	SKILLSTXT *ptSkill;
+	UNIT *hMissile;
+	int nMissile;
+	int nJumps;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	nJumps = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	hMissile = SkillsCreateMissile(ptGame, nMissile, hUnit, nSkill, nLevel, 0, 0, 0, 0, FALSE);
+	if (hMissile == NULL)
+		return FALSE;
+	MissileSetScratchFirst(hMissile, nJumps);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsSorChainFromTarget(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	UNIT *hTarget;
+	UNIT *hMissile;
+	int nMissile;
+	int nJumps;
+	int nOffsetX;
+	int nOffsetY;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	nJumps = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	nOffsetX = 0;
+	nOffsetY = 0;
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget)
+	{
+		nOffsetX = UnitReadX(hTarget) - UnitReadX(hUnit);
+		nOffsetY = UnitReadY(hTarget) - UnitReadY(hUnit);
+	}
+	hMissile = SkillsCreateMissile(ptGame, nMissile, hUnit, nSkill, nLevel, nOffsetX, nOffsetY, 0, 0, FALSE);
+	if (hMissile == NULL)
+		return FALSE;
+	MissileSetScratchFirst(hMissile, nJumps);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsTeleport(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	LEVELDATAREC *ptLevel;
+	GAMEROOM *hRoom;
 	int nX;
 	int nY;
-	int nRange;
-	int nMin;
-	int nPercent;
-	int nDamage;
-	int nStaticMin;
-	int nLife;
-	int nResist;
-	int i;
-	int j;
 
-	nX = (int)UnitGetX(hUnit);
-	nY = (int)UnitGetY(hUnit);
-	ptSkill = (SKILLSTXT *)DataTblsGetSkill(SKILL_STATIC_FIELD);
-#line 1029
-	D2ASSERT(ptSkill);
-	nRange = SkillsCalcParamOneByLevel(SKILL_STATIC_FIELD, nLevel);
-	nPercent = ptSkill->Param[3];
-	nMin = ptSkill->Param[2];
-	memset(&tArgs, 0, sizeof(tArgs));
-	tArgs.dwFlags = 1923;
-	tArgs.hExcluded = hUnit;
-	tArgs.nX = nX;
-	tArgs.nY = nY;
-	tArgs.nDistance = nRange;
-	tArgs.pFieldPair = (DWORD *)FieldTblsAllocPair();
-	FieldTblsSetPair(tArgs.pFieldPair, nX, nY);
-	pRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	UnitFindsInit(ptGame->pMemPool, &tFind, pRoom, nX, nY, nRange, 0, &tArgs);
-	UnitFindsFindUnits(&tFind);
-	FieldTblsFreePair(tArgs.pFieldPair);
-	nStaticMin = ((MONDIFFICULTYTXT *)DataTblsGetDifficultyLevel(ptGame->bDifficultyLevel))->StaticFieldMin;
-	for (i = 0; i < tFind.nNumUnits; i++)
-	{
-		if (!SUnitIsHostile(ptGame, hUnit, tFind.phUnitsArray[i]))
-			continue;
-		nLife = StatsUnitGetValue(tFind.phUnitsArray[i], 6);
-		if (ptGame->fExpansion && nLife <= StatsUnitCalcMaxHp(tFind.phUnitsArray[i]) * nStaticMin / 100)
-			continue;
-		nDamage = ((nLife >> 8) * nPercent / 100) << 8;
-		if (nDamage < nMin)
-			nDamage = nMin;
-		nResist = StatsUnitGetValue(tFind.phUnitsArray[i], 41);
-		if (nResist < 0)
-			nDamage = nDamage * 100 / (100 - nResist);
-		memset(&tDamage, 0, sizeof(tDamage));
-		tDamage.nLightningDamage = nDamage;
-		tDamage.dwHitClass = 77;
-		tDamage.dwFixedHitClass = 1;
-		tDamage.wFlags = 16385;
-		SUnitDmgApply(ptGame, hUnit, tFind.phUnitsArray[i], TRUE, &tDamage);
-		SUnitDmgReact(ptGame, hUnit, tFind.phUnitsArray[i], &tDamage);
-	}
-	UnitFindsFreeArray((UNITFINDSRECORD *)&tFind);
-	return TRUE;
+	SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY);
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL)
+		return FALSE;
+	ptLevel = LvlTblsGetLevelData(DungeonRoomGetLevelId(hRoom));
+	if (ptLevel == NULL || !ptLevel->Teleport)
+		return FALSE;
+	if (ptLevel->Teleport == 2 && UnitTestLineBlockedToPoint(hUnit, nX, nY, 2052))
+		return FALSE;
+	return SUnitMoveToRoom(ptGame, hUnit, NULL, nX, nY, FALSE, FALSE);
 }
 
-BOOL __fastcall SkillsTelekinesisStart(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsMeteor(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
+	SKILLSTXT *ptSkill;
+	int nMissile;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	if (!SkillsTargetSpotIsFree(ptGame, hUnit, nMissile))
+		return FALSE;
+	return SkillsCreateMissileAt(ptGame, hUnit, nSkill, nLevel, nMissile, 0, 0) != NULL;
+}
+
+static __inline UNIT *SkillsSorDropBolt(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nMissile, int nSkill, int nLevel)
+{
+	if (hTarget == NULL || hUnit == NULL)
+		return NULL;
+	if (DungeonRoomIsTown(UnitGetPathRoom(hUnit)))
+		return NULL;
+	if (DungeonRoomIsTown(UnitGetPathRoom(hTarget)))
+		return NULL;
+	return SkillsCreateMissileAt(ptGame, hUnit, nSkill, nLevel, nMissile, UnitReadX(hTarget), UnitReadY(hTarget));
+}
+
+BOOL __fastcall SkillsThunderStorm(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	void *hSkill;
 	UNIT *hTarget;
-	int nDistance;
+	UNIT *hMissile;
+	void *hList;
+	int nMissile;
 
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
 		return FALSE;
-	nDistance = (int)UnitGetProximityMetric(hUnit, hTarget);
-	return nDistance <= (int)SkillsGetTypeParamOne(SKILL_TELEKINESIS);
-}
-
-BOOL __fastcall SkillsTelekinesis(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	DAMAGE tDamage;
-	UNIT *hTarget;
-	BOOL bKnockBack;
-	int nResult;
-	int nPercent;
-	int nRoll;
-	int i;
-
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	nResult = 0;
-	bKnockBack = FALSE;
-	if (!hTarget)
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles || ptSkill->aurastate < 0 || ptSkill->aurastate >= sgptDataTables->nNumStates)
 		return FALSE;
-	if (PlayerIsBusy(hUnit))
+	hSkill = SkillsFindByKeyAnyItem(hUnit, nSkill);
+	if (hSkill == NULL)
 		return FALSE;
-	hUnit->dwFlags0 |= 64;
-	switch (hTarget->eType)
+	if (StatsGetState(hUnit, ptSkill->aurastate) && !SkillsGetNodeScratchD(hSkill))
 	{
-	case UNIT_PLAYER:
-	case UNIT_MONSTER:
-		if (!SUnitIsHostile(ptGame, hUnit, hTarget))
-			return FALSE;
-		if (DungeonRoomIsTown((DUNGEONROOM *)UnitGetPathRoom(hTarget)))
-			return FALSE;
-		if (DungeonRoomIsTown((DUNGEONROOM *)UnitGetPathRoom(hUnit)))
-			return FALSE;
-		nRoll = (int)SeedRand(&hUnit->tSeed, 100);
-		if (nRoll < (int)SkillsGetTypeParamTwo(SKILL_TELEKINESIS))
-			bKnockBack = TRUE;
-		memset(&tDamage, 0, sizeof(tDamage));
-		SkillsElemDamage(hUnit, &tDamage, SKILL_TELEKINESIS, nLevel);
-		if (tDamage.nLightningDamage && hUnit->eType == UNIT_PLAYER && hUnit->dwClassId == PLAYERCLASS_SORCERESS && StatsGetState(hUnit, STATE_LIGHTNINGMASTERY))
+		DWORD dwLastId;
+
+		dwLastId = SkillsGetNodeScratchC(hSkill);
+		hTarget = SkillsFindNextAt(ptGame, hUnit, 0, 0, SkillsSorReadParamSeven(nSkill), FIND_ANY, dwLastId, NULL);
+		if (hTarget)
 		{
-			nPercent = SkillsCalcParamOneByLevel(SKILL_LIGHTNING_MASTERY, SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_LIGHTNING_MASTERY), 1));
-			tDamage.nLightningDamage += tDamage.nLightningDamage * nPercent / 100;
+			hMissile = SkillsSorDropBolt(ptGame, hUnit, hTarget, nMissile, nSkill, nLevel);
+			if (hMissile)
+			{
+				MissModeCollide(ptGame, hMissile, hTarget, TRUE);
+				SUnitFree(ptGame, hMissile);
+				SUnitMsgSkillEvent(hUnit, hTarget, nSkill, nLevel, 0, 0, 0);
+			}
+			SkillsSetNodeScratchC(hSkill, UnitGetId(hTarget));
 		}
-		if (bKnockBack)
-			tDamage.wFlags = 9;
-		SUnitDmgApply(ptGame, hUnit, hTarget, TRUE, &tDamage);
-		SUnitDmgReact(ptGame, hUnit, hTarget, &tDamage);
-		if (bKnockBack)
-		{
-			UnitAddAnimOverlay(hTarget, 148, 0);
-			return TRUE;
-		}
-		break;
-	case UNIT_ITEM:
-		if (ITEMSIsA(hTarget, 22) || ITEMSIsA(hTarget, 4) || ITEMSIsA(hTarget, 38) || ITEMSIsA(hTarget, 56) || ITEMSIsA(hTarget, 9) || ITEMSIsA(hTarget, 41))
-		{
-			ITEMSModePickupToInventory(ptGame, hUnit, hTarget->dwId, &nResult);
-			return TRUE;
-		}
-		DungeonRoomAddNode((GAMEROOM *)UnitGetPathRoom(hTarget), hTarget->eType, hTarget->dwId);
-		ITEMSDataSetPage(hTarget, 255);
-		hTarget->dwFlags0 |= 4096;
-		UnitSetMode(hTarget, 3);
-		SUnitSetEvent(hUnit, 18, hUnit);
-		return TRUE;
-	case UNIT_OBJECT:
-		ObjectModeOperate(ptGame, hUnit, (WORD)hTarget->eType, hTarget->dwId);
-		break;
-	case UNIT_MISSILE:
-	default:
-		break;
+		else
+			SkillsSetNodeScratchC(hSkill, -1);
 	}
+	else
+	{
+		SKILLSTATE tState;
+
+		memset(&tState, 0, sizeof(tState));
+		tState.hSource = hUnit;
+		tState.hTarget = hUnit;
+		tState.nSkill = nSkill;
+		tState.nLevel = nLevel;
+		tState.nDuration = SkillsCalcSkillsFormula(hUnit, ptSkill->auralencalc, nSkill, nLevel);
+		tState.dwStatId = -1;
+		tState.nStatValue = 0;
+		tState.dwState = ptSkill->aurastate;
+		hList = SkillsSetState(&tState);
+		if (hList)
+		{
+			StatsListSetValueB(hList, STATS_MODIFIERLIST_SKILL, nSkill, 0);
+			StatsListSetValueB(hList, STATS_MODIFIERLIST_LEVEL, nLevel, 0);
+		}
+	}
+	SkillsSetNodeScratchD(hSkill, 0);
 	return TRUE;
 }
 
-BOOL __fastcall SkillsFrostNova(GAME *ptGame, UNIT *hUnit, int nLevel)
+static const SORSHIELDDAMAGE sgatShieldDamages[NUM_SHIELD_DAMAGES] =
 {
-	SkillsNova(ptGame, hUnit, hUnit, MISSILE_FROSTNOVA, nLevel, MissileTblsGetVel(MISSILE_FROSTNOVA));
-	return TRUE;
-}
-
-void __fastcall SkillsEnergyShieldAbsorb(UNIT *hAttacker, UNIT *hUnit, DAMAGE *ptDamage  )
-{
-	STATLIST *hList;
-	int nPercent;
-	int nDamage;
-	int nMana;
-	int nFactor;
-	int nOverlay;
-
-	nPercent = SkillsCalcCurveParamThree((int)SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_ENERGY_SHIELD), 1), SKILL_ENERGY_SHIELD);
-	nDamage = nPercent * ptDamage->nTotalDamage / 100;
-	nMana = StatsUnitGetValue(hUnit, 8);
-	nFactor = (int)SkillsGetTypeParamFive(SKILL_ENERGY_SHIELD);
-	if (!nFactor)
-		nFactor = 4;
-	nDamage = min(nDamage, nMana * 4 / nFactor);
-	if (nDamage > 0 && ptDamage->nTotalDamage && ptDamage->nAbsorbLife)
-		ptDamage->nAbsorbLife = (ptDamage->nTotalDamage - nDamage) * 100 / ptDamage->nTotalDamage * ptDamage->nAbsorbLife / 100;
-	ptDamage->nTotalDamage -= nDamage;
-	nMana += nFactor * nDamage / -4;
-#line 1286
-	D2ASSERT(nMana >= 0);
-	StatsUnitSetValue(hUnit, 8, nMana);
-	if (hAttacker && hUnit && nDamage)
-	{
-		nOverlay = UnitSetPositionExtra(hUnit, (int)UnitGetX(hAttacker), (int)UnitGetY(hAttacker));
-		nOverlay = (MonsterRegionLookupTableB(nOverlay & 255) & 255) + 87;
-		UnitAddAnimOverlay(hUnit, nOverlay, 0);
-	}
-	if (nMana)
-		return;
-	hList = (STATLIST *)StatsFindListByState(hUnit, STATE_ENERGYSHIELD);
-	if (hList)
-	{
-		StatsUnitUnlinkList(hUnit, hList);
-		StatsListFree(hList);
-		return;
-	}
-	StatsUnitSetActiveStateBit(hUnit, STATE_ENERGYSHIELD, 0);
-}
-
-void __fastcall SkillsFireMasteryDamage(UNIT *hUnit, DAMAGE *ptDamage)
-{
-	int nPercent;
-
-	if (!ptDamage->nFireDamage)
-		return;
-	if (!StatsGetState(hUnit, STATE_FIREMASTERY))
-		return;
-	nPercent = SkillsCalcParamOneByLevel(SKILL_FIRE_MASTERY, SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_FIRE_MASTERY), 1));
-	ptDamage->nFireDamage += ptDamage->nFireDamage * nPercent / 100;
-}
-
-void __fastcall SkillsLightningMasteryDamage(UNIT *hUnit, DAMAGE *ptDamage)
-{
-	int nPercent;
-
-	if (!ptDamage->nLightningDamage)
-		return;
-	if (hUnit->eType != UNIT_PLAYER)
-		return;
-	if (hUnit->dwClassId != PLAYERCLASS_SORCERESS)
-		return;
-	if (!StatsGetState(hUnit, STATE_LIGHTNINGMASTERY))
-		return;
-	nPercent = SkillsCalcParamOneByLevel(SKILL_LIGHTNING_MASTERY, SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_LIGHTNING_MASTERY), 1));
-	ptDamage->nLightningDamage += ptDamage->nLightningDamage * nPercent / 100;
-}
-
-static SKILLCHART sgptSkillChart[NUM_SORCERESS_SKILLS] =
-{
-	{ NULL, NULL, MISSILE_FIREBOLT },
-	{ NULL, NULL, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsChargedBolt, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, MISSILE_ICEBOLT },
-	{ NULL, SkillsFrozenArmor, SKILLCHART_NOMISSILE },
-	{ SkillsInfernoStart, SkillsInfernoUse, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsStaticField, SKILLCHART_NOMISSILE },
-	{ SkillsTelekinesisStart, SkillsTelekinesis, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsFrostNova, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, MISSILE_ICEBLAST },
-	{ NULL, SkillsBlaze, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, MISSILE_FIREBALL },
-	{ NULL, SkillsSorNova, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, MISSILE_LIGHTNINGBOLT },
-	{ NULL, SkillsShiverArmor, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsFireWall, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEnchant, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsChainLightning, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsTeleport, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, MISSILE_GLACIALSPIKE },
-	{ NULL, SkillsMeteor, SKILLCHART_NOMISSILE },
-	{ SkillsThunderStormStart, SkillsThunderStorm, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEnergyShield, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsBlizzard, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsChillingArmor, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, SKILLCHART_NOMISSILE },
-	{ SkillsHydraStart, SkillsHydra, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsFrozenOrb, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, SKILLCHART_NOMISSILE },
+	{ offsetof(DAMAGE, nPhysicalDamage), FALSE },
+	{ offsetof(DAMAGE, nFireDamage), FALSE },
+	{ offsetof(DAMAGE, nLightningDamage), FALSE },
+	{ offsetof(DAMAGE, nColdDamage), FALSE },
+	{ offsetof(DAMAGE, nMagicDamage), FALSE },
+	{ offsetof(DAMAGE, nLifeDrain), TRUE },
+	{ offsetof(DAMAGE, nManaDrain), TRUE },
+	{ offsetof(DAMAGE, nStaminaDrain), TRUE },
 };
+extern const int gnShieldDamages = sizeof(sgatShieldDamages) / sizeof(sgatShieldDamages[0]);
 
-BOOL __fastcall SkillsSorStart(GAME *ptGame, UNIT *hUnit, int nSkillId  , int nLevel)
+BOOL __fastcall SkillsEnergyShieldAbsorb(GAME *ptGame, DWORD eEvent, UNIT *hUnit, UNIT *hOther, DAMAGE *ptDamage, int nSkill, int nLevel)
 {
-#line 1443
-	D2ASSERT(nSkillId >= SKILL_SORCERESS_START);
-#line 1444
-	D2ASSERT(nSkillId - SKILL_SORCERESS_START < NUM_SORCERESS_SKILLS);
-	if (!SkillsHasMana(hUnit))
+	SKILLSTXT *ptSkill;
+	void *hList;
+	int *pnDamage;
+	int nPercent;
+	int nMana;
+	int nCost;
+	int nAbsorbed;
+	int nUsed;
+	int nTotal;
+	int nDamage;
+	int nLimit;
+	BOOL fMonster;
+	int nOverlay;
+	int i;
+
+	if (hUnit == NULL || ptDamage == NULL)
 		return FALSE;
-	if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart) {
-#line 1451
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart), "sgptSkillChart[ nSkillId - SKILL_SORCERESS_START ].pfnStart");
-		if (sgptSkillChart[nSkillId - SKILL_SORCERESS_START].pfnStart(ptGame, hUnit, nLevel))
-			SkillsUseMana(ptGame, hUnit);
-		else
-			return FALSE;
-	}
-	return TRUE;
-
-}
-
-BOOL __fastcall SkillsSorUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
-{
-	MISSILESTXT *ptMissilesTxt;
-	int nSorSkillId;
-
-	nSorSkillId = nSkillId - SKILL_SORCERESS_START;
-#line 1471
-	D2ASSERT(nSorSkillId >= 0);
-#line 1472
-	D2ASSERT(nSorSkillId < NUM_SORCERESS_SKILLS);
-	if (sgptSkillChart[nSorSkillId].pfnUse)
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (ptSkill->aurastate < 0 || ptSkill->aurastate >= sgptDataTables->nNumStates || !StatsFindListByState(hUnit, ptSkill->aurastate))
+		return FALSE;
+	nPercent = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	if (nPercent <= 0)
+		return FALSE;
+	nMana = StatsUnitGetValue(hUnit, STATS_MANA, 0);
+	nCost = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[1], nSkill, nLevel);
+	if (nCost <= 0)
+		nCost = 1;
+	fMonster = TRUE;
+	if (hOther && (UnitGetType(hOther) != UNIT_MONSTER || MonsterGetHirelingKind(hOther)))
+		fMonster = FALSE;
+	nTotal = 0;
+	for (i = 0; i < NUM_SHIELD_DAMAGES; i++)
 	{
-#line 1476
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgptSkillChart[nSorSkillId].pfnUse), "sgptSkillChart[nSorSkillId].pfnUse");
-		if (sgptSkillChart[nSorSkillId].pfnUse(ptGame, hUnit, nLevel))
+		if (sgatShieldDamages[i].fDrain && !fMonster)
+			continue;
+		pnDamage = (int *)((BYTE *)ptDamage + sgatShieldDamages[i].nOffset);
+		nDamage = *pnDamage;
+		if (nDamage <= 0)
+			continue;
+		nAbsorbed = UnitCalcPercent(nDamage, nPercent, 100);
+		nLimit = UnitCalcPercent(nMana, 16, nCost);
+		nAbsorbed = min(nAbsorbed, nLimit);
+		nUsed = UnitCalcPercent(nAbsorbed, nCost, 16);
+		*pnDamage = nDamage - nAbsorbed;
+		nTotal += nAbsorbed;
+		nMana -= nUsed;
+		if (nMana <= 0)
+			nMana = 0;
+	}
+	if (nMana <= 0)
+		nMana = 0;
+	StatsUnitSetValue(hUnit, STATS_MANA, nMana, 0);
+	if (hOther && nTotal > 0 && ptSkill->prgoverlay >= 0 && ptSkill->prgoverlay <= sgptDataTables->nNumOverlays)
+	{
+		nOverlay = UnitSetPositionExtra(hUnit, UnitReadX(hOther), UnitReadY(hOther));
+		nOverlay = MonsterRegionLookupTableB(nOverlay);
+		UnitAddAnimOverlay(hUnit, ptSkill->prgoverlay + nOverlay, 0);
+	}
+	if (nMana <= 0)
+	{
+		hList = StatsFindListByState(hUnit, ptSkill->aurastate);
+		if (hList)
 		{
-			if (!sgptSkillChart[nSorSkillId].pfnStart)
-				SkillsUseMana(ptGame, hUnit);
+			StatsUnitUnlinkList(hUnit, hList);
+			StatsListFree(hList);
+			return TRUE;
 		}
-		else
-			return FALSE;
-	}
-	if (sgptSkillChart[nSorSkillId].nMissile != SKILLCHART_NOMISSILE)
-	{
-		ptMissilesTxt = (MISSILESTXT *)MissileTblsGetMissile(sgptSkillChart[nSorSkillId].nMissile);
-		hUnit->dwFlags0 |= 64;
-		SkillsCreateMissile(ptGame, sgptSkillChart[nSorSkillId].nMissile, hUnit, nLevel, 0, 0, 0, 0, ptMissilesTxt->Qty);
-		if (!sgptSkillChart[nSorSkillId].pfnStart)
-			SkillsUseMana(ptGame, hUnit);
+		StatsUnitSetActiveStateBit(hUnit, ptSkill->aurastate, 0);
 	}
 	return TRUE;
 }
 
-void __fastcall SkillsChillingArmorHit(GAME *ptGame, UNIT *hMissile, UNIT *hUnit)
+BOOL __fastcall SkillsHydra(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	static const int sganHydraX[NUM_HYDRA_HEADS] = { -1, 0, 1 };
+	static const int sganHydraY[NUM_HYDRA_HEADS] = { -1, 0, -1 };
+	SKILLSUMMON tSummon;
+	SKILLSTXT *ptSkill;
+	AIGENERAL *ptAi;
+	GAMEROOM *hRoom;
+	UNIT *hOwner;
+	UNIT *hPet;
+	BOOL bResult;
+	int nClass;
+	int nMode;
+	int nPetType;
+	int nX;
+	int nY;
+	int nEnd;
+	int i;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nClass = SkillsGetSummonClass(hUnit, 0, nSkill, nLevel, &nMode, NULL, NULL);
+	if (nClass < 0)
+		return FALSE;
+	nPetType = ptSkill->pettype;
+	if (nPetType < 0 || nPetType >= sgptDataTables->nNumPetTypes)
+		return FALSE;
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL)
+		return FALSE;
+	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
+		return FALSE;
+	hRoom = RoomFindAt(hRoom, nX, nY);
+	if (hRoom == NULL)
+		return FALSE;
+	if (DungeonRoomIsTown(hRoom))
+		return FALSE;
+	if (UnitGetType(hUnit) == UNIT_MONSTER && MonsterGetHirelingKind(hUnit))
+	{
+		hOwner = AiGetOwner(hUnit);
+		if (hOwner)
+			hUnit = hOwner;
+	}
+	nEnd = ptGame->nFrame + SkillsReadParamOneByLevel(nSkill, nLevel);
+	memset(&tSummon, 0, sizeof(tSummon));
+	tSummon.dwFlags |= 1;
+	tSummon.hOwner = hUnit;
+	tSummon.dwAiKind = 0;
+	tSummon.dwMode = nMode;
+	tSummon.dwPetType = nPetType;
+	tSummon.nMaxPets = SkillsCalcSkillsFormula(hUnit, ptSkill->petmax, nSkill, nLevel);
+	bResult = FALSE;
+	for (i = 0; i < NUM_HYDRA_HEADS; i++)
+	{
+		tSummon.dwClassId = nClass + i;
+		tSummon.nX = nX + sganHydraX[i];
+		tSummon.nY = nY + sganHydraY[i];
+		hPet = SkillsSummon(ptGame, &tSummon);
+		if (hPet)
+		{
+			SkillsSetLevel(hPet, nSkill, nLevel, 1);
+			SkillsNecSetUpPet(ptGame, hUnit, hPet, nSkill, nLevel, 0);
+			bResult = TRUE;
+			ptAi = MonsterReadAi(hPet);
+			if (ptAi)
+				AiSetParams(ptAi, nEnd, -666, -666);
+			if (UnitGetType(hUnit) == UNIT_MONSTER)
+				SUnitSetAlignment(hPet, (BYTE)StatsUnitGetAlignment(hUnit), TRUE);
+		}
+	}
+	return bResult;
+}
+
+BOOL __fastcall SkillsSorReturnFire(GAME *ptGame, DWORD eEvent, UNIT *hUnit, UNIT *hOther, DAMAGE *ptDamage, int nSkill, int nLevel)
 {
 	MISSILECREATE tCreate;
+	SKILLSTXT *ptSkill;
+	int nUsedLevel;
 	UNIT *hOwner;
-	STATLIST *hList;
-	int i;
+	int nMissile;
 
-	hOwner = SUnitGetOwner(ptGame, hMissile);
-	hList = (STATLIST *)StatsFindListByState(hUnit, STATE_CHILLINGARMOR);
-	if (!hOwner || !hList)
-		return;
+	if (hUnit == NULL || hOther == NULL)
+		return FALSE;
+	hOwner = SUnitGetOwner(ptGame, hOther);
+	if (hOwner == NULL)
+		return FALSE;
 	if (!SUnitIsHostile(ptGame, hUnit, hOwner))
-		return;
-	if (!((MISSILESTXT *)MissileTblsGetMissile(hMissile->dwClassId))->ReturnFire)
-		return;
+		return FALSE;
+	nUsedLevel = nLevel;
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (nUsedLevel < 0)
+		nUsedLevel = 1;
+	if (!(MissilesGetRec(UnitGetClass(hOther))->abFlags[1] & gdwBitMasks[1]))
+		return FALSE;
 	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = MISSFLAG_TARGETABS;
 	tCreate.hSource = hUnit;
 	tCreate.hSpawnLocation = hUnit;
-	tCreate.nLevel = (int)StatsListGetValueA(hList, 168);
-	tCreate.eMissile = MISSILE_CHILLINGARMORBOLT;
-	tCreate.nDX = (int)UnitGetX(hOwner);
-	tCreate.nDY = (int)UnitGetY(hOwner);
+	tCreate.nSkill = nSkill;
+	tCreate.nLevel = nUsedLevel;
+	tCreate.eMissile = nMissile;
+	tCreate.nDX = UnitReadX(hOwner);
+	tCreate.nDY = UnitReadY(hOwner);
 	MissilesCreate(ptGame, &tCreate);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsSorFreezeAttacker(GAME *ptGame, DWORD eEvent, UNIT *hUnit, UNIT *hOther, DAMAGE *ptDamage, int nSkill, int nLevel)
+{
+	DAMAGE tDamage;
+	SKILLSTXT *ptSkill;
+	int nUsedLevel;
+
+	if (hUnit == NULL || hOther == NULL)
+		return FALSE;
+	if (UnitGetType(hOther) != UNIT_PLAYER && UnitGetType(hOther) != UNIT_MONSTER)
+		return FALSE;
+	if (ptDamage && ptDamage->nPhysicalDamage <= 0)
+		return FALSE;
+	nUsedLevel = nLevel;
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (nUsedLevel < 0)
+		nUsedLevel = 1;
+	memset(&tDamage, 0, sizeof(tDamage));
+	tDamage.wFlags |= 32;
+	tDamage.nFreezeLength = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nUsedLevel);
+	SUnitDmgApply(ptGame, hUnit, hOther, TRUE, &tDamage);
+	if (ptSkill->cltoverlaya >= 0 && ptSkill->cltoverlaya < sgptDataTables->nNumOverlays)
+		UnitAddAnimOverlay(hOther, ptSkill->cltoverlaya, 0);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsSorHurtAttacker(GAME *ptGame, DWORD eEvent, UNIT *hUnit, UNIT *hOther, DAMAGE *ptDamage, int nSkill, int nLevel)
+{
+	DAMAGE tDamage;
+	SKILLSTXT *ptSkill;
+	int nUsedLevel;
+
+	if (hUnit == NULL || hOther == NULL)
+		return FALSE;
+	if (UnitGetType(hOther) != UNIT_PLAYER && UnitGetType(hOther) != UNIT_MONSTER)
+		return FALSE;
+	nUsedLevel = nLevel;
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (nUsedLevel < 0)
+		nUsedLevel = 1;
+	memset(&tDamage, 0, sizeof(tDamage));
+	SkillsElemDamage(hUnit, &tDamage, nSkill, nUsedLevel);
+	tDamage.dwHitClass |= 13;
+	tDamage.bFixedHitClass = 1;
+	tDamage.wFlags = 16417;
+	SUnitDmgApply(ptGame, hUnit, hOther, TRUE, &tDamage);
+	SUnitDmgReact(ptGame, hUnit, hOther, &tDamage);
+	if (ptSkill->cltoverlaya >= 0 && ptSkill->cltoverlaya < sgptDataTables->nNumOverlays)
+		UnitAddAnimOverlay(hOther, ptSkill->cltoverlaya, 0);
+	return TRUE;
 }

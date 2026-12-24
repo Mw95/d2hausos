@@ -1,4 +1,4 @@
-#include "../D2Client.h"
+#include "D2Client.h"
 
 int gnScreenWidth = 640;
 int gnScreenHeight = 480;

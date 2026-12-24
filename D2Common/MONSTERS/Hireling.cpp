@@ -1,8 +1,10 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Monsters\\Hireling.cpp"
+/* The statement logic of HirelingNothing follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Monsters\\Hireling.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "../GameNumbers.h"
+#include "Macros.h"
+#include "D2Lang.h"
+#include "../MinMax.h"
 #include "../DATATBLS/DataTbls.h"
 
 struct MONKILLSROW4
@@ -45,18 +47,15 @@ struct MONKILLSROW7
 
 struct MONKILLSROLL
 {
- 	int			nRows;
- 	int			anBase[4];
- 	int			anRange[4];
+	int			nRows;
+	int			anBase[4];
+	int			anRange[4];
 };
 
-static MONKILLSROLL sgcatMonKillsRolls[4] =
-{
-	{ 6, { 0, 2, 4, 0 }, { 2, 2, 2, 0 } },
-	{ 6, { 0, 2, 4, 0 }, { 2, 2, 2, 0 } },
-	{ 6, { 0, 2, 4, 0 }, { 2, 2, 2, 0 } },
-	{ 12, { 0, 3, 6, 0 }, { 3, 3, 6, 0 } },
-};
+static MONKILLSROLL sgcatMonKillsRollA = { 6, { 0, 2, 4, 0 }, { 2, 2, 2, 0 } };
+static MONKILLSROLL sgcatMonKillsRollB = { 6, { 0, 2, 4, 0 }, { 2, 2, 2, 0 } };
+static MONKILLSROLL sgcatMonKillsRollC = { 6, { 0, 2, 4, 0 }, { 2, 2, 2, 0 } };
+static MONKILLSROLL sgcatMonKillsRollD = { 12, { 0, 3, 6, 0 }, { 3, 3, 6, 0 } };
 
 static int sgcanMonKillsStart[4][2] =
 {
@@ -101,51 +100,31 @@ static struct MONKILLSROW7 sgcatMonKillsDifficulty[3] =
 	{ 0, 0, 0, 1, 1, 0, 1 }, { 80, 40, 25, 2, 2, 3, 2 }, { 120, 60, 40, 3, 3, 5, 3 },
 };
 
-struct MONKILLSRECORD
-{
- 	int			nKind;
- 	DWORD		dwComponentTR;
- 	DWORD		dwComponentHD;
- 	DWORD		dwComponentLH;
- 	DWORD		dwComponentSH;
- 	DWORD		dwComponentRH;
- 	int			nLife;
- 	int			nDefense;
- 	int			nLevel;
- 	int			nDamageMin;
- 	int			nDamageMax;
- 	DWORD		nHireSpecial;
- 	int			nSkillLevel;
- 	int			nCost;
- 	WORD		wFlags;
-};
-typedef struct MONKILLSRECORD MONKILLSRECORD, *PTMONKILLSRECORD;
-
-
-
-struct HIREOFFER
-{
-	int nId;
-	int nLevel;
-	int nLife;
-	int nStrength;
-	int nDexterity;
-	int nCost;
-	int nExperience;
-	int nDefense;
-	int nDamageMin;
-	int nDamageMax;
-	int nShare;
-	int nResist;
-	int nDescription;
-	BOOL fValid;
-	WORD wFlags;
-};
-typedef struct HIREOFFER HIREOFFER, *PTHIREOFFER;
+#include "../DRLG/DrlgSeed.h"
 
 #define MAX_HIRE_ROWS 16
 
-BOOL __fastcall MonsterKillsLogRollHireling(HUNIT hPlayer, DWORD dwSeed, int nAct, int nDifficulty, PTHIREOFFER ptOffer)
+static __inline int HireLevelValue(int nBase, int nPerLevel, int nLevels)
+{
+	return nBase + nPerLevel * nLevels;
+}
+
+static __inline int HireLevelValueEighths(int nBase, int nPerLevel, int nLevels)
+{
+	return nBase + (nPerLevel * nLevels >> 3);
+}
+
+static __inline int HireLimitBonus(int nLevel, int nBonus, int nPlayerLevel)
+{
+	int nOver;
+
+	nOver = nLevel + nBonus;
+	if (nOver >= nPlayerLevel)
+		nBonus = nBonus - nOver + nPlayerLevel;
+	return nBonus;
+}
+
+BOOL __fastcall MonsterKillsLogRollHireling(BOOL bExpansion, HUNIT hPlayer, DWORD dwSeed, int nAct, int nDifficulty, PTHIREOFFER ptOffer)
 {
 	PTHIRELINGTXT aptRows[MAX_HIRE_ROWS];
 	D2SEED tSeed;
@@ -158,44 +137,79 @@ BOOL __fastcall MonsterKillsLogRollHireling(HUNIT hPlayer, DWORD dwSeed, int nAc
 	SeedInit(&tSeed);
 	SeedSet(&tSeed, dwSeed);
 	nRows = 0;
-	aptRows[0] = NULL;
-	for (ptRow = MonsterTblsFindNextHireling(nAct, nDifficulty, NULL); ptRow != NULL; ptRow = MonsterTblsFindNextHireling(nAct, nDifficulty, ptRow))
+	ptRow = NULL;
+	aptRows[0] = ptRow;
+	do
+	{
+		ptRow = MonsterTblsFindNextHireling(bExpansion, nAct, nDifficulty, ptRow);
+		if (ptRow == NULL)
+			break;
 		aptRows[nRows++] = ptRow;
+	} while (TRUE);
 	if (nRows == 0)
 		return FALSE;
 	ptRow = aptRows[SeedRand(&tSeed, nRows)];
-	ptOffer->nId = ptRow->id;
-	nPlayerLevel = StatsUnitGetValue(hPlayer, 12);
+	ptOffer->nId = ptRow->nId;
+	nPlayerLevel = StatsUnitGetValue(hPlayer, STATS_LEVEL, 0);
 	nBonus = SeedRand(&tSeed, 5);
-	nLevel = ptRow->level + nBonus;
-	if (nLevel >= nPlayerLevel)
-		nBonus += nPlayerLevel - nLevel;
+	nBonus = HireLimitBonus(ptRow->level, nBonus, nPlayerLevel);
 	nLevel = ptRow->level + nBonus;
 	ptOffer->nLevel = nLevel;
-	ptOffer->nLife = ptRow->hp + ptRow->hp_lvl * nBonus;
-	ptOffer->nLife = max(ptOffer->nLife, 40);
-	ptOffer->nStrength = ptRow->str + (ptRow->str_lvl * nBonus >> 3);
-	ptOffer->nStrength = max(ptOffer->nStrength, 10);
-	ptOffer->nDexterity = ptRow->dex + (ptRow->dex_lvl * nBonus >> 3);
-	ptOffer->nDexterity = max(ptOffer->nDexterity, 10);
+	ptOffer->nLife = HireLevelValue(ptRow->hp, ptRow->hp_lvl, nBonus);
+	ptOffer->nLife = D2CommonMax(ptOffer->nLife, 40);
+	ptOffer->nStrength = HireLevelValueEighths(ptRow->str, ptRow->str_lvl, nBonus);
+	ptOffer->nStrength = D2CommonMax(ptOffer->nStrength, 10);
+	ptOffer->nDexterity = HireLevelValueEighths(ptRow->dex, ptRow->dex_lvl, nBonus);
+	ptOffer->nDexterity = D2CommonMax(ptOffer->nDexterity, 10);
 	ptOffer->nCost = ptRow->gold * (nBonus * 15 + 100) / 100;
-	ptOffer->nCost = max(ptRow->gold, ptOffer->nCost);
+	ptOffer->nCost = D2CommonMax(ptRow->gold, ptOffer->nCost);
 	ptOffer->nExperience = MonsterKillsLogCalcExperience(nLevel, ptRow->exp_lvl);
-	ptOffer->nExperience = max(ptOffer->nExperience, 0);
-	ptOffer->nDefense = ptRow->defense + ptRow->def_lvl * nBonus;
-	ptOffer->nDefense = max(ptOffer->nDefense, 0);
-	ptOffer->nDamageMin = ptRow->dmg_min + (ptRow->dmg_lvl * nBonus >> 3);
-	ptOffer->nDamageMin = max(ptOffer->nDamageMin, 0);
-	ptOffer->nDamageMax = ptRow->dmg_max + (ptRow->dmg_lvl * nBonus >> 3);
-	ptOffer->nDamageMax = max(ptOffer->nDamageMax, 1);
+	ptOffer->nExperience = D2CommonMax(ptOffer->nExperience, 0);
+	ptOffer->nDefense = HireLevelValue(ptRow->defense, ptRow->def_lvl, nBonus);
+	ptOffer->nDefense = D2CommonMax(ptOffer->nDefense, 0);
+	ptOffer->nDamageMin = HireLevelValueEighths(ptRow->dmg_min, ptRow->dmg_lvl, nBonus);
+	ptOffer->nDamageMin = D2CommonMax(ptOffer->nDamageMin, 0);
+	ptOffer->nDamageMax = HireLevelValueEighths(ptRow->dmg_max, ptRow->dmg_lvl, nBonus);
+	ptOffer->nDamageMax = D2CommonMax(ptOffer->nDamageMax, 1);
 	ptOffer->nShare = ptRow->share;
-	ptOffer->nShare = max(ptOffer->nShare, 0);
+	ptOffer->nShare = D2CommonMax(ptOffer->nShare, 0);
 	ptOffer->nResist = ptRow->resist;
-	ptOffer->nResist = max(ptOffer->nResist, 0);
-	ptOffer->nDescription = ptRow->hiredesc;
+	ptOffer->nResist = D2CommonMax(ptOffer->nResist, 0);
+	ptOffer->nDescription = (BYTE)ptRow->hiredesc;
 	ptOffer->fValid = TRUE;
 	ptOffer->wFlags = 0;
 	return TRUE;
+}
+
+/* FIT: the step and the roll of MonsterKillsLogRollRecord. DrlgSeed.h's text with one difference: the step gives back the whole seed and the roll takes its low half.
+   1.10's bytes want it (no other function of any 1.10 module has them): both stores behind the roll, the last roll stores the high half only, high half picked before the low one.
+   With the step of DrlgSeed.h all three are wrong; with this step in DrlgSeed.h 95 other rows open. */
+static __inline D2SEED MonsterKillsSeedNext(D2SEED *ptSeed)
+{
+	ULARGE_INTEGER tNext;
+
+	tNext.QuadPart = (unsigned __int64)ptSeed->dwLow * 1791398085 + ptSeed->dwHigh;
+	ptSeed->dwHigh = tNext.HighPart;
+	ptSeed->dwLow = tNext.LowPart;
+	return *ptSeed;
+}
+
+static __inline int MonsterKillsSeedRand(D2SEED *ptSeed, int nRange)
+{
+	DWORD dwRoll;
+
+	if (nRange <= 0)
+		return 0;
+	if ((DWORD)nRange & ((DWORD)nRange - 1))
+	{
+		dwRoll = MonsterKillsSeedNext(ptSeed).dwLow;
+		return dwRoll % (DWORD)nRange;
+	}
+	else
+	{
+		dwRoll = MonsterKillsSeedNext(ptSeed).dwLow;
+		return (nRange - 1) & dwRoll;
+	}
 }
 
 BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecord, BYTE bDifficulty)
@@ -203,8 +217,9 @@ BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecor
 	D2SEED tSeed;
 	int nKind;
 	int nRow;
-	int nBase;
 	int nHireSpecial;
+	MONKILLSROLL *ptRoll;
+	int nBase;
 
 	if (!dwSeed || ptRecord == NULL || bDifficulty > 2)
 		return FALSE;
@@ -217,22 +232,25 @@ BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecor
 	ptRecord->nCost = sgcanMonKillsStart[nKind][0];
 	ptRecord->nLevel = sgcanMonKillsStart[nKind][1];
 
-	nBase = sgcatMonKillsRolls[0].anBase[nKind];
-	nRow = (sgcatMonKillsRolls[0].anRange[nKind] ? (int)SeedRand(&tSeed, sgcatMonKillsRolls[0].anRange[nKind]) : 0) + nBase;
+	ptRoll = &sgcatMonKillsRollA;
+	nBase = ptRoll->anBase[nKind];
+	nRow = nBase + MonsterKillsSeedRand(&tSeed, ptRoll->anRange[nKind]);
 	ptRecord->dwComponentTR = sgcatMonKillsRowsA[nRow].dwComponent;
 	ptRecord->nLife = sgcatMonKillsRowsA[nRow].dwStatValue;
 	ptRecord->nLevel += sgcatMonKillsRowsA[nRow].dwLevelBonus;
 	ptRecord->nCost += sgcatMonKillsRowsA[nRow].dwCostBonus;
 
-	nBase = sgcatMonKillsRolls[1].anBase[nKind];
-	nRow = (sgcatMonKillsRolls[1].anRange[nKind] ? (int)SeedRand(&tSeed, sgcatMonKillsRolls[1].anRange[nKind]) : 0) + nBase;
+	ptRoll = &sgcatMonKillsRollB;
+	nBase = ptRoll->anBase[nKind];
+	nRow = nBase + MonsterKillsSeedRand(&tSeed, ptRoll->anRange[nKind]);
 	ptRecord->dwComponentHD = sgcatMonKillsRowsB[nRow].dwComponent;
 	ptRecord->nDefense = sgcatMonKillsRowsB[nRow].dwStatValue;
 	ptRecord->nLevel += sgcatMonKillsRowsB[nRow].dwLevelBonus;
 	ptRecord->nCost += sgcatMonKillsRowsB[nRow].dwCostBonus;
 
-	nBase = sgcatMonKillsRolls[2].anBase[nKind];
-	nRow = (sgcatMonKillsRolls[2].anRange[nKind] ? (int)SeedRand(&tSeed, sgcatMonKillsRolls[2].anRange[nKind]) : 0) + nBase;
+	ptRoll = &sgcatMonKillsRollC;
+	nBase = ptRoll->anBase[nKind];
+	nRow = nBase + MonsterKillsSeedRand(&tSeed, ptRoll->anRange[nKind]);
 	if (nKind < 3)
 	{
 		ptRecord->dwComponentLH = sgcatMonKillsRowsC[nRow].dwHandVariation;
@@ -251,8 +269,9 @@ BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecor
 	ptRecord->nLevel += sgcatMonKillsRowsC[nRow].dwLevel;
 	ptRecord->nCost += sgcatMonKillsRowsC[nRow].dwCost;
 
-	nBase = sgcatMonKillsRolls[3].anBase[nKind];
-	nRow = (sgcatMonKillsRolls[3].anRange[nKind] ? (int)SeedRand(&tSeed, sgcatMonKillsRolls[3].anRange[nKind]) : 0) + nBase;
+	ptRoll = &sgcatMonKillsRollD;
+	nBase = ptRoll->anBase[nKind];
+	nRow = nBase + MonsterKillsSeedRand(&tSeed, ptRoll->anRange[nKind]);
 	nHireSpecial = sgcatMonKillsRowsD[nRow].dwHireSpecial;
 	ptRecord->nHireSpecial = nHireSpecial;
 	ptRecord->nSkillLevel = sgcatMonKillsRowsD[nRow].dwSkillLevel;
@@ -276,23 +295,28 @@ BOOL __fastcall MonsterKillsLogRollRecord(DWORD dwSeed, PTMONKILLSRECORD ptRecor
 	return TRUE;
 }
 
-static const WORD scawHireStrings[9] = { 0, 3371, 3372, 11003, 11001, 11002, 3377, 3376, 3375 };
+static const WORD scawHireStrings[9] = { 0, 3371, 3372, 11090, 11088, 11089, 3377, 3376, 3375 };
 
-WCHAR * __fastcall MonsterKillsLogGetString(int nIndex)
+Unicode *__fastcall MonsterKillsLogGetString(int nIndex)
 {
 	if (nIndex >= 0 && nIndex < arrsize(scawHireStrings) && scawHireStrings[nIndex] != 0)
-		return (WCHAR *)StrGetStringByIndex(scawHireStrings[nIndex]);
+		return StrGetStringByIndex(scawHireStrings[nIndex]);
 	return NULL;
 }
 
-int __fastcall MonsterKillsLogClassify(DWORD dwClassId, WORD wNameString)
+/* STAND-IN: dead function (1.14d has it without a caller): 00663740 */
+void __stdcall HirelingNothing(DWORD dwUnused)
+{
+}
+
+int __fastcall MonsterKillsLogClassify(BOOL bExpansion, DWORD dwClassId, WORD wNameString)
 {
 	PTHIRELINGTXT ptRow;
 
-	ptRow = MonsterTblsFindHirelingByClass(dwClassId, NULL);
+	ptRow = MonsterTblsFindHirelingByClass(bExpansion, dwClassId, NULL);
 	if (ptRow != NULL)
 		return ptRow->act - 1;
-	ptRow = MonsterTblsFindHirelingByName(wNameString, NULL);
+	ptRow = MonsterTblsFindHirelingByName(bExpansion, wNameString, NULL);
 	if (ptRow != NULL)
 		return ptRow->act - 1;
 	return 0;
@@ -305,10 +329,11 @@ int __stdcall MonsterKillsLogCalcExperience(int nLevel, int nFactor)
 
 DWORD __stdcall MonsterKillsLogCalcReviveCost(HUNIT hUnit)
 {
+	int nLevel;
 	DWORD dwCost;
 
-	dwCost = StatsUnitGetValue(hUnit, 12);
-	dwCost = dwCost * dwCost * 15;
+	nLevel = StatsUnitGetValue(hUnit, STATS_LEVEL, 0);
+	dwCost = nLevel * nLevel / 2 * 15;
 	if (dwCost > 50000)
 		return 50000;
 	return dwCost;

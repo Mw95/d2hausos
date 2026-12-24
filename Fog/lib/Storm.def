@@ -31,3 +31,4 @@ EXPORTS
     SStrCmp@12 @508 NONAME
     SStrCmpI@12 @509 NONAME
     SMemReAlloc@20 @405 NONAME
+    SMemCmp@12 @495 NONAME

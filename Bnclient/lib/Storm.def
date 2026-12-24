@@ -3,6 +3,7 @@ EXPORTS
     SStrCopy@12 @501 NONAME
     SMemFree@16 @403 NONAME
     SMemAlloc@16 @401 NONAME
+    SMemReAlloc@20 @405 NONAME
     SRegLoadString@20 @422 NONAME
     SMemCopy@12 @491 NONAME
     SRegSaveValue@16 @426 NONAME
@@ -46,3 +47,5 @@ EXPORTS
     SBigShl@12 @633 NONAME
     SBigSubtract@12 @636 NONAME
     SBigToBinaryBuffer@16 @638 NONAME
+    SUniUtf16ToUtf8@24 @902 NONAME
+    SUniFromWindows1252@12 @912 NONAME

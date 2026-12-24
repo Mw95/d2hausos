@@ -25,10 +25,11 @@ static DWORD sgadwMasks[16] =
 };
 static __int64 sgaqwCounts[256] = { 0 };
 static BYTE *sgapbDecode[256] = { 0 };
-static BYTE sgabDecode[1280] = { 0 };
+static BYTE sgabDecode[768] = { 0 };
 static BYTE sgabCodes[256] = { 0 };
 static __int64 sgqwBytesIn = 0;
 static __int64 sgqwBytesOut = 0;
+static __int64 sgqwHeaderBytes = 0;
 
 BOOL __fastcall FogHuffmanSetLengths(const BYTE *pbLengths)
 {
@@ -42,6 +43,7 @@ BOOL __fastcall FogHuffmanSetLengths(const BYTE *pbLengths)
 	int nIndex;
 	int nCodes;
 	int nCopies;
+	UINT m;
 	int i;
 	int j;
 	int k;
@@ -77,35 +79,30 @@ BOOL __fastcall FogHuffmanSetLengths(const BYTE *pbLengths)
 			nIndex = sgabCodes[abSymbols[i]] << (8 - abSymbolLengths[i]);
 			nCopies = 1u << (8 - abSymbolLengths[i]);
 			sgapbDecode[nIndex] = pbEntry;
-			pbEntry[0] = 0;
+			sgapbDecode[nIndex][0] = 0;
 			sgapbDecode[nIndex][1] = abSymbols[i];
-			sgapbDecode[nIndex][2] = abSymbolLengths[i];
-			pbEntry += 3;
+			pbEntry += 2;
 			for (k = 0; k < nCopies; k++)
 				sgapbDecode[nIndex + k] = sgapbDecode[nIndex];
 		}
 		else
 		{
-			nLength = abSymbolLengths[i];
 			dwCode = sgabCodes[abSymbols[i]];
+			nLength = abSymbolLengths[i];
 			nTop = dwCode >> (BYTE)(nLength - 8);
 			if (!(dwCode & ((1 << (abSymbolLengths[i] - 8)) - 1)))
 			{
-				nCodes = 1 << (abSymbolLengths[i] - 8);
+				nCodes = 1 << (nLength - 8);
 				sgapbDecode[nTop] = pbEntry;
 				*pbEntry++ = (BYTE)(abSymbolLengths[i] - 8);
 				for (k = 0, j = i; k < nCodes; j++)
 				{
 					nCopies = 1 << (nLength - abSymbolLengths[i + k]);
-					if (nCopies)
+					for (m = nCopies; m; m--)
 					{
-						pbEntry += nCopies * 2;
-						do
-						{
-							sgapbDecode[nTop][k * 2 + 1] = abSymbols[j];
-							sgapbDecode[nTop][k * 2 + 2] = abSymbolLengths[j];
-							k++;
-						} while (--nCopies);
+						pbEntry++;
+						sgapbDecode[nTop][k + 1] = abSymbols[j];
+						k++;
 					}
 				}
 			}
@@ -122,6 +119,7 @@ void __fastcall FogHuffmanReset(void)
 		sgaqwCounts[i] = 0;
 	sgqwBytesIn = 0;
 	sgqwBytesOut = 0;
+	sgqwHeaderBytes = 0;
 	FogHuffmanSetLengths(sgabLengths);
 }
 
@@ -129,6 +127,7 @@ DWORD __fastcall FogHuffmanTally(const BYTE *pbData, DWORD dwSize)
 {
 	DWORD dwBits;
 	DWORD dwBytes;
+	DWORD dwHeader;
 	DWORD i;
 	BYTE bValue;
 
@@ -140,11 +139,16 @@ DWORD __fastcall FogHuffmanTally(const BYTE *pbData, DWORD dwSize)
 		sgaqwCounts[bValue]++;
 		dwBits += sgabLengths[bValue];
 	}
+	dwHeader = 1;
 	dwBytes = (dwBits + 7) / 8 + 1;
 	if (dwBytes >= 240)
+	{
 		dwBytes++;
+		dwHeader = 2;
+	}
 	sgqwBytesIn += dwSize;
 	sgqwBytesOut += dwBytes;
+	sgqwHeaderBytes += dwHeader;
 	return dwBytes;
 }
 
@@ -195,6 +199,7 @@ int __fastcall FogHuffmanDecode(BYTE *pbDst, int nDstSize, const BYTE *pbSrc, DW
 	BYTE *pbEntry;
 	DWORD dwBits;
 	DWORD dwIndex;
+	BYTE bSymbol;
 	int nShift;
 	int nLength;
 
@@ -211,13 +216,14 @@ int __fastcall FogHuffmanDecode(BYTE *pbDst, int nDstSize, const BYTE *pbSrc, DW
 		}
 		pbEntry = sgapbDecode[dwBits >> 24];
 		dwIndex = (dwBits >> (24 - pbEntry[0])) & sgadwMasks[pbEntry[0]];
-		nLength = pbEntry[dwIndex * 2 + 2];
+		bSymbol = pbEntry[dwIndex + 1];
+		nLength = sgabLengths[bSymbol];
 		nShift += nLength;
 		if (nShift > 32)
 			return pbDst - pbStart;
 		if (!nDstSize--)
 			return 0;
-		*pbDst++ = pbEntry[dwIndex * 2 + 1];
+		*pbDst++ = bSymbol;
 		dwBits <<= nLength;
 	}
 }

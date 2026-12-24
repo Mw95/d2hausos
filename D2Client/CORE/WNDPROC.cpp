@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\CORE\\WNDPROC.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\CORE\\WNDPROC.CPP"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -96,8 +96,8 @@ int __fastcall ClientPump(PFNCLIENTIDLE pfnIdle)
 					return nIdle;
 				}
 			}
-			if (!sgfNoSleep)
-				Sleep(0);
+			if (!sgfNoSleep && gnGameType != 6 && gnGameType != 8)
+				Sleep(10);
 		}
 	}
 	return 1;
@@ -105,7 +105,7 @@ int __fastcall ClientPump(PFNCLIENTIDLE pfnIdle)
 
 void __fastcall WndProcRegisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTMSG pfnHandler)
 {
-#line 304
+#line 310
 	D2ASSERT(hWnd);
 	switch (dwType)
 	{
@@ -127,7 +127,7 @@ void __fastcall WndProcRegisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTM
 
 void __fastcall WndProcUnregisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTMSG pfnHandler)
 {
-#line 337
+#line 343
 	D2ASSERT(hWnd);
 	switch (dwType)
 	{
@@ -147,20 +147,20 @@ void __fastcall WndProcUnregisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIEN
 	}
 }
 
-void __fastcall WndProcRegister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dwCount)
+void __fastcall WndProcRegister(HWND hWnd, const CLIENTMSGHANDLER *ptTable, DWORD dwCount)
 {
 	DWORD i;
 
-#line 371
+#line 377
 	D2ASSERT(hWnd);
 	for (i = 0; i < dwCount; i++)
 		WndProcRegisterOne(hWnd, ptTable[i].dwType, ptTable[i].dwId, ptTable[i].pfnHandler);
 }
-void __fastcall WndProcUnregister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dwCount)
+void __fastcall WndProcUnregister(HWND hWnd, const CLIENTMSGHANDLER *ptTable, DWORD dwCount)
 {
 	DWORD i;
 
-#line 390
+#line 396
 	D2ASSERT(hWnd);
 	for (i = 0; i < dwCount; i++)
 		WndProcUnregisterOne(hWnd, ptTable[i].dwType, ptTable[i].dwId, ptTable[i].pfnHandler);
@@ -178,7 +178,7 @@ CLIENTMSGHANDLER sgatWndProcHandlers[6] =
 
 BOOL __fastcall WndProcInit(HWND hWnd)
 {
-#line 408
+#line 414
 	D2ASSERT(hWnd);
 	WndProcRegister(hWnd, sgatWndProcHandlers, 6);
 	SMsgPushRegisterState(hWnd);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glSprite.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Glide\\Src\\glSprite.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "Storm.h"
@@ -41,7 +41,6 @@ struct GLSPRITEINFO
 
 GLCACHE gatTextureCache[3] = {0};
 static DWORD sgfSpriteTmuByCache = 0;
-static DWORD PLACEHOLDER_UnreferencedData_1001fe34[64] = {0};
 static GLVERTEX sgatSpriteVertex[4] = {0};
 static DWORD sgnSpriteTmu = 0;
 static BYTE *sgpbDecompressionBuffer = 0;

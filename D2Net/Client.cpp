@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Net\\SRC\\Client.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Net\\SRC\\Client.cpp"
 #include <string.h>
 #include "D2Net.h"
 #include "Fog.h"
@@ -11,18 +11,18 @@ struct D2NETCLIENT
 	DWORD dwBufferedBytes;
 };
 
-static CRITICAL_SECTION sgtPacketSection;
-static D2NETMSG *sgptQueue0;
-static SOCKADDR_IN sgtServer;
-static D2NETMSG *sgptSystem;
-static D2NETCLIENT *sgptClient;
-static HANDLE sghClientThread;
-static SOCKET sghClientSocket;
-static HANDLE sghConnectThread;
-static WSADATA sgtWsaInfo;
-static DWORD sgdwThreadId;
-static BOOL sgfCltStop;
-static DWORD sgdwClientPhase;
+static CRITICAL_SECTION sgtClientLock = { 0 };
+static D2NETMSG *sgptQueue0 = 0;
+static SOCKADDR_IN sgtServerAddr = { 0 };
+static D2NETMSG *sgptQueue1 = 0;
+static D2NETCLIENT *sgptClient = 0;
+static HANDLE sghReceiveThread = 0;
+static SOCKET sghSocket = 0;
+static HANDLE sghConnectThread = 0;
+static WSADATA sgtWsaData = { 0 };
+static DWORD sgdwThreadId = 0;
+static BOOL sgfClientStop = 0;
+static DWORD sgdwClientState = 0;
 
 DWORD WINAPI ClientReceiveThread(void *pParam);
 
@@ -31,9 +31,9 @@ void __fastcall ClientSetState(DWORD dwState)
 	if (!D2NetIsLocal())
 	{
 #line 65
-		FogEnterCriticalSection(&sgtPacketSection, __LINE__);
-		sgdwClientPhase = dwState;
-		LeaveCriticalSection(&sgtPacketSection);
+		FogEnterCriticalSection(&sgtClientLock, __LINE__);
+		sgdwClientState = dwState;
+		LeaveCriticalSection(&sgtClientLock);
 	}
 }
 
@@ -46,33 +46,34 @@ DWORD WINAPI D2NetGetRemoteConnection(void)
 	if (!sgptClient)
 		return 0;
 #line 81
-	FogEnterCriticalSection(&sgtPacketSection, __LINE__);
-	dwState = sgdwClientPhase;
-	LeaveCriticalSection(&sgtPacketSection);
+	FogEnterCriticalSection(&sgtClientLock, __LINE__);
+	dwState = sgdwClientState;
+	LeaveCriticalSection(&sgtClientLock);
 	return dwState;
 }
 
 DWORD WINAPI ClientConnectThread(void *pParam)
 {
-	sgfCltStop = FALSE;
-	if (WSAStartup(257, &sgtWsaInfo))
+	sgfClientStop = FALSE;
+	if (WSAStartup(257, &sgtWsaData))
 	{
 #line 102
 		D2FATAL("WSAStartup");
 	}
-	sghClientSocket = socket(AF_INET, SOCK_STREAM, 0);
-	if (sghClientSocket == INVALID_SOCKET)
+	sghSocket = socket(AF_INET, SOCK_STREAM, 0);
+	if (sghSocket == INVALID_SOCKET)
 	{
 		WSAGetLastError();
 #line 108
 		D2FATAL("Socket");
 	}
-	memset(&sgtServer, 0, sizeof(sgtServer));
-	sgtServer.sin_family = AF_INET;
-	sgtServer.sin_port = htons(4000);
-	sgtServer.sin_addr.s_addr = inet_addr(SafesockResolve((const char *)pParam));
-	if (connect(sghClientSocket, (SOCKADDR *)&sgtServer, sizeof(sgtServer)) == SOCKET_ERROR)
-		sghClientSocket = 0;
+	memset(&sgtServerAddr, 0, sizeof(sgtServerAddr));
+	sgtServerAddr.sin_family = AF_INET;
+	sgtServerAddr.sin_port = htons(4000);
+	sgtServerAddr.sin_addr.s_addr = inet_addr(SafesockResolve((const char *)pParam));
+	if (connect(sghSocket, (SOCKADDR *)&sgtServerAddr, sizeof(sgtServerAddr)) != SOCKET_ERROR)
+		return 1;
+	sghSocket = 0;
 	return 1;
 }
 
@@ -82,11 +83,11 @@ int WINAPI D2NetClientPollConnect(void)
 		return 2;
 	if (!WaitForSingleObject(sghConnectThread, 100))
 	{
-		if (sghClientSocket)
+		if (sghSocket)
 		{
 			ClientSetState(1);
-			sghClientThread = CreateThread(NULL, 0, ClientReceiveThread, NULL, 0, &sgdwThreadId);
-			SetThreadPriority(sghClientThread, THREAD_PRIORITY_ABOVE_NORMAL);
+			sghReceiveThread = CreateThread(NULL, 0, ClientReceiveThread, NULL, 0, &sgdwThreadId);
+			SetThreadPriority(sghReceiveThread, THREAD_PRIORITY_ABOVE_NORMAL);
 			return 2;
 		}
 		return 0;
@@ -96,9 +97,9 @@ int WINAPI D2NetClientPollConnect(void)
 
 DWORD WINAPI D2NetClientInit(int nMode, const char *pszHost)
 {
-	sgptSystem = NULL;
+	sgptQueue1 = NULL;
 	sgptQueue0 = NULL;
-	InitializeCriticalSection(&sgtPacketSection);
+	InitializeCriticalSection(&sgtClientLock);
 #line 194
 	sgptClient = (D2NETCLIENT *)D2ALLOC2(sizeof(D2NETCLIENT));
 	memset(sgptClient, 0, sizeof(D2NETCLIENT));
@@ -117,26 +118,26 @@ int WINAPI D2NetClientClose(void)
 	int nResult;
 
 #line 214
-	FogEnterCriticalSection(&sgtPacketSection, __LINE__);
+	FogEnterCriticalSection(&sgtClientLock, __LINE__);
 	if (sgptClient)
 	{
 #line 215
 		D2FREE2(sgptClient);
 	}
 	sgptClient = NULL;
-	sgfCltStop = TRUE;
-	LeaveCriticalSection(&sgtPacketSection);
-	WaitForSingleObject(sghClientThread, 6000);
-	D2NetFlush(&sgtPacketSection, &sgptQueue0);
-	D2NetFlush(&sgtPacketSection, &sgptSystem);
+	sgfClientStop = TRUE;
+	LeaveCriticalSection(&sgtClientLock);
+	WaitForSingleObject(sghReceiveThread, 6000);
+	D2NetFlush(&sgtClientLock, &sgptQueue0);
+	D2NetFlush(&sgtClientLock, &sgptQueue1);
 #line 231
-	FogEnterCriticalSection(&sgtPacketSection, __LINE__);
-	DeleteCriticalSection(&sgtPacketSection);
+	FogEnterCriticalSection(&sgtClientLock, __LINE__);
+	DeleteCriticalSection(&sgtClientLock);
 	nResult = D2NetIsLocal();
 	if (!nResult)
 	{
-		nResult = SafesockCloseSocket(sghClientSocket);
-		sghClientSocket = 0;
+		nResult = SafesockCloseSocket(sghSocket);
+		sghSocket = 0;
 		if (nResult == SOCKET_ERROR)
 			return WSAGetLastError();
 	}
@@ -145,12 +146,12 @@ int WINAPI D2NetClientClose(void)
 
 int WINAPI D2NetClientReceiveGameMessage(BYTE *pbBuffer, DWORD dwSize)
 {
-	return D2NetDequeue(&sgtPacketSection, &sgptSystem, pbBuffer, dwSize);
+	return D2NetDequeue(&sgtClientLock, &sgptQueue1, pbBuffer, dwSize);
 }
 
 int WINAPI D2NetGetCltSysMsg(BYTE *pbBuffer, DWORD dwSize)
 {
-	return D2NetDequeue(&sgtPacketSection, &sgptQueue0, pbBuffer, dwSize);
+	return D2NetDequeue(&sgtClientLock, &sgptQueue0, pbBuffer, dwSize);
 }
 
 void __cdecl operator delete(void *pMemory)
@@ -194,7 +195,7 @@ static BOOL ClientQueueMessages(void)
 		ptMsg->dwQueuedTick = 0;
 		ptMsg->ptNext = NULL;
 		memcpy(ptMsg->abData, pbData, msgSize);
-		if (pbData[0] == 167 && pbData[1])
+		if (pbData[0] == 174 && pbData[1])
 		{
 			fCompressed = TRUE;
 			if (pbData[1] == 129)
@@ -211,7 +212,7 @@ static BOOL ClientQueueMessages(void)
 		}
 		else if (pbData[0] == 143)
 			*(DWORD *)&ptMsg->abData[13] = GetTickCount();
-		pptTail = pbData[0] < 167 ? &sgptSystem : &sgptQueue0;
+		pptTail = pbData[0] < 174 ? &sgptQueue1 : &sgptQueue0;
 		while (*pptTail)
 			pptTail = &(*pptTail)->ptNext;
 		*pptTail = ptMsg;
@@ -239,10 +240,10 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 
 	fCompressed = FALSE;
 	dwBuffered = 0;
-	while (!sgfCltStop)
+	while (!sgfClientStop)
 	{
 		FD_ZERO(&tRead);
-		FD_SET(sghClientSocket, &tRead);
+		FD_SET(sghSocket, &tRead);
 		tTimeout.tv_sec = 0;
 		tTimeout.tv_usec = 100000;
 		nResult = select(0, &tRead, NULL, NULL, &tTimeout);
@@ -254,18 +255,18 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 			ClientSetState(0);
 			continue;
 		}
-		if (!FD_ISSET(sghClientSocket, &tRead))
+		if (!FD_ISSET(sghSocket, &tRead))
 			continue;
-		if (sgfCltStop)
+		if (sgfClientStop)
 		{
 			OutputDebugStringA("Client thread close #3\n");
 			ExitThread(0);
 		}
 #line 396
-		FogEnterCriticalSection(&sgtPacketSection, __LINE__);
+		FogEnterCriticalSection(&sgtClientLock, __LINE__);
 		if (fCompressed)
 		{
-			nResult = recv(sghClientSocket, (char *)abBuffer + dwBuffered, 1460, 0);
+			nResult = recv(sghSocket, (char *)abBuffer + dwBuffered, 1460, 0);
 			if (nResult > 0)
 			{
 				dwBuffered += nResult;
@@ -294,14 +295,14 @@ DWORD WINAPI ClientReceiveThread(void *pParam)
 		}
 		else
 		{
-			nReceived = recv(sghClientSocket, (char *)sgptClient->abBuffer + sgptClient->dwBufferedBytes, 1460, 0);
+			nReceived = recv(sghSocket, (char *)sgptClient->abBuffer + sgptClient->dwBufferedBytes, 1460, 0);
 			if (nReceived > 0)
 			{
 				sgptClient->dwBufferedBytes += nReceived;
 				fCompressed = ClientQueueMessages();
 			}
 		}
-		LeaveCriticalSection(&sgtPacketSection);
+		LeaveCriticalSection(&sgtClientLock);
 		if (nResult == SOCKET_ERROR)
 		{
 			WSAGetLastError();
@@ -334,7 +335,7 @@ int WINAPI D2NetSendToServer(BYTE bQueue, const BYTE *pbData, int nSize)
 		D2ASSERT(wSize <= MAX_MSG_SIZE);
 		return ServerInject(pbData, wSize);
 	}
-	nResult = send(sghClientSocket, (const char *)pbData, nSize, 0);
+	nResult = send(sghSocket, (const char *)pbData, nSize, 0);
 	if (nResult == SOCKET_ERROR)
 	{
 		WSAGetLastError();
@@ -364,9 +365,9 @@ void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes)
 		ptMsg->nSize = nSize;
 		ptMsg->dwQueuedTick = GetTickCount();
 		ptMsg->ptNext = NULL;
-		if (pbData[0] < 167)
-			ptTail = sgptSystem;
-		else if (pbData[0] < 173)
+		if (pbData[0] < 174)
+			ptTail = sgptQueue1;
+		else if (pbData[0] < 180)
 			ptTail = sgptQueue0;
 		else
 		{
@@ -375,9 +376,9 @@ void __fastcall ClientLocalReceive(const BYTE *pbData, int nBytes)
 		}
 		if (!ptTail)
 		{
-			if (pbData[0] < 167)
-				sgptSystem = ptMsg;
-			else if (pbData[0] < 173)
+			if (pbData[0] < 174)
+				sgptQueue1 = ptMsg;
+			else if (pbData[0] < 180)
 				sgptQueue0 = ptMsg;
 			else
 			{
@@ -404,7 +405,7 @@ void WINAPI D2NetClientGetLocalAddress(char *pszAddress)
 
 	memset(&tAddr, 0, sizeof(tAddr));
 	nLength = sizeof(tAddr);
-	getsockname(sghClientSocket, (SOCKADDR *)&tAddr, &nLength);
+	getsockname(sghSocket, (SOCKADDR *)&tAddr, &nLength);
 	pszText = inet_ntoa(tAddr.sin_addr);
 	SStrCopy(pszAddress, pszText, 2147483647);
 }

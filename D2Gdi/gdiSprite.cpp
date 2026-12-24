@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gdi\\Src\\gdiSprite.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Gdi\\Src\\gdiSprite.cpp"
 #include "gdiCore.h"
 #include "D2GdiImports.h"
 #include "Macros.h"
@@ -154,8 +154,7 @@ BOOL __fastcall GdiSpriteDrawUnitBlocks(D2TILE *ptTile, int nX, int nY, DWORD dw
 		}
 		for (i = 0; i < ptTile->nCompCount; i++)
 		{
-			nPartX = nX;
-			nPartX += ptTile->ptCompArray[i].sOffsetX;
+			nPartX = ptTile->ptCompArray[i].sOffsetX + nX;
 			nPartY = ptTile->ptCompArray[i].sOffsetY + nY;
 			if (nPartX >= nLeftBound && nPartX < nRightBound && nPartY >= -32 && nPartY < nBottomBound)
 			{
@@ -200,8 +199,7 @@ BOOL __fastcall GdiSpriteDrawWallShaded(D2TILE *ptTile, int nX, int nY, const BY
 		}
 		for (i = 0; i < ptTile->nCompCount; i++)
 		{
-			nPartX = nX;
-			nPartX += ptTile->ptCompArray[i].sOffsetX;
+			nPartX = ptTile->ptCompArray[i].sOffsetX + nX;
 			nPartY = ptTile->ptCompArray[i].sOffsetY + nY;
 			if (nPartX >= nLeftBound && nPartX < nRightBound && nPartY >= -32 && nPartY < nBottomBound)
 			{
@@ -249,8 +247,7 @@ BOOL __fastcall GdiSpriteDrawWallLow(D2TILE *ptTile, int nX, int nY, const BYTE 
 		}
 		for (i = 0; i < ptTile->nCompCount; i++)
 		{
-			nPartX = nX;
-			nPartX += ptTile->ptCompArray[i].sOffsetX;
+			nPartX = ptTile->ptCompArray[i].sOffsetX + nX;
 			nPartY = ptTile->ptCompArray[i].sOffsetY + nY;
 			if (nPartX >= nLeftBound && nPartX < nRightBound && nPartY >= -32 && nPartY < nBottomBound)
 			{

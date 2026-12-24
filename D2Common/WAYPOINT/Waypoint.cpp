@@ -1,8 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Waypoint\\Waypoint.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Waypoint\\Waypoint.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "../DATATBLS/DataTbls.h"
 
 void __stdcall WaypointSetChatNodeMessageByte(BYTE *pRecord, BYTE bVal)
 {
@@ -136,12 +135,12 @@ BOOL __stdcall WaypointFindLevelByIndex(WORD wIndex, DWORD *pdwOutLevelId)
 	if (wIndex >= 255)
 		return FALSE;
 
-	for (nLevelId = 1; nLevelId < 133; nLevelId++)
+	for (nLevelId = 1; nLevelId < sgptDataTables->nLevelData; nLevelId++)
 	{
 		ptLevel = LvlTblsGetLevelData(nLevelId);
 		if ((WORD)ptLevel->Waypoint == wIndex)
 		{
-			*pdwOutLevelId = (DWORD)nLevelId;
+			*pdwOutLevelId = nLevelId;
 			return TRUE;
 		}
 	}
@@ -154,7 +153,7 @@ BOOL __stdcall WaypointGetLevelIndex(int nLevelId, WORD *pwOut)
 	WORD wVal;
 
 	*pwOut = 255;
-	if (!(nLevelId >= 133)) {
+	if (nLevelId < sgptDataTables->nLevelData) {
 
 		ptLevel = LvlTblsGetLevelData(nLevelId);
 		if (ptLevel == NULL)
@@ -171,31 +170,31 @@ static DWORD sgNumAddress = MAX_WAYPOINT_FIELDS;
 
 DWORD __stdcall WaypointTestField(WORD *pHistory, WORD wField)
 {
-#line 248
+#line 221
 	D2ASSERT(pHistory != NULL);
-#line 249
+#line 222
 	D2ASSERT(MAX_WAYPOINT_FIELDS == sgNumAddress);
-#line 252
+#line 225
 	D2ASSERT(wField < MAX_WAYPOINT_FIELDS);
 	return pHistory[sgctWaypointFieldTable[wField].wWordIndex] & sgctWaypointFieldTable[wField].wMask;
 }
 
 void __stdcall WaypointSetField(WORD *pHistory, WORD wField)
 {
-#line 264
+#line 237
 	D2ASSERT(pHistory != NULL);
-#line 265
+#line 238
 	D2ASSERT(MAX_WAYPOINT_FIELDS == sgNumAddress);
-#line 268
+#line 241
 	D2ASSERT(wField < MAX_WAYPOINT_FIELDS);
 	pHistory[sgctWaypointFieldTable[wField].wWordIndex] |= sgctWaypointFieldTable[wField].wMask;
 }
 
-WORD * __stdcall WaypointNewHistory(void *pPool)
+WORD * __stdcall WaypointNewHistory(struct D2POOLSYSTEM *pPool)
 {
 	WORD *pHistory;
 
-#line 279
+#line 252
 	pHistory = (WORD *)D2ALLOCPOOL(pPool, 16);
 	memset(pHistory, 0, 16);
 	pHistory[0] = 258;
@@ -203,18 +202,18 @@ WORD * __stdcall WaypointNewHistory(void *pPool)
 	return pHistory;
 }
 
-void __stdcall WaypointFreeHistory(void *pPool, WORD *pHistory)
+void __stdcall WaypointFreeHistory(struct D2POOLSYSTEM *pPool, WORD *pHistory)
 {
 	if (pHistory[0] != 258)
 	{
 		if (pHistory[0] != 0 && pHistory[0] != 257)
 		{
-#line 302
+#line 275
 			D2ASSERT(pHistory[0] == 0 || pHistory[0] == 0x101);
 		}
 		pHistory[0] = 258;
 	}
-#line 316
+#line 289
 	D2FREEPOOL(pPool, pHistory);
 }
 
@@ -225,7 +224,7 @@ WORD * __stdcall WaypointCopyAndResetHistory(WORD *pHistory, WORD *pSrc)
 	{
 		if (pHistory[0] != 0 && pHistory[0] != 257)
 		{
-#line 302
+#line 275
 			D2ASSERT(pHistory[0] == 0 || pHistory[0] == 0x101);
 		}
 		pHistory[0] = 258;
@@ -242,7 +241,7 @@ void __stdcall WaypointExportHistory(WORD *pHistory, void *pOut)
 	{
 		if (pHistory[0] != 0 && pHistory[0] != 257)
 		{
-#line 302
+#line 275
 			D2ASSERT(pHistory[0] == 0 || pHistory[0] == 0x101);
 		}
 		pHistory[0] = 258;

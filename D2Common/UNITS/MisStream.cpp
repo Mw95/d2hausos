@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Units\\MisStream.cpp"
+/* The statement logic of MisStreamCreate and MisStreamFree follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Units\\MisStream.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "UnitsLocal.h"
 
 struct MISSTREAM
 {
@@ -11,15 +11,6 @@ struct MISSTREAM
 };
 typedef struct MISSTREAM MISSTREAM, *PTMISSTREAM;
 
-struct MISSTEP
-{
-	WORD wX;
-	WORD wY;
-};
-typedef struct MISSTEP MISSTEP, *PTMISSTEP;
-
-
-
 void __stdcall MisStreamCreate(HUNIT hMissile)
 {
 	PTMISSTREAM ptStream;
@@ -27,7 +18,7 @@ void __stdcall MisStreamCreate(HUNIT hMissile)
 	if (MissileGetStream(hMissile) == NULL)
 	{
 #line 46
-		ptStream = (PTMISSTREAM)D2ALLOCPOOL((void *)hMissile->dwMemPool, sizeof(MISSTREAM));
+		ptStream = (PTMISSTREAM)D2ALLOCPOOL(UnitReadPool(hMissile), sizeof(MISSTREAM));
 		memset(ptStream, 0, sizeof(MISSTREAM));
 		MissileSetStream(hMissile, ptStream);
 	}
@@ -42,13 +33,13 @@ void __stdcall MisStreamFree(HUNIT hMissile)
 	{
 		if (ptStream->phUnits != NULL)
 #line 59
-			D2FREEPOOL((void *)hMissile->dwMemPool, ptStream->phUnits);
+			D2FREEPOOL(UnitReadPool(hMissile), ptStream->phUnits);
 #line 60
-		D2FREEPOOL((void *)hMissile->dwMemPool, ptStream);
+		D2FREEPOOL(UnitReadPool(hMissile), ptStream);
 	}
 }
 
-static BOOL __fastcall sTestAnyUnit(HUNIT hUnit)
+static BOOL __fastcall sTestAnyUnit(HUNIT hUnit, void *pParam)
 {
 	return TRUE;
 }
@@ -56,30 +47,30 @@ static BOOL __fastcall sTestAnyUnit(HUNIT hUnit)
 void __stdcall MisStreamHitUnits(HUNIT hMissile, DWORD dwPattern, int nSize, PFNMISSTREAMHIT pfnHit)
 {
 	PTPATH ptPath;
-	PTMISSTEP ptSteps;
-	PTDUNGEONROOM hRoom;
+	struct TARGETCOORD *ptSteps;
+	PTGAMEROOM hRoom;
 	HUNIT hUnit;
 	int nSteps;
 	int nX;
 	int nY;
 	int i;
 
-	ptPath = (PTPATH)hMissile->ptPath;
+	ptPath = hMissile->ptPath;
 	PathSetType(ptPath, 16);
 	PathCompute(ptPath, hMissile, FALSE);
-	nSteps = (int)PathGetSteps(ptPath, (DWORD **)&ptSteps);
-	hRoom = (PTDUNGEONROOM)UnitGetPathRoom(hMissile);
+	nSteps = PathGetSteps(ptPath, &ptSteps);
+	hRoom = UnitGetPathRoom(hMissile);
 	for (i = 0; i < nSteps; i++)
 	{
 		nX = ptSteps[i].wX;
 		nY = ptSteps[i].wY;
-		if (CollisnTestSize((GAMEROOM *)hRoom, nX, nY, nSize, dwPattern))
+		if (CollisnTestSize(hRoom, nX, nY, nSize, dwPattern))
 		{
-			hUnit = UnitUtilFindUnitAtPoint(hRoom, nX, nY, sTestAnyUnit, nSize);
+			hUnit = UnitUtilFindUnitAtPoint(hRoom, nX, nY, sTestAnyUnit, NULL, nSize);
 			if (hUnit != NULL)
 			{
-#line 110
-				D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnHit), "pfnHit");
+#line 113
+				D2ASSERTCODE(pfnHit);
 				pfnHit(hMissile, hUnit);
 			}
 		}
@@ -89,7 +80,7 @@ void __stdcall MisStreamHitUnits(HUNIT hMissile, DWORD dwPattern, int nSize, PFN
 void __stdcall MisStreamUpdate(void *pGame, HUNIT hMissile, int nRange, int nStepRange, PFNMISSTREAMCREATE pfnCreate, PFNMISSTREAMFREE pfnFree)
 {
 	PTPATH ptPath;
-	PTMISSTEP ptSteps;
+	struct TARGETCOORD *ptSteps;
 	PTMISSTREAM ptStream;
 	BOOL fExtra;
 	int nSteps;
@@ -107,14 +98,14 @@ void __stdcall MisStreamUpdate(void *pGame, HUNIT hMissile, int nRange, int nSte
 	int i;
 	int j;
 
-	ptPath = (PTPATH)hMissile->ptPath;
+	ptPath = hMissile->ptPath;
 	PathSetType(ptPath, 16);
 	PathCompute(ptPath, hMissile, FALSE);
-	nSteps = (int)PathGetSteps(ptPath, (DWORD **)&ptSteps);
+	nSteps = PathGetSteps(ptPath, &ptSteps);
 	if (nSteps == 0 || nSteps == 1)
 		return;
 	ptStream = MissileGetStream(hMissile);
-#line 135
+#line 138
 	D2ASSERT(ptStream);
 	fExtra = FALSE;
 	nNeeded = nRange / nStepRange;
@@ -128,14 +119,14 @@ void __stdcall MisStreamUpdate(void *pGame, HUNIT hMissile, int nRange, int nSte
 	if (ptStream->nUnits == 0)
 	{
 		ptStream->nUnits = nUnits;
-#line 148
-		ptStream->phUnits = (HUNIT *)D2ALLOCPOOL((void *)hMissile->dwMemPool, nUnits * sizeof(HUNIT));
+#line 151
+		ptStream->phUnits = (HUNIT *)D2ALLOCPOOL(UnitReadPool(hMissile), nUnits * sizeof(HUNIT));
 		memset(ptStream->phUnits, 0, nUnits * sizeof(HUNIT));
 	}
 	else if (ptStream->nUnits < nUnits)
 	{
-#line 151
-		ptStream->phUnits = (HUNIT *)ErrorManagerPoolReallocRaw(hMissile->dwMemPool, (DWORD)ptStream->phUnits, nUnits * sizeof(HUNIT), (DWORD)D2_THIS_FILE, __LINE__, 0);
+#line 154
+		ptStream->phUnits = (HUNIT *)ErrorManagerPoolRealloc(UnitReadPool(hMissile), ptStream->phUnits, nUnits * sizeof(HUNIT), D2_THIS_FILE, __LINE__, 0);
 	}
 	nSkip = nSteps / nNeeded;
 	nExtra = 0;
@@ -143,8 +134,8 @@ void __stdcall MisStreamUpdate(void *pGame, HUNIT hMissile, int nRange, int nSte
 		nExtra = (nNeeded - nSteps) * 4 / nSteps;
 	nPhase = 4;
 	nLeft = nRange;
-#line 166
-	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnCreate), "pfnCreate");
+#line 169
+	D2ASSERTCODE(pfnCreate);
 	nSkipped = 0;
 	for (i = 0; i < nSteps; i++)
 	{

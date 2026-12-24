@@ -1,10 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutPlace.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutPlace.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 #include "OutPlaceLocal.h"
+#include "DrlgSeed.h"
 
 static const int sgcanOutlineDefs[48] =
 {
@@ -307,18 +306,9 @@ nextCorner:
 	OutdoorsMarkOutside(ptLevel);
 }
 
-static BOOL __fastcall sPlaceRoot(DRLGCHAINSTATE *ptState);
-static BOOL __fastcall sPlaceFourSides(DRLGCHAINSTATE *ptState);
 static void __fastcall sAttachA(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide, int nGap);
-static BOOL __fastcall sPlaceEightPlaces(DRLGCHAINSTATE *ptState);
 static void __fastcall sAttachEightPlaces(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide, int nGap);
-static BOOL __fastcall sPlaceTownFirstAct(DRLGCHAINSTATE *ptState);
 static void __fastcall sAttachB(DRLGCOORDS *ptParent, DRLGCOORDS *ptChild, int nSide, int nGap);
-static BOOL __fastcall sPlaceBloodMoor(DRLGCHAINSTATE *ptState);
-static BOOL __fastcall sPlaceBelowParent(DRLGCHAINSTATE *ptState);
-static BOOL __fastcall sPlaceRockyWaste(DRLGCHAINSTATE *ptState);
-static BOOL __fastcall sPlaceEightPlacesNoGap(DRLGCHAINSTATE *ptState);
-static BOOL __fastcall sPlaceOuterSteppes(DRLGCHAINSTATE *ptState);
 static BOOL __fastcall sCheckChainTownGraveyard(DRLGCHAINSTATE *ptState, int nIndex);
 static BOOL __fastcall sCheckChainFarmMonastery(DRLGCHAINSTATE *ptState, int nIndex);
 static BOOL __fastcall sCheckChainDesert(DRLGCHAINSTATE *ptState, int nIndex);
@@ -734,8 +724,8 @@ static __inline void sStackKurast(DRLGLEVEL *ptBase)
 	for (i = 0; i < 5; i++)
 	{
 		ptLevelDef = LvlTblsGetLevelDef(79 + i);
-		nSizeX = ptLevelDef->SizeX;
-		nSizeY = ptLevelDef->SizeY;
+		nSizeX = ptLevelDef->SizeX[ptBaseAct->bDifficulty];
+		nSizeY = ptLevelDef->SizeY[ptBaseAct->bDifficulty];
 		nOffsetY -= nSizeY;
 		ptOther = DrlgGetLevel(ptBaseAct, 79 + i);
 		ptOther->tCoords.nTileX = ptBase->tCoords.nTileX - nSizeX / 2 + nHalf;
@@ -768,8 +758,8 @@ static __inline void sLayoutActThree(DRLGACTCTX *ptAct)
 	ptLevelDef = LvlTblsGetLevelDef(75);
 	ptLevel->tCoords.nTileX = ptLevelDef->OffsetX;
 	ptLevel->tCoords.nTileY = ptLevelDef->OffsetY;
-	ptLevel->tCoords.nSizeTileX = ptLevelDef->SizeX;
-	ptLevel->tCoords.nSizeTileY = ptLevelDef->SizeY;
+	ptLevel->tCoords.nSizeTileX = ptLevelDef->SizeX[ptAct->bDifficulty];
+	ptLevel->tCoords.nSizeTileY = ptLevelDef->SizeY[ptAct->bDifficulty];
 	ptLevel = sCarveKurast(ptLevel);
 	sStackKurast(ptLevel);
 	sJoinNeighbours(ptAct, 75, 83);
@@ -981,8 +971,8 @@ static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTab
 	for (i = 0; ptTable[i].nLevelId; i++)
 	{
 		ptLevelDef = LvlTblsGetLevelDef(ptTable[i].nLevelId);
-		tState.atCoords[i].nSizeTileX = ptLevelDef->SizeX;
-		tState.atCoords[i].nSizeTileY = ptLevelDef->SizeY;
+		tState.atCoords[i].nSizeTileX = ptLevelDef->SizeX[ptAct->bDifficulty];
+		tState.atCoords[i].nSizeTileY = ptLevelDef->SizeY[ptAct->bDifficulty];
 	}
 	i = 0;
 	ptRow = ptTable;
@@ -1172,21 +1162,13 @@ static __inline void sSwapJungles(JUNGLEINFO *ptA, JUNGLEINFO *ptB)
 	*ptB = tSwap;
 }
 
-static __inline int sGridIndex(int nGridW, int x, int y)
-{
-	return y * nGridW + x;
-}
-
-static __inline int *sGridCell(int *pnGrid, int nGridW, int x, int y)
-{
-	return &pnGrid[sGridIndex(nGridW, x, y)];
-}
+#define sGridCell(pnGrid, nGridW, x, y)	(&(pnGrid)[(y) * (nGridW) + (x)])
 
 static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 {
 	DRLGLEVEL *ptLevel = ptLevelArg;
 	DRLGACTCTX *ptAct;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	PTLEVELSREC ptLevelDef;
 	DRLGLEVEL *ptJungleLevel;
 	JUNGLEINFO ptJungle[3];
@@ -1203,7 +1185,7 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 	int *pnOrder;
 	int *pnMark;
 	int *pnDirs;
-	int nSide, nFlip, nRow, nCol;
+	int nSide, nFlip;
 	int nRun, nRuns, nOrder, nPick, nSeen;
 	int nOwner, nBest, nRand, nCode;
 	DWORD dwDirs;
@@ -1217,9 +1199,9 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 	ptLevelDef = LvlTblsGetLevelDef(76);
 	i = 1;
 	ptAct = ptLevel->ptDrlg;
-	nSizeX = ptLevelDef->SizeX;
 	pPool = ptAct->pMemPool;
-	nSizeY = ptLevelDef->SizeY;
+	nSizeX = ptLevelDef->SizeX[ptAct->bDifficulty];
+	nSizeY = ptLevelDef->SizeY[ptAct->bDifficulty];
 	nCellsX = nSizeX / nPreset;
 	nCellsY = nSizeY / nPreset;
 	nMinX = ptLevel->tCoords.nTileX;
@@ -1231,8 +1213,8 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 
 	while (i < 3)
 	{
-		nBaseOn = i ? (int)SeedRand(&ptAct->tSeed, i) : 0;
-		nSide = (int)SeedRand(&ptAct->tSeed, 5);
+		nBaseOn = SeedRand(&ptAct->tSeed, i);
+		nSide = SeedRand(&ptAct->tSeed, 5);
 		ptNew = &ptJungle[i];
 		sPlaceJungle(&ptJungle[nBaseOn].tCoords, ptNew, nSide, nSizeX, nSizeY);
 		for (j = 0; j < i; j++)
@@ -1245,7 +1227,7 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 		ptJungle[nBaseOn].aptBranches[ptJungle[nBaseOn].nBranch] = ptNew;
 		ptJungle[i].ptBaseOn = &ptJungle[nBaseOn];
 		ptJungle[nBaseOn].nBranch++;
-#line 1569
+#line 1570
 		D2WARN(ptJungle[nBaseOn].nBranch <= JUNGLE_MAX_ATTACH);
 		if (nMinX > ptNew->tCoords.nTileX)
 			nMinX = ptNew->tCoords.nTileX;
@@ -1255,21 +1237,21 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 			nMaxX = ptNew->tCoords.nTileX + ptNew->tCoords.nSizeTileX;
 		i++;
 	}
-#line 1584
-	D2WARN((nMaxX - nMinX) % nPreset == 0);
 #line 1585
+	D2WARN((nMaxX - nMinX) % nPreset == 0);
+#line 1586
 	D2WARN((nMaxY - nMinY) % nPreset == 0);
 
 	nGridW = (nMaxX - nMinX) / nPreset + 2;
 	nGridH = (nMaxY - nMinY) / nPreset + 2;
-	nGridSize = nGridH * nGridW * (int)sizeof(int);
-#line 1595
-	pnOwner = (int *)D2ALLOCPOOL(pPool, nGridSize);
+	nGridSize = nGridH * nGridW * sizeof(int);
 #line 1596
-	pnOrder = (int *)D2ALLOCPOOL(pPool, nGridSize);
+	pnOwner = (int *)D2ALLOCPOOL(pPool, nGridSize);
 #line 1597
-	pnMark = (int *)D2ALLOCPOOL(pPool, nGridSize);
+	pnOrder = (int *)D2ALLOCPOOL(pPool, nGridSize);
 #line 1598
+	pnMark = (int *)D2ALLOCPOOL(pPool, nGridSize);
+#line 1599
 	pnDirs = (int *)D2ALLOCPOOL(pPool, nGridSize);
 
 restart:
@@ -1284,10 +1266,10 @@ restart:
 		nCellY = (ptJungle[j].tCoords.nTileY - nMinY) / nPreset + 1;
 		ptJungle[j].nCellX = nCellX;
 		ptJungle[j].nCellY = nCellY;
-#line 1618
-		ptJungle[j].pnJungleDefs = (int *)D2ALLOCPOOL(pPool, nCellsY * nCellsX * (int)sizeof(int));
+#line 1619
+		ptJungle[j].pnJungleDefs = (int *)D2ALLOCPOOL(pPool, nCellsY * nCellsX * sizeof(int));
 		if (j == 0)
-			nFlip = (int)(SeedNext(&ptAct->tSeed) & 1);
+			nFlip = (SeedNext(&ptAct->tSeed) & 1);
 		else
 			nFlip = ptJungle[j].nSide % 2 == 1;
 		do
@@ -1369,7 +1351,7 @@ restart:
 
 		while (nRuns > 3)
 		{
-			nPick = nRuns ? (int)SeedRand(&ptAct->tSeed, nRuns) : 0;
+			nPick = SeedRand(&ptAct->tSeed, nRuns);
 			fDone = FALSE;
 			nSeen = 0;
 			for (y = 0; y < nCellsY && !fDone; y++)
@@ -1456,9 +1438,9 @@ restart:
 	{
 		for (x = 0; x < nGridW; x++)
 		{
-			dwDirs = (DWORD)*sGridCell(pnDirs, nGridW, x, y);
 			nOwner = *sGridCell(pnOwner, nGridW, x, y);
-			nRand = (int)(SeedNext(&ptAct->tSeed) & 3);
+			dwDirs = *sGridCell(pnDirs, nGridW, x, y);
+			nRand = (SeedNext(&ptAct->tSeed) & 3);
 			fWasZero = dwDirs == 0;
 			if (*sGridCell(pnMark, nGridW, x, y) == 2)
 			{
@@ -1539,7 +1521,7 @@ restart:
 						}
 					}
 					fAgain = (SeedNext(&ptAct->tSeed) & 1) && fSearch;
-					nRand = (int)(SeedNext(&ptAct->tSeed) & 3);
+					nRand = (SeedNext(&ptAct->tSeed) & 3);
 					for (k = 0; k < 4 && fAgain; k++)
 					{
 						switch ((nRand + k) % 4)
@@ -1607,7 +1589,7 @@ restart:
 						nPDef = sgcanJungleSideDefs[nPDef - 1][2];
 					if (nCode & 128)
 						nPDef = sgcanJungleSideDefs[nPDef - 1][3];
-#line 1903
+#line 1904
 					D2WARN(nPDef != PRESET_DEF_NONE);
 				}
 				else
@@ -1619,7 +1601,7 @@ restart:
 				if (nCode >= 16)
 				{
 					nPDef = sgcanJungleClearingDefs[(nCode >> 4) - 1];
-#line 1916
+#line 1917
 					D2WARN(nPDef != PRESET_DEF_NONE);
 				}
 				*sGridCell(pnDirs, nGridW, x, y) = nPDef;
@@ -1663,13 +1645,13 @@ restart:
 		ptJungleLevel->nNumClearings = ptJungle[j].nNumClearings;
 		ptJungleLevel->tCoords = ptJungle[j].tCoords;
 	}
-#line 1973
-	D2FREEPOOL(pPool, pnOwner);
 #line 1974
-	D2FREEPOOL(pPool, pnOrder);
+	D2FREEPOOL(pPool, pnOwner);
 #line 1975
-	D2FREEPOOL(pPool, pnMark);
+	D2FREEPOOL(pPool, pnOrder);
 #line 1976
+	D2FREEPOOL(pPool, pnMark);
+#line 1977
 	D2FREEPOOL(pPool, pnDirs);
 	return ptJungleLevel;
 }

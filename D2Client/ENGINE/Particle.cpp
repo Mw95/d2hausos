@@ -1,11 +1,11 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\ENGINE\\Particle.cpp"
+/* The statement logic of ParticleGetDown follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\ENGINE\\Particle.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
 int __stdcall ParticleGetAcross(UNIT *ptUnit);
 int __stdcall ParticleGetBounces(UNIT *ptUnit);
 void __stdcall ParticleSetBounce(UNIT *ptUnit, int nBounces, int nKeeps);
-void __fastcall ParticleSetOnSourceUnit(UNIT *ptUnit);
 BOOL __stdcall ParticleIsEnded(UNIT *ptUnit);
 DWORD __fastcall ParticleTestEndFromBelow(UNIT *ptUnit);
 
@@ -17,9 +17,9 @@ void __stdcall ParticleCreateOnUnit(UNIT *ptUnit)
 
 	if (!ptParticle)
 	{
-#line 71
+#line 72
 		ptParticle = (PARTICLE *)D2ALLOC2(sizeof(PARTICLE));
-#line 73
+#line 74
 		D2ASSERT(ptParticle);
 	}
 	pdw = (DWORD *)ptParticle;
@@ -28,13 +28,19 @@ void __stdcall ParticleCreateOnUnit(UNIT *ptUnit)
 	GfxUnitSetParticle(ptUnit, ptParticle);
 }
 
+/* STAND-IN: dead function (1.14d has it without a caller, 004da070, between the equal lines 74 and 100) */
+PARTICLE *__fastcall ParticleGetOnUnit(UNIT *ptUnit)
+{
+	return GfxUnitGetParticle(ptUnit);
+}
+
 void __stdcall ParticleDestroyOnUnit(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
 
 	if (ptParticle)
 	{
-#line 99
+#line 100
 		D2FREE2(ptParticle);
 		GfxUnitSetParticle(ptUnit, NULL);
 	}
@@ -89,12 +95,14 @@ int __stdcall ParticleGetAcross(UNIT *ptUnit)
 	return ptParticle ? ptParticle->nX : 0;
 }
 
+/* STAND-IN: dead function: without a caller in 1.14d; the lines 100 - 425 around it are the same in 1.10 */
 int __stdcall ParticleGetDown(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
 
 	return ptParticle ? ptParticle->nY : 0;
 }
+
 int __stdcall ParticleGetUp(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
@@ -122,15 +130,15 @@ void __stdcall ParticleSetSpeed(UNIT *ptUnit, DWORD dwSpeedX, DWORD dwSpeedY, DW
 		return;
 	if (dwWhole)
 	{
-		ptParticle->nSpeedX = (int)(dwSpeedX << 11);
-		ptParticle->nSpeedY = (int)(dwSpeedY << 11);
-		ptParticle->nSpeedZ = (int)(dwSpeedZ << 11);
+		ptParticle->nSpeedX = (dwSpeedX << 11);
+		ptParticle->nSpeedY = (dwSpeedY << 11);
+		ptParticle->nSpeedZ = (dwSpeedZ << 11);
 	}
 	else
 	{
-		ptParticle->nSpeedX = (int)dwSpeedX;
-		ptParticle->nSpeedY = (int)dwSpeedY;
-		ptParticle->nSpeedZ = (int)dwSpeedZ;
+		ptParticle->nSpeedX = dwSpeedX;
+		ptParticle->nSpeedY = dwSpeedY;
+		ptParticle->nSpeedZ = dwSpeedZ;
 	}
 }
 
@@ -141,15 +149,15 @@ void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAcc
 		return;
 	if (dwWhole)
 	{
-		ptParticle->nAccelX = (int)(dwAccelX << 11);
-		ptParticle->nAccelY = (int)(dwAccelY << 11);
-		ptParticle->nAccelZ = (int)(dwAccelZ << 11);
+		ptParticle->nAccelX = (dwAccelX << 11);
+		ptParticle->nAccelY = (dwAccelY << 11);
+		ptParticle->nAccelZ = (dwAccelZ << 11);
 	}
 	else
 	{
-		ptParticle->nAccelX = (int)dwAccelX;
-		ptParticle->nAccelY = (int)dwAccelY;
-		ptParticle->nAccelZ = (int)dwAccelZ;
+		ptParticle->nAccelX = dwAccelX;
+		ptParticle->nAccelY = dwAccelY;
+		ptParticle->nAccelZ = dwAccelZ;
 	}
 }
 
@@ -161,15 +169,15 @@ void __stdcall ParticleSetEnd(UNIT *ptUnit, DWORD dwEndX, DWORD dwEndY, DWORD dw
 		return;
 	if (dwWhole)
 	{
-		ptParticle->nEndX = (int)(dwEndX << 11);
-		ptParticle->nEndY = (int)(dwEndY << 11);
-		ptParticle->nEndZ = (int)(dwEndZ << 11);
+		ptParticle->nEndX = (dwEndX << 11);
+		ptParticle->nEndY = (dwEndY << 11);
+		ptParticle->nEndZ = (dwEndZ << 11);
 	}
 	else
 	{
-		ptParticle->nEndX = (int)dwEndX;
-		ptParticle->nEndY = (int)dwEndY;
-		ptParticle->nEndZ = (int)dwEndZ;
+		ptParticle->nEndX = dwEndX;
+		ptParticle->nEndY = dwEndY;
+		ptParticle->nEndZ = dwEndZ;
 	}
 }
 
@@ -256,13 +264,13 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 		nX = 0;
 		nY = 0;
 		dwWhat = 8;
-		switch (ptUnit->eType)
+		switch (UnitGetType(ptUnit))
 		{
 		case 1:
 			dwWhat = 14;
 			break;
 		case 3:
-#line 424
+#line 425
 			D2WARN(UnitGetType (hSourceUnit) == UNIT_MONSTER);
 			if (hSourceUnit->dwMode == 0 || hSourceUnit->dwMode == 12)
 				return;
@@ -272,7 +280,7 @@ void __stdcall ParticleUpdate(UNIT *ptUnit)
 		GfxUnitLoadCelOffsets(hSourceUnit, dwWhat, &nX, &nY);
 		ptParticle->nScreenX = nX;
 		ptParticle->nScreenHeight = nY;
-		if (ptUnit->eType == 3)
+		if (UnitGetType(ptUnit) == 3)
 			ptParticle->nScreenHeight += 10;
 		ptOther = GfxUnitGetParticle(hSourceUnit);
 		ptParticle->nScreenX += ptOther ? ptOther->nScreenX : 0;
@@ -314,14 +322,14 @@ void __fastcall ParticleSetFall(UNIT *ptUnit, DWORD dwHeight, DWORD dwSteps)
 	if (ptParticle)
 	{
 		ptParticle->dwFlags |= 2;
-		ptParticle->nSteps = (int)dwSteps;
+		ptParticle->nSteps = dwSteps;
 		if ((int)dwSteps < 1)
 			ptParticle->nSteps = 1;
 		ptParticle->nX = 0;
 		ptParticle->nY = 0;
-		ptParticle->nZ = (int)(dwHeight << 11);
+		ptParticle->nZ = (dwHeight << 11);
 		if (ptParticle->nAccelZ == 0)
-			ptParticle->nAccelZ = (int)0xFFFFF000;
+			ptParticle->nAccelZ = 0xFFFFF000;
 		nSteps = ptParticle->nSteps;
 		ptParticle->nSpeedX = 0;
 		nFall = ptParticle->nAccelZ * nSteps * nSteps;
@@ -340,15 +348,6 @@ void __fastcall ParticleSetFlag16(UNIT *ptUnit, BOOL fSet)
 		ptParticle->dwFlags |= 16;
 	else
 		ptParticle->dwFlags &= ~16;
-}
-
-
-void __fastcall ParticleSetOnSourceUnit(UNIT *ptUnit)
-{
-	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);
-
-	if (ptParticle)
-		ptParticle->dwFlags |= 16;
 }
 
 DWORD __stdcall ParticleSetEnded(UNIT *ptUnit)

@@ -66,8 +66,8 @@ SpinnerImplementation::SpinnerImplementation(int nX, int nY, DWORD dwLayout, PFN
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
 	hCel = D2CMPCelContextGetCel(&tCelContext);
-	nArrowHeight = (int)D2CMPCelGetHeight(hCel);
-	nArrowWidth = (int)D2CMPCelGetWidth(hCel);
+	nArrowHeight = D2CMPCelGetHeight(hCel);
+	nArrowWidth = D2CMPCelGetWidth(hCel);
 	if (dwSideBySide)
 	{
 		nUpX = nX + 1;
@@ -92,13 +92,15 @@ SpinnerImplementation::~SpinnerImplementation()
 void SpinnerImplementation::Draw(void)
 {
 	D2CELCONTEXT tCelContext;
+	int i;
 
 	if (dwDownHeld || dwUpHeld)
 	{
 		dwHeldFrames++;
 		pfnCallback();
 	}
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.hCelFile = hSpinner;
 	tCelContext.dwFrame = dwUpHeld * 2;
 	tCelContext.dwDirection = 0;
@@ -113,7 +115,7 @@ BOOL SpinnerImplementation::IsOnUp(_PARAMS *ptMsg)
 	int nY;
 
 	nX = (WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
+	nY = (ptMsg->dwLParam >> 16);
 	if (nX > nUpX && nX < nArrowWidth + nUpX && nY > nUpY - nArrowHeight && nY <= nUpY)
 		return TRUE;
 	return FALSE;
@@ -125,7 +127,7 @@ BOOL SpinnerImplementation::IsOnDown(_PARAMS *ptMsg)
 	int nY;
 
 	nX = (WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
+	nY = (ptMsg->dwLParam >> 16);
 	if (nX > nDownX && nX < nArrowWidth + nDownX && nY > nDownY - nArrowHeight && nY < nDownY)
 		return TRUE;
 	return FALSE;
@@ -280,7 +282,6 @@ SpinnerWrapper::SpinnerWrapper(int nX, int nY, DWORD dwSideBySide, PFNUIWIDGET p
 {
 	ptInner = new SpinnerImplementation(nX, nY, dwSideBySide, pfnAnswer);
 }
-
 
 DWORD SpinnerWrapper::OnMouseWheel(_PARAMS *ptMsg)
 {

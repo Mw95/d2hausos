@@ -8,4 +8,5 @@ BYTE __fastcall A3Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, voi
 void __fastcall A3Q0Init(QUEST *pQuest);
 void __fastcall A3Q0ObjInit(OBJINIT *ptInit);
 
+void __fastcall A2Q8IntroInit(QUEST *pQuest);
 #endif

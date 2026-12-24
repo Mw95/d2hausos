@@ -1,8 +1,5 @@
 #include "D2Client.h"
 
-extern int gnUiPanelX;
-extern int gnUiPanelY;
-
 static BOOL sgfDiscExpansion;
 
 struct DISCPOPUPBLOCK
@@ -40,17 +37,6 @@ void __stdcall DiscCinematicsOnReturn(_PARAMS *ptMsg);
 void __stdcall DiscCinematicsOnEscape(_PARAMS *ptMsg);
 void __cdecl DiscFreePictures(void);
 
-BOOL __stdcall DiscPlayOnIdle(DWORD dwCount);
-BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount);
-void __stdcall DiscPlayOnLButtonDown(_PARAMS *ptMsg);
-void __stdcall DiscPlayOnLButtonUp(_PARAMS *ptMsg);
-void __stdcall DiscPlayOnReturn(_PARAMS *ptMsg);
-void __stdcall DiscPlayOnEscape(_PARAMS *ptMsg);
-void __stdcall DiscCinematicsOnLButtonDown(_PARAMS *ptMsg);
-void __stdcall DiscCinematicsOnLButtonUp(_PARAMS *ptMsg);
-void __stdcall DiscCinematicsOnReturn(_PARAMS *ptMsg);
-void __stdcall DiscCinematicsOnEscape(_PARAMS *ptMsg);
-
 static CLIENTMSGHANDLER sgatPopupOkHandlers[4] =
 	{
 		{0, WM_LBUTTONDOWN, DiscPlayOnLButtonDown},
@@ -84,6 +70,7 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 {
 	D2CELCONTEXT tCelContext;
 	int nOkFrame;
+	int i;
 	DWORD dwFont;
 
 	MsgSendPing();
@@ -91,7 +78,8 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 	{
 		D2GfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupOk;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -99,20 +87,21 @@ BOOL __stdcall DiscPlayOnIdle(DWORD dwCount)
 		tCelContext.dwFrame = 1;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 444, 328 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
+		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(5168), 0);
 		if (FogIsExpansion())
-			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(21880), 0);
+			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(21880), 0);
 		else
-			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5169), 0);
+			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(5169), 0);
 		D2WinFontSet(dwFont);
 		nOkFrame = sgnPopupOkFrame;
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = nOkFrame;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 272, 318 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnUiPanelX + 272, 310 - gnUiPanelY, gnUiPanelX + 368, (const WORD *)D2LangStrGetStringByIndex(5102), 0);
+		UICharDrawTextCentered(gnUiPanelX + 272, 310 - gnUiPanelY, gnUiPanelX + 368, StrGetStringByIndex(5102), 0);
 		D2WinFontSet(dwFont);
 		CursorDraw();
 		D2GfxEndFrameAndPresent();
@@ -125,13 +114,15 @@ void __fastcall DiscPlayDraw(DWORD dwArg)
 {
 	D2CELCONTEXT tCelContext;
 	int nOkFrame;
+	int i;
 	DWORD dwFont;
 
 	if (!D2GfxWindowUpdateMinimized() && D2GfxBeginFrame(TRUE, 0, 0, 0))
 	{
 		D2GfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupOk;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -139,27 +130,28 @@ void __fastcall DiscPlayDraw(DWORD dwArg)
 		tCelContext.dwFrame = 1;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 444, 328 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
+		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(5168), 0);
 		if (FogIsExpansion())
-			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(21880), 0);
+			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(21880), 0);
 		else
-			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5169), 0);
+			UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(5169), 0);
 		D2WinFontSet(dwFont);
 		nOkFrame = sgnPopupOkFrame;
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = nOkFrame;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 272, 318 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnUiPanelX + 272, 310 - gnUiPanelY, gnUiPanelX + 368, (const WORD *)D2LangStrGetStringByIndex(5102), 0);
+		UICharDrawTextCentered(gnUiPanelX + 272, 310 - gnUiPanelY, gnUiPanelX + 368, StrGetStringByIndex(5102), 0);
 		D2WinFontSet(dwFont);
 		CursorDraw();
 		D2GfxEndFrameAndPresent();
 	}
 }
 
-BOOL __fastcall DiscAskPlay(void)
+BOOL __cdecl DiscAskPlay(void)
 {
 	sgfPopupOk = FALSE;
 	D2WinPaletteRefresh(0);
@@ -191,7 +183,7 @@ BOOL __fastcall DiscAskPlay(void)
 	return TRUE;
 }
 
-BOOL __fastcall DiscAskPlayAgain(void)
+BOOL __cdecl DiscAskPlayAgain(void)
 {
 	sgfPopupOk = FALSE;
 	D2WinPaletteRefresh(0);
@@ -225,8 +217,8 @@ BOOL __fastcall DiscAskPlayAgain(void)
 
 static __inline BOOL DiscCursorOnButton(int nLeft, int nBottom)
 {
-	int nX = (int)CursorGetX();
-	int nY = (int)CursorGetY();
+	int nX = CursorGetX();
+	int nY = CursorGetY();
 
 	return nX >= nLeft && nX <= nLeft + 96 && nY >= nBottom - 32 && nY <= nBottom;
 }
@@ -297,6 +289,7 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 	D2CELCONTEXT tCelContext;
 	int nString;
 	int nNoFrame;
+	int i;
 	DWORD dwFont;
 
 	MsgSendPing();
@@ -304,7 +297,8 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 	{
 		D2GfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupOkCancel;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -312,14 +306,15 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 		tCelContext.dwFrame = 1;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 444, 328 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
+		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(5168), 0);
 		nString = 5170;
 		if (sgfDiscExpansion)
 			nString = 21880;
-		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(nString), 0);
+		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(nString), 0);
 		D2WinFontSet(dwFont);
 		nNoFrame = sgnPopupNoFrame;
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;
@@ -327,8 +322,8 @@ BOOL __stdcall DiscCinematicsOnIdle(DWORD dwCount)
 		tCelContext.dwFrame = nNoFrame;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 338, 318 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnUiPanelX + 206, 310 - gnUiPanelY, gnUiPanelX + 302, (const WORD *)D2LangStrGetStringByIndex(5102), 0);
-		UICharDrawTextCentered(gnUiPanelX + 338, 310 - gnUiPanelY, gnUiPanelX + 434, (const WORD *)D2LangStrGetStringByIndex(5103), 0);
+		UICharDrawTextCentered(gnUiPanelX + 206, 310 - gnUiPanelY, gnUiPanelX + 302, StrGetStringByIndex(5102), 0);
+		UICharDrawTextCentered(gnUiPanelX + 338, 310 - gnUiPanelY, gnUiPanelX + 434, StrGetStringByIndex(5103), 0);
 		D2WinFontSet(dwFont);
 		CursorDraw();
 		D2GfxEndFrameAndPresent();
@@ -344,13 +339,15 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 	D2CELCONTEXT tCelContext;
 	int nString;
 	int nNoFrame;
+	int i;
 	DWORD dwFont;
 
 	if (!D2GfxWindowUpdateMinimized() && D2GfxBeginFrame(TRUE, 0, 0, 0))
 	{
 		D2GfxScaleClearBackBuffer(0);
 		D2WinPaletteUpdate();
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupOkCancel;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -358,14 +355,15 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 		tCelContext.dwFrame = 1;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 444, 328 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(5168), 0);
+		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 190 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(5168), 0);
 		nString = 5170;
 		if (sgfDiscExpansion)
 			nString = 21880;
-		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, (const WORD *)D2LangStrGetStringByIndex(nString), 0);
+		UICharDrawTextCentered(gnScreenWidth / 2 - 132, 205 - gnUiPanelY, gnUiPanelX + 452, StrGetStringByIndex(nString), 0);
 		D2WinFontSet(dwFont);
 		nNoFrame = sgnPopupNoFrame;
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (i = 0; i < 18; i++)
+			((DWORD *)&tCelContext)[i] = 0;
 		tCelContext.hCelFile = sghPopupButtons;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = sgnPopupOkFrame;
@@ -373,15 +371,15 @@ void __fastcall DiscCinematicsDraw(DWORD dwArg)
 		tCelContext.dwFrame = nNoFrame;
 		D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 338, 318 - gnUiPanelY, -1, 5, 0);
 		dwFont = D2WinFontSet(1);
-		UICharDrawTextCentered(gnUiPanelX + 206, 310 - gnUiPanelY, gnUiPanelX + 302, (const WORD *)D2LangStrGetStringByIndex(5102), 0);
-		UICharDrawTextCentered(gnUiPanelX + 338, 310 - gnUiPanelY, gnUiPanelX + 434, (const WORD *)D2LangStrGetStringByIndex(5103), 0);
+		UICharDrawTextCentered(gnUiPanelX + 206, 310 - gnUiPanelY, gnUiPanelX + 302, StrGetStringByIndex(5102), 0);
+		UICharDrawTextCentered(gnUiPanelX + 338, 310 - gnUiPanelY, gnUiPanelX + 434, StrGetStringByIndex(5103), 0);
 		D2WinFontSet(dwFont);
 		CursorDraw();
 		D2GfxEndFrameAndPresent();
 	}
 }
 
-BOOL __fastcall DiscAskCinematics(void)
+BOOL __cdecl DiscAskCinematics(void)
 {
 	BOOL fOk = TRUE;
 

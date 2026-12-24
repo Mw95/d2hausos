@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutWild.cpp"
+/* The statement logic of OutWildGenerate, sPlaceDecoration, sPlaceFills, sMarkConcaveRuns, sIsCorner and sPlaceFeatures follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutWild.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 #include "OutWildLocal.h"
+#include "DrlgSeed.h"
 
 static __inline void sFindTownEdge(DRLGLEVEL *ptLevel, int nX, int *pnX, int *pnY)
 {
@@ -38,7 +38,6 @@ void __fastcall OutRoomFindTownEdgeRight(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
 {
 	sFindTownEdge(ptLevel, ptLevel->field_38.pOutdoor->tCellRect.nSizeTileX - 2, pnX, pnY);
 }
-
 
 static BOOL __fastcall sTestColumn(DRLGLEVEL *ptLevel, int nX);
 static void __fastcall sPlaceColumn(DRLGLEVEL *ptLevel, int nX);
@@ -163,7 +162,7 @@ static __inline void sPlaceFeatures(DRLGLEVEL *ptLevel)
 				}
 			}
 		}
-#line 403
+#line 404
 		D2WARN(fAdded);
 	}
 	if ((ptOutdoor->dwFlags & 28) && !(ptOutdoor->dwFlags & 64))
@@ -276,26 +275,26 @@ static void __fastcall sPlaceColumn(DRLGLEVEL *ptLevel, int nX)
 	ptBridgeOutdoor = ptLevel->field_38.pOutdoor;
 	nBridge = ptBridgeOutdoor->dwFlags & 4;
 	nRows = ptBridgeOutdoor->tCellRect.nSizeTileY - 2;
-	nRand = nRows ? (int)SeedRand(&ptLevel->tSeed, nRows) : 0;
-	for (i = 0; i < nRows; i++)
+	nRand = SeedRand(&ptLevel->tSeed, nRows);
+	for (y = 0; y < nRows; y++)
 	{
-		y = (i + nRand) % nRows + 1;
+		i = (y + nRand) % nRows + 1;
 		if (nBridge)
 		{
-			if (!OutdoorsCellIsFree(ptLevel, nX - 1, y))
+			if (!OutdoorsCellIsFree(ptLevel, nX - 1, i))
 				continue;
 		}
 		else
 		{
-			if (!OutdoorsCellIsFree(ptLevel, nX - 1, y))
+			if (!OutdoorsCellIsFree(ptLevel, nX - 1, i))
 				continue;
-			if (!OutdoorsCellIsFree(ptLevel, nX + 2, y))
+			if (!OutdoorsCellIsFree(ptLevel, nX + 2, i))
 				continue;
 		}
-		if ((DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX, y) & 983040) == 196608 && (DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX + 1, y) & 983040) == 196608)
+		if ((DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX, i) & 983040) == 196608 && (DrlgGridGet(&ptBridgeOutdoor->tCellFlagGrid, nX + 1, i) & 983040) == 196608)
 		{
-			OutdoorsStampPreset(ptLevel, nX, y, 28, 1, FALSE);
-			OutdoorsStampPreset(ptLevel, nX + 1, y, 28, nBridge ? 3 : 2, FALSE);
+			OutdoorsStampPreset(ptLevel, nX, i, 28, 1, FALSE);
+			OutdoorsStampPreset(ptLevel, nX + 1, i, 28, nBridge ? 3 : 2, FALSE);
 			return;
 		}
 	}
@@ -395,7 +394,7 @@ static __inline void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 	}
 	else
 		fAdded = OutdoorsPlacePreset(ptLevel, 51, -1, 1, 15);
-#line 484
+#line 485
 	D2WARN(fAdded);
 	ptOutdoor->dwFlags |= 64;
 }
@@ -483,4 +482,3 @@ static __inline void __fastcall sPlaceFills(DRLGLEVEL *ptLevel)
 		return;
 	}
 }
-

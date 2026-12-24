@@ -1,29 +1,28 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\QuestsFX.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\QUESTS\\QuestsFX.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
-#include "../ITEMS/Items.h"
 #include "../MISSILES/Missiles.h"
 #include "../MONSTER/MonsterUnique.h"
-#include "QUESTS.h"
-#include "a2q8.h"
 #include "QuestsFX.h"
 #include "../SKILLS/Skills.h"
 
-#define UNIT_MONSTER		1
 #define QUESTSFX_STAIRS		386
-
 
 void __fastcall QuestsFXOnBloodravenDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 35, 25, 125, TRUE);
 }
 
+void __fastcall QuestsFXOnAncientDeath(GAME *ptGame, UNIT *hUnit)
+{
+}
+
 void __fastcall QuestsFXAffectNear(GAME *ptGame  , UNIT *hUnit, int nRange, int nDelayMin  , int nDelayMax , BOOL fUndead)
 {
 	UNITFINDDATA tFind;
 	UNITFINDARGS tArgs;
-	MONSTATSTXT *ptMonStats;
+	UNIT *hFound;
 	GAMEROOM *hRoom;
 	BOOL fAffected;
 	int nX;
@@ -31,49 +30,45 @@ void __fastcall QuestsFXAffectNear(GAME *ptGame  , UNIT *hUnit, int nRange, int 
 	int nDelay;
 	int i;
 
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	nX = (int)UnitGetX(hUnit);
-	nY = (int)UnitGetY(hUnit);
+	hRoom = UnitGetPathRoom(hUnit);
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
 #line 32
 	D2ASSERT(nDelayMax);
 #line 33
 	D2ASSERT(nDelayMax > nDelayMin);
-	memset(&tArgs, 0, sizeof(tArgs));
+	memset(&tArgs, 0, sizeof(UNITFINDARGS));
+	tArgs.dwFlags = 1411;
 	tArgs.hExcluded = hUnit;
 	tArgs.nY = nY;
 	tArgs.nDistance = nRange;
-	tArgs.dwFlags = 1411;
 	tArgs.nX = nX;
 	UnitFindsInit(ptGame->pMemPool, &tFind, hRoom, nX, nY, nRange, 0, &tArgs);
 	UnitFindsFindUnits(&tFind);
 	for (i = 0; i < tFind.nNumUnits; i++)
 	{
-		if (tFind.phUnitsArray[i]->eType != UNIT_MONSTER)
+		hFound = tFind.phUnitsArray[i];
+		if (UnitGetType(hFound) != UNIT_MONSTER)
 			continue;
-		ptMonStats = (MONSTATSTXT *)MonsterTblsGetStats(tFind.phUnitsArray[i]->dwClassId);
 		fAffected = FALSE;
-		if (StatsUnitGetAlignment(tFind.phUnitsArray[i]) == 2)
+		if (StatsUnitGetAlignment(hFound) == 0)
 			fAffected = TRUE;
-		if (fUndead && !ptMonStats->bLUndead && !ptMonStats->bHUndead)
+		if (fUndead && !MonsterRegionUnitIsUndead(hFound))
 			continue;
 		if (!fAffected)
 			continue;
-		if (nDelayMax - nDelayMin)
-			nDelay = (int)SeedRand(&hUnit->tSeed, nDelayMax - nDelayMin);
-		else
-			nDelay = 0;
-		EventAdd(ptGame, tFind.phUnitsArray[i], 7, ptGame->nFrame + nDelay + nDelayMin);
-		MonsterUniqueAddMod(ptGame, tFind.phUnitsArray[i], 21, FALSE);
+		nDelay = SeedRoll(&hUnit->tSeed, nDelayMax - nDelayMin);
+		EventAdd(ptGame, hFound, 7, ptGame->nFrame + nDelay + nDelayMin, 0, 0);
+		MonsterUniqueAddMod(ptGame, hFound, 21, FALSE);
 	}
-	UnitFindsFreeArray((UNITFINDSRECORD *)&tFind);
+	UnitFindsFreeArray(&tFind);
 }
 
 void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	MISSILECREATE tCreate;
-	int i;
 
-	memset(&tCreate, 0, sizeof(tCreate));
+	memset(&tCreate, 0, sizeof(MISSILECREATE));
 	tCreate.hSource = hUnit;
 	tCreate.hSpawnLocation = hUnit;
 	tCreate.dwFlags = 32768;
@@ -91,51 +86,49 @@ void __fastcall QuestsFXOnAndarielDeath(GAME *ptGame  , UNIT *hUnit)
 void __fastcall QuestsFXOnRadamentDeath(GAME *ptGame  , UNIT *hUnit)
 {
 	int nDelayMax;
-	int nX;
 	int nY;
 
-	nDelayMax = ((MISSILESTXT *)MissileTblsGetMissile(MISSILE_RADAMENTDEATH))->Range - 100;
+	nDelayMax = (MissilesGetRec(MISSILE_RADAMENTDEATH))->nRange - 100;
 	if (nDelayMax < 100)
 		nDelayMax = 100;
 	QuestsFXAffectNear(ptGame, hUnit, 35, 40, nDelayMax, FALSE);
-	nY = (int)UnitGetY(hUnit);
+	nY = UnitReadY(hUnit);
 
-	SkillsCreateMissileAt(ptGame, hUnit, 1, MISSILE_RADAMENTDEATH, ((int)UnitGetX(hUnit)), nY);
+	SkillsCreateMissileAt(ptGame, hUnit, 0, 1, MISSILE_RADAMENTDEATH, (UnitReadX(hUnit)), nY);
 }
 
 void __fastcall QuestsFXOpenStairs(GAME *ptGame  , UNIT *hUnit)
 {
 	MISSILECREATE tCreate;
-	MISSOBJECTSTXT *ptObjectTxt;
+	OBJECTSTXT *ptObjectTxt;
 	UNIT *hStairs;
 	UNIT *hMissile;
-	int i;
 	GAMEROOM *hRoom;
 
-	hStairs = (UNIT *)UnitFindsTestUnitNearRoom((DUNGEONROOM *)UnitGetPathRoom(hUnit), 2, QUESTSFX_STAIRS);
-#line 136
+	hStairs = UnitFindsTestUnitNearRoom(UnitGetPathRoom(hUnit), UNIT_OBJECT, QUESTSFX_STAIRS);
+#line 139
 	D2ASSERT(hStairs);
-	memset(&tCreate, 0, sizeof(tCreate));
+	memset(&tCreate, 0, sizeof(MISSILECREATE));
 	tCreate.dwFlags = 1056;
 	tCreate.eMissile = 368;
 	tCreate.hSource = hUnit;
 	tCreate.hSpawnLocation = hUnit;
-	tCreate.nDX = (int)UnitGetX(hStairs);
-	tCreate.nDY = (int)UnitGetY(hStairs);
+	tCreate.nDX = UnitReadX(hStairs);
+	tCreate.nDY = UnitReadY(hStairs);
 	tCreate.nLevel = 1;
 	hMissile = MissilesCreate(ptGame, &tCreate);
 	if (hMissile)
 	{
-		MissileSetScratchFirst(hMissile, hStairs->dwId);
-		hRoom = (GAMEROOM *)UnitGetPathRoom(hStairs);
+		MissileSetScratchFirst(hMissile, UnitGetId(hStairs));
+		hRoom = UnitGetPathRoom(hStairs);
 		DungeonRoomSetHold(hRoom, 0);
 		return;
 	}
-	if (hStairs->dwMode)
+	if (UnitGetMode(hStairs))
 		return;
 	UnitSetMode(hStairs, 1);
-	ptObjectTxt = (MISSOBJECTSTXT *)ObjTblsGetObject(QUESTSFX_STAIRS);
-	EventAdd(ptGame, hStairs, 1, ptGame->nFrame + (int)((DWORD)ptObjectTxt->FrameCnt[1] >> 8));
+	ptObjectTxt = ObjTblsGetObject(QUESTSFX_STAIRS);
+	EventAdd(ptGame, hStairs, EVENT_MODEEND, ptGame->nFrame + ((DWORD)ptObjectTxt->FrameCnt[1] >> 8), 0, 0);
 }
 
 void __fastcall QuestsFXOnIzualDeath(GAME *ptGame  , UNIT *hUnit)

@@ -1,77 +1,34 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\UNIT\\SUnitMsg.cpp"
+/* The statement logic of SUnitMsgSendUnit, SUnitMsgSendAllStates, SUnitMsgSendChangedStates and SUnitMsgUnitStatDelta follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\UNIT\\SUnitMsg.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/SCmd.h"
-#include "../INVENTORY/InvMode.h"
 #include "../MISSILES/Missiles.h"
-#include "../MONSTER/Monster.h"
 #include "../MONSTER/MonsterMsg.h"
-#include "../MONSTER/MonsterUnique.h"
 #include "../PLAYER/Player.h"
 #include "../PLAYER/PlrMsg.h"
 #include "PlayerList.h"
 #include "SUnit.h"
 #include "SUnitMsg.h"
 #include "../AI/AiGeneral.h"
+#include "../ITEMS/ItemMode.h"
+#include "MinMax.h"
 
-#define UNIT_PLAYER			0
 void __fastcall SUnitMsgSendQueued(UNIT *hUnit, CLIENT *ptClient);
-void __fastcall SCmdSendUnitWord98(CLIENT *ptClient, DWORD dwUnitId, WORD wValue);
-#define UNIT_OBJECT			2
-#define UNIT_MISSILE		3
-#define UNIT_ITEM			4
-#define UNIT_ROOMTILE		5
-#define MMODE_SEQUENCE		14
-#define MMODE_NEUTRAL		1
-#define NUM_OVERLAY_CLASSES	293
-#define NUM_STATES			160
-#define OBJECT_PORTAL		59
-#define UNITFLAG_7			7
-#define STATE_5D			93
-#define MONSTER_123			291
-#define ITEMMODE_3			3
-#define ITEMFLAG_SEND		16
-#define ITEMFLAG_OWNED		4096
-#define MONFLAG_SEQUENCE	16
-#define MONFLAG_FULL		512
 #define OBJFLAG_SEND		4
 #define PLAYERLIST_4		4
 #define PLAYERLIST_2		2
-#define STAT_LIFE			6
-#define SKILL_BB			187
-#define SKILL_2E			46
-#define SKILL_AD			173
-#define SKILL_77			119
-#define STATE_13			13
-#define STATE_22			22
-#define STATE_29			41
-#define STATE_47			47
-#define STATE_62			98
-#define STATE_97			97
-#define STATE_1F			31
-#define STATE_31			49
-#define STATE_75			117
-#define STATE_78			120
-#define STATE_7A			122
-#define STATE_7B			123
-#define STATE_7C			124
-#define STATE_7D			125
-#define STATE_7E			126
-#define STATE_7F			127
-#define STATE_8B			139
-#define STATE_8C			140
-#define STATE_99			153
-#define SKILL_116			278
-#define SKILL_DF			223
-#define SKILL_E0			224
-#define SKILL_E4			228
-#define SKILL_E8			232
-#define SKILL_E9			233
-#define STATE_12			18
-#define MONSTER_210			528
-#define MONSTER_1A1			417
-#define MONSTER_1A2			418
+
+void __fastcall SUnitMsgSendAllStates(UNIT *hUnit, CLIENT *ptClient);
+void __fastcall SUnitMsgSendChangedStates(UNIT *hUnit, CLIENT *ptClient);
+
+static __inline void *UnitReadPath(UNIT *hUnit)
+{
+	if (hUnit == NULL)
+		return NULL;
+	return hUnit->ptPath;
+}
 
 void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient  )
 {
@@ -81,106 +38,99 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 	UNIT *hPlayer;
 	UNIT *hTarget;
 	DWORD dwTargetId;
-	struct MONSTERUNIQUE *ptUnique;
-	int eMode;
-	PATH *ptPath;
-	INVENTORY *pInventory;
+	void *pInventory;
+	MONSTATS *ptMonStats;
+	void *hSkill;
+	short nSkill;
+	int i;
 
-	wClassId = (WORD)hUnit->dwClassId;
+	wClassId = (WORD)UnitGetClass(hUnit);
 	UnitGetPosition(hUnit, &tPos);
 	hClientPlayer = ClientGetPlayerUnit(ptClient, FALSE);
 	switch (hUnit->eType)
 	{
 	case UNIT_PLAYER:
-		SCmdSendPlayerWithInfo(ptClient, hUnit->dwId, (BYTE)hUnit->dwClassId, (const char *)hUnit->uTypeData, (WORD)tPos.dwX, (WORD)tPos.dwY);
+		SCmdSendPlayerWithInfo(ptClient, hUnit->dwId, (BYTE)hUnit->dwClassId, hUnit->uTypeData.ptPlrInfo->szName, (WORD)tPos.dwX, (WORD)tPos.dwY);
 		break;
 	case UNIT_ITEM:
-		if (!(hUnit->dwFlags0 & ITEMFLAG_SEND))
+		if (!UnitReadFlag0(hUnit, UNITFLAG0_SENT))
 			break;
-		if (hUnit->dwMode == ITEMMODE_3 && (hUnit->dwFlags0 & ITEMFLAG_OWNED))
+		if (UnitGetMode(hUnit) == ITEMMODE_ONGROUND && UnitReadFlag0(hUnit, UNITFLAG0_OWNED))
 			SCmdSendItemDropped(ptClient, hClientPlayer, hUnit, 0);
 		else
 			SCmdSendItemNoOwner(ptClient, hUnit, 0);
 		break;
 	case UNIT_OBJECT:
-		SCmdSendObjectAt(ptClient, S2C_OBJECT_STATE, UNIT_OBJECT, hUnit->dwId, (WORD)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY, (BYTE)hUnit->dwMode, OBJDATA(hUnit)->field_04);
-		if (OBJDATA(hUnit)->ptTypeData->SubClass & OBJFLAG_SEND)
+		SCmdSendObjectAt(ptClient, S2C_OBJECT_STATE, UNIT_OBJECT, hUnit->dwId, (WORD)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY, (BYTE)hUnit->dwMode, hUnit->uTypeData.ptObjectData->bKind);
+		if (hUnit->uTypeData.ptObjectData->ptTypeData->SubClass & OBJFLAG_SEND)
 		{
 			SCmdSendObject(ptClient, hUnit);
 			if (wClassId == OBJECT_PORTAL)
 			{
 				hTarget = SUnitGetPortalTarget(ptGame, hUnit);
-				dwTargetId = (DWORD)-1;
+				dwTargetId = -1;
 				if (hTarget)
-					dwTargetId = hTarget->dwId;
-				SCmdSendPortalOwner(ptGame, ptClient, hUnit->dwId, dwTargetId);
+					dwTargetId = UnitGetId(hTarget);
+				SCmdSendPortalOwner(ptGame, ptClient, UnitGetId(hUnit), dwTargetId);
 			}
 		}
 		break;
 	case UNIT_MONSTER:
-		ptUnique = ((MONSTERDATA *)hUnit->uTypeData)->ptUnique;
-		eMode = (int)hUnit->dwMode;
-		if (!(hUnit->dwFlags0 & MONFLAG_SEQUENCE))
-			eMode = MMODE_NEUTRAL;
-		else if (eMode == MMODE_SEQUENCE)
+		if (SUnitIsDead(hUnit) && StatsUnitTestStateGroupB(hUnit))
+			break;
+		SCmdSendNewMonster(ptClient, hUnit);
+		StatsUnitSetValue(hUnit, STATS_PIERCE_IDX, (WORD)(tPos.dwY + tPos.dwX), 0);
+		if (UnitGetClass(hUnit) == MONSTER_EVILHUT)
+			SCmdSendUnitWord98(ptClient, hUnit->dwId, AiGetSpawnClass(hUnit));
+		ptMonStats = MonStatsGetRec(UnitGetClass(hUnit));
+		if (ptMonStats)
 		{
-			ErrorManagerLog(" ----- RJS NOTE: Would have crashed, see code at UnitNewToClient. MC: %u", hUnit->dwClassId);
-			eMode = MMODE_NEUTRAL;
+			for (i = 0; i < 8; i++)
+			{
+				if (((BYTE *)&ptMonStats->SendSkills)[i >> 3] & gdwBitMasks[i & 7])
+				{
+					nSkill = ptMonStats->Skill[i];
+					if (nSkill >= 0 && nSkill < sgptDataTables->nNumSkills)
+					{
+						hSkill = SkillsFindByKeyAnyItem(hUnit, nSkill);
+						if (hSkill)
+							SCmdSendSkill(ptClient, hUnit, nSkill, (BYTE)SkillsCalcNodeLevel(hUnit, hSkill, 0), 0);
+					}
+				}
+			}
 		}
-		if (MonsterUniqueHasMods(ptUnique) || MonsterHasComponents(hUnit) || (hUnit->dwFlags0 & MONFLAG_FULL))
-		{
-			SCmdSendMonster(ptClient, hUnit, (BYTE)eMode);
-		}
-		else
-		{
-			int nLife;
-			int nMaxLife;
-			BYTE bLife;
-
-			nLife = StatsUnitGetValue(hUnit, STAT_LIFE) >> 8;
-			nMaxLife = StatsUnitCalcMaxHp(hUnit) >> 8;
-			if (nMaxLife)
-				bLife = (BYTE)((nLife << 7) / nMaxLife);
-			else
-				bLife = 128;
-			SCmdSendMonsterShort(ptClient, hUnit->dwId, (WORD)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY, bLife, (BYTE)eMode);
-			StatsUnitSetValue(hUnit, 328, (WORD)(tPos.dwX + tPos.dwY));
-			if (hUnit->dwClassId == MONSTER_210)
-				SCmdSendUnitWord98(ptClient, hUnit->dwId, AiGetField3C(hUnit));
-		}
-		SUnitMsgSendStates(hUnit, ptClient, TRUE);
+		SUnitMsgSendAllStates(hUnit, ptClient);
 		SUnitMsgSendQueued(hUnit, ptClient);
 		break;
 	case UNIT_MISSILE:
-		ptPath = hUnit->ptPath;
-		MissilesSendToClient(ptClient, ptGame, hUnit, PathGetVelocity(ptPath));
+		MissilesSendToClient(ptClient, ptGame, hUnit, PathGetVelocity(UnitReadPath(hUnit)));
 		break;
 	default:
 		SCmdSendUnitClass(ptClient, 9, (BYTE)hUnit->eType, hUnit->dwId, (BYTE)hUnit->dwClassId, (WORD)tPos.dwX, (WORD)tPos.dwY);
 		break;
 	}
-	switch (hUnit->eType)
+	switch (UnitGetType(hUnit))
 	{
 	case UNIT_PLAYER:
-		if (SUnitIsDead(hUnit) && StatsGetState(hUnit, UNITFLAG_7))
+		PlrMsgSendStats(hUnit, ptClient);
+		if (SUnitIsDead(hUnit) && StatsGetState(hUnit, STATE_PLAYERBODY))
 		{
-			pInventory = hUnit->ptInventory;
+			pInventory = UnitReadInventory(hUnit);
 			hPlayer = SUnitFind(ptGame, UNIT_PLAYER, INVENTORYGetOwnerId(pInventory));
-#line 157
+#line 181
 			D2ASSERT(hPlayer);
 			SCmdSendCorpseOwner(ptClient, hPlayer, hUnit, (hUnit->dwFlags >> 12) & 1);
 		}
 		else
 			PlayerSendItems(hUnit, ptClient);
-		SUnitMsgSendStates(hUnit, ptClient, TRUE);
+		SUnitMsgSendAllStates(hUnit, ptClient);
 		PlrMsgSendMode(ptGame, hUnit, ptClient);
 		SUnitMsgSendQueued(hUnit, ptClient);
 		SUnitMsgSendChat(hUnit, ptClient);
-		PlrMsgSendStats(hUnit, ptClient);
 		break;
 	case UNIT_MONSTER:
 		MonsterSendMode(ptGame, hUnit, ptClient);
-		if (StatsGetState(hUnit, STATE_5D) || hUnit->dwClassId == MONSTER_123 || hUnit->dwClassId == MONSTER_1A1 || hUnit->dwClassId == MONSTER_1A2)
+		if (StatsGetState(hUnit, STATE_VALKYRIE) || UnitGetClass(hUnit) == MONSTER_IRONGOLEM || UnitGetClass(hUnit) == MONSTER_SHADOWWARRIOR || UnitGetClass(hUnit) == MONSTER_SHADOWMASTER)
 			PlayerSendItems(hUnit, ptClient);
 		break;
 	case UNIT_ITEM:
@@ -191,213 +141,230 @@ void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient 
 	}
 }
 
-void __fastcall SUnitMsgSendStates(UNIT *hUnit  , CLIENT *ptClient , BOOL bAll)
+#pragma pack(push, 1)
+struct STATEALLPACKET
 {
-	STATLIST *hList;
-	UNIT *hOwner;
-	GAME *ptGame;
-	int nState;
-	int dwValue;
-	int dwValue2;
-	BOOL bSent;
-	DWORD adwSent[(NUM_STATES + 31) / 32];
-	const DWORD *pcdwStatesChanged;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwUnitId;
+	BYTE		bSize;
+	BYTE		abBits[244];
+};
+struct STATEONPACKET
+{
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwUnitId;
+	BYTE		bSize;
+	BYTE		bState;
+	BYTE		abBits[244];
+};
+#pragma pack(pop)
+
+static __inline void SUnitMsgWriteStats(BITBUFFER *ptBits, const UNITSTATENTRY *ptEntries, int nEntries)
+{
+	ITEMSTATCOSTTXT *ptStat;
+	int nStat;
+	int nValue;
+	int nMin;
+	int nMax;
+	WORD wLayer;
 	int i;
 
-	dwValue = 0;
-	dwValue2 = 0;
-	memset(adwSent, 0, sizeof(adwSent));
-	ptGame = SUnitGetGame(hUnit);
-	for (nState = 0; nState < NUM_STATES; nState++)
+	for (i = 0; i < nEntries; i++)
 	{
-		if (!StatsUnitTestActiveStateBit(hUnit, nState) && !bAll)
-			continue;
-		if (!StatsGetState(hUnit, nState))
-			continue;
-		bSent = TRUE;
-		hList = (STATLIST *)StatsFindListByState(hUnit, nState);
-		if (!hList)
-			bSent = FALSE;
-		if (StatsTestStateSendsValue(nState))
+		wLayer = ptEntries[i].wLayer;
+		nStat = ptEntries[i].wStat;
+		nValue = ptEntries[i].nValue;
+		ptStat = ItemStatCostGetRec(nStat);
+		if (ptStat && ptStat->send_bits > 0)
 		{
-			switch (nState)
+			if (ptStat->send_bits < 32)
 			{
-			case STATE_13:
-				if (hUnit->eType == UNIT_MONSTER)
-					dwValue = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_BB), 1);
-				else
-					dwValue = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_2E), 1);
-				bSent = TRUE;
-				break;
-			case STATE_22:
-				dwValue = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_AD), 1);
-				bSent = TRUE;
-				break;
-			case STATE_99:
-				dwValue = StatsGetListEndFrame(hList) - ptGame->nFrame;
-				bSent = TRUE;
-				break;
-			case STATE_1F:
-				bSent = TRUE;
-				dwValue = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_116), 1);
-				break;
-			default:
-				if (hList)
-					dwValue = StatsContainerGetEntry((STATCONTAINER *)hList, 0);
-				if (!bSent)
-					continue;
-				break;
-			}
-			SCmdSendUnitChangeStateVal(ptClient, (BYTE)hUnit->eType, hUnit->dwId, nState, dwValue);
-		}
-		else if (StatsTestStateSendsTwoValues(nState))
-		{
-			switch (nState)
-			{
-			case STATE_29:
-				dwValue = StatsListGetValueA(hList, 28);
-				dwValue2 = StatsListGetValueA(hList, 67);
-				break;
-			case STATE_62:
-				bSent = TRUE;
-				hOwner = SUnitGetOwner(SUnitGetGame(hUnit), hUnit);
-				if (hOwner)
+				if (ptStat->abFlags[0] & gdwBitMasks[ITEMSTATCOSTTXT_FLAG_signed])
 				{
-					dwValue = hOwner->eType;
-					dwValue2 = hOwner->dwId;
+					nMax = (1 << (ptStat->send_bits - 1)) - 1;
+					nMin = -1 << (ptStat->send_bits - 1);
+					nValue = D2Min(D2Max(nValue, nMin), nMax);
 				}
 				else
 				{
-					dwValue = 6;
-					dwValue2 = (DWORD)-1;
+					nMax = (1 << ptStat->send_bits) - 1;
+					nValue = D2Min(D2Max(nValue, 0), nMax);
 				}
-				break;
-			case STATE_47:
-				dwValue = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_77), 1);
-				if (hList)
-					dwValue2 = StatsListGetValueA(hList, 122);
-				bSent = TRUE;
-				break;
-			case STATE_31:
-			{
-				int nLow;
-
-				dwValue2 = StatsListGetValueA(hList, 119);
-				nLow = StatsListGetValueA(hList, 25);
-				dwValue = StatsListGetValueA(hList, 68);
-				if (dwValue2 > 65535)
-					dwValue2 &= 65535;
-				if (nLow > 65535)
-					nLow &= 65535;
-				dwValue2 = (dwValue2 << 16) + nLow;
-				break;
 			}
-			case STATE_8B:
-				bSent = TRUE;
-				dwValue = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_DF), 0) + (SkillsGetBonusByKey(hUnit, SKILL_DF) << 16);
-				dwValue2 = 0;
-				if (SkillsFindByKeyAnyItem(hUnit, SKILL_E0))
-				{
-					dwValue2 = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_E0), 0);
-					dwValue2 += SkillsGetBonusByKey(hUnit, SKILL_E0) << 16;
-				}
-				break;
-			case STATE_8C:
-				bSent = TRUE;
-				dwValue = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_E4), 0) + (SkillsGetBonusByKey(hUnit, SKILL_E4) << 16);
-				dwValue2 = 0;
-				if (SkillsFindByKeyAnyItem(hUnit, SKILL_E0))
-				{
-					dwValue2 = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_E0), 0);
-					dwValue2 += SkillsGetBonusByKey(hUnit, SKILL_E0) << 16;
-				}
-				break;
-			case STATE_78:
-				bSent = TRUE;
-				dwValue = StatsListGetValueA(hList, 169);
-				dwValue2 = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_E8), 1);
-				break;
-			case STATE_75:
-				bSent = TRUE;
-				dwValue = StatsListGetValueA(hList, 169);
-				dwValue2 = SkillsCalcNodeLevel(hUnit, (SKILL *)SkillsFindByKeyAnyItem(hUnit, SKILL_E9), 1);
-				break;
-			case STATE_7A:
-				dwValue = StatsUnitGetValue(hUnit, 318);
-				dwValue2 = StatsUnitGetValue(hUnit, 325);
-				bSent = TRUE;
-				break;
-			case STATE_7B:
-				dwValue = StatsUnitGetValue(hUnit, 319);
-				dwValue2 = StatsUnitGetValue(hUnit, 325);
-				bSent = TRUE;
-				break;
-			case STATE_7C:
-				dwValue = StatsUnitGetValue(hUnit, 320);
-				dwValue2 = StatsUnitGetValue(hUnit, 325);
-				bSent = TRUE;
-				break;
-			case STATE_7D:
-				dwValue = StatsUnitGetValue(hUnit, 321);
-				dwValue2 = StatsUnitGetValue(hUnit, 325);
-				bSent = TRUE;
-				break;
-			case STATE_7E:
-				dwValue = StatsUnitGetValue(hUnit, 322);
-				dwValue2 = StatsUnitGetValue(hUnit, 325);
-				bSent = TRUE;
-				break;
-			case STATE_7F:
-				dwValue = StatsUnitGetValue(hUnit, 323);
-				dwValue2 = StatsUnitGetValue(hUnit, 325);
-				bSent = TRUE;
-				break;
-			default:
-				if (hList)
-				{
-					dwValue = StatsContainerGetEntry((STATCONTAINER *)hList, 0);
-					dwValue2 = StatsContainerGetEntry((STATCONTAINER *)hList, 1);
-				}
-				break;
-			}
-			if (!bSent)
-				continue;
-			SCmdSendUnitChangeStateValVal(ptClient, (BYTE)hUnit->eType, hUnit->dwId, nState, dwValue, dwValue2);
+			BitManipWrite(ptBits, nStat, 9);
+			if (ptStat->send_param_bits)
+				BitManipWrite(ptBits, wLayer, ptStat->send_param_bits);
+			BitManipWrite(ptBits, nValue, ptStat->send_bits);
 		}
-		else
-		{
-			SCmdSendUnitChangeStateVal(ptClient, (BYTE)hUnit->eType, hUnit->dwId, nState, 0);
-			bSent = TRUE;
-		}
-		if (bSent)
-			adwSent[nState / 32] |= 1 << (nState % 32);
 	}
-	pcdwStatesChanged = StatsUnitGetChangedFlags(hUnit);
-#line 396
-	D2ASSERT(pcdwStatesChanged);
-	for (i = 0; i < (NUM_STATES + 31) / 32; i++)
+	BitManipWrite(ptBits, 511, 9);
+}
+
+void __fastcall SUnitMsgSendAllStates(UNIT *hUnit, CLIENT *ptClient)
+{
+	STATEALLPACKET tPacket;
+	UNITSTATENTRY atEntries[16];
+	DWORD adwStates[8];
+	BITBUFFER tBits;
+	STATESTXT *ptState;
+	const DWORD *pdwStates;
+	void *hList;
+	int nWords;
+	int nState;
+	int nBit;
+	int nBase;
+	int nEntries;
+	int nSize;
+	int i;
+
+	if (hUnit == NULL || ptClient == NULL)
+		return;
+	pdwStates = StatsUnitGetPendingFlags(hUnit);
+	nWords = (sgptDataTables->nNumStates + 31) / 32;
+	memcpy(adwStates, pdwStates, nWords * sizeof(DWORD));
+	tPacket.bCmd = 170;
+	tPacket.bType = (BYTE)UnitGetType(hUnit);
+	tPacket.dwUnitId = UnitGetId(hUnit);
+	BitManipInitBuffer(&tBits, tPacket.abBits, sizeof(tPacket.abBits));
+	for (i = 0, nBase = 0; i < nWords; i++, nBase += 32)
 	{
-		if (adwSent[i] != pcdwStatesChanged[i])
+		nBit = BitManipFindFirstBit(adwStates[i]);
+		while (nBit >= 0)
 		{
-			if (!bAll && StatsUnitTestAnyActiveState(hUnit))
-				SCmdSendUnitChangeState(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (const BYTE *)StatsUnitGetPendingFlags(hUnit));
-			return;
+			adwStates[i + (nBit >> 5)] &= gdwInvBitMasks[nBit & 31];
+			nState = nBit + nBase;
+			ptState = StatesGetRec(nState);
+			if (ptState == NULL)
+			{
+				nBit = BitManipFindFirstBit(adwStates[i]);
+				continue;
+			}
+			if (ptState->abFlags[0] & gdwBitMasks[STATESTXT_FLAG_nosend])
+			{
+				nBit = BitManipFindFirstBit(adwStates[i]);
+				continue;
+			}
+			BitManipWrite(&tBits, nState, 8);
+			hList = StatsFindListByState(hUnit, nState);
+			if (hList)
+			{
+				nEntries = StatsListGetEntries(hList, atEntries, 16);
+				if (nEntries > 0)
+				{
+					BitManipWrite(&tBits, 1, 1);
+					SUnitMsgWriteStats(&tBits, atEntries, nEntries);
+				}
+				else
+					BitManipWrite(&tBits, 0, 1);
+			}
+			else
+				BitManipWrite(&tBits, 0, 1);
+			nBit = BitManipFindFirstBit(adwStates[i]);
+		}
+	}
+	BitManipWrite(&tBits, 255, 8);
+	nSize = BitManipGetBytesUsed(&tBits) + 7;
+	tPacket.bSize = (BYTE)nSize;
+	SCmdSendStates(ptClient, (const BYTE *)&tPacket, nSize);
+}
+
+void __fastcall SUnitMsgSendChangedStates(UNIT *hUnit, CLIENT *ptClient)
+{
+	STATEONPACKET tPacket;
+	UNITSTATENTRY atEntries[16];
+	DWORD adwStates[8];
+	BITBUFFER tBits;
+	STATESTXT *ptState;
+	const DWORD *pdwStates;
+	void *hList;
+	DWORD eType;
+	DWORD dwUnitId;
+	int nWords;
+	int nState;
+	int nBit;
+	int nBase;
+	int nEntries;
+	int nSize;
+	int i;
+
+	if (hUnit == NULL || ptClient == NULL)
+		return;
+	pdwStates = StatsUnitGetChangedFlags(hUnit);
+	nWords = (sgptDataTables->nNumStates + 31) / 32;
+	memcpy(adwStates, pdwStates, nWords * sizeof(DWORD));
+	eType = UnitGetType(hUnit);
+	dwUnitId = UnitGetId(hUnit);
+	for (i = 0, nBase = 0; i < nWords; i++, nBase += 32)
+	{
+		nBit = BitManipFindFirstBit(adwStates[i]);
+		while (nBit >= 0)
+		{
+			adwStates[i + (nBit >> 5)] &= gdwInvBitMasks[nBit & 31];
+			nState = nBit + nBase;
+			ptState = StatesGetRec(nState);
+			if (ptState == NULL)
+			{
+				nBit = BitManipFindFirstBit(adwStates[i]);
+				continue;
+			}
+			if (ptState->abFlags[0] & gdwBitMasks[STATESTXT_FLAG_nosend])
+			{
+				nBit = BitManipFindFirstBit(adwStates[i]);
+				continue;
+			}
+			if (StatsGetState(hUnit, nState))
+			{
+				hList = StatsFindListByState(hUnit, nState);
+				if (hList)
+				{
+					nEntries = StatsListGetEntries(hList, atEntries, 16);
+					if (nEntries > 0)
+					{
+						tPacket.bCmd = 168;
+						tPacket.bType = (BYTE)eType;
+						tPacket.dwUnitId = dwUnitId;
+						tPacket.bState = (BYTE)nState;
+						BitManipInitBuffer(&tBits, tPacket.abBits, sizeof(tPacket.abBits));
+						SUnitMsgWriteStats(&tBits, atEntries, nEntries);
+						nSize = BitManipGetBytesUsed(&tBits) + 8;
+						tPacket.bSize = (BYTE)nSize;
+						SCmdSendStates(ptClient, (const BYTE *)&tPacket, nSize);
+					}
+					else
+						SCmdSendStateOn(ptClient, (BYTE)eType, dwUnitId, nState);
+				}
+				else
+					SCmdSendStateOn(ptClient, (BYTE)eType, dwUnitId, nState);
+			}
+			else
+				SCmdSendStateOff(ptClient, (BYTE)eType, dwUnitId, nState);
+			nBit = BitManipFindFirstBit(adwStates[i]);
 		}
 	}
 }
 
-void __fastcall SUnitMsgSendOverlay(UNIT *hUnit  , CLIENT *ptClient )
+void __fastcall SUnitMsgSendStates(UNIT *hUnit, CLIENT *ptClient, BOOL bAll)
 {
-	STATLIST *hList;
+	if (bAll)
+		SUnitMsgSendAllStates(hUnit, ptClient);
+	else
+		SUnitMsgSendChangedStates(hUnit, ptClient);
+}
+
+void __fastcall SUnitMsgSendOverlay(UNIT *hUnit, CLIENT *ptClient)
+{
+	void *hList;
 	int nOverlay;
 
-	hList = (STATLIST *)StatsFindListByMask(hUnit, 128);
-	if (!hList)
+	hList = StatsFindListByMask(hUnit, 128);
+	if (hList == NULL)
 		return;
-	nOverlay = StatsListGetValueB(hList, 178);
-#line 446
-	D2ASSERT(nOverlay >= 0 && nOverlay < NUM_OVERLAY_CLASSES);
-	SCmdSendOverlay(ptClient, (BYTE)hUnit->eType, hUnit->dwId, (WORD)nOverlay, 0);
+	nOverlay = StatsListGetValueB(hList, STATS_UNIT_DOOVERLAY);
+	if (nOverlay < 0 || nOverlay > sgptDataTables->nNumOverlays)
+		return;
+	SCmdSendOverlay(ptClient, (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), (WORD)nOverlay);
 }
 
 void __fastcall SUnitMsgSendRemove(UNIT *hUnit  , CLIENT *ptClient )
@@ -408,16 +375,15 @@ void __fastcall SUnitMsgSendRemove(UNIT *hUnit  , CLIENT *ptClient )
 void __fastcall SUnitMsgSendChat(UNIT *hUnit  , CLIENT *ptClient )
 {
 	SCMDCHATDATA tChatData;
-	CHATNODE *hChatNode;
+	void *hChatNode;
 	UNIT *hPlayer;
-	int i;
 
-	hChatNode = hUnit->ptChatNode;
+	hChatNode = hUnit ? hUnit->ptChatNode : NULL;
 	if (hChatNode)
 	{
 	ClientGetGame(ptClient);
 	hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
-	if (hUnit && hPlayer && hUnit->eType == UNIT_PLAYER)
+	if (hPlayer && UnitGetType(hUnit) == UNIT_PLAYER)
 	{
 		if (PlayerListTestFlag(hPlayer, hUnit, PLAYERLIST_4))
 			return;
@@ -425,46 +391,34 @@ void __fastcall SUnitMsgSendChat(UNIT *hUnit  , CLIENT *ptClient )
 			return;
 	}
 	tChatData.bCmd = S2C_CHAT_MESSAGE;
-	tChatData.dwId = hUnit->dwId;
-	tChatData.bType = (BYTE)hUnit->eType;
+	tChatData.dwId = UnitGetId(hUnit);
+	tChatData.bType = (BYTE)UnitGetType(hUnit);
 	tChatData.szName[0] = 0;
 	tChatData.bKind = 5;
 	tChatData.field_02 = ChatNodeGetMessageByte(hChatNode);
-	for (i = 0; i < (int)(sizeof(tChatData.bCustomText) / sizeof(DWORD)); i++)
-		((DWORD *)tChatData.bCustomText)[i] = 0;
+	memset(tChatData.bCustomText, 0, sizeof(tChatData.bCustomText));
 	ChatNodeCopyString(hChatNode, (char *)tChatData.bCustomText);
 	SCmdSendChat(ptClient, &tChatData);
 	return;
 	}
-	SCmdSendUnitTypeId(ptClient, S2C_CLEAR_UNIT_OVERHEAD_TEXT, (BYTE)hUnit->eType, hUnit->dwId);
+	SCmdSendUnitTypeId(ptClient, S2C_CLEAR_UNIT_OVERHEAD_TEXT, (BYTE)UnitGetType(hUnit), UnitGetId(hUnit));
 }
 
 #define SCMD_UNITEVENT			44
 
-#pragma pack(push, 1)
-struct NPCEVENTPACKET
-{
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwUnitId;
- 	WORD		wEvent;
-};
-#pragma pack(pop)
-typedef struct NPCEVENTPACKET NPCEVENTPACKET;
-
 void __fastcall SUnitNpcSendUnitEvent(UNIT *hUnit, CLIENT *ptClient)
 {
 	UNIT *hOther;
-	NPCEVENTPACKET tPacket;
+	SCMDUNITEVENT tPacket;
 
-	hOther = hUnit->field_90;
+	hOther = hUnit->hEventUnit;
 	if (hOther && ClientGetPlayerUnit(ptClient, FALSE) != hOther)
 		return;
 	tPacket.bCmd = SCMD_UNITEVENT;
-	tPacket.dwUnitId = hUnit->dwId;
-	tPacket.bType = (BYTE)hUnit->eType;
+	tPacket.dwUnitId = UnitGetId(hUnit);
+	tPacket.bType = (BYTE)UnitGetType(hUnit);
 	tPacket.wEvent = hUnit->wEvent;
-	SCmdSendUnitSound(ptClient, (const struct SCMDCOPY8 *)&tPacket);
+	SCmdSendUnitSound(ptClient, &tPacket);
 }
 
 struct UNITMSG
@@ -481,6 +435,7 @@ struct UNITMSGTARGET
 	BYTE		bLevel;
 	BYTE		bTargetType;
 	DWORD		dwTargetId;
+	BYTE		bItemEffect;
 };
 
 struct UNITMSGPOINT
@@ -491,6 +446,17 @@ struct UNITMSGPOINT
 	BYTE		unobserved_0b;
 	WORD		wX;
 	WORD		wY;
+	BYTE		bItemEffect;
+};
+
+struct UNITMSGLIFE
+{
+	struct UNITMSG	tHead;
+	BYTE		bType;
+	BYTE		unobserved_09[3];
+	DWORD		dwUnitId;
+	BYTE		bShare;
+	BYTE		unobserved_11[3];
 };
 
 struct UNITMSGSTAT
@@ -554,15 +520,9 @@ struct UNITMSGSKILL
 	BYTE		unobserved_0f;
 };
 
-void __fastcall SCmdSendUnitStatValue(CLIENT *ptClient, UNIT *hUnit, WORD wStat, DWORD dwValue);
-void __fastcall SCmdSendUnitStatDelta(CLIENT *ptClient, UNIT *hUnit, WORD wStat, DWORD dwOld, DWORD dwNew);
-void __fastcall SCmdSendSkillEvent(CLIENT *ptClient, BYTE bArg, WORD wArg1, WORD wArg2, DWORD dwUnitType, DWORD dwUnitId, DWORD dwTargetType, DWORD dwTargetId, DWORD dwArg3, DWORD dwArg4);
-void __fastcall SCmdSendCmdA4(CLIENT *ptClient, WORD wValue);
-void __fastcall SCmdSendSkillDone(CLIENT *ptClient, BYTE bUnitType, DWORD dwUnitId, WORD wSkillId);
-
-static void SUnitMsgQueue(UNIT *hUnit, struct UNITMSG *ptMsg)
+void SUnitMsgQueue(UNIT *hUnit, struct UNITMSG *ptMsg)	/* FIT: external only for the fold order of the link: every caller expands it, nothing in 1.10 shows a copy (static before) */
 {
-	if (!hUnit->ptMsgFirst)
+	if (hUnit->ptMsgFirst == NULL)
 		hUnit->ptMsgFirst = ptMsg;
 	if (hUnit->ptMsgLast)
 		hUnit->ptMsgLast->ptNext = ptMsg;
@@ -570,33 +530,35 @@ static void SUnitMsgQueue(UNIT *hUnit, struct UNITMSG *ptMsg)
 	UnitRoomAddToChangedList(hUnit);
 }
 
-void __fastcall SUnitMsgItemEffectOn(UNIT *hUnit, int nSkillId, int nLevel, DWORD dwTargetType, DWORD dwTargetId)
+void __fastcall SUnitMsgItemEffectOn(UNIT *hUnit, int nSkillId, int nLevel, DWORD dwTargetType, DWORD dwTargetId, BYTE bItemEffect)
 {
 	struct UNITMSGTARGET *ptMsg;
 
-#line 555
-	ptMsg = (struct UNITMSGTARGET *)D2ALLOCPOOL(hUnit->pMemPool, sizeof(struct UNITMSGTARGET));
+#line 633
+	ptMsg = (struct UNITMSGTARGET *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGTARGET));
 	ptMsg->tHead.bCmd = 153;
 	ptMsg->tHead.ptNext = NULL;
 	ptMsg->wSkillId = (WORD)nSkillId;
 	ptMsg->bLevel = (BYTE)nLevel;
 	ptMsg->bTargetType = (BYTE)dwTargetType;
 	ptMsg->dwTargetId = dwTargetId;
+	ptMsg->bItemEffect = bItemEffect;
 	SUnitMsgQueue(hUnit, &ptMsg->tHead);
 }
 
-void __fastcall SUnitMsgItemEffectAt(UNIT *hUnit, int nSkillId, int nLevel, int nX, int nY)
+void __fastcall SUnitMsgItemEffectAt(UNIT *hUnit, int nSkillId, int nLevel, int nX, int nY, BYTE bItemEffect)
 {
 	struct UNITMSGPOINT *ptMsg;
 
-#line 573
-	ptMsg = (struct UNITMSGPOINT *)D2ALLOCPOOL(hUnit->pMemPool, sizeof(struct UNITMSGPOINT));
+#line 656
+	ptMsg = (struct UNITMSGPOINT *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGPOINT));
 	ptMsg->tHead.bCmd = 154;
 	ptMsg->tHead.ptNext = NULL;
 	ptMsg->wSkillId = (WORD)nSkillId;
 	ptMsg->bLevel = (BYTE)nLevel;
 	ptMsg->wX = (WORD)nX;
 	ptMsg->wY = (WORD)nY;
+	ptMsg->bItemEffect = bItemEffect;
 	SUnitMsgQueue(hUnit, &ptMsg->tHead);
 }
 
@@ -604,15 +566,49 @@ void __fastcall SUnitMsgUnitStat(UNIT *hUnit, WORD wStat, DWORD dwValue)
 {
 	struct UNITMSGSTAT *ptMsg;
 
-#line 591
+#line 674
 	D2ASSERT(wStat < ((BYTE) - 1));
-#line 593
-	ptMsg = (struct UNITMSGSTAT *)D2ALLOCPOOL(hUnit->pMemPool, sizeof(struct UNITMSGSTAT));
+#line 676
+	ptMsg = (struct UNITMSGSTAT *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGSTAT));
 	ptMsg->tHead.bCmd = 158;
 	ptMsg->tHead.ptNext = NULL;
-	ptMsg->dwUnitId = hUnit->dwId;
+	ptMsg->dwUnitId = UnitGetId(hUnit);
 	ptMsg->bStat = (BYTE)wStat;
 	ptMsg->dwValue = dwValue;
+	SUnitMsgQueue(hUnit, &ptMsg->tHead);
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it; SUnitMsgSendQueued still sends the message */
+void __fastcall SUnitMsgUnitStatDelta(UNIT *hUnit, WORD wStat, DWORD dwOld, DWORD dwNew)
+{
+	struct UNITMSGSTATDELTA *ptMsg;
+
+#line 693
+	D2ASSERT(wStat < ((BYTE) - 1));
+	if (dwOld == dwNew)
+		return;
+#line 698
+	ptMsg = (struct UNITMSGSTATDELTA *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGSTATDELTA));
+	ptMsg->tHead.bCmd = 161;
+	ptMsg->tHead.ptNext = NULL;
+	ptMsg->dwUnitId = UnitGetId(hUnit);
+	ptMsg->bStat = (BYTE)wStat;
+	ptMsg->dwOld = dwOld;
+	ptMsg->dwNew = dwNew;
+	SUnitMsgQueue(hUnit, &ptMsg->tHead);
+}
+
+void __fastcall SUnitMsgLifeShare(UNIT *hUnit, BYTE bShare)
+{
+	struct UNITMSGLIFE *ptMsg;
+
+#line 718
+	ptMsg = (struct UNITMSGLIFE *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGLIFE));
+	memset(ptMsg, 0, sizeof(struct UNITMSGLIFE));
+	ptMsg->tHead.bCmd = 171;
+	ptMsg->bType = (BYTE)UnitGetType(hUnit);
+	ptMsg->dwUnitId = UnitGetId(hUnit);
+	ptMsg->bShare = bShare;
 	SUnitMsgQueue(hUnit, &ptMsg->tHead);
 }
 
@@ -620,25 +616,25 @@ void __fastcall SUnitMsgSkillEvent(UNIT *hUnit, UNIT *hTarget, WORD wArg1, WORD 
 {
 	struct UNITMSGEVENT *ptMsg;
 
-#line 633
-	ptMsg = (struct UNITMSGEVENT *)D2ALLOCPOOL(hUnit->pMemPool, sizeof(struct UNITMSGEVENT));
+#line 735
+	ptMsg = (struct UNITMSGEVENT *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGEVENT));
 	memset(ptMsg, 0, sizeof(struct UNITMSGEVENT));
 	ptMsg->tHead.ptNext = NULL;
 	ptMsg->tHead.bCmd = 163;
 	ptMsg->bArg = bArg;
 	ptMsg->wArg1 = wArg1;
 	ptMsg->wArg2 = wArg2;
-	ptMsg->dwUnitType = hUnit->eType;
-	ptMsg->dwUnitId = hUnit->dwId;
+	ptMsg->dwUnitType = UnitGetType(hUnit);
+	ptMsg->dwUnitId = UnitGetId(hUnit);
 	ptMsg->dwArg3 = dwArg3;
 	ptMsg->dwArg4 = dwArg4;
 	if (hTarget)
 	{
-		ptMsg->dwTargetType = hTarget->eType;
-		ptMsg->dwTargetId = hTarget->dwId;
+		ptMsg->dwTargetType = UnitGetType(hTarget);
+		ptMsg->dwTargetId = UnitGetId(hTarget);
 	}
 	else
-		ptMsg->dwTargetId = (DWORD)-1;
+		ptMsg->dwTargetId = -1;
 	SUnitMsgQueue(hUnit, &ptMsg->tHead);
 }
 
@@ -646,14 +642,14 @@ void __fastcall SUnitMsgSkillDone(UNIT *hUnit, int nSkillId)
 {
 	struct UNITMSGSKILLDONE *ptMsg;
 
-	StatsUnitSetActiveStateBit(hUnit, STATE_12, 0);
-#line 666
-	ptMsg = (struct UNITMSGSKILLDONE *)D2ALLOCPOOL(hUnit->pMemPool, sizeof(struct UNITMSGSKILLDONE));
+	StatsUnitSetActiveStateBit(hUnit, STATE_SKILL_MOVE, 0);
+#line 772
+	ptMsg = (struct UNITMSGSKILLDONE *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGSKILLDONE));
 	memset(ptMsg, 0, sizeof(struct UNITMSGSKILLDONE));
 	ptMsg->tHead.bCmd = 165;
 	ptMsg->tHead.ptNext = NULL;
-	ptMsg->bUnitType = (BYTE)hUnit->eType;
-	ptMsg->dwUnitId = hUnit->dwId;
+	ptMsg->bUnitType = (BYTE)UnitGetType(hUnit);
+	ptMsg->dwUnitId = UnitGetId(hUnit);
 	ptMsg->wSkillId = (WORD)nSkillId;
 	SUnitMsgQueue(hUnit, &ptMsg->tHead);
 }
@@ -662,8 +658,8 @@ void __fastcall SUnitMsgCmdA4(UNIT *hUnit, int nValue)
 {
 	struct UNITMSGWORD *ptMsg;
 
-#line 685
-	ptMsg = (struct UNITMSGWORD *)D2ALLOCPOOL(hUnit->pMemPool, sizeof(struct UNITMSGWORD));
+#line 791
+	ptMsg = (struct UNITMSGWORD *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGWORD));
 	ptMsg->tHead.bCmd = 164;
 	ptMsg->tHead.ptNext = NULL;
 	ptMsg->wValue = (WORD)nValue;
@@ -674,11 +670,11 @@ void __fastcall SUnitMsgCurrentSkill(UNIT *hUnit, BOOL bLeft, WORD wSkillId, DWO
 {
 	struct UNITMSGSKILL *ptMsg;
 
-#line 701
-	ptMsg = (struct UNITMSGSKILL *)D2ALLOCPOOL(hUnit->pMemPool, sizeof(struct UNITMSGSKILL));
+#line 807
+	ptMsg = (struct UNITMSGSKILL *)D2ALLOCPOOL(UnitReadMemPool(hUnit), sizeof(struct UNITMSGSKILL));
 	ptMsg->tHead.bCmd = S2C_SKILL_TOGGLE;
 	ptMsg->tHead.ptNext = NULL;
-	ptMsg->bLeft = (BYTE)bLeft;
+	ptMsg->bLeft = bLeft;
 	ptMsg->wSkillId = wSkillId;
 	ptMsg->dwItemId = dwItemId;
 	SUnitMsgQueue(hUnit, &ptMsg->tHead);
@@ -687,16 +683,17 @@ void __fastcall SUnitMsgCurrentSkill(UNIT *hUnit, BOOL bLeft, WORD wSkillId, DWO
 void __fastcall SUnitMsgSendQueued(UNIT *hUnit, CLIENT *ptClient)
 {
 	struct UNITMSG *ptMsg;
+	UNIT *hPlayer;
 
 	for (ptMsg = hUnit->ptMsgFirst; ptMsg; ptMsg = ptMsg->ptNext)
 	{
 		switch (ptMsg->bCmd)
 		{
 		case 153:
-			SCmdSendUnitAt(ptClient, (BYTE)hUnit->eType, hUnit->dwId, ((struct UNITMSGTARGET *)ptMsg)->bTargetType, ((struct UNITMSGTARGET *)ptMsg)->dwTargetId, ((struct UNITMSGTARGET *)ptMsg)->wSkillId, 0, ((struct UNITMSGTARGET *)ptMsg)->bLevel, 1);
+			SCmdSendUnitAt(ptClient, (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), ((struct UNITMSGTARGET *)ptMsg)->bTargetType, ((struct UNITMSGTARGET *)ptMsg)->dwTargetId, ((struct UNITMSGTARGET *)ptMsg)->wSkillId, ((struct UNITMSGTARGET *)ptMsg)->bItemEffect, ((struct UNITMSGTARGET *)ptMsg)->bLevel, 1);
 			break;
 		case 154:
-			SCmdSendTargetPoint(ptClient, (BYTE)hUnit->eType, hUnit->dwId, ((struct UNITMSGPOINT *)ptMsg)->wX, ((struct UNITMSGPOINT *)ptMsg)->wY, ((struct UNITMSGPOINT *)ptMsg)->wSkillId, 0, ((struct UNITMSGPOINT *)ptMsg)->bLevel, 1);
+			SCmdSendTargetPoint(ptClient, (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), ((struct UNITMSGPOINT *)ptMsg)->wX, ((struct UNITMSGPOINT *)ptMsg)->wY, ((struct UNITMSGPOINT *)ptMsg)->wSkillId, ((struct UNITMSGPOINT *)ptMsg)->bItemEffect, ((struct UNITMSGPOINT *)ptMsg)->bLevel, 1);
 			break;
 		case 158:
 			SCmdSendUnitStatValue(ptClient, hUnit, ((struct UNITMSGSTAT *)ptMsg)->bStat, ((struct UNITMSGSTAT *)ptMsg)->dwValue);
@@ -710,11 +707,19 @@ void __fastcall SUnitMsgSendQueued(UNIT *hUnit, CLIENT *ptClient)
 		case 163:
 			SCmdSendSkillEvent(ptClient, ((struct UNITMSGEVENT *)ptMsg)->bArg, ((struct UNITMSGEVENT *)ptMsg)->wArg1, ((struct UNITMSGEVENT *)ptMsg)->wArg2, ((struct UNITMSGEVENT *)ptMsg)->dwUnitType, ((struct UNITMSGEVENT *)ptMsg)->dwUnitId, ((struct UNITMSGEVENT *)ptMsg)->dwTargetType, ((struct UNITMSGEVENT *)ptMsg)->dwTargetId, ((struct UNITMSGEVENT *)ptMsg)->dwArg3, ((struct UNITMSGEVENT *)ptMsg)->dwArg4);
 			break;
+		case 171:
+			if (!UnitReadFlag0(hUnit, UNITFLAG0_8000))
+			{
+				hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
+				if (hPlayer && SUnitIsHostile(SUnitGetGame(hPlayer), hPlayer, hUnit))
+					SCmdSendUnitLife(ptClient, ((struct UNITMSGLIFE *)ptMsg)->bType, ((struct UNITMSGLIFE *)ptMsg)->dwUnitId, ((struct UNITMSGLIFE *)ptMsg)->bShare);
+			}
+			break;
 		case 165:
 			SCmdSendSkillDone(ptClient, ((struct UNITMSGSKILLDONE *)ptMsg)->bUnitType, ((struct UNITMSGSKILLDONE *)ptMsg)->dwUnitId, ((struct UNITMSGSKILLDONE *)ptMsg)->wSkillId);
 			break;
 		case S2C_SKILL_TOGGLE:
-			SCmdSendCurrentSkill(ptClient, (BYTE)hUnit->eType, hUnit->dwId, ((struct UNITMSGSKILL *)ptMsg)->bLeft, ((struct UNITMSGSKILL *)ptMsg)->wSkillId, ((struct UNITMSGSKILL *)ptMsg)->dwItemId);
+			SCmdSendCurrentSkill(ptClient, (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), ((struct UNITMSGSKILL *)ptMsg)->bLeft, ((struct UNITMSGSKILL *)ptMsg)->wSkillId, ((struct UNITMSGSKILL *)ptMsg)->dwItemId);
 			break;
 		}
 	}
@@ -732,7 +737,7 @@ void __fastcall SUnitMsgFreeQueue(UNIT *hUnit)
 		{
 			ptFree = ptMsg;
 			ptMsg = ptMsg->ptNext;
-#line 820
+#line 963
 			D2FREEPOOL(hUnit->pMemPool, ptFree);
 		} while (ptMsg);
 		hUnit->ptMsgLast = ptMsg;

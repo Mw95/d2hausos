@@ -1,13 +1,15 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\ITEMS\\ItemsMagic.cpp"
+/* The statement logic of the functions that add skill stats and choose affixes, ITEMSMakeRareClassic and the two set functions and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\ITEMS\\ItemsMagic.cpp"
 #include <string.h>
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "Items.h"
+#include "MinMax.h"
+#include "../UNIT/SUnit.h"
 
 #define MAX_CHOOSE_LIST		512
 #define MAX_SET_CHOICES		256
 #define MAX_MODS			3
-
 
 struct ITEMCHOOSENODE
 {
@@ -18,35 +20,17 @@ typedef struct ITEMCHOOSENODE ITEMCHOOSENODE;
 
 struct SETCHOICE
 {
- 	int			nSet;
- 	int			nItem;
+ 	int			nIndex;
  	int			nRarity;
 };
 typedef struct SETCHOICE SETCHOICE;
-
-static __inline DWORD ITEMSRandom(D2SEED *ptSeed, DWORD dwMax)
-{
-	if (dwMax)
-		return SeedRand(ptSeed, dwMax);
-	return 0;
-}
-
-static __inline int ITEMSMagicMax(int nA, int nB)
-{
-	return nA > nB ? nA : nB;
-}
-
-static __inline int ITEMSMagicMin(int nA, int nB)
-{
-	return nA < nB ? nA : nB;
-}
 
 static __inline void ITEMSMagicListAdd(ITEMCHOOSENODE *ptChooseList, int *pnCount, int nIndex, void *ptStat)
 {
 	ITEMCHOOSENODE *ptNode;
 	int nNext;
 
-	if (*pnCount < MAX_CHOOSE_LIST)
+	if (*pnCount < MAX_CHOOSE_LIST - 1)
 	{
 		ptNode = &ptChooseList[*pnCount];
 		nNext = *pnCount + 1;
@@ -71,6 +55,7 @@ static void __fastcall ITEMSAddRandomSkillStatsClassic(UNIT *hItem, int nLevel, 
 	int nFirst;
 	int nSkill;
 	int nSkillLevel;
+	void *hList;
 	int anUsed[3];
 	int nRand;
 	int i;
@@ -78,7 +63,7 @@ static void __fastcall ITEMSAddRandomSkillStatsClassic(UNIT *hItem, int nLevel, 
 	anUsed[0] = -1;
 	anUsed[1] = -1;
 	anUsed[2] = -1;
-	nRand = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 100);
+	nRand = SeedRoll(ITEMSGetItemSeed(hItem), 100);
 	if (nRand > 90)
 		nCount = 3;
 	else if (nRand > 70)
@@ -96,7 +81,7 @@ static void __fastcall ITEMSAddRandomSkillStatsClassic(UNIT *hItem, int nLevel, 
 		nTier = 2;
 	for (i = 0; i < nCount; i++)
 	{
-		nRand = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 100);
+		nRand = SeedRoll(ITEMSGetItemSeed(hItem), 100);
 		if (nRand > 80)
 			nSkillTier = nTier + 1;
 		else if (nRand > 30)
@@ -110,26 +95,29 @@ static void __fastcall ITEMSAddRandomSkillStatsClassic(UNIT *hItem, int nLevel, 
 		nFirst = nFirstSkill + nSkillTier * 5 - 5;
 		do
 		{
-			nSkill = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 5) + nFirst;
+			nRand = SeedRoll(ITEMSGetItemSeed(hItem), 5);
+			nSkill = nFirst + nRand;
 		}
-		while (nSkill == 73 || nSkill == anUsed[0] || nSkill == anUsed[1] || nSkill == anUsed[2]);
+		while (nSkill == SKILL_POISON_DAGGER || nSkill == anUsed[0] || nSkill == anUsed[1] || nSkill == anUsed[2]);
 		anUsed[i] = nSkill;
 		nSkillLevel = 1;
-		nRand = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 100);
+		nRand = SeedRoll(ITEMSGetItemSeed(hItem), 100);
 		if (nRand >= 90)
 			nSkillLevel = 3;
 		else if (nRand >= 60)
 			nSkillLevel = 2;
-		ITEMSModsAddSkillStat(NULL, hItem, nSkill, nSkillLevel, 0, 64);
+		hList = StatsGetListWithStateAndFlag(hItem, 0, 64);
+		if (hList == NULL)
+		{
+			hList = StatsAllocList(UnitReadMemPool(hItem), 64, 0, 4, UnitGetId(hItem));
+			StatsUnitLinkList(hItem, hList, TRUE);
+		}
+		if (hList != NULL)
+			StatsListSetValueB(hList, STATS_ITEM_SINGLESKILL, nSkillLevel, nSkill);
 	}
 }
 
 static void __fastcall ITEMSAddRandomSkillStatsEx(UNIT *hItem, int nLevel, int nFirstSkill, int nSkills, int nBonus);
-
-BOOL __fastcall INVENTORYModeCanSaveItem(DWORD dwClientId)
-{
-	return TRUE;
-}
 
 void __fastcall ITEMSAddRandomSkillStats(UNIT *hItem, ITEMCREATE *ptCreate)
 {
@@ -139,12 +127,14 @@ void __fastcall ITEMSAddRandomSkillStats(UNIT *hItem, ITEMCREATE *ptCreate)
 	int nLevel;
 
 	eClass = ITEMSGetStaffMods(hItem);
-	if (eClass == 7)
+	if (eClass < 0 || eClass >= 7)
 		return;
-	nFirstSkill = SkillsGetFirstByClass(eClass);
 	nSkills = SkillsGetCountByClass(eClass);
+	if (nSkills <= 0)
+		return;
+	nFirstSkill = SkillsGetFirstByClass(eClass, 0);
 	nLevel = ptCreate->nLevel;
-	if (ITEMSDataGetVersion(hItem) <= 0)
+	if (ITEMSDataGetVersion(hItem) == 0)
 		ITEMSAddRandomSkillStatsClassic(hItem, nLevel, nFirstSkill, nSkills);
 	else
 		ITEMSAddRandomSkillStatsEx(hItem, nLevel, nFirstSkill, nSkills, (ptCreate->dwRollFlags & 32) ? ptCreate->nLevel : 0);
@@ -158,6 +148,9 @@ static void __fastcall ITEMSAddRandomSkillStatsEx(UNIT *hItem, int nLevel, int n
 	int nFirst;
 	int nSkill;
 	int nSkillLevel;
+	int nTries;
+	SKILLSTXT *ptSkill;
+	void *hList;
 	int anUsed[3];
 	int nRand;
 	int i;
@@ -165,7 +158,7 @@ static void __fastcall ITEMSAddRandomSkillStatsEx(UNIT *hItem, int nLevel, int n
 	anUsed[0] = -1;
 	anUsed[1] = -1;
 	anUsed[2] = -1;
-	nRand = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 100);
+	nRand = SeedRoll(ITEMSGetItemSeed(hItem), 100);
 	nRand += nBonus;
 	if (nRand > 90)
 	{
@@ -202,7 +195,7 @@ static void __fastcall ITEMSAddRandomSkillStatsEx(UNIT *hItem, int nLevel, int n
 	}
 	for (i = 0; i < nCount; i++)
 	{
-		nRand = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 100);
+		nRand = SeedRoll(ITEMSGetItemSeed(hItem), 100);
 		if (nRand > 80)
 		{
 			nSkillTier = nTier + 1;
@@ -228,16 +221,29 @@ static void __fastcall ITEMSAddRandomSkillStatsEx(UNIT *hItem, int nLevel, int n
 			nSkillTier = 4;
 		}
 		nFirst = nFirstSkill + nSkillTier * 5 - 5;
+		nTries = 6;
 		do
 		{
-			nSkill = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 5) + nFirst;
+			nRand = SeedRoll(ITEMSGetItemSeed(hItem), 5);
+			nSkill = nRand + nFirst;
+			ptSkill = SkillsGetRec(nSkill);
+			if (ptSkill == NULL || ptSkill->itypea[0] <= 0 || ITEMSIsA(hItem, ptSkill->itypea[0]))
+			{
+				if (nSkill != anUsed[0] && nSkill != anUsed[1] && nSkill != anUsed[2])
+				{
+					anUsed[i] = nSkill;
+					break;
+				}
+				nTries--;
+			}
+			else
+				nTries--;
 		}
-		while (nSkill == 73 || nSkill == anUsed[0] || nSkill == anUsed[1] || nSkill == anUsed[2]);
-		anUsed[i] = nSkill;
+		while (nTries > 0);
 		nSkillLevel = 1;
 		if (ITEMSDataGetVersion(hItem) < 100 || ITEMSDataGetModType(hItem) != 1)
 		{
-			nRand = (int)SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), 100);
+			nRand = SeedRoll(ITEMSGetItemSeed(hItem), 100);
 			nRand += nBonus / 2;
 			if (nRand >= 90)
 			{
@@ -248,7 +254,14 @@ static void __fastcall ITEMSAddRandomSkillStatsEx(UNIT *hItem, int nLevel, int n
 				nSkillLevel = 2;
 			}
 		}
-		ITEMSModsAddSkillStat(NULL, hItem, nSkill, nSkillLevel, 0, 64);
+		hList = StatsGetListWithStateAndFlag(hItem, 0, 64);
+		if (hList == NULL)
+		{
+			hList = StatsAllocList(UnitReadMemPool(hItem), 64, 0, 4, UnitGetId(hItem));
+			StatsUnitLinkList(hItem, hList, TRUE);
+		}
+		if (hList != NULL)
+			StatsListSetValueB(hList, STATS_ITEM_SINGLESKILL, nSkillLevel, nSkill);
 	}
 }
 
@@ -274,8 +287,8 @@ WORD __fastcall ITEMSChooseMagicAffixClassic(UNIT *hItem, BOOL fSpawnable, BOOL 
 	WORD wVersion;
 	BOOL fFound;
 
-	ptItemModsDataTblDesc = (MAGICITEMMODSDATATBLDESC *)ItemTblsGetMagicAffixDesc();
-	if (!ptItemModsDataTblDesc)
+	ptItemModsDataTblDesc = ItemTblsGetMagicAffixDesc();
+	if (ptItemModsDataTblDesc == NULL)
 		return 0;
 	if (fPrefix)
 	{
@@ -287,22 +300,22 @@ WORD __fastcall ITEMSChooseMagicAffixClassic(UNIT *hItem, BOOL fSpawnable, BOOL 
 		ptModData = ptItemModsDataTblDesc->ptSuffixes;
 		nNum = ptItemModsDataTblDesc->ptPrefixes - ptModData;
 	}
-	if (!ptModData)
+	if (ptModData == NULL)
 		return 0;
 	nBase = ptModData - ptItemModsDataTblDesc->ptItemMods;
 	nIndex = -1;
 	nCount = 0;
-	nRoll = ITEMSRandom((D2SEED *)ITEMSGetItemSeed(hItem), 2);
+	nRoll = SeedRoll(ITEMSGetItemSeed(hItem), 2);
 	wVersion = ITEMSDataGetVersion(hItem);
 	if (nRoll || fForce)
 	{
-		nLevel = ITEMSMagicMin(ITEMSMagicMax(ITEMSGetLevelId(hItem) + 2, 1), 99);
+		nLevel = D2Min(D2Max(ITEMSGetLevelId(hItem) + 2, 1), 99);
 		for (i = 0; i < nNum; i++)
 		{
 			ptMod = &ptModData[i];
 			if (fSpawnable && !ptMod->spawnable)
 				continue;
-			if (ptMod->version > wVersion)
+			if (ptMod->version >= 100 && wVersion < 100)
 				continue;
 			if (ptMod->level > nLevel)
 				continue;
@@ -313,12 +326,12 @@ WORD __fastcall ITEMSChooseMagicAffixClassic(UNIT *hItem, BOOL fSpawnable, BOOL 
 		if (nCount <= 0)
 			return 0;
 		{
-			D2SEED *ptSeed = (D2SEED *)ITEMSGetItemSeed(hItem);
-			int nFindIndex = SeedRand(ptSeed, nCount);
+			D2SEED *ptSeed = ITEMSGetItemSeed(hItem);
+			int nFindIndex = SeedRoll(ptSeed, nCount);
 
 			ptChooseNode = ITEMSMagicListAt(atChooseList, nCount, nFindIndex);
 		}
-		if (!ptChooseNode)
+		if (ptChooseNode == NULL)
 			return 0;
 		nIndex = ptChooseNode->nIndex;
 		if (nForced > 0)
@@ -353,16 +366,16 @@ static __inline BOOL ITEMSHasAffixGroup(UNIT *hItem, int nGroup)
 
 	for (i = 0; i < MAX_MODS; i++)
 	{
-		ptMod = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, i));
-		if (!ptMod)
+		ptMod = ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, i));
+		if (ptMod == NULL)
 			break;
 		if (ptMod->group == nGroup)
 			return TRUE;
 	}
 	for (i = 0; i < MAX_MODS; i++)
 	{
-		ptMod = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, i));
-		if (!ptMod)
+		ptMod = ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, i));
+		if (ptMod == NULL)
 			break;
 		if (ptMod->group == nGroup)
 			return TRUE;
@@ -383,9 +396,10 @@ WORD __fastcall ITEMSChooseMagicAffixEx(UNIT *hItem, BOOL fSpawnable, BOOL fForc
 	int nNum, nCount, nLevel, nMaxLevel, nTypeLevel, nMagicLevel, nTotal, nRoll, i;
 	int nBase;
 	WORD wVersion;
+	BOOL fForced;
 
-	ptItemModsDataTblDesc = (MAGICITEMMODSDATATBLDESC *)ItemTblsGetMagicAffixDesc();
-	if (!ptItemModsDataTblDesc)
+	ptItemModsDataTblDesc = ItemTblsGetMagicAffixDesc();
+	if (ptItemModsDataTblDesc == NULL)
 		return 0;
 	if (nAutoGroup)
 	{
@@ -402,23 +416,22 @@ WORD __fastcall ITEMSChooseMagicAffixEx(UNIT *hItem, BOOL fSpawnable, BOOL fForc
 		ptModData = ptItemModsDataTblDesc->ptSuffixes;
 		nNum = ptItemModsDataTblDesc->ptPrefixes - ptModData;
 	}
-	if (!ptModData)
+	if (ptModData == NULL)
 		return 0;
 	nBase = ptModData - ptItemModsDataTblDesc->ptItemMods;
 	nChoose = -1;
 	nCount = 0;
-	nRoll = ITEMSRandom((D2SEED *)ITEMSGetItemSeed(hItem), 2);
+	nRoll = SeedRoll(ITEMSGetItemSeed(hItem), 2);
 	wVersion = ITEMSDataGetVersion(hItem);
 	nTotal = 0;
 	nTypeLevel = ITEMSGetTypeLevel(hItem);
 	if (nRoll || fForce)
 	{
-		ptChoose = NULL;
 		nLevel = ITEMSGetLevelId(hItem);
-		ptStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-#line 457
-		D2ASSERT(ptStats);
-		nLevel = ITEMSMagicMax(nLevel, nTypeLevel);
+		ptStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+		if (ptStats == NULL)
+			return 0;
+		nLevel = D2Max(nLevel, nTypeLevel);
 		nMagicLevel = ptStats->magic_lvl;
 		if (nMagicLevel)
 			nLevel += nMagicLevel;
@@ -430,33 +443,45 @@ WORD __fastcall ITEMSChooseMagicAffixEx(UNIT *hItem, BOOL fSpawnable, BOOL fForc
 			else
 				nLevel = 2 * nLevel - nTypeLevel / 2 - nMaxLevel;
 		}
-		nLevel = ITEMSMagicMin(ITEMSMagicMax(nLevel, 1), 99);
+		nLevel = D2Min(D2Max(nLevel, 1), 99);
 		for (i = 0; i < nNum; i++)
 		{
 			ptMod = &ptModData[i];
 			if (fSpawnable && !ptMod->spawnable)
 				continue;
-			if (ptMod->version > wVersion)
+			if (ptMod->version >= 100 && wVersion < 100)
 				continue;
-			if (ptMod->level > nLevel)
-				continue;
-			if (ptMod->maxlevel && ptMod->maxlevel < nLevel)
-				continue;
-			if (!ptMod->rare && ITEMSDataGetModType(hItem) == 6)
-				continue;
-			if (!ptMod->rare && ITEMSDataGetModType(hItem) == 8)
-				continue;
+			if (nForced > 0 && nForced - 1 == i)
+				fForced = TRUE;
+			else
+			{
+				fForced = FALSE;
+				if (ptMod->level > nLevel)
+					continue;
+				if (ptMod->maxlevel && ptMod->maxlevel < nLevel)
+					continue;
+			}
+			if (!ptMod->rare)
+			{
+				switch ((int)ITEMSDataGetModType(hItem))
+				{
+				case 6:
+				case 8:
+				case 9:
+					continue;
+				}
+			}
 			if (!ITEMSModsTestMagicFits(hItem, ptMod))
 				continue;
 			if (nAutoGroup && nAutoGroup != ptMod->group)
 				continue;
 			if (!ptMod->frequency)
 				continue;
-			if (ptMod->classspecific != 255 && ITEMSGetClassSpecific(hItem) != 7 && ptMod->classspecific != ITEMSGetClassSpecific(hItem))
+			if ((BYTE)ptMod->classspecific != 255 && ITEMSGetClassSpecific(hItem) != 7 && (BYTE)ptMod->classspecific != ITEMSGetClassSpecific(hItem))
 				continue;
 			if (ITEMSHasAffixGroup(hItem, ptMod->group))
 				continue;
-			if (nForced > 0 && nForced - 1 == i)
+			if (fForced)
 			{
 				nChoose = nBase + i;
 				ptChoose = ptMod;
@@ -468,16 +493,16 @@ WORD __fastcall ITEMSChooseMagicAffixEx(UNIT *hItem, BOOL fSpawnable, BOOL fForc
 			else
 				nTotal += ptMod->frequency;
 		}
-		if (nCount <= 0)
-			return 0;
 		if (nChoose < 0)
 		{
-			nRoll = ITEMSRandom((D2SEED *)ITEMSGetItemSeed(hItem), nTotal + 1);
+			if (nCount <= 0)
+				return 0;
+			nRoll = ITEMSRandom(ITEMSGetItemSeed(hItem), nTotal + 1);
 			ptChooseNode = NULL;
 			for (i = 0; i < nCount; i++)
 			{
 				ptChooseNode = ITEMSMagicListAt(atChooseList, nCount, i);
-				if (!ptChooseNode)
+				if (ptChooseNode == NULL)
 					return 0;
 				ptMod = (MAGICAFFIXTXT *)ptChooseNode->ptStat;
 				if (nMagicLevel)
@@ -487,7 +512,7 @@ WORD __fastcall ITEMSChooseMagicAffixEx(UNIT *hItem, BOOL fSpawnable, BOOL fForc
 				if (nRoll < 0)
 					break;
 			}
-			if (!ptChooseNode)
+			if (ptChooseNode == NULL)
 				return 0;
 			nChoose = ptChooseNode->nIndex;
 			ptChoose = (MAGICAFFIXTXT *)ptChooseNode->ptStat;
@@ -509,14 +534,23 @@ __inline BOOL __fastcall ITEMSMakeRareClassic(UNIT *hItem, ITEMCREATE *ptCreate)
 WORD __fastcall ITEMSChooseRareAffixClassic(UNIT *hItem, BOOL fPrefix);
 WORD __fastcall ITEMSChooseRareAffixEx(UNIT *hItem, BOOL fPrefix);
 
-static __inline WORD ITEMSChooseRareAffix(UNIT *hItem, BOOL fPrefix)
+WORD __fastcall ITEMSChooseRareAffix(UNIT *hItem, BOOL fPrefix)
 {
+	WORD wRow;
+
 	if (ITEMSDataGetVersion(hItem) >= 1)
-		return ITEMSChooseRareAffixEx(hItem, fPrefix);
-	return ITEMSChooseRareAffixClassic(hItem, fPrefix);
+	{
+		wRow = ITEMSChooseRareAffixEx(hItem, fPrefix);
+		return wRow;
+	}
+	wRow = ITEMSChooseRareAffixClassic(hItem, fPrefix);
+	return wRow;
 }
 
-static __inline BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate)
+static const int sganRareMods[8] = { 3, 4, 4, 5, 5, 5, 6, 6 };
+
+static BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate);
+__inline BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate)
 {
 	D2SEED *ptSeed;
 	MAGICAFFIXTXT *ptMod;
@@ -534,11 +568,11 @@ static __inline BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate)
 	ITEMSDataSetRareSuffix(hItem, wSuffix);
 	nPrefixIndex = 0;
 	nSuffixIndex = 0;
-	ptSeed = (D2SEED *)ITEMSGetItemSeed(hItem);
-	if (ITEMSGetType(hItem) == 58)
-		nMods = SeedRand(ptSeed, 2) + 3;
+	ptSeed = ITEMSGetItemSeed(hItem);
+	if (ITEMSGetType(hItem) == ITEMTYPE_JEWEL)
+		nMods = SeedRoll(ptSeed, 2) + 3;
 	else
-		nMods = SeedRand(ptSeed, 4) + 3;
+		nMods = sganRareMods[SeedStep(ptSeed) & 7];
 	for (i = 0; i < nMods; i++)
 	{
 		if (fPrefixesDone && fSuffixesDone)
@@ -548,10 +582,10 @@ static __inline BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate)
 		else if (fSuffixesDone)
 			fSuffix = FALSE;
 		else
-			fSuffix = SeedNext(ptSeed) & 1;
+			fSuffix = SeedStep(ptSeed) & 1;
 		if (!fSuffix)
 		{
-#line 720
+#line 797
 			D2ASSERT(nPrefixIndex < MAX_MODS);
 			wMod = ITEMSChooseMagicAffixEx(hItem, TRUE, TRUE, FALSE, TRUE, ptCreate->anPrefix[nPrefixIndex], 0);
 			if (wMod > 0)
@@ -569,7 +603,7 @@ static __inline BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate)
 		}
 		else
 		{
-#line 737
+#line 814
 			D2ASSERT(nSuffixIndex < MAX_MODS);
 			wMod = ITEMSChooseMagicAffixEx(hItem, TRUE, TRUE, FALSE, FALSE, ptCreate->anSuffix[nSuffixIndex], 0);
 			if (wMod > 0)
@@ -588,13 +622,13 @@ static __inline BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate)
 	}
 	if (!nPrefixIndex && !nSuffixIndex)
 		return FALSE;
-	ITEMSDataSetFlags(hItem, 16, 0);
+	ITEMSDataSetFlags(hItem, ITEMFLAG_IDENTIFIED, 0);
 	for (i = 0; i < MAX_MODS; i++)
 	{
-		ptMod = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, i));
+		ptMod = ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, i));
 		if (ptMod)
 			ITEMSModsApply(0, NULL, hItem, ptMod, 0, 0);
-		ptMod = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, i));
+		ptMod = ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, i));
 		if (ptMod)
 			ITEMSModsApply(0, NULL, hItem, ptMod, 0, 0);
 	}
@@ -604,12 +638,14 @@ static __inline BOOL ITEMSMakeRareEx(UNIT *hItem, ITEMCREATE *ptCreate)
 
 BOOL __fastcall ITEMSMakeRare(UNIT *hItem, ITEMCREATE *ptCreate)
 {
+	if (!ITEMSIsMagicOnly(hItem))
+		return FALSE;
 	if (ITEMSDataGetVersion(hItem) >= 1)
 		return ITEMSMakeRareEx(hItem, ptCreate);
 	return ITEMSMakeRareClassic(hItem, ptCreate);
 }
 
-WORD __fastcall ITEMSChooseRareAffixClassic(UNIT *hItem, BOOL fPrefix)
+__inline WORD __fastcall ITEMSChooseRareAffixClassic(UNIT *hItem, BOOL fPrefix)
 {
 	ITEMCHOOSENODE atChooseList[MAX_CHOOSE_LIST];
 	ITEMCHOOSENODE *ptChooseNode;
@@ -618,14 +654,12 @@ WORD __fastcall ITEMSChooseRareAffixClassic(UNIT *hItem, BOOL fPrefix)
 	RAREAFFIXTXT *ptMod;
 	int nBase, nNum, nCount, i;
 
-	ptItemModsDataTblDesc = (RAREITEMMODSDATATBLDESC *)ItemTblsGetRareAffixDesc();
+	ptItemModsDataTblDesc = ItemTblsGetRareAffixDesc();
 	if (fPrefix)
 		ptModData = ptItemModsDataTblDesc->ptPrefixes;
 	else
 		ptModData = ptItemModsDataTblDesc->ptSuffixes;
-	if (!ptItemModsDataTblDesc)
-		return 0;
-	if (!ptModData)
+	if (ptModData == NULL)
 		return 0;
 	nBase = ptModData - ptItemModsDataTblDesc->ptItemMods;
 	if (fPrefix)
@@ -642,12 +676,53 @@ WORD __fastcall ITEMSChooseRareAffixClassic(UNIT *hItem, BOOL fPrefix)
 	if (!nCount)
 		return 0;
 	{
-		D2SEED *ptSeed = (D2SEED *)ITEMSGetItemSeed(hItem);
-		int nFindIndex = SeedRand(ptSeed, nCount);
+		D2SEED *ptSeed = ITEMSGetItemSeed(hItem);
+		int nFindIndex = SeedRoll(ptSeed, nCount);
 
 		ptChooseNode = ITEMSMagicListAt(atChooseList, nCount, nFindIndex);
 	}
-	if (!ptChooseNode)
+	if (ptChooseNode == NULL)
+		return 0;
+	return ptChooseNode->nIndex + 1;
+}
+
+__inline WORD __fastcall ITEMSChooseRareAffixEx(UNIT *hItem, BOOL fPrefix)
+{
+	ITEMCHOOSENODE atChooseList[MAX_CHOOSE_LIST];
+	ITEMCHOOSENODE *ptChooseNode;
+	RAREITEMMODSDATATBLDESC *ptItemModsDataTblDesc;
+	RAREAFFIXTXT *ptModData;
+	RAREAFFIXTXT *ptMod;
+	int nBase, nNum, nCount, i;
+
+	ptItemModsDataTblDesc = ItemTblsGetRareAffixDesc();
+	if (fPrefix)
+		ptModData = ptItemModsDataTblDesc->ptPrefixes;
+	else
+		ptModData = ptItemModsDataTblDesc->ptSuffixes;
+	if (ptModData == NULL)
+		return 0;
+	nBase = ptModData - ptItemModsDataTblDesc->ptItemMods;
+	if (fPrefix)
+		nNum = &ptItemModsDataTblDesc->ptItemMods[ptItemModsDataTblDesc->nSize] - ptItemModsDataTblDesc->ptPrefixes;
+	else
+		nNum = ptItemModsDataTblDesc->ptPrefixes - ptItemModsDataTblDesc->ptSuffixes;
+	nCount = 0;
+	for (i = 0; i < nNum; i++)
+	{
+		ptMod = &ptModData[i];
+		if (ITEMSModsTestRareFits(hItem, ptMod))
+			ITEMSMagicListAdd(atChooseList, &nCount, nBase + i, ptMod);
+	}
+	if (!nCount)
+		return 0;
+	{
+		D2SEED *ptSeed = ITEMSGetItemSeed(hItem);
+		int nFindIndex = SeedRoll(ptSeed, nCount);
+
+		ptChooseNode = ITEMSMagicListAt(atChooseList, nCount, nFindIndex);
+	}
+	if (ptChooseNode == NULL)
 		return 0;
 	return ptChooseNode->nIndex + 1;
 }
@@ -668,15 +743,19 @@ __inline BOOL __fastcall ITEMSMakeRareClassic(UNIT *hItem, ITEMCREATE *ptCreate)
 	ITEMSDataSetRareSuffix(hItem, wSuffix);
 	nPrefixes = 0;
 	nSuffixes = 0;
-	ptSeed = (D2SEED *)ITEMSGetItemSeed(hItem);
-	if (ITEMSGetType(hItem) == 58)
-		nMods = SeedRand(ptSeed, 2) + 3;
+	ptSeed = ITEMSGetItemSeed(hItem);
+	if (ITEMSGetType(hItem) == ITEMTYPE_JEWEL)
+		nMods = SeedRoll(ptSeed, 2) + 3;
 	else
-		nMods = SeedRand(ptSeed, 3) + 4;
+		nMods = SeedRoll(ptSeed, 3) + 4;
 	for (; nMods > 0; nMods--)
 	{
-		dwSide = SeedNext(ptSeed) & 1;
-		if (nPrefixes != MAX_MODS && (nSuffixes == MAX_MODS || !dwSide))
+		dwSide = SeedStep(ptSeed) & 1;
+		if (nPrefixes == MAX_MODS)
+			dwSide = 1;
+		else if (nSuffixes == MAX_MODS)
+			dwSide = 0;
+		if (!dwSide)
 		{
 			int nTries;
 			int j;
@@ -694,12 +773,12 @@ __inline BOOL __fastcall ITEMSMakeRareClassic(UNIT *hItem, ITEMCREATE *ptCreate)
 					MAGICAFFIXTXT *ptOld;
 
 					wOld = ITEMSDataGetMagicPrefixAt(hItem, j);
-					ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wOld);
+					ptOld = ItemTblsGetMagicAffix(wOld);
 					if (ptOld)
 					{
 						MAGICAFFIXTXT *ptNew;
 
-						ptNew = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wMod);
+						ptNew = ItemTblsGetMagicAffix(wMod);
 						if (wMod == wOld || ptNew->group == ptOld->group)
 						{
 							fSame = TRUE;
@@ -741,12 +820,12 @@ __inline BOOL __fastcall ITEMSMakeRareClassic(UNIT *hItem, ITEMCREATE *ptCreate)
 					MAGICAFFIXTXT *ptOld;
 
 					wOld = ITEMSDataGetMagicSuffixAt(hItem, j);
-					ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wOld);
+					ptOld = ItemTblsGetMagicAffix(wOld);
 					if (ptOld)
 					{
 						MAGICAFFIXTXT *ptNew;
 
-						ptNew = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wMod);
+						ptNew = ItemTblsGetMagicAffix(wMod);
 						if (wMod == wOld || ptNew->group == ptOld->group)
 						{
 							fSame = TRUE;
@@ -773,63 +852,20 @@ __inline BOOL __fastcall ITEMSMakeRareClassic(UNIT *hItem, ITEMCREATE *ptCreate)
 	}
 	if (!nPrefixes && !nSuffixes)
 		return FALSE;
-	ITEMSDataSetFlags(hItem, 16, 0);
+	ITEMSDataSetFlags(hItem, ITEMFLAG_IDENTIFIED, 0);
 	for (j = 0; j < MAX_MODS; j++)
 	{
 		MAGICAFFIXTXT *ptOld;
 
-		ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, j));
+		ptOld = ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, j));
 		if (ptOld)
 			ITEMSModsApply(0, NULL, hItem, ptOld, 0, 0);
-		ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, j));
+		ptOld = ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, j));
 		if (ptOld)
 			ITEMSModsApply(0, NULL, hItem, ptOld, 0, 0);
 	}
 	ITEMSAddRandomSkillStats(hItem, ptCreate);
 	return TRUE;
-}
-
-WORD __fastcall ITEMSChooseRareAffixEx(UNIT *hItem, BOOL fPrefix)
-{
-	ITEMCHOOSENODE atChooseList[MAX_CHOOSE_LIST];
-	ITEMCHOOSENODE *ptChooseNode;
-	RAREITEMMODSDATATBLDESC *ptItemModsDataTblDesc;
-	RAREAFFIXTXT *ptModData;
-	RAREAFFIXTXT *ptMod;
-	int nBase, nNum, nCount, i;
-
-	ptItemModsDataTblDesc = (RAREITEMMODSDATATBLDESC *)ItemTblsGetRareAffixDesc();
-	if (fPrefix)
-		ptModData = ptItemModsDataTblDesc->ptPrefixes;
-	else
-		ptModData = ptItemModsDataTblDesc->ptSuffixes;
-	if (!ptItemModsDataTblDesc)
-		return 0;
-	if (!ptModData)
-		return 0;
-	nBase = ptModData - ptItemModsDataTblDesc->ptItemMods;
-	if (fPrefix)
-		nNum = &ptItemModsDataTblDesc->ptItemMods[ptItemModsDataTblDesc->nSize] - ptItemModsDataTblDesc->ptPrefixes;
-	else
-		nNum = ptItemModsDataTblDesc->ptPrefixes - ptItemModsDataTblDesc->ptSuffixes;
-	nCount = 0;
-	for (i = 0; i < nNum; i++)
-	{
-		ptMod = &ptModData[i];
-		if (ITEMSModsTestRareFits(hItem, ptMod))
-			ITEMSMagicListAdd(atChooseList, &nCount, nBase + i, ptMod);
-	}
-	if (!nCount)
-		return 0;
-	{
-		D2SEED *ptSeed = (D2SEED *)ITEMSGetItemSeed(hItem);
-		int nFindIndex = SeedRand(ptSeed, nCount);
-
-		ptChooseNode = ITEMSMagicListAt(atChooseList, nCount, nFindIndex);
-	}
-	if (!ptChooseNode)
-		return 0;
-	return ptChooseNode->nIndex + 1;
 }
 
 BOOL __fastcall ITEMSMakeCrafted(UNIT *hItem, ITEMCREATE *ptCreate)
@@ -849,7 +885,7 @@ BOOL __fastcall ITEMSMakeCrafted(UNIT *hItem, ITEMCREATE *ptCreate)
 	ITEMSDataSetRareSuffix(hItem, wSuffix);
 	nPrefixes = 0;
 	nSuffixes = 0;
-	ptSeed = (D2SEED *)ITEMSGetItemSeed(hItem);
+	ptSeed = ITEMSGetItemSeed(hItem);
 	nMin = 1;
 	if (ptCreate->nLevel > 30)
 		nMin = 2;
@@ -857,11 +893,11 @@ BOOL __fastcall ITEMSMakeCrafted(UNIT *hItem, ITEMCREATE *ptCreate)
 		nMin = 3;
 	if (ptCreate->nLevel > 70)
 		nMin = 4;
-	nMods = SeedRand(ptSeed, 5);
-	nMods = ITEMSMagicMax(nMin, (int)nMods);
+	nMods = SeedRoll(ptSeed, 5);
+	nMods = D2Max(nMin, nMods);
 	for (; nMods > 0; nMods--)
 	{
-		dwSide = SeedNext(ptSeed) & 1;
+		dwSide = SeedStep(ptSeed) & 1;
 		if (nPrefixes == MAX_MODS)
 			dwSide = 1;
 		else if (nSuffixes == MAX_MODS)
@@ -882,12 +918,12 @@ BOOL __fastcall ITEMSMakeCrafted(UNIT *hItem, ITEMCREATE *ptCreate)
 					MAGICAFFIXTXT *ptOld;
 
 					wOld = ITEMSDataGetMagicPrefixAt(hItem, j);
-					ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wOld);
+					ptOld = ItemTblsGetMagicAffix(wOld);
 					if (ptOld)
 					{
 						MAGICAFFIXTXT *ptNew;
 
-						ptNew = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wMod);
+						ptNew = ItemTblsGetMagicAffix(wMod);
 						if (wMod == wOld || ptNew->group == ptOld->group)
 						{
 							fSame = TRUE;
@@ -927,12 +963,12 @@ BOOL __fastcall ITEMSMakeCrafted(UNIT *hItem, ITEMCREATE *ptCreate)
 					MAGICAFFIXTXT *ptOld;
 
 					wOld = ITEMSDataGetMagicSuffixAt(hItem, j);
-					ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wOld);
+					ptOld = ItemTblsGetMagicAffix(wOld);
 					if (ptOld)
 					{
 						MAGICAFFIXTXT *ptNew;
 
-						ptNew = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(wMod);
+						ptNew = ItemTblsGetMagicAffix(wMod);
 						if (wMod == wOld || ptNew->group == ptOld->group)
 						{
 							fSame = TRUE;
@@ -957,15 +993,15 @@ BOOL __fastcall ITEMSMakeCrafted(UNIT *hItem, ITEMCREATE *ptCreate)
 			}
 		}
 	}
-	ITEMSDataSetFlags(hItem, 16, 0);
+	ITEMSDataSetFlags(hItem, ITEMFLAG_IDENTIFIED, 0);
 	for (j = 0; j < MAX_MODS; j++)
 	{
 		MAGICAFFIXTXT *ptOld;
 
-		ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, j));
+		ptOld = ItemTblsGetMagicAffix(ITEMSDataGetMagicPrefixAt(hItem, j));
 		if (ptOld)
 			ITEMSModsApply(0, NULL, hItem, ptOld, 0, 0);
-		ptOld = (MAGICAFFIXTXT *)ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, j));
+		ptOld = ItemTblsGetMagicAffix(ITEMSDataGetMagicSuffixAt(hItem, j));
 		if (ptOld)
 			ITEMSModsApply(0, NULL, hItem, ptOld, 0, 0);
 	}
@@ -981,13 +1017,13 @@ int __fastcall ITEMSFindBook(UNIT *hItem, BOOL fScroll)
 	int nIndex;
 	int i;
 
-	ptBookModsDataTblDesc = (BOOKITEMMODSDATATBLDESC *)ItemTblsGetBookDesc();
-	ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-	if (!ptBookModsDataTblDesc)
+	ptBookModsDataTblDesc = ItemTblsGetBookDesc();
+	ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+	if (ptBookModsDataTblDesc == NULL)
 		return -1;
-	if (!ptItemStats)
+	if (ptItemStats == NULL)
 		return ptBookModsDataTblDesc->nSize;
-	if (!ptBookModsDataTblDesc->ptItemMods)
+	if (ptBookModsDataTblDesc->ptItemMods == NULL)
 		return ptBookModsDataTblDesc->nSize;
 	nIndex = -1;
 	for (i = 0, ptMod = ptBookModsDataTblDesc->ptItemMods; i < (int)ptBookModsDataTblDesc->nSize; i++, ptMod++)
@@ -1017,67 +1053,66 @@ int __fastcall ITEMSFindBook(UNIT *hItem, BOOL fScroll)
 static __inline BOOL ITEMSMakeSetByRarity(UNIT *hItem, ITEMCREATE *ptCreate)
 {
 	SETCHOICE atChoices[MAX_SET_CHOICES];
-	SETITEMMODSDATATBLDESC *ptDataTblDesc;
 	ITEMSTXT *ptItemStats;
-	SETITEMSTXT *ptSetMods;
+	SETITEMSTXT *ptSetItem;
 	DWORD dwCode;
-	int nLevel, nTotal, nCount, nRoll, nForced, nSet, nRow, i, j;
+	int nLevel, nTotal, nCount, nRoll, nForced, nIndex, nNum, i;
 	WORD wVersion;
 
 	nCount = 0;
 	nTotal = 0;
 	nForced = -1;
+	ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+	if (ptItemStats == NULL)
+		return FALSE;
 	wVersion = ITEMSDataGetVersion(hItem);
-	ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-#line 1148
-	D2ASSERT(ptItemStats);
 	dwCode = ptItemStats->code;
 	nLevel = ITEMSGetLevelId(hItem);
-	ptDataTblDesc = (SETITEMMODSDATATBLDESC *)ItemTblsGetSetItemDesc();
-#line 1153
-	D2ASSERT(ptDataTblDesc);
-	for (i = 0; i < (int)ptDataTblDesc->nSize; i++)
+	ptSetItem = sgptDataTables->ptSetItemsTxt;
+	nNum = sgptDataTables->nNumSetItems;
+	for (i = 0; i < nNum; i++, ptSetItem++)
 	{
-		ptSetMods = (SETITEMSTXT *)ItemTblsGetSetItem(i);
-		if (ptSetMods->version > wVersion || ptSetMods->level > nLevel)
+		if (ptSetItem->version >= 100 && wVersion < 100)
 			continue;
-		if (i == 29 && !(ptCreate->dwRollFlags & 1))
+		if (ptSetItem->lvl > nLevel)
 			continue;
-		for (j = 0; j < 6; j++)
-		{
-			if (dwCode == ptSetMods->atItems[j].code)
-			{
-				if (ptCreate->dwFileIndex > 0 && ptCreate->dwFileIndex - 1 == i)
-					nForced = i;
-				atChoices[nCount].nSet = i;
-				atChoices[nCount].nItem = j;
-				atChoices[nCount].nRarity = ptSetMods->atItems[j].rarity;
-				if (!atChoices[nCount].nRarity)
-					atChoices[nCount].nRarity = 1;
-				nTotal += atChoices[nCount].nRarity;
-				nCount++;
-			}
-		}
+		if (dwCode != ptSetItem->item)
+			continue;
+		if (ptSetItem->set == 29 && !(ptCreate->dwRollFlags & 1))
+			continue;
+		if (ptCreate->dwFileIndex > 0 && ptCreate->dwFileIndex - 1 == i)
+			nForced = i;
+		atChoices[nCount].nIndex = i;
+		atChoices[nCount].nRarity = ptSetItem->rarity;
+		if (!atChoices[nCount].nRarity)
+			atChoices[nCount].nRarity = 1;
+		nTotal += atChoices[nCount].nRarity;
+		nCount++;
 	}
-	if (!nTotal)
-		return FALSE;
-	nRoll = ITEMSRandom((D2SEED *)ITEMSGetItemSeed(hItem), nTotal);
-	for (i = 0; i < nCount; i++)
-	{
-		if (nRoll < atChoices[i].nRarity)
-			break;
-		nRoll -= atChoices[i].nRarity;
-	}
-	if (i >= nCount)
-		return FALSE;
-	nSet = atChoices[i].nSet;
-	nRow = nSet;
 	if (nForced >= 0)
-		nRow = nForced;
-	ITEMSDataSetUniqueOrSetRow(hItem, nRow);
-	ITEMSDataSetFlags(hItem, 16, 0);
-	ptSetMods = (SETITEMSTXT *)ItemTblsGetSetItem(nSet);
-	ITEMSModsApply(4, NULL, hItem, ptSetMods, atChoices[i].nItem, 0);
+		nIndex = nForced;
+	else
+	{
+		if (!nTotal)
+			return FALSE;
+		nRoll = SeedRoll(ITEMSGetItemSeed(hItem), nTotal);
+		nIndex = -1;
+		for (i = 0; i < nCount; i++)
+		{
+			if (nRoll < atChoices[i].nRarity)
+			{
+				nIndex = i;
+				break;
+			}
+			nRoll -= atChoices[i].nRarity;
+		}
+		if (nIndex < 0)
+			return FALSE;
+		nIndex = atChoices[nIndex].nIndex;
+	}
+	ITEMSDataSetUniqueOrSetRow(hItem, nIndex);
+	ITEMSDataSetFlags(hItem, ITEMFLAG_IDENTIFIED, 0);
+	ITEMSModsApply(4, NULL, hItem, NULL, 0, 0);
 	return TRUE;
 }
 
@@ -1092,65 +1127,52 @@ BOOL __fastcall ITEMSMakeSet(UNIT *hItem, ITEMCREATE *ptCreate)
 
 BOOL __fastcall ITEMSMakeSetClassic(UNIT *hItem)
 {
-	SETITEMMODSDATATBLDESC *ptDataTblDesc;
 	ITEMSTXT *ptItemStats;
-	SETITEMSTXT *ptSetMods;
-	SETITEMINFO *ptSetInfo;
-	DWORD dwSeed, dwStart, j;
-	int nDurability, nMaxDurability, nSets, nSet, nItem, nIndex, i;
+	SETSTXT *ptSets, *ptSet;
+	DWORD dwSeed, dwStart;
+	int nDurability, nMaxDurability, nSets, nIndex, i, j;
 	WORD wVersion;
 
-	ptDataTblDesc = (SETITEMMODSDATATBLDESC *)ItemTblsGetSetItemDesc();
-#line 1223
-	D2ASSERT(ptDataTblDesc);
-	ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-#line 1226
-	D2ASSERT(ptItemStats);
-	dwSeed = SeedGetLow((D2SEED *)ITEMSGetItemSeed(hItem));
+	ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+	if (ptItemStats == NULL)
+		return FALSE;
+	dwSeed = SeedGetLow(ITEMSGetItemSeed(hItem));
 	wVersion = ITEMSDataGetVersion(hItem);
-	nDurability = StatsUnitGetValue(hItem, 72);
-	nMaxDurability = StatsUnitGetBaseValue(hItem, 73);
-	StatsUnitSetValue(hItem, 72, ITEMSMagicMin(nDurability * 2, 255));
-	StatsUnitSetValue(hItem, 73, ITEMSMagicMin(nMaxDurability * 2, 255));
-	nItem = -1;
-	nSet = -1;
-	for (i = 0; i < (int)ptDataTblDesc->nSize; i++)
+	nDurability = StatsUnitGetValue(hItem, STATS_DURABILITY, 0);
+	nMaxDurability = StatsUnitGetBaseValue(hItem, STATS_MAXDURABILITY, 0);
+	StatsUnitSetValue(hItem, STATS_DURABILITY, D2Min(nDurability * 2, 255), 0);
+	StatsUnitSetValue(hItem, STATS_MAXDURABILITY, D2Min(nMaxDurability * 2, 255), 0);
+	ptSets = sgptDataTables->ptSetsTxt;
+	for (i = 0; i < sgptDataTables->nNumSets; i++)
 	{
-		ptSetMods = (SETITEMSTXT *)ItemTblsGetSetItem(i);
-		if (ptSetMods->version >= 100)
+		if (ptSets[i].version >= 100)
 			break;
 	}
 	nSets = i;
-	dwStart = ITEMSRandom((D2SEED *)ITEMSGetItemSeed(hItem), nSets);
+	dwStart = SeedRoll(ITEMSGetItemSeed(hItem), nSets);
+	nIndex = -1;
 	for (i = 0; i < nSets; i++)
 	{
-		nIndex = (i + dwStart) % nSets;
-		ptSetMods = (SETITEMSTXT *)ItemTblsGetSetItem(nIndex);
-		if (ptSetMods->version > wVersion)
+		ptSet = &ptSets[(i + dwStart) % nSets];
+		if (ptSet->version >= 100 && wVersion < 100)
 			continue;
-#line 1262
-		D2ASSERT(ptSetMods);
-		for (j = 0, ptSetInfo = ptSetMods->atItems; j < 6; j++, ptSetInfo++)
+		for (j = 0; j < ptSet->nNumItems; j++)
 		{
-#line 1266
-			D2ASSERT(ptSetInfo);
-			if (ptItemStats->code == ptSetInfo->code)
+			if (ptItemStats->code == ptSet->aptItems[j]->item)
 			{
-				nItem = j;
-				nSet = nIndex;
+				nIndex = ptSet->aptItems[j]->nIndex;
 				break;
 			}
 		}
 	}
-	if (nItem != -1)
+	if (nIndex != -1)
 	{
-		ITEMSDataSetUniqueOrSetRow(hItem, nSet);
-		ITEMSDataSetFlags(hItem, 16, 0);
-		ptSetMods = (SETITEMSTXT *)ItemTblsGetSetItem(nSet);
-		ITEMSModsApply(4, NULL, hItem, ptSetMods, nItem, 0);
+		ITEMSDataSetUniqueOrSetRow(hItem, nIndex);
+		ITEMSDataSetFlags(hItem, ITEMFLAG_IDENTIFIED, 0);
+		ITEMSModsApply(4, NULL, hItem, NULL, 0, 0);
 		return TRUE;
 	}
-	SeedSet((D2SEED *)ITEMSGetItemSeed(hItem), dwSeed);
+	SeedSet(ITEMSGetItemSeed(hItem), dwSeed);
 	return FALSE;
 }
 
@@ -1182,9 +1204,11 @@ BOOL __fastcall ITEMSMakeHiQualityEx(UNIT *hItem, ITEMCREATE *ptCreate)
 	BYTE *pbTried;
 	int nCount, nIndex;
 
-	ptDataTblDesc = (HIQUALITYITEMMODSDATATBLDESC *)ItemTblsGetQualityItemDesc();
-	ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-	if (!ptDataTblDesc || !ptItemStats)
+	ptDataTblDesc = ItemTblsGetQualityItemDesc();
+	ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+	if (ptDataTblDesc == NULL)
+		return FALSE;
+	if (ptItemStats == NULL)
 		return FALSE;
 	nCount = ptDataTblDesc->nSize;
 	memset(abTried, 0, sizeof(abTried));
@@ -1192,14 +1216,14 @@ BOOL __fastcall ITEMSMakeHiQualityEx(UNIT *hItem, ITEMCREATE *ptCreate)
 		nCount = 4;
 	for (;;)
 	{
-		nIndex = ITEMSRandom((D2SEED *)ITEMSGetItemSeed(hItem), nCount);
+		nIndex = ITEMSRandom(ITEMSGetItemSeed(hItem), nCount);
 		pbTried = &abTried[nIndex];
 		if (*pbTried)
 			continue;
-		ptHiqualityMods = (struct QUALITYITEMSTXT *)ItemTblsGetQualityItem(nIndex);
-		if (!ptHiqualityMods)
+		ptHiqualityMods = ItemTblsGetQualityItem(nIndex);
+		if (ptHiqualityMods == NULL)
 			return FALSE;
-		if (ITEMSModsTestQualityFits(hItem, (ITEMMODSREC3 *)ptHiqualityMods))
+		if (ITEMSModsTestQualityFits(hItem, ptHiqualityMods))
 			break;
 		*pbTried = 1;
 		if (!ITEMSAnyUntried(abTried, nCount))
@@ -1225,50 +1249,52 @@ BOOL __fastcall ITEMSMakeLowQualityClassic(UNIT *hItem, ITEMCREATE *ptCreate)
 	ITEMSTXT *ptItemStats;
 	DWORD dwMaxDurability, dwDurability;
 	int nDefense;
+	int nRow;
 	BOOL fResult;
 
-	ptDataTblDesc = (LOWQUALITYITEMMODSDATATBLDESC *)ItemTblsGetLowQualityItemDesc();
-	ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-	if (!ptDataTblDesc)
+	ptDataTblDesc = ItemTblsGetLowQualityItemDesc();
+	ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+	if (ptDataTblDesc == NULL)
 		return FALSE;
-	if (!ptItemStats)
+	if (ptItemStats == NULL)
 		return FALSE;
-	ITEMSDataSetUniqueOrSetRow(hItem, SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), ptDataTblDesc->nSize));
+	nRow = SeedRoll(ITEMSGetItemSeed(hItem), ptDataTblDesc->nSize);
+	ITEMSDataSetUniqueOrSetRow(hItem, nRow);
 	fResult = FALSE;
 	if (ITEMSTestTypeHasDurability(hItem))
 	{
-		ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-		if (ptItemStats)
+		ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+		if (ptItemStats != NULL)
 		{
 			dwMaxDurability = ptItemStats->durability / 3;
-			if (!dwMaxDurability)
+			if (dwMaxDurability == 0)
 				dwMaxDurability = 1;
 			dwDurability = ITEMSRandom(&hItem->tSeed, dwMaxDurability / 2) + dwMaxDurability / 2;
 			if (dwDurability <= 0)
 				dwDurability = 1;
-			StatsUnitSetValue(hItem, 72, dwDurability);
-			StatsUnitSetValue(hItem, 73, dwMaxDurability);
+			StatsUnitSetValue(hItem, STATS_DURABILITY, dwDurability, 0);
+			StatsUnitSetValue(hItem, STATS_MAXDURABILITY, dwMaxDurability, 0);
 		}
 	}
-	if (ITEMSIsA(hItem, 45))
+	if (ITEMSIsA(hItem, ITEMTYPE_WEAPON))
 	{
-		StatsUnitSetValue(hItem, 22, ITEMSPercent(StatsUnitGetBaseValue(hItem, 22), 75, 1));
-		StatsUnitSetValue(hItem, 21, ITEMSPercent(StatsUnitGetBaseValue(hItem, 21), 75, 0));
-		StatsUnitSetValue(hItem, 24, ITEMSPercent(StatsUnitGetBaseValue(hItem, 24), 75, 1));
-		StatsUnitSetValue(hItem, 23, ITEMSPercent(StatsUnitGetBaseValue(hItem, 23), 75, 0));
+		StatsUnitSetValue(hItem, STATS_MAXDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_MAXDAMAGE, 0), 75, 2), 0);
+		StatsUnitSetValue(hItem, STATS_MINDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_MINDAMAGE, 0), 75, 1), 0);
+		StatsUnitSetValue(hItem, STATS_SECONDARY_MAXDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_SECONDARY_MAXDAMAGE, 0), 75, 2), 0);
+		StatsUnitSetValue(hItem, STATS_SECONDARY_MINDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_SECONDARY_MINDAMAGE, 0), 75, 1), 0);
 		if (ITEMSGetTypeThrowable(hItem))
 		{
-			StatsUnitSetValue(hItem, 159, ITEMSPercent(StatsGetTotalValue(hItem, 159), 75, 0));
-			StatsUnitSetValue(hItem, 160, ITEMSPercent(StatsGetTotalValue(hItem, 160), 75, 0));
+			StatsUnitSetValue(hItem, STATS_ITEM_THROW_MINDAMAGE, ITEMSPercent(StatsGetTotalValue(hItem, STATS_ITEM_THROW_MINDAMAGE, 0), 75, 2), 0);
+			StatsUnitSetValue(hItem, STATS_ITEM_THROW_MAXDAMAGE, ITEMSPercent(StatsGetTotalValue(hItem, STATS_ITEM_THROW_MAXDAMAGE, 0), 75, 1), 0);
 		}
 		fResult = TRUE;
 	}
-	else if (ITEMSIsA(hItem, 50))
+	else if (ITEMSIsA(hItem, ITEMTYPE_ARMOR))
 	{
-		nDefense = StatsUnitGetBaseValue(hItem, 31) * 75 / 100;
+		nDefense = StatsUnitGetBaseValue(hItem, STATS_ARMORCLASS, 0) * 75 / 100;
 		if (nDefense <= 0)
 			nDefense = 1;
-		StatsUnitSetValue(hItem, 31, nDefense);
+		StatsUnitSetValue(hItem, STATS_ARMORCLASS, nDefense, 0);
 		fResult = TRUE;
 	}
 	return fResult;
@@ -1282,46 +1308,46 @@ BOOL __fastcall ITEMSMakeLowQualityEx(UNIT *hItem, ITEMCREATE *ptCreate)
 	int nDefense;
 	BOOL fResult;
 
-	ptDataTblDesc = (LOWQUALITYITEMMODSDATATBLDESC *)ItemTblsGetLowQualityItemDesc();
-	ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
-	if (!ptDataTblDesc)
+	ptDataTblDesc = ItemTblsGetLowQualityItemDesc();
+	ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
+	if (ptDataTblDesc == NULL)
 		return FALSE;
-	if (!ptItemStats)
+	if (ptItemStats == NULL)
 		return FALSE;
-	ITEMSDataSetUniqueOrSetRow(hItem, SeedRand((D2SEED *)ITEMSGetItemSeed(hItem), ptDataTblDesc->nSize));
+	ITEMSDataSetUniqueOrSetRow(hItem, SeedRoll(ITEMSGetItemSeed(hItem), ptDataTblDesc->nSize));
 	fResult = FALSE;
 	if (ITEMSTestTypeHasDurability(hItem))
 	{
-		ptItemStats = (ITEMSTXT *)ItemTblsGetItemStats(hItem->dwClassId);
+		ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
 		if (ptItemStats)
 		{
 			dwMaxDurability = ITEMSPercent(ptItemStats->durability, 33, 1);
 			dwDurability = ITEMSRandom(&hItem->tSeed, dwMaxDurability / 2) + dwMaxDurability / 2;
 			if (dwDurability <= 0)
 				dwDurability = 1;
-			StatsUnitSetValue(hItem, 72, dwDurability);
-			StatsUnitSetValue(hItem, 73, dwMaxDurability);
+			StatsUnitSetValue(hItem, STATS_DURABILITY, dwDurability, 0);
+			StatsUnitSetValue(hItem, STATS_MAXDURABILITY, dwMaxDurability, 0);
 		}
 	}
-	if (ITEMSIsA(hItem, 45))
+	if (ITEMSIsA(hItem, ITEMTYPE_WEAPON))
 	{
-		StatsUnitSetValue(hItem, 22, ITEMSPercent(StatsUnitGetBaseValue(hItem, 22), 75, 1));
-		StatsUnitSetValue(hItem, 21, ITEMSPercent(StatsUnitGetBaseValue(hItem, 21), 75, 0));
-		StatsUnitSetValue(hItem, 24, ITEMSPercent(StatsUnitGetBaseValue(hItem, 24), 75, 1));
-		StatsUnitSetValue(hItem, 23, ITEMSPercent(StatsUnitGetBaseValue(hItem, 23), 75, 0));
+		StatsUnitSetValue(hItem, STATS_MAXDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_MAXDAMAGE, 0), 75, 2), 0);
+		StatsUnitSetValue(hItem, STATS_MINDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_MINDAMAGE, 0), 75, 1), 0);
+		StatsUnitSetValue(hItem, STATS_SECONDARY_MAXDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_SECONDARY_MAXDAMAGE, 0), 75, 2), 0);
+		StatsUnitSetValue(hItem, STATS_SECONDARY_MINDAMAGE, ITEMSPercent(StatsUnitGetBaseValue(hItem, STATS_SECONDARY_MINDAMAGE, 0), 75, 1), 0);
 		if (ITEMSGetTypeThrowable(hItem))
 		{
-			StatsUnitSetValue(hItem, 159, ITEMSPercent(StatsGetTotalValue(hItem, 159), 75, 0));
-			StatsUnitSetValue(hItem, 160, ITEMSPercent(StatsGetTotalValue(hItem, 160), 75, 0));
+			StatsUnitSetValue(hItem, STATS_ITEM_THROW_MINDAMAGE, ITEMSPercent(StatsGetTotalValue(hItem, STATS_ITEM_THROW_MINDAMAGE, 0), 75, 2), 0);
+			StatsUnitSetValue(hItem, STATS_ITEM_THROW_MAXDAMAGE, ITEMSPercent(StatsGetTotalValue(hItem, STATS_ITEM_THROW_MAXDAMAGE, 0), 75, 1), 0);
 		}
 		fResult = TRUE;
 	}
-	else if (ITEMSIsA(hItem, 50))
+	else if (ITEMSIsA(hItem, ITEMTYPE_ARMOR))
 	{
-		nDefense = StatsUnitGetBaseValue(hItem, 31) * 75 / 100;
+		nDefense = StatsUnitGetBaseValue(hItem, STATS_ARMORCLASS, 0) * 75 / 100;
 		if (nDefense <= 0)
 			nDefense = 1;
-		StatsUnitSetValue(hItem, 31, nDefense);
+		StatsUnitSetValue(hItem, STATS_ARMORCLASS, nDefense, 0);
 		fResult = TRUE;
 	}
 	ITEMSAddRandomSkillStats(hItem, ptCreate);
@@ -1335,21 +1361,8 @@ BOOL __fastcall ITEMSMakeLowQuality(UNIT *hItem, ITEMCREATE *ptCreate)
 	return ITEMSMakeLowQualityClassic(hItem, ptCreate);
 }
 
-#define UNIT_ITEM			4
-UNIT *__fastcall SUnitGetNextInList(UNIT *ptUnit);
-void __fastcall SUnitFree(GAME *ptGame, UNIT *ptUnit);
-void __fastcall ITEMSFreeAll(GAME *ptGame)
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005c2fe0) */
+int __fastcall ITEMSGet43(void)
 {
-	UNIT *hUnit, *hNext;
-	int i;
-
-	for (i = 0; i < 128; i++)
-	{
-		for (hNext = ptGame->pUnitList[UNIT_ITEM][i]; hNext; )
-		{
-			hUnit = hNext;
-			hNext = SUnitGetNextInList(hUnit);
-			SUnitFree(ptGame, hUnit);
-		}
-	}
+	return 43;
 }

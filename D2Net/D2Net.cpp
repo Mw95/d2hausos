@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Net\\SRC\\D2Net.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Net\\SRC\\D2Net.cpp"
 #include "D2Net.h"
 #include "Fog.h"
 #include "Storm.h"
@@ -6,9 +6,9 @@
 
 extern const char *const gpszD2NetDllName = "D2NET.DLL";
 
-int gnD2NetMode;
-QSERVER *gpD2NetServer;
-DWORD gdwD2NetLocalResult;
+int gnD2NetMode = 0;
+QSERVER *gpD2NetServer = 0;
+DWORD gdwD2NetLocalValue = 0;
 
 BOOL __cdecl D2NetIsLocal(void)
 {
@@ -71,17 +71,18 @@ BOOL __fastcall D2NetFlush(CRITICAL_SECTION *ptLock, D2NETMSG **pptQueue)
 
 static int sgnServerMessageSizes[] =
 {
-	1, 7, 1, 12, 1, 1, 1, 6, 6, 11, 6, 6, 9, 13, 12, 16,
-	16, 9, 26, 14, 18, 11, -1, 0, 15, 2, 2, 3, 5, 3, 4, 6,
+	1, 8, 1, 12, 1, 1, 1, 6, 6, 11, 6, 6, 9, 13, 12, 16,
+	16, 8, 26, 14, 18, 11, -1, 0, 15, 2, 2, 3, 5, 3, 4, 6,
 	10, 12, 12, 13, 90, 90, -1, 40, 103, 97, 15, 0, 8, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 8,
-	13, 0, 6, 0, 0, 13, 0, 11, 11, 0, 0, 0, 16, 15, 7, 1,
-	15, 14, 42, 10, 3, 13, 46, 14, 7, 26, 40, -1, 5, 5, 38, 5,
-	7, 2, 7, 21, 0, 7, 7, 15, 20, 12, 12, 16, 16, 10, 1, 1,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 8,
+	13, 0, 6, 0, 0, 13, 0, 11, 11, 0, 0, 0, 16, 17, 7, 1,
+	15, 14, 42, 10, 3, 0, 0, 14, 7, 26, 40, -1, 5, 6, 38, 5,
+	7, 2, 7, 21, 0, 7, 7, 16, 21, 12, 12, 16, 16, 10, 1, 1,
 	1, 1, 1, 32, 10, 13, 6, 2, 21, 6, 13, 8, 6, 18, 5, 10,
 	0, 20, 29, 0, 0, 0, 0, 0, 0, 2, 6, 6, 11, 7, 10, 33,
-	13, 26, 6, 8, -1, 13, 9, 1, 7, 16, 15, 7, -1, -1, 7, 8,
-	10, 7, 8, 24, 3, 8, -1, -1, 1, 0, 53, -1, 5,
+	13, 26, 6, 8, -1, 13, 9, 1, 7, 16, 17, 7, -1, -1, 7, 8,
+	10, 7, 8, 24, 3, 8, -1, 7, -1, 7, -1, 7, -1, 9, -1, 1,
+	0, 53, -1, 5,
 };
 
 static int sgnClientMessageSizes[] =
@@ -92,7 +93,7 @@ static int sgnClientMessageSizes[] =
 	9, 9, 17, 17, 5, 17, 9, 5, 13, 5, 3, 3, 9, 5, 5, 3,
 	1, 1, 1, 1, 17, 9, 13, 13, 1, 9, 0, 9, 5, 3, 0, 7,
 	9, 9, 5, 1, 1, 0, 0, 0, 3, 17, 0, 0, 0, 7, 6, 5,
-	1, 3, 5, 5, 46, 29, 1, 1, 1, -1, 9, 1, 0, 1,
+	1, 3, 5, 5, 9, 17, 46, 29, 1, 1, 1, -1, 9, 1, 0, 1,
 };
 
 int WINAPI D2NetGetLastError(void)
@@ -121,7 +122,7 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 	if ((DWORD)nBytes < sizeof(BYTE))
 		return 0;
 	bCmd = pbData[0];
-	if (bCmd >= 173)
+	if (bCmd >= 180)
 		return 0;
 	*nMsgSize = sgnServerMessageSizes[bCmd];
 	if (!*nMsgSize)
@@ -158,11 +159,12 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 				return 0;
 			*nMsgSize = (pbData[1] + 2) * 3;
 			break;
-		case 156:
-			if ((DWORD)nBytes < 3)
+		case 62:
+			if ((DWORD)nBytes < 2)
 				return 0;
-			*nMsgSize = pbData[2];
-			break;
+			*nMsgSize = pbData[1];
+			return *nMsgSize;
+		case 156:
 		case 157:
 			if ((DWORD)nBytes < 3)
 				return 0;
@@ -173,7 +175,22 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 				return 0;
 			*nMsgSize = *(const WORD *)&pbData[2];
 			break;
-		case 167:
+		case 168:
+			if ((DWORD)nBytes < 7)
+				return 0;
+			*nMsgSize = pbData[6];
+			break;
+		case 170:
+			if ((DWORD)nBytes < 7)
+				return 0;
+			*nMsgSize = pbData[6];
+			break;
+		case 172:
+			if ((DWORD)nBytes < 13)
+				return 0;
+			*nMsgSize = pbData[12];
+			break;
+		case 174:
 			if ((DWORD)nBytes < 2)
 				return 0;
 			if (!pbData[1])
@@ -183,7 +200,7 @@ int __fastcall D2NetGetServerMessageSize(const BYTE *pbData, int nBytes, int *nM
 			}
 			*nMsgSize = pbData[1] + 1;
 			break;
-		case 171:
+		case 178:
 			if ((DWORD)nBytes < 8)
 				return 0;
 			*nMsgSize = pbData[1] + 7;
@@ -211,7 +228,7 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 		*nMsgSize = 16;
 		return 1;
 	}
-	if (bCmd >= 110)
+	if (bCmd >= 112)
 		return 0;
 	*nMsgSize = sgnClientMessageSizes[bCmd];
 	if (!*nMsgSize)
@@ -238,7 +255,7 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 				return 0;
 			*nMsgSize = nLen;
 			return nLen;
-		case 105:
+		case 107:
 			if ((DWORD)nBytes < 6)
 				return 0;
 			*nMsgSize = pbData[1] + 7;
@@ -249,6 +266,16 @@ int __fastcall D2NetGetClientMessageSize(const BYTE *pbData, int nBytes, int *nM
 		}
 	}
 	return *nMsgSize;
+}
+
+D2NETSENDTOSERVER __cdecl D2NetGetSendToServer(void)
+{
+	return D2NetSendToServer;
+}
+
+D2NETGETVALUE __cdecl D2NetGetServerGetValue(void)
+{
+	return D2NetServerGetValue;
 }
 
 BOOL __fastcall D2NetServerLocalSend(QSERVER *ptServer, const BYTE *pbData, int nSize)
@@ -268,7 +295,7 @@ int __fastcall D2NetServerParse(BYTE *pbData, int nBytes, int *pnPacket, int *pn
 		bCmd = pbData[0];
 		if (D2NetGetClientMessageSize(pbData, nBytes, &nMsgSize))
 		{
-			if (bCmd >= 110 && bCmd != 255)
+			if (bCmd >= 112 && bCmd != 255)
 				return 4;
 			wSize = (WORD)nMsgSize;
 			if (wSize > MAX_MSG_SIZE)
@@ -277,9 +304,9 @@ int __fastcall D2NetServerParse(BYTE *pbData, int nBytes, int *pnPacket, int *pn
 			{
 				*pnHeader = 0;
 				*pnPacket = wSize;
-				if (bCmd < 100)
+				if (bCmd < 102)
 					*pnType = 1;
-				else if (bCmd < 110)
+				else if (bCmd < 112)
 					*pnType = 0;
 				else
 					*pnType = 2;
@@ -301,7 +328,7 @@ BOOL __fastcall D2NetServerAccept(QSERVER *ptServer, int hSocket, const char *ps
 {
 	BYTE abCmd[2];
 
-	abCmd[0] = 167;
+	abCmd[0] = 174;
 	abCmd[1] = 1;
 	D2NetServerSend(0, hSocket, abCmd, 2);
 	return TRUE;
@@ -311,7 +338,7 @@ BOOL __fastcall D2NetServerClose(QSERVER *ptServer, int hSocket, const char *psz
 {
 	BYTE bCmd;
 
-	bCmd = 109;
+	bCmd = 111;
 	QServerInject(gpD2NetServer, &bCmd, 1, hSocket);
 	return TRUE;
 }
@@ -320,7 +347,7 @@ void __cdecl D2NetLocalAck(void)
 {
 	BYTE abCmd[2];
 
-	abCmd[0] = 167;
+	abCmd[0] = 174;
 	abCmd[1] = 0;
 	D2NetServerSend(0, 0, abCmd, 2);
 }

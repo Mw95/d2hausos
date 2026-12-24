@@ -1,7 +1,6 @@
 #ifndef D2SOUND_IMPORTS_H
 #define D2SOUND_IMPORTS_H
 
-/* The functions D2sound.dll exports, in the order of its ordinals; the types are the exporter's (D2sound/), the names mostly ours */
 #include <windows.h>
 
 struct IDirectSound;

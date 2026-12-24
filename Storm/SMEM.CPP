@@ -1,3 +1,4 @@
+/* The statement logic of SMemBlockLayout follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Storm.h"
 
 #define SMEMTRACE
@@ -96,9 +97,7 @@ static void __fastcall SMemBlockShrink(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD
 
 static inline DWORD SMemListOf(DWORD dwSize)
 {
-	if ((dwSize & 0xFFFFFFE0) < 256)
-		return dwSize >> 5;
-	return 8;
+	return min(dwSize >> 5, 8);
 }
 
 static inline MEMBLOCK *SMemPtrBlock(void *pMemory)
@@ -339,13 +338,21 @@ static void *__fastcall sMemHeapAlloc(int *pnList, MEMHEAP *ptHeap, DWORD dwFlag
 	return SMemHeapAllocServe(pnList, ptHeap, dwFlags, dwBytes, "SMemHeapAlloc()");
 }
 
-static inline void SMemBlockLayout(DWORD *pdwSize, DWORD *pdwSlack, BOOL *pfLarge, BOOL *pfGuard, DWORD dwBytes)
+static inline void SMemBlockLayout(DWORD *pdwSize, DWORD *pdwSlack, BOOL *pfLarge, BOOL *pfGuard, DWORD *pdwOverhead, DWORD dwBytes)
 {
+	DWORD dwUser;
+	DWORD dwOverhead;
+	DWORD dwTotal;
+
 	*pfLarge = sgfMemProtect || dwBytes > 65159;
 	*pfGuard = sgfMemDebug && !*pfLarge;
-	dwBytes = (*pfLarge ? 4 : dwBytes) + (*pfGuard ? 2 : 0) + 8;
-	*pdwSize = dwBytes + ((0 - (dwBytes & 7)) & 7);
-	*pdwSlack = *pdwSize - dwBytes;
+	dwUser = *pfLarge ? 4 : dwBytes;
+	dwOverhead = 8 + (*pfGuard ? 2 : 0);
+	if (pdwOverhead)
+		*pdwOverhead = dwOverhead;
+	dwTotal = dwUser + dwOverhead;
+	*pdwSize = (0 - dwTotal & 7) + dwTotal;
+	*pdwSlack = *pdwSize - dwTotal;
 }
 
 static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFlags)
@@ -356,6 +363,7 @@ static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFla
 	BOOL fReserve;
 	DWORD dwSize;
 	DWORD dwSlack;
+	DWORD dwOverhead;
 	DWORD dwList;
 	DWORD dwBest;
 	DWORD dwEnough;
@@ -374,7 +382,7 @@ static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFla
 	BYTE *pbRegion;
 	BYTE **ppbEnd;
 
-	SMemBlockLayout(&dwSize, &dwSlack, &fLarge, &fGuard, dwBytes);
+	SMemBlockLayout(&dwSize, &dwSlack, &fLarge, &fGuard, &dwOverhead, dwBytes);
 	dwList = SMemListOf(dwSize);
 	if (ptHeap->dwNumAdjacentFree >= 4 && !ptHeap->aptFreeLists[dwList])
 		SMemHeapRebuildLists(ptHeap);
@@ -433,7 +441,7 @@ static void *__fastcall SMemBlockAlloc(MEMHEAP *ptHeap, DWORD dwBytes, BYTE bFla
 	else
 	{
 		ppbEnd = &ptHeap->pbBlocksEnd;
-		dwEnd = *ppbEnd - (BYTE *)ptHeap + dwSize;
+		dwEnd = ptHeap->pbBlocksEnd - (BYTE *)ptHeap + dwSize;
 		if (dwEnd > ptHeap->dwReserved)
 		{
 			dwReserve = ptHeap->dwReserved < 268435456 ? ptHeap->dwReserved * 2 : ptHeap->dwReserved;
@@ -506,7 +514,7 @@ static void __fastcall SMemHeapRebuildLists(MEMHEAP *ptHeap)
 	MEMBLOCK *ptBlock;
 	MEMBLOCK *ptFree;
 	DWORD dwList;
-	int i;
+	DWORD i;
 
 	for (i = 0; i < 9; i++)
 		apptTail[i] = &ptHeap->aptFreeLists[i];
@@ -1219,6 +1227,7 @@ static BOOL __fastcall SMemBlockGrow(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD d
 	BOOL fGuard;
 	DWORD dwSize;
 	DWORD dwSlack;
+	DWORD dwOverhead;
 	DWORD dwHave;
 	DWORD dwExtra;
 	DWORD dwNeed;
@@ -1228,15 +1237,7 @@ static BOOL __fastcall SMemBlockGrow(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD d
 	BYTE *pbEnd;
 	MEMBLOCK *ptNext;
 
-	fLarge = sgfMemProtect || dwBytes > 65159;
-	fGuard = sgfMemDebug && !fLarge;
-	{
-		DWORD dwUser = fLarge ? 4 : dwBytes;
-		DWORD dwOverhead = 8 + (fGuard ? 2 : 0);
-		dwSlack = dwUser + dwOverhead;
-	}
-	dwSize = dwSlack + ((0 - (dwSlack & 7)) & 7);
-	dwSlack = dwSize - dwSlack;
+	SMemBlockLayout(&dwSize, &dwSlack, &fLarge, &fGuard, &dwOverhead, dwBytes);
 	if (dwSize > 65535 || fLarge)
 		return FALSE;
 	dwHave = ptBlock->wSize;
@@ -1250,8 +1251,8 @@ static BOOL __fastcall SMemBlockGrow(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD d
 	{
 		dwNeed = dwSize - dwHave;
 		pbEnd = (BYTE *)ptBlock + dwSize;
-		ptNext = (MEMBLOCK *)((BYTE *)ptBlock + dwHave);
 		dwFree = 0;
+		ptNext = (MEMBLOCK *)((BYTE *)ptBlock + dwHave);
 		while (dwFree < dwNeed && (BYTE *)ptNext != ptHeap->pbBlocksEnd)
 		{
 			if (!(ptNext->bFlags & 2))
@@ -1292,23 +1293,11 @@ static void __fastcall SMemBlockShrink(MEMHEAP *ptHeap, MEMBLOCK *ptBlock, DWORD
 {
 	BOOL fLarge;
 	BOOL fGuard;
-	DWORD dwData;
 	DWORD dwSize;
 	DWORD dwSlack;
 	BYTE bFlags;
-	DWORD dwUser;
-	DWORD dwOverhead;
 
-	fLarge = sgfMemProtect || dwBytes > 65159;
-	fGuard = sgfMemDebug && !fLarge;
-	dwUser = fLarge ? 4 : dwBytes;
-	dwOverhead = 8 + (fGuard ? 2 : 0);
-	if (fLarge)
-	{
-	}
-	dwData = dwUser + dwOverhead;
-	dwSize = dwData + ((0 - (dwData & 7)) & 7);
-	dwSlack = dwSize - dwData;
+	SMemBlockLayout(&dwSize, &dwSlack, &fLarge, &fGuard, NULL, dwBytes);
 	bFlags = (ptBlock->bFlags & ~1) | (fGuard != 0);
 	SMemBlockSplit(ptHeap, ptBlock, &dwSize, &dwSlack);
 	SMemBlockInit(ptHeap, ptBlock, dwSize, dwSlack, bFlags);

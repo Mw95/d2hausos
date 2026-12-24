@@ -26,15 +26,110 @@ struct SCMDCHATDATA
 	BYTE bCustomText[256];
 };
 
-struct SCMDSYSTEMMSG
+#define MAX_TEXT_LIST_NODES	8
+
+struct TEXTLISTMSG
+{
+	BYTE bCount;
+	BYTE unobserved_1;
+	struct
+	{
+		BYTE bTag;
+		BYTE unobserved_1;
+		WORD wId;
+	} aEntry[MAX_TEXT_LIST_NODES];
+};
+
+struct SCMDNPCTEXT
 {
 	BYTE bCmd;
-	BYTE bEvent;
-	BYTE bColor;
-	DWORD dwArg;
-	BYTE unobserved_07;
-	BYTE bPlayerName[16];
-	BYTE unobserved_18[40 - 24];
+	BYTE bUnitType;
+	DWORD dwUnitId;
+	TEXTLISTMSG tText;
+};
+
+struct SCMDQUESTSTATUS
+{
+	BYTE bCmd;
+	BYTE bQuest;
+	BYTE bStatusFlags;
+	BYTE bStatus;
+	WORD wValue;
+};
+
+struct SCMDQUESTINFO
+{
+	BYTE bCmd;
+	WORD wQuest;
+	WORD wOrder[5];
+	BYTE unobserved_0d[2];
+};
+
+struct SCMDNPCACTIVE
+{
+	BYTE bCmd;
+	BYTE bActive;
+	DWORD dwUnitId;
+};
+
+struct SCMDNPCINTROS
+{
+	BYTE bCmd;
+	BYTE bAct;
+	WORD awNpcs[12];
+};
+
+struct SCMDUNITEVENT
+{
+	BYTE bCmd;
+	BYTE bType;
+	DWORD dwUnitId;
+	WORD wEvent;
+};
+
+struct SCMDITEMSTATE
+{
+	BYTE bCmd;
+	DWORD dwUnitId;
+	BYTE bState;
+	BYTE bResult;
+};
+
+struct SCMDHIRE
+{
+	BYTE bCmd;
+	WORD wId;
+	DWORD dwSeed;
+};
+
+struct SCMDWAYPOINTS
+{
+	BYTE bCmd;
+	DWORD dwObjectId;
+	WORD awHistory[8];
+};
+
+struct SCMDTRADENAME
+{
+	BYTE bCmd;
+	char szName[16];
+	DWORD dwUnitId;
+};
+
+struct SCMDMISSILE
+{
+	BYTE bCmd;
+	BYTE unobserved_01[4];
+	WORD wClass;
+	int nX;
+	int nY;
+	int nTargetX;
+	int nTargetY;
+	WORD wRangeLeft;
+	BYTE bOwnerType;
+	DWORD dwOwnerId;
+	BYTE bLevel;
+	BYTE bPierce;
 };
 #pragma pack(pop)
 
@@ -42,7 +137,7 @@ DWORD __fastcall SCmdSendSysGameEnd(DWORD dwClientId);
 DWORD __fastcall SCmdSendPumpEndNow(DWORD dwClientId);
 DWORD __fastcall SCmdSendJoinError(DWORD dwClientId, DWORD dwError);
 void __fastcall SCmdSendCmd(CLIENT *ptClient, BYTE bCmd);
-int __fastcall SCmdQueue(CLIENT *ptClient, const void *pData, int nSize);
+void __fastcall SCmdQueue(CLIENT *ptClient, const void *pData, int nSize);
 void __fastcall SCmdSendGameFlags(CLIENT *ptClient, BYTE bCmd, GAME *ptGame);
 void __fastcall SCmdSendLoadAct(CLIENT *ptClient, BYTE bCmd, BYTE bAct, DWORD dwSeed, DWORD dwObjectSeed, WORD wLevelId);
 void __fastcall SCmdSendUnitTypeId(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId);
@@ -57,7 +152,7 @@ void __fastcall SCmdSendGold(CLIENT *ptClient, DWORD dwGold, DWORD dwOldGold);
 void __fastcall SCmdSendExperience(CLIENT *ptClient, DWORD dwExperience, DWORD dwOldExperience);
 void __fastcall SCmdSendEnv(CLIENT *ptClient, SCMDENVPACKET *ptPacket);
 
-int __fastcall SCmdSendTargetPoint(CLIENT *ptClient, BYTE bSourceType, DWORD dwSourceId, WORD wX, WORD wY, WORD wSkillId, WORD wField0d, BYTE bSkillLevel, BOOL fAlternate);
+void __fastcall SCmdSendTargetPoint(CLIENT *ptClient, BYTE bSourceType, DWORD dwSourceId, WORD wX, WORD wY, DWORD dwSkillId, WORD wField0d, BYTE bSkillLevel, BOOL fAlternate);
 void __fastcall SCmdSendUnitAt(CLIENT *ptClient, BYTE bSourceType, DWORD dwSourceId, BYTE bType, DWORD dwUnitId, WORD wSkillId, WORD wField0e, BYTE bSkillLevel, BOOL fAlternate);
 void __fastcall SCmdSendMonsterMove(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, BYTE bTargetType, DWORD dwTargetId, BYTE bStopDist);
 void __fastcall SCmdSendMonsterMoveTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUnitId, BYTE bMode, WORD wX, WORD wY, BYTE bStopDist);
@@ -70,15 +165,14 @@ void __fastcall SCmdSendMonsterAttackTo(CLIENT *ptClient, BYTE bCmd, DWORD dwUni
 
 void __fastcall SCmdSendPlayer(CLIENT *ptClient, UNIT *hUnit, CLIENT *ptOwner);
 void __fastcall SCmdSendRosterRemove(CLIENT *ptClient, DWORD dwValue);
-int __fastcall SCmdSendArenaTag(CLIENT *ptClient, DWORD dwUnitId, WORD wTag);
-void __fastcall SCmdSendPair(CLIENT *ptClient, DWORD bKey, DWORD bSkillId, DWORD bHand, DWORD dwUnitId);
+void __fastcall SCmdSendArenaTag(CLIENT *ptClient, DWORD dwUnitId, WORD wTag);
+void __fastcall SCmdSendPair(CLIENT *ptClient, BYTE bKey, DWORD bSkillId, DWORD bHand, DWORD dwUnitId);
 void __fastcall SCmdSendMonRegionSeed(CLIENT *ptClient, DWORD dwValue);
 void __fastcall SCmdSendPing(CLIENT *ptClient, DWORD dwTick);
 void __fastcall SCmdSendCorpse(CLIENT *ptClient, DWORD dwUnitId, DWORD dwBodyId, BYTE bAdd);
 void __fastcall SCmdSendNearList(CLIENT *ptClient);
-int __fastcall SCmdSendItemStat(CLIENT *ptClient, UNIT *hUnit, BYTE bGate, int nStat, DWORD dwValue);
-struct SCMDCOPY32;
-int __fastcall SCmdSendMissile(CLIENT *ptClient, const struct SCMDCOPY32 *ptPacket);
+void __fastcall SCmdSendItemStat(CLIENT *ptClient, UNIT *hUnit, BYTE bGate, int nStat, DWORD dwValue, WORD wLayer);
+void __fastcall SCmdSendMissile(CLIENT *ptClient, const SCMDMISSILE *ptPacket);
 
 void __fastcall SCmdSendSkillState(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, WORD wSkill, BYTE bCount);
 void __fastcall SCmdSendItemToCursor(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
@@ -95,13 +189,12 @@ void __fastcall SCmdSendItemSwapGrid(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem
 void __fastcall SCmdSendItemToBelt(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
 void __fastcall SCmdSendItemFromBelt(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
 void __fastcall SCmdSendItemSwapBelt(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
-int __fastcall SCmdSendItemStat(CLIENT *ptClient, UNIT *hUnit, BYTE bGate, int nStat, DWORD dwValue);
-int __fastcall SCmdSendSpellIcon(CLIENT *ptClient, UNIT *hUnit, BYTE bSpellIcon, DWORD fFlag, DWORD dwUnused, WORD wSkillId);
+void __fastcall SCmdSendSpellIcon(CLIENT *ptClient, UNIT *hUnit, BYTE bSpellIcon, DWORD fFlag, DWORD dwUnused, WORD wSkillId);
 void __fastcall SCmdSendItemHandToGrid(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
 void __fastcall SCmdSendCursorCleared(CLIENT *ptClient, UNIT *hUnit);
 void __fastcall SCmdSendSetHandItem(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem);
 void __fastcall SCmdSendItemEquipFromGrid(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
-int __fastcall SCmdSendItemsRefreshed(CLIENT *ptClient, UNIT *hUnit);
+void __fastcall SCmdSendItemsRefreshed(CLIENT *ptClient, UNIT *hUnit);
 void __fastcall SCmdSendEquipmentChecked(CLIENT *ptClient, UNIT *hUnit, BYTE bFlag);
 void __fastcall SCmdSendItemHeld(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
 void __fastcall SCmdSendItemFlag(CLIENT *ptClient, UNIT *hUnit, UNIT *hOther, DWORD dwAction, DWORD dwFlagValue);
@@ -109,18 +202,17 @@ void __fastcall SCmdSendItemNoPlace(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem,
 void __fastcall SCmdSendItemCmd(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, BYTE bCmd);
 
 void __fastcall SCmdSendUnitMode(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bMode, BYTE bHitClass, BYTE bLife);
-void __fastcall SCmdSendUnitMessage(CLIENT *ptClient, const SCMDSYSTEMMSG *pSystemMsg);
-int __fastcall SCmdSendQuests(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, QUESTBITARRAY *ptQuestRecord, BYTE bField06);
-int __fastcall SCmdSendInteractionStop(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, DWORD dwUnused);
-int __fastcall SCmdSendMonsterMods(CLIENT *ptClient, DWORD dwUnitId, BYTE bType, WORD wNameNumber, WORD wUniqueMods01, WORD wUniqueMods2, WORD wChampion);
-struct SCMDCOPY7;
-int __fastcall SCmdSendUseItemState(CLIENT *ptClient, const struct SCMDCOPY7 *ptPacket);
+void __fastcall SCmdSendUnitMessage(CLIENT *ptClient, const SCMDNPCTEXT *ptPacket);
+void __fastcall SCmdSendQuests(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, void *ptQuestRecord, BYTE bField06);
+void __fastcall SCmdSendInteractionStop(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, DWORD dwUnused);
+void __fastcall SCmdSendMonsterMods(CLIENT *ptClient, DWORD dwUnitId, BYTE bType, WORD wNameNumber, WORD wUniqueMods01, WORD wUniqueMods2, WORD wChampion);
+void __fastcall SCmdSendUseItemState(CLIENT *ptClient, const SCMDITEMSTATE *ptPacket);
 
-void __fastcall SCmdSendSystemMsg(CLIENT *ptClient, const SCMDSYSTEMMSG *pSystemMsg);
+void __fastcall SCmdSendSystemMsg(CLIENT *ptClient, const GAMEPLAYERMSG *pSystemMsg);
 void __fastcall SCmdSendPet(CLIENT *ptClient, BYTE bAdd, DWORD bPetType, DWORD dwPetId, DWORD dwOwnerId, WORD wClassId);
 void __fastcall SCmdSendHireling(CLIENT *ptClient, BYTE bUnused, DWORD bPetType, DWORD dwPetId, DWORD dwOwnerId, WORD wClassId, DWORD dwSeed, DWORD dwHireId);
 void __fastcall SCmdSendLife(CLIENT *ptClient, UNIT *hUnit);
-int __fastcall SCmdSendPlayerInfo(UNIT *hPlayer, UNIT *hUnit);
+void __fastcall SCmdSendPlayerInfo(UNIT *hPlayer, UNIT *hUnit);
 void __fastcall SCmdSendAllParty(GAME *ptGame, UNIT *hUnit);
 void __fastcall SCmdSendParty(UNIT *hPlayer, UNIT *hUnit);
 void __fastcall SCmdSendAllCorpse(GAME *ptGame, DWORD dwUnitId, DWORD dwBodyId, BYTE bAdd);
@@ -133,45 +225,54 @@ void __fastcall SCmdSendPlayerStatsPacked(CLIENT *ptClient, WORD wLife, WORD wMa
 void __fastcall SCmdSendLifeManaStamina(CLIENT *ptClient, WORD wLife, WORD wMana, WORD wStamina, WORD wX, WORD wY, BYTE bDeltaX, BYTE bDeltaY);
 void __fastcall SCmdSendStamina(CLIENT *ptClient, WORD wStamina, WORD wX, WORD wY, BYTE bDeltaX, BYTE bDeltaY);
 void __fastcall SCmdSendSkillList(CLIENT *ptClient, UNIT *hUnit);
-void __fastcall SCmdSendCmd93(CLIENT *ptClient, DWORD dwUnitId, BYTE bField05, BYTE bField06, BOOL fField07, BYTE bField07);
 void __fastcall SCmdSendCmd6D(CLIENT *ptClient, DWORD dwUnitId, WORD wField05, WORD wField07, BYTE bField09);
 
-struct SCMDCOPY6;
-struct SCMDCOPY15;
-struct SCMDCOPY26;
-int __fastcall SCmdSendQuestRecord(CLIENT *ptClient, const void *pPacket);
-int __fastcall SCmdSendQuestStatus(CLIENT *ptClient, const void *pPacket);
-int __fastcall SCmdSendQuestCommand(CLIENT *ptClient, const struct SCMDCOPY15 *ptPacket);
+void __fastcall SCmdSendQuestRecord(CLIENT *ptClient, const void *pPacket);
+void __fastcall SCmdSendQuestStatus(CLIENT *ptClient, const SCMDQUESTSTATUS *ptPacket);
+void __fastcall SCmdSendQuestCommand(CLIENT *ptClient, const SCMDQUESTINFO *ptPacket);
 void __fastcall SCmdSendQuestList(CLIENT *ptClient, const void *pPacket);
-int __fastcall SCmdSendQuestLog(CLIENT *ptClient, const void *pPacket);
-int __fastcall SCmdSendVideo(CLIENT *ptClient, BYTE bValue);
-int __fastcall SCmdSendQuestTrigger(CLIENT *ptClient, const void *pPacket);
-void __fastcall SCmdSendNpcActive(CLIENT *ptClient, const struct SCMDCOPY6 *ptPacket);
-int __fastcall SCmdSendNpcIntroduced(CLIENT *ptClient, const struct SCMDCOPY26 *ptPacket);
+void __fastcall SCmdSendQuestLog(CLIENT *ptClient, const void *pPacket);
+void __fastcall SCmdSendVideo(CLIENT *ptClient, BYTE bValue);
+void __fastcall SCmdSendQuestTrigger(CLIENT *ptClient, const void *pPacket);
+void __fastcall SCmdSendNpcActive(CLIENT *ptClient, const SCMDNPCACTIVE *ptPacket);
+void __fastcall SCmdSendNpcIntroduced(CLIENT *ptClient, const SCMDNPCINTROS *ptPacket);
 
-int __fastcall SCmdSendRosterState(CLIENT *ptClient, DWORD dwUnitId, BYTE bButton);
+void __fastcall SCmdSendRosterState(CLIENT *ptClient, DWORD dwUnitId, BYTE bButton);
 void __fastcall SCmdSendAllRelation(GAME *ptGame, DWORD dwUnitId, DWORD dwOtherId, WORD wFlags);
-int __fastcall SCmdSendRelation(UNIT *hUnit, DWORD dwUnitId, DWORD dwOtherId, WORD wFlags);
+void __fastcall SCmdSendRelation(UNIT *hUnit, DWORD dwUnitId, DWORD dwOtherId, WORD wFlags);
 void __fastcall SCmdSendUnitClass(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bClassId, WORD wX, WORD wY);
 void __fastcall SCmdSendPlayerWithInfo(CLIENT *ptClient, DWORD dwUnitId, BYTE bClassId, const char *szName, WORD wX, WORD wY);
 void __fastcall SCmdSendObjectAt(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, WORD wClassId, WORD wX, WORD wY, BYTE bMode, BYTE bField0d);
 void __fastcall SCmdSendItemNoOwner(CLIENT *ptClient, UNIT *hItem, DWORD dwFlags);
-int __fastcall SCmdSendOverlay(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, WORD wOverlay, BYTE bFrames);
-int __fastcall SCmdSendUnitChangeState(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, const BYTE *pbStates);
-void __fastcall SCmdSendUnitChangeStateVal(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, DWORD dwState, DWORD dwValue);
-void __fastcall SCmdSendUnitChangeStateValVal(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, DWORD dwState, DWORD dwValue, DWORD dwValue2);
-void __fastcall SCmdSendMonsterShort(CLIENT *ptClient, DWORD dwUnitId, WORD wClassId, WORD wX, WORD wY, BYTE bLife, BYTE bMode);
-void __fastcall SCmdSendMonster(CLIENT *ptClient, UNIT *hUnit, BYTE bMode);
-int __fastcall SCmdSendObject(CLIENT *ptClient, UNIT *hObject);
+void __fastcall SCmdSendOverlay(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, WORD wOverlay);
+void __fastcall SCmdSendObject(CLIENT *ptClient, UNIT *hObject);
 void __fastcall SCmdSendCorpseOwner(CLIENT *ptClient, UNIT *hUnit, UNIT *hOther, BOOL fGate);
 void __fastcall SCmdSendPortalOwner(GAME *ptGame, CLIENT *ptClient, DWORD dwObjectId, DWORD dwObjectIdB);
 
-struct SCMDCOPY8;
-int __fastcall SCmdSendNpcResult(CLIENT *ptClient, BYTE bCmd, BYTE bResult, DWORD dwGold, DWORD dwUnitId, BYTE bField01);
-int __fastcall SCmdSendUnitSound(CLIENT *ptClient, const struct SCMDCOPY8 *ptPacket);
-int __fastcall SCmdSendHire(CLIENT *ptClient, const struct SCMDCOPY7 *ptPacket);
-void __fastcall SCmdSendBuffer(CLIENT *ptClient, WORD wTotal, const BYTE *pbData);
-void __fastcall SCmdSendSkill(UNIT *hUnit, WORD wSkill, BYTE bSkillLevel, BYTE bRemove);
+void __fastcall SCmdSendNpcResult(CLIENT *ptClient, BYTE bCmd, BYTE bResult, DWORD dwGold, DWORD dwUnitId, BYTE bField01);
+void __fastcall SCmdSendUnitSound(CLIENT *ptClient, const SCMDUNITEVENT *ptPacket);
+void __fastcall SCmdSendHire(CLIENT *ptClient, const SCMDHIRE *ptPacket);
+void __fastcall SCmdSendSkill(CLIENT *ptClient, UNIT *hUnit, WORD wSkill, BYTE bSkillLevel, BYTE bRemove);
+void __fastcall SCmdSendUnitLife(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, BYTE bLife);
+void __fastcall SCmdSendStateOn(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, int nState);
+void __fastcall SCmdSendStateOff(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, int nState);
+void __fastcall SCmdSendNewMonster(CLIENT *ptClient, UNIT *hUnit);
+void __fastcall SCmdSendStates(CLIENT *ptClient, const BYTE *pbPacket, int nSize);
 void __fastcall SCmdSendCurrentSkill(CLIENT *ptClient, BYTE bType, DWORD dwUnitId, BOOL bLeft, WORD wSkillId, int nItemId);
+
+void __fastcall SCmdSendItemSwapWeapons(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
+void __fastcall SCmdSendWeaponSwitch(CLIENT *ptClient);
+void __fastcall SCmdSendHirelingHeld(CLIENT *ptClient, WORD wHireId, DWORD dwCost);
+void __fastcall SCmdSendWaypoints(CLIENT *ptClient, const SCMDWAYPOINTS *ptPacket);
+void __fastcall SCmdSendUnitModeValue(CLIENT *ptClient, BYTE bCmd, BYTE bType, DWORD dwUnitId, BYTE bMode, BYTE bField07, DWORD dwObjectMode);
+void __fastcall SCmdSendTradeEvent(CLIENT *ptClient, BYTE bValue);
+void __fastcall SCmdSendTradeName(CLIENT *ptClient, const SCMDTRADENAME *ptPacket);
+void __fastcall SCmdSendTradeGold(CLIENT *ptClient, DWORD dwGold, BYTE bOwnOffer);
+void __fastcall SCmdSendUnitStatDelta(CLIENT *ptClient, UNIT *hUnit, WORD wStat, DWORD dwOld, DWORD dwNew);
+void __fastcall SCmdSendUnitWord98(CLIENT *ptClient, DWORD dwUnitId, WORD wValue);
+void __fastcall SCmdSendUnitStatValue(CLIENT *ptClient, UNIT *hUnit, WORD wStat, DWORD dwValue);
+void __fastcall SCmdSendSkillEvent(CLIENT *ptClient, BYTE bArg, WORD wArg1, WORD wArg2, DWORD dwUnitType, DWORD dwUnitId, DWORD dwTargetType, DWORD dwTargetId, DWORD dwArg3, DWORD dwArg4);
+void __fastcall SCmdSendCmdA4(CLIENT *ptClient, WORD wValue);
+void __fastcall SCmdSendSkillDone(CLIENT *ptClient, BYTE bUnitType, DWORD dwUnitId, WORD wSkillId);
 
 #endif

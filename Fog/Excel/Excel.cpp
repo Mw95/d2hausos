@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\Excel\\Excel.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\Excel\\Excel.cpp"
 #include "../FogLocal.h"
 #include "../FogLocalAsync.h"
 #include "../FogLocalSafesock.h"
@@ -25,13 +25,21 @@ struct EXCELFILE
 	DWORD nCellCount;
 };
 
+typedef int (__fastcall *EXCELVALUEPROC)(const char *pszText);
+typedef void (__fastcall *EXCELFIELDPROC)(const char *pszText, void *pRecord, DWORD nOffset, DWORD nSize, int row, int col);
+
 struct EXCELFIELD
 {
 	char *pszName;
 	DWORD nType;
 	DWORD nSize;
 	DWORD nOffset;
-	struct EXCELINDEX **phIndex;
+	union
+	{
+		struct EXCELINDEX **phIndex;
+		EXCELVALUEPROC pfnValue;
+		EXCELFIELDPROC pfnField;
+	};
 };
 
 struct EXCELCODE
@@ -67,18 +75,19 @@ struct EXCELNAME
 	EXCELFIELD *ptData;
 };
 
-void __stdcall SMemZero(void *pDest, DWORD dwBytes);
-int __stdcall SStrCmpI(const char *pszString1, const char *pszString2, DWORD dwMaxLength);
-int __stdcall SStrCmp(const char *pszString1, const char *pszString2, DWORD dwMaxLength);
-
 static inline DWORD ExcelHashBucket(DWORD dwHash)
 {
 	return (((((dwHash & 16711680) ^ (dwHash >> 8)) >> 8) ^ (dwHash & 65280)) >> 8) ^ (dwHash & 255);
 }
 
+void __stdcall BitManipSetBit(BYTE *pBits, int nBit);
+void __stdcall BitManipClearBit(BYTE *pBits, int nBit);
 void __fastcall FogStringLower(char *pszString, int nLength);
 void *__fastcall ErrorManagerPoolRealloc(D2POOLSYSTEM *pPool, void *pMemory, int nSize, const char *pszFile, int nLine, int nUnused);
 void __stdcall ExcelClose(EXCELFILE *file);
+int __fastcall ExcelIndexGetOrAddStr(struct EXCELINDEX *hIndex, const char *pszStr);
+
+static const char *sgpszNoName = "???";
 
 EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 {
@@ -90,7 +99,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 
 	data = pData;
 	end = pData + nSize;
-#line 71
+#line 77
 	file = (EXCELFILE *)D2ALLOCPOOL(NULL, sizeof(EXCELFILE));
 	file->pData = pData;
 	file->pFirstRow = NULL;
@@ -107,7 +116,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 		else if (ch == SYM_CR)
 		{
 			data[-1] = 0;
-#line 86
+#line 92
 			D2ASSERT(*data == SYM_EOL);
 			data++;
 			file->nCellCount++;
@@ -119,7 +128,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 		ExcelClose(file);
 		return NULL;
 	}
-#line 97
+#line 103
 	D2ASSERT(file->nCellCount <= EXCELMAXCELLS);
 	file->pFirstRow = data;
 	while (data < end)
@@ -133,7 +142,7 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 			else if (ch == SYM_CR)
 			{
 				data[-1] = 0;
-#line 111
+#line 117
 				D2ASSERT(*data == SYM_EOL);
 				data++;
 				file->nRowCount++;
@@ -153,15 +162,53 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 
 void __stdcall ExcelClose(EXCELFILE *file)
 {
-#line 148
+#line 154
 	D2FREE2(file->pData);
-#line 149
+#line 155
 	D2FREEPOOL(NULL, file);
 }
 
 DWORD __stdcall ExcelGetRowCount(EXCELFILE *file)
 {
 	return file->nRowCount;
+}
+
+static __inline void ExcelPadCode(char *pszCode, const char *pszText)
+{
+	if (!pszText[0])
+	{
+		pszCode[0] = ' ';
+		pszCode[1] = ' ';
+		pszCode[2] = ' ';
+		pszCode[3] = ' ';
+	}
+	else
+	{
+		pszCode[0] = pszText[0];
+		if (!pszText[1])
+		{
+			pszCode[1] = ' ';
+			pszCode[2] = ' ';
+			pszCode[3] = ' ';
+		}
+		else
+		{
+			pszCode[1] = pszText[1];
+			if (!pszText[2])
+			{
+				pszCode[2] = ' ';
+				pszCode[3] = ' ';
+			}
+			else
+			{
+				pszCode[2] = pszText[2];
+				if (!pszText[3])
+					pszCode[3] = ' ';
+				else
+					pszCode[3] = pszText[3];
+			}
+		}
+	}
 }
 
 static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIELD *ptFields)
@@ -187,7 +234,7 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 			for (i = 1; i < ptData->nSize; i++)
 			{
 				ptData++;
-#line 190
+#line 196
 				D2ASSERT(ptData->nType == EXCEL_TYPE_BYTE_OR);
 			}
 		}
@@ -195,7 +242,7 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 	SMemZero(aptBuckets, sizeof(aptBuckets));
 	for (ptData = ptFields; ptData->nType; ptData++)
 	{
-#line 198
+#line 204
 		D2ASSERT(nameCount < EXCELMAXCELLS);
 		ptName = &atNames[nameCount++];
 		pszName = ptData->pszName;
@@ -255,9 +302,9 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 	int n;
 	int i;
 
-#line 272
+#line 274
 	D2ASSERT(nMemHgt > 0);
-#line 273
+#line 275
 	D2ASSERT(nMemSpan > 0);
 	nColumns = ExcelMapColumns(awColumns, file, ptFields);
 	fKeys = FALSE;
@@ -271,6 +318,8 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 		case 12:
 		case 14:
 		case 16:
+		case 17:
+		case 18:
 			fKeys = TRUE;
 			break;
 		}
@@ -303,10 +352,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 					while (*data)
 						data++;
 					data++;
-					((char *)&dwKey)[0] = acText[0] ? acText[0] : ' ';
-					((char *)&dwKey)[1] = acText[1] ? acText[1] : ' ';
-					((char *)&dwKey)[2] = acText[2] ? acText[2] : ' ';
-					((char *)&dwKey)[3] = acText[3] ? acText[3] : ' ';
+					ExcelPadCode((char *)&dwKey, acText);
 					nIndex = ExcelIndexAddCode(*ptData->phIndex, dwKey);
 					switch (ptData->nType)
 					{
@@ -314,12 +360,12 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 						*(DWORD *)dst = dwKey;
 						break;
 					case 12:
-#line 339
+#line 342
 						D2ASSERT(nIndex <= UCHAR_MAX);
 						*dst = (BYTE)dwKey;
 						break;
 					case 14:
-#line 343
+#line 346
 						D2ASSERT(nIndex <= USHRT_MAX);
 						*(WORD *)dst = (WORD)dwKey;
 						break;
@@ -327,7 +373,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 					break;
 				case 16:
 					cell = (char *)dst;
-					end = dst + 31;
+					end = dst + ptData->nSize - 1;
 					while (*data && dst < end)
 						*dst++ = *data++;
 					*dst = 0;
@@ -336,6 +382,26 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 					data++;
 					ExcelIndexAddStr(*ptData->phIndex, cell);
 					break;
+				case 17:
+				case 18:
+				{
+					char szName[32];
+
+					name = szName;
+					while (*data && name < szName + sizeof(szName) - 1)
+						*name++ = *data++;
+					*name = 0;
+					while (*data)
+						data++;
+					data++;
+					nIndex = ExcelIndexGetOrAddStr(*ptData->phIndex, szName);
+					dst = pMem + ptData->nOffset;
+					if (ptData->nType == 17)
+						*(WORD *)dst = (WORD)nIndex;
+					else
+						*(int *)dst = nIndex;
+					break;
+				}
 				default:
 					while (*data)
 						data++;
@@ -343,7 +409,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 					break;
 				}
 			}
-#line 366
+#line 389
 			D2ASSERT(*data == SYM_EOL);
 			data++;
 			pMem += nMemSpan;
@@ -384,15 +450,14 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 				while (*data)
 					data++;
 				data++;
-				dst[0] = acText[0] ? acText[0] : ' ';
-				dst[1] = acText[1] ? acText[1] : ' ';
-				dst[2] = acText[2] ? acText[2] : ' ';
-				dst[3] = acText[3] ? acText[3] : ' ';
+				ExcelPadCode((char *)dst, acText);
 				break;
 			case 10:
 			case 12:
 			case 14:
 			case 16:
+			case 17:
+			case 18:
 				while (*data)
 					data++;
 				data++;
@@ -406,10 +471,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 				while (*data)
 					data++;
 				data++;
-				((char *)&dwKey)[0] = acText[0] ? acText[0] : ' ';
-				((char *)&dwKey)[1] = acText[1] ? acText[1] : ' ';
-				((char *)&dwKey)[2] = acText[2] ? acText[2] : ' ';
-				((char *)&dwKey)[3] = acText[3] ? acText[3] : ' ';
+				ExcelPadCode((char *)&dwKey, acText);
 				nIndex = ExcelIndexGetIndexFromCode(*ptData->phIndex, dwKey, TRUE);
 				switch (ptData->nType)
 				{
@@ -424,7 +486,9 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 					break;
 				}
 				break;
-			case 17:
+			case 19:
+			case 20:
+			case 21:
 				name = acText;
 				while (*data && name < acText + sizeof(acText) - 1)
 					*name++ = *data++;
@@ -432,7 +496,19 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 				while (*data)
 					data++;
 				data++;
-				*(int *)dst = ExcelIndexGetIndexFromStr(*ptData->phIndex, acText, TRUE);
+				nIndex = ExcelIndexGetIndexFromStr(*ptData->phIndex, acText, TRUE);
+				switch (ptData->nType)
+				{
+				case 19:
+					*(int *)dst = nIndex;
+					break;
+				case 20:
+					*(WORD *)dst = (WORD)nIndex;
+					break;
+				case 21:
+					*dst = (BYTE)nIndex;
+					break;
+				}
 				break;
 			case 2:
 			case 3:
@@ -440,6 +516,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 			case 5:
 			case 6:
 			case 8:
+			case 26:
 				if (*data == '-')
 					data++;
 				n = 0;
@@ -469,8 +546,46 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 					if (cell + 1 != data)
 						*dst = (BYTE)n;
 					break;
+				case 26:
+					if (n)
+						BitManipSetBit(dst, ptData->nSize);
+					else
+						BitManipClearBit(dst, ptData->nSize);
+					break;
 				}
 				break;
+			case 22:
+			{
+				char szValue[256];
+
+				name = szValue;
+				while (*data && name < szValue + sizeof(szValue))
+					*name++ = *data++;
+				while (*data)
+					data++;
+				data++;
+				*name = 0;
+				if (ptData->pfnValue)
+					*(WORD *)dst = (WORD)ptData->pfnValue(szValue);
+				break;
+			}
+			case 23:
+			case 24:
+			case 25:
+			{
+				char szField[256];
+
+				name = szField;
+				while (*data && name < szField + sizeof(szField))
+					*name++ = *data++;
+				while (*data)
+					data++;
+				data++;
+				*name = 0;
+				if (ptData->pfnField)
+					ptData->pfnField(szField, pMem, ptData->nOffset, ptData->nSize, row, col);
+				break;
+			}
 			default:
 				__assume(0);
 			}
@@ -482,53 +597,95 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 			switch (ptData->nType)
 			{
 			case 1:
-			case 4:
-			case 5:
-			case 6:
-			case 7:
-			case 12:
-			case 16:
 				*dst = 0;
 				break;
 			case 2:
+				*(DWORD *)dst = 0;
+				break;
+			case 3:
+				*(WORD *)dst = 0;
+				break;
+			case 4:
+				*dst = 0;
+				break;
+			case 5:
+				*dst = 0;
+				break;
+			case 6:
+				*dst = 0;
+				break;
+			case 7:
+				*dst = 0;
+				break;
 			case 8:
+				*(DWORD *)dst = 0;
+				break;
 			case 9:
+				*(DWORD *)dst = 0;
+				break;
 			case 10:
 				*(DWORD *)dst = 0;
 				break;
 			case 11:
 				*(int *)dst = -1;
 				break;
+			case 12:
+				*dst = 0;
+				break;
 			case 13:
 				*dst = (BYTE)-1;
 				break;
-			case 3:
 			case 14:
 				*(WORD *)dst = 0;
 				break;
 			case 15:
 				*(WORD *)dst = (WORD)-1;
 				break;
+			case 16:
+				*dst = 0;
+				break;
 			case 17:
+				*(WORD *)dst = 0;
+				break;
+			case 18:
+				*(DWORD *)dst = 0;
+				break;
+			case 19:
 				*(DWORD *)dst = (DWORD)-1;
+				break;
+			case 20:
+				*(WORD *)dst = (WORD)-1;
+				break;
+			case 21:
+				*dst = (BYTE)-1;
+				break;
+			case 22:
+				*(WORD *)dst = 0;
+				break;
+			case 23:
+			case 24:
+			case 25:
+				if (ptData->pfnField)
+					ptData->pfnField(NULL, pMem, ptData->nOffset, ptData->nSize, row, col);
+				break;
+			case 26:
 				break;
 			default:
 				__assume(0);
 			}
 		}
-#line 529
+#line 646
 		D2ASSERT(*data == SYM_EOL);
 		data++;
 		pMem += nMemSpan;
 	}
 }
 
-extern "C" EXCELINDEX *__stdcall ExcelIndexCreate(void)
+extern "C" EXCELINDEX *__stdcall ExcelIndexCreate(const char *pszFile, int nLine)
 {
 	EXCELINDEX *ptIndex;
 
-#line 646
-	ptIndex = (EXCELINDEX *)D2ALLOCPOOL(NULL, sizeof(EXCELINDEX));
+	ptIndex = (EXCELINDEX *)ErrorManagerPoolAlloc(NULL, sizeof(EXCELINDEX), pszFile, nLine, 0);
 	memset(ptIndex, 0, sizeof(EXCELINDEX));
 	return ptIndex;
 }
@@ -539,7 +696,7 @@ static void __fastcall ExcelIndexFreeNode(EXCELNODE *pNode)
 		ExcelIndexFreeNode(pNode->ptLess);
 	if (pNode->ptMore)
 		ExcelIndexFreeNode(pNode->ptMore);
-#line 663
+#line 838
 	D2FREEPOOL(NULL, pNode);
 }
 
@@ -549,27 +706,39 @@ extern "C" void __stdcall ExcelIndexFree(EXCELINDEX *hIndex)
 	{
 		if (hIndex->pStrTbl)
 			ExcelIndexFreeNode(hIndex->pStrTbl);
-#line 682
+		if (hIndex->pTbl)
+#line 861
+			D2FREEPOOL(NULL, hIndex->pTbl);
+#line 864
 		D2FREEPOOL(NULL, hIndex);
 	}
 }
 
-extern "C" int __stdcall ExcelIndexGetIndexFromCode(EXCELINDEX *hIndex, DWORD dwCode, int nUnused)
+static __inline void ExcelCodeToText(DWORD dwCode, char *pszCode)
 {
-	EXCELINDEX *ptIndex;
+	const char *pcCode = (const char *)&dwCode;
+
+	pszCode[0] = pcCode[0] != ' ' ? pcCode[0] : 0;
+	pszCode[1] = pcCode[1] != ' ' ? pcCode[1] : 0;
+	pszCode[2] = pcCode[2] != ' ' ? pcCode[2] : 0;
+	pszCode[3] = pcCode[3] != ' ' ? pcCode[3] : 0;
+	pszCode[4] = 0;
+}
+
+#define EXCEL_FIRST_CODE 0x202020a0
+
+extern "C" int __stdcall ExcelIndexGetIndexFromCode(EXCELINDEX *hIndex, DWORD dwCode, BOOL fLog)
+{
 	EXCELCODE *pTbl;
 	int min;
 	int max;
 	int mid;
 
-#line 694
-	D2ASSERT(hIndex);
-	ptIndex = hIndex;
 	min = 0;
-	max = ptIndex->nSize;
-	pTbl = ptIndex->pTbl;
-#line 702
-	D2ASSERT(!max || pTbl);
+	max = hIndex->nSize;
+	pTbl = hIndex->pTbl;
+	if (!max || !pTbl)
+		ErrorManagerLog("Invalid index for linked field");
 	while (min < max)
 	{
 		mid = min + (max - min) / 2;
@@ -580,33 +749,35 @@ extern "C" int __stdcall ExcelIndexGetIndexFromCode(EXCELINDEX *hIndex, DWORD dw
 		else
 			return pTbl[mid].nIndex;
 	}
+	if (fLog && dwCode > EXCEL_FIRST_CODE)
+	{
+		char szCode[5];
+
+		ExcelCodeToText(dwCode, szCode);
+		ErrorManagerLog("Failed to find code '%s' in index", szCode);
+	}
 	return -1;
 }
 
 extern "C" BOOL __stdcall ExcelIndexGetCodeFromIndex(EXCELINDEX *hIndex, int nIndex, char *pszCode)
 {
-	EXCELINDEX *ptIndex;
 	EXCELCODE *pTbl;
 	int i;
 
-#line 736
-	D2ASSERT(hIndex);
-	ptIndex = hIndex;
-#line 741
-	D2ASSERT(nIndex >= 0 && nIndex < ptIndex->nSize);
-	pTbl = ptIndex->pTbl;
-#line 742
-	D2ASSERT(pTbl);
-	for (i = 0; i < ptIndex->nSize; i++)
+	pTbl = hIndex->pTbl;
+	if (pTbl && nIndex >= 0 && nIndex < hIndex->nSize)
 	{
-		if (nIndex == pTbl[i].nIndex)
+		for (i = 0; i < hIndex->nSize; i++)
 		{
-			pszCode[0] = pTbl[i].acCode[0] != ' ' ? pTbl[i].acCode[0] : 0;
-			pszCode[1] = pTbl[i].acCode[1] != ' ' ? pTbl[i].acCode[1] : 0;
-			pszCode[2] = pTbl[i].acCode[2] != ' ' ? pTbl[i].acCode[2] : 0;
-			pszCode[3] = pTbl[i].acCode[3] != ' ' ? pTbl[i].acCode[3] : 0;
-			pszCode[4] = 0;
-			return TRUE;
+			if (nIndex == pTbl[i].nIndex)
+			{
+				pszCode[0] = pTbl[i].acCode[0] != ' ' ? pTbl[i].acCode[0] : 0;
+				pszCode[1] = pTbl[i].acCode[1] != ' ' ? pTbl[i].acCode[1] : 0;
+				pszCode[2] = pTbl[i].acCode[2] != ' ' ? pTbl[i].acCode[2] : 0;
+				pszCode[3] = pTbl[i].acCode[3] != ' ' ? pTbl[i].acCode[3] : 0;
+				pszCode[4] = 0;
+				return TRUE;
+			}
 		}
 	}
 	return FALSE;
@@ -616,21 +787,23 @@ extern "C" int __stdcall ExcelIndexAddCode(EXCELINDEX *hIndex, DWORD dwCode)
 {
 	EXCELINDEX *ptIndex;
 	EXCELCODE *pTbl;
+	DWORD dwNewCode;
 	int nMax;
 	int nIndex;
 	int min;
 	int max;
 	int mid;
 
-#line 772
+#line 973
 	D2ASSERT(hIndex);
 	ptIndex = hIndex;
-#line 779
+	dwNewCode = dwCode;
+#line 980
 	D2ASSERT(!ptIndex->pStrTbl);
 	if (ptIndex->nMax <= ptIndex->nSize)
 	{
 		nMax = ptIndex->nMax + 64;
-#line 786
+#line 987
 		ptIndex->pTbl = (EXCELCODE *)ErrorManagerPoolRealloc(NULL, ptIndex->pTbl, nMax * sizeof(EXCELCODE), D2_THIS_FILE, __LINE__, 0);
 		memset(&ptIndex->pTbl[ptIndex->nMax], 0, 64 * sizeof(EXCELCODE));
 		ptIndex->nMax = nMax;
@@ -648,12 +821,19 @@ retry:
 			max = mid;
 		else
 		{
+			if (dwCode == dwNewCode && dwCode > EXCEL_FIRST_CODE)
+			{
+				char szCode[5];
+
+				ExcelCodeToText(dwCode, szCode);
+				ErrorManagerLog("Duplicate code index '%s'", szCode);
+			}
 			dwCode++;
 			goto retry;
 		}
 	}
 	if (min < ptIndex->nSize)
-		memmove(&ptIndex->pTbl[min + 1], &ptIndex->pTbl[min], (ptIndex->nSize - min) * sizeof(EXCELCODE));
+		memmove(&pTbl[min + 1], &pTbl[min], (ptIndex->nSize - min) * sizeof(EXCELCODE));
 	ptIndex->pTbl[min].dwCode = dwCode;
 	ptIndex->pTbl[min].nIndex = ptIndex->nSize;
 	nIndex = ptIndex->pTbl[min].nIndex;
@@ -661,20 +841,69 @@ retry:
 	return nIndex;
 }
 
-extern "C" int __stdcall ExcelIndexGetIndexFromStr(EXCELINDEX *hIndex, const char *pszStr, int nUnused)
+static const char *__fastcall ExcelIndexFindName(EXCELNODE *pNode, int nIndex)
+{
+	const char *pszName;
+
+	if (!pNode)
+		return sgpszNoName;
+	if (pNode->nIndex == nIndex)
+		return pNode->szName;
+	if (pNode->ptLess)
+	{
+		pszName = ExcelIndexFindName(pNode->ptLess, nIndex);
+		if (pszName != sgpszNoName)
+			return pszName;
+	}
+	if (pNode->ptMore)
+	{
+		pszName = ExcelIndexFindName(pNode->ptMore, nIndex);
+		if (pszName != sgpszNoName)
+			return pszName;
+	}
+	return sgpszNoName;
+}
+
+extern "C" const char *__stdcall ExcelIndexGetStrFromIndex(EXCELINDEX *hIndex, int nIndex, BOOL fLog)
+{
+	const char *pszName;
+
+	if (!hIndex)
+	{
+		if (fLog)
+			ErrorManagerLog("null index");
+		return sgpszNoName;
+	}
+	if (nIndex < 0 || nIndex >= hIndex->nSize)
+	{
+		if (fLog)
+			ErrorManagerLog("index out of bounds");
+		return sgpszNoName;
+	}
+	pszName = ExcelIndexFindName(hIndex->pStrTbl, nIndex);
+	if (!pszName || pszName == sgpszNoName)
+	{
+		if (fLog)
+		{
+			ErrorManagerLog("index out of bounds");
+			return sgpszNoName;
+		}
+	}
+	return pszName;
+}
+
+extern "C" int __stdcall ExcelIndexGetIndexFromStr(EXCELINDEX *hIndex, const char *pszStr, BOOL fLog)
 {
 	EXCELINDEX *ptIndex;
 	EXCELNODE *pNode;
 	char szName[32];
 	int n;
 
-#line 844
-	D2ASSERT(hIndex);
 	ptIndex = hIndex;
 	SStrCopy(szName, pszStr, sizeof(szName));
 	FogStringLower(szName, sizeof(szName));
 	pNode = ptIndex->pStrTbl;
-#line 853
+#line 1129
 	D2ASSERT(!ptIndex->nSize || pNode);
 	while (pNode)
 	{
@@ -686,6 +915,8 @@ extern "C" int __stdcall ExcelIndexGetIndexFromStr(EXCELINDEX *hIndex, const cha
 		else
 			pNode = pNode->ptMore;
 	}
+	if (fLog && *pszStr && *pszStr != '*')
+		ErrorManagerLog("Failed to find string '%s' in index", pszStr);
 	return -1;
 }
 
@@ -704,8 +935,11 @@ static void __fastcall ExcelIndexAddNode(EXCELNODE **ppNode, EXCELNODE *pNew)
 	else if (n > 0)
 		ExcelIndexAddNode(&(*ppNode)->ptMore, pNew);
 	else
-#line 895
+	{
+		ErrorManagerLog("Duplicate string index '%s'", pNew->szName);
+#line 1175
 		D2FREEPOOL(NULL, pNew);
+	}
 }
 
 extern "C" int __stdcall ExcelIndexAddStr(EXCELINDEX *hIndex, const char *pszStr)
@@ -713,12 +947,36 @@ extern "C" int __stdcall ExcelIndexAddStr(EXCELINDEX *hIndex, const char *pszStr
 	EXCELINDEX *ptIndex;
 	EXCELNODE *pNode;
 
-#line 907
+#line 1186
 	D2ASSERT(hIndex);
 	ptIndex = hIndex;
-#line 911
+#line 1190
 	D2ASSERT(!ptIndex->pTbl);
-#line 914
+#line 1193
+	pNode = (EXCELNODE *)D2ALLOCPOOL(NULL, sizeof(EXCELNODE));
+	memset(pNode, 0, sizeof(EXCELNODE));
+	SStrCopy(pNode->szName, pszStr, sizeof(pNode->szName));
+	FogStringLower(pNode->szName, sizeof(pNode->szName));
+	pNode->nIndex = ptIndex->nSize;
+	ExcelIndexAddNode(&ptIndex->pStrTbl, pNode);
+	return ptIndex->nSize++;
+}
+
+int __fastcall ExcelIndexGetOrAddStr(EXCELINDEX *hIndex, const char *pszStr)
+{
+	EXCELINDEX *ptIndex;
+	EXCELNODE *pNode;
+	int nIndex;
+
+#line 1212
+	D2ASSERT(hIndex);
+	ptIndex = hIndex;
+#line 1216
+	D2ASSERT(!ptIndex->pTbl);
+	nIndex = ExcelIndexGetIndexFromStr(hIndex, pszStr, FALSE);
+	if (nIndex >= 0)
+		return nIndex;
+#line 1225
 	pNode = (EXCELNODE *)D2ALLOCPOOL(NULL, sizeof(EXCELNODE));
 	memset(pNode, 0, sizeof(EXCELNODE));
 	SStrCopy(pNode->szName, pszStr, sizeof(pNode->szName));

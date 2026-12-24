@@ -9,19 +9,19 @@ struct LOCALEINFO
 #define LOCALE_COUNT 13
 
 static LOCALEINFO sgatLocales[LOCALE_COUNT] = {
-	{1033, 1252},
-	{1034, 1252},
-	{1031, 1252},
-	{1036, 1252},
-	{1046, 1252},
-	{1040, 1252},
-	{1041, 932},
-	{1042, 949},
-	{2052, 936},
-	{1028, 950},
-	{1045, 1250},
-	{1049, 1251},
-	{1033, 1252},
+	{ 0x0409, 1252 },
+	{ 0x040a, 1252 },
+	{ 0x0407, 1252 },
+	{ 0x040c, 1252 },
+	{ 0x0416, 1252 },
+	{ 0x0410, 1252 },
+	{ 0x0411, 932 },
+	{ 0x0412, 949 },
+	{ 0x0804, 936 },
+	{ 0x0404, 950 },
+	{ 0x0415, 1250 },
+	{ 0x0419, 1251 },
+	{ 0x0409, 1252 },
 };
 
 static WORD sgwLanguage = sgatLocales[0].wLanguage;
@@ -89,7 +89,7 @@ int __fastcall LocaleLoadString(HINSTANCE hInstance, UINT uId, char *pszBuffer, 
 	pwString = (WORD *)LocaleFindResource(hInstance, RT_STRING, MAKEINTRESOURCEA((uId >> 4) + 1));
 	if (!pwString)
 		return LoadStringA(hInstance, uId, pszBuffer, nBufferMax);
-	for (nSkip = uId & 15; nSkip--;)
+	for (nSkip = uId & 15; nSkip--; )
 		pwString += *pwString + 1;
 	nLength = *pwString++;
 	nLength = WideCharToMultiByte(sgdwCodePage, WC_COMPOSITECHECK, pwString, nLength, pszBuffer, nBufferMax - 1, NULL, NULL);

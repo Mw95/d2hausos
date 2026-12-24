@@ -1,42 +1,42 @@
 #include "D2gfx.h"
 
-void __stdcall D2GfxScaleDrawCelPerspective(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwBoundary, DWORD dwPreMap)
+void __stdcall D2GfxScaleDrawCelPerspective(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nBoundary, const BYTE *pbPreMap)
 {
-	gpfnGraphics->field_80(dwCelContext, dwX, dwY, dwColor, dwMode, dwBoundary, dwPreMap);
+	gpfnGraphics->field_80(ptCelContext, nX, nY, dwColor, nMode, nBoundary, pbPreMap);
 }
 
-DWORD __stdcall D2GfxScaleDrawCel(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwPreMap)
+DWORD __stdcall D2GfxScaleDrawCel(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap)
 {
-	return gpfnGraphics->field_84(dwCelContext, dwX, dwY, dwColor, dwMode, dwPreMap);
+	return gpfnGraphics->field_84(ptCelContext, nX, nY, dwColor, nMode, pbPreMap);
 }
 
-void __stdcall D2GfxScaleDrawCelPalette(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwPaletteIndex)
+void __stdcall D2GfxScaleDrawCelPalette(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap)
 {
-	gpfnGraphics->field_88(dwCelContext, dwX, dwY, dwColor, dwMode, dwPaletteIndex);
+	gpfnGraphics->field_88(ptCelContext, nX, nY, dwColor, nMode, nPreMap);
 }
 
-void __stdcall D2GfxScaleDrawSpriteRows(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwFromBottom, DWORD dwRows, DWORD dwMode)
+void __stdcall D2GfxScaleDrawSpriteRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode)
 {
-	if (dwRows)
-		gpfnGraphics->field_8c(dwCelContext, dwX, dwY, dwFromBottom, dwRows, dwMode);
+	if (nRows)
+		gpfnGraphics->field_8c(ptCelContext, nX, nY, nFromBottom, nRows, nMode);
 }
 
-void __stdcall D2GfxScaleDrawSpriteClipped(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwClipRect, DWORD dwMode)
+void __stdcall D2GfxScaleDrawSpriteClipped(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptClipRect, int nMode)
 {
-	gpfnGraphics->field_98(dwCelContext, dwX, dwY, dwClipRect, dwMode);
+	gpfnGraphics->field_98(ptCelContext, nX, nY, ptClipRect, nMode);
 }
 
-void __stdcall D2GfxScaleDrawSpriteShadow(DWORD dwCelContext, int nX, DWORD dwY)
+void __stdcall D2GfxScaleDrawSpriteShadow(D2CELCONTEXT *ptCelContext, int nX, int nY)
 {
-	gpfnGraphics->field_90(dwCelContext, nX + 2, dwY);
+	gpfnGraphics->field_90(ptCelContext, nX + 2, nY);
 }
 
-DWORD __stdcall D2GfxWindowDrawCelOutline(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor)
+DWORD __stdcall D2GfxWindowDrawCelOutline(D2CELCONTEXT *ptCelContext, int nX, int nY, BYTE bColor)
 {
-	return gpfnGraphics->field_94(dwCelContext, dwX, dwY, dwColor);
+	return gpfnGraphics->field_94(ptCelContext, nX, nY, bColor);
 }
 
-DWORD __stdcall D2GfxWindowWarpBlock(DWORD dwX, DWORD dwY)
+DWORD __stdcall D2GfxWindowWarpBlock(int nX, int nY)
 {
-	return gpfnGraphics->field_d0(dwX, dwY);
+	return gpfnGraphics->field_d0(nX, nY);
 }

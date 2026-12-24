@@ -1,2122 +1,1521 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UNIT\\Missile.cpp"
+/* The statement logic of all functions but the six old forms at the end follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\Missile.cpp"
 #include "D2Client.h"
+#include "ClientInlines.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
+#include "TblInlines.h"
+#include "MonInlines.h"
+#include "MinMax.h"
+#include "SKILLS/SkillFuncs.h"
+#include "UNIT/UnitEvent.h"
+#include "UNIT/MissileSpawn.h"
 
-typedef DWORD T_sgadwMonRegion[109];
-#define sgadwMonRegion (*(T_sgadwMonRegion *)((BYTE *)&sgtMonRegionBlock + 0))
-typedef DWORD T_sgdwMonRegionSeed;
-#define sgdwMonRegionSeed (*(T_sgdwMonRegionSeed *)((BYTE *)&sgtMonRegionBlock + 436))
-typedef BOOL T_sgfMonRegion;
-#define sgfMonRegion (*(T_sgfMonRegion *)((BYTE *)&sgtMonRegionBlock + 440))
-DWORD sgdwMissileLightSwitch = 1;
-
-typedef BOOL (__fastcall *PFNMCOLLIDE)(UNIT *ptUnit);
+struct MISSILESEEK
+{
+	UNIT		*hMissile;
+	UNIT		*hOwner;
+	MISSILESTXT	*ptRec;
+};
+typedef BOOL (__fastcall *PFNMCOLLIDE)(UNIT *ptUnit, MISSILESEEK *ptSeek);
 typedef void (__fastcall *PFNMDO)(UNIT *ptMissile);
 typedef BOOL (__fastcall *PFNMHIT)(UNIT *ptMissile, UNIT *ptTarget);
-
 struct MISSILECOLLIDE
 {
- 	PFNMCOLLIDE	pfnCollide;
- 	DWORD		dwMask;
+	PFNMCOLLIDE	pfnCollide;
+	DWORD		dwMask;
 };
-struct MISSILEFNS
-{
- 	PFNMDO	pfnDo;
- 	PFNMHIT	pfnHit;
- 	DWORD		dwSound;
- 	DWORD		dwHitSound;
- 	DWORD		dwNext;
-};
-
 struct MISSILESPOT
 {
- 	int			nDX;
- 	int			nDY;
- 	DWORD		dwDirection;
+	int			nDX;
+	int			nDY;
+	int			nDirection;
 };
-#define RATE_ABOVE		0
-#define RATE_EVERY		1
-#define RATE_VALUE		2
-#define NUM_RATE_FIELDS	3
+struct MISSILERATE
+{
+	int			nAbove;
+	int			nEvery;
+	int			nValue;
+};
+struct MISSILENEARARGS
+{
+	UNIT		*hSource;
+	UNIT		*hSpawnLocation;
+	int			nSkill;
+	int			nLevel;
+	int			nMaxVictims;
+	int			dwMissile;
+};
 
-#define MISSILE_CLEAR(t) \
-	{ int iClear_; for (iClear_ = 0; iClear_ < (int)(sizeof(t) / sizeof(DWORD)); iClear_++) \
-		((DWORD *)&(t))[iClear_] = 0; }
-
-static BOOL __fastcall MissileTestCollideMonsterFlag(UNIT *ptUnit);
-static BOOL __fastcall MissileTestCollideMonsterPlayer(UNIT *ptUnit);
-static BOOL __fastcall MissileTestCollideUnitFlag(UNIT *ptUnit);
-static BOOL __fastcall MissileTestCollideCanDestroy(UNIT *ptUnit);
-void __fastcall MissileUpdateDefault(UNIT *ptMissile);
-UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplode);
-static void __fastcall MissileOnStateEnd(UNIT *ptUnit, DWORD dwState);
-void __fastcall MissileSpawnAroundUnit(UNIT *ptUnit, int nRadius, DWORD dwMissile, DWORD dwOneIn);
-void __fastcall MissileSpawnOnDisc(UNIT *ptUnit, int nX, int nY, int nRadius, DWORD dwMissile, DWORD dwOneIn);
-static BOOL __fastcall MissileOnHitExplodingArrow(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitFreezingArrowExplode(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitIceBreak(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitOverlayLightningHit(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitMeteorCenter(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitBlizzard(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitMonBliz(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitOverlayNova(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitChainLightning(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitFistOfHeavensDelay(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitFireBall(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitFirehead(UNIT *ptMissile, UNIT *ptTarget);
-void __fastcall MissileSpawnRing(UNIT *ptUnit, DWORD dwMissile, int nKind);
-static BOOL __fastcall MissileOnHitPlagueJavelin(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitOilPotion(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitExplosivePotion(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitFulminatingPotion(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitRancidGasPotion(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitChokingGasPotion(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitStranglingGasPotion(UNIT *ptMissile, UNIT *ptTarget);
-void __fastcall MissileSpawnRingOfEight(UNIT *ptUnit, DWORD dwMissile, DWORD dwUnused3);
-static BOOL __fastcall MissileOnHitPantherPotGreen(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitGrimWard(UNIT *ptMissile, UNIT *ptTarget);
+void __fastcall MissileSpawnKindsOnDisc(UNIT *ptMissile, int * pnMissiles, DWORD nKinds, int nRadius, int nOneIn, int nBelow);
+static void __fastcall MissileUpdateStopAtAnimEnd(UNIT *ptMissile);
+void __fastcall MissileSpawnTrail(UNIT *ptMissile, int nMissile, int nSteps, int nLoops);
+static void __fastcall MissileUpdateTrail(UNIT *ptMissile);
+void __fastcall MissileSpawnScattered(UNIT *ptMissile, DWORD nEveryN, int nCount, int nRadius, int nMissile);
+static void __fastcall MissileUpdateCloud(UNIT *ptMissile);
+static void __fastcall MissileUpdateBlaze(UNIT *ptMissile);
+static void __fastcall MissileUpdateFirewallMaker(UNIT *ptMissile);
+static void __fastcall MissileUpdateBoneSpirit(UNIT *ptMissile);
+void __fastcall MissileOnMadeTrail(UNIT *ptMissile, DWORD dwSource);
+static void __fastcall MissileUpdateChainLightning(UNIT *ptMissile);
+static void __fastcall MissileUpdateMeteorCenter(UNIT *ptMissile);
+UNIT * __fastcall MissileSpawnNearOnFrames(UNIT *ptMissile, int nRadius, int nEvery, int nMissile);
+static void __fastcall MissileUpdateMonBlizCenter(UNIT *ptMissile);
+static void __fastcall MissileUpdateKillAtAnimEnd(UNIT *ptMissile);
+static void __fastcall MissileUpdateShake(UNIT *ptMissile);
+static void __fastcall MissileUpdateTimedBursts(UNIT *ptMissile);
+static void __fastcall MissileUpdateBlizzardCenter(UNIT *ptMissile);
+static void __fastcall MissileUpdateTurnToTarget(UNIT *ptMissile);
+static void __fastcall MissileUpdateFingerMageSpider(UNIT *ptMissile);
+static void __fastcall MissileUpdateDiabWallMaker(UNIT *ptMissile);
+static void __fastcall MissileUpdateCurseCenter(UNIT *ptMissile);
+static void __fastcall MissileUpdateBoneSpear(UNIT *ptMissile);
 static void __fastcall MissileUpdateFrozenOrb(UNIT *ptMissile);
 static void __fastcall MissileUpdateFrozenOrbNova(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitFrozenOrb(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitHolyBolt(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitWarcry(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitOverlayChargedBolt(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitImmolationArrow(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileSpawnFireOnDisc(UNIT *ptMissile, int nRadius, int nRange);
-static void __fastcall MissileUpdateKillAtAnimEnd(UNIT *ptMissile);
-static void __fastcall MissileUpdateStopAtAnimEnd(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitBoneSpear(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitBoneSpirit(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateBoneSpirit(UNIT *ptMissile);
-static void __fastcall MissileUpdatePoisonJav(UNIT *ptMissile);
-static void __fastcall MissileUpdatePoisonJavCloud(UNIT *ptMissile);
-static void __fastcall MissileSpawnScattered(UNIT *ptMissile, DWORD dwOneIn, int nCount, int nSpread, DWORD dwMissile);
-static void __fastcall MissileUpdateChillBloodCloud(UNIT *ptMissile);
-static void __fastcall MissileUpdateFirewallMaker(UNIT *ptMissile);
-static void __fastcall MissileUpdateChainLightning(UNIT *ptMissile);
-static void __fastcall MissileCreateTrailParticle(UNIT *ptMissile, DWORD dwFrom);
-static void __fastcall MissileUpdateBoneSpear(UNIT *ptMissile);
-static void __fastcall MissileUpdateMonsterLight(UNIT *ptMissile);
 static void __fastcall MissileUpdateBRDeathControl(UNIT *ptMissile);
 static void __fastcall MissileUpdateBRDeathLightning(UNIT *ptMissile);
-static void __fastcall MissileUpdateMephistoDeath(UNIT *ptMissile);
-static UNIT * __fastcall MissileSpawnToDrawnPlace(UNIT *ptOwner, UNIT *ptFrom, DWORD dwMissile);
-static void __fastcall MissileUpdateMephistoFirewall(UNIT *ptMissile);
-static void __fastcall MissileUpdateMephistoNoDraw(UNIT *ptMissile);
-static void __fastcall MissileUpdateAndyControl(UNIT *ptMissile);
-static void __fastcall MissileSpawnAndyFallingDebris(UNIT *ptOwner, UNIT *ptFrom, int nSpread);
-static BOOL __fastcall MissileOnHitAndyFallingDebris(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitMephistoFlyingRocks(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitMephistoNoDraw(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateBlizzardCenter(UNIT *ptMissile);
-static UNIT * __fastcall MissileSpawnNearOnFrames(UNIT *ptMissile, int nSpread, int nFrequency, DWORD dwMissile);
-static void __fastcall MissileUpdateMonBlizCenter(UNIT *ptMissile);
-static void __fastcall MissileUpdateMeteorCenter(UNIT *ptMissile);
-static void __fastcall MissileUpdateBlaze(UNIT *ptMissile);
-static void __fastcall MissileUpdateCurseCenter(UNIT *ptMissile);
-UNIT * __fastcall MissileSpawnFootPrint(UNIT *ptUnit, int nFrame);
-static void __fastcall MissileUpdateDiabWallMaker(UNIT *ptMissile);
-static void __fastcall MissileUpdateFingerMageSpider(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitHealingBolt(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitFingerMageSpider(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitDiabLight(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitFrostNova(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateDenOfEvilLight(UNIT *ptMissile);
 static void __fastcall MissileUpdateCairnStones(UNIT *ptMissile);
 static void __fastcall MissileUpdateTowerMist(UNIT *ptMissile);
+static void __fastcall MissileUpdateMephistoDeath(UNIT *ptMissile);
+UNIT * __fastcall MissileSpawnFlame(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nRadius);
+static void __fastcall MissileUpdateMephistoFirewall(UNIT *ptMissile);
+static void __fastcall MissileUpdateMephistoNoDraw(UNIT *ptMissile);
+void __fastcall MissileSpawnDebris(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nCount);
+void __fastcall MissileSpawnBolt(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nFrames, int nLevel);
+void __fastcall MissileSpawnFallingRock(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nRadius);
+static void __fastcall MissileUpdateAndyControl(UNIT *ptMissile);
+static void __fastcall MissileUpdateTowerChestSpawner(UNIT *ptMissile);
+static void __fastcall MissileUpdateRideOwner(UNIT *ptMissile);
+static void __fastcall MissileUpdateDistract(UNIT *ptMissile);
+static void __fastcall MissileUpdateDistractFog(UNIT *ptMissile);
+static void __fastcall MissileUpdateLightningJavelin(UNIT *ptMissile);
+static void __fastcall MissileUpdateFireballTrail(UNIT *ptMissile);
+static void __fastcall MissileUpdateBoulder(UNIT *ptMissile);
+static void __fastcall MissileUpdateEruption(UNIT *ptMissile);
+static void __fastcall MissileUpdateSpawnVines(UNIT *ptMissile);
+static void __fastcall MissileUpdateVolcanoRocks(UNIT *ptMissile);
+static void __fastcall MissileUpdateRecycleWait(UNIT *ptMissile);
+static void __fastcall MissileUpdateSpawnNextBothWays(UNIT *ptMissile);
+static void __fastcall MissileUpdateTigerWake(UNIT *ptMissile);
+static void __fastcall MissileUpdateBaalTaunt(UNIT *ptMissile);
+static void __fastcall MissileUpdateBladeCircle(UNIT *ptMissile);
+static void __fastcall MissileUpdateChaosIce(UNIT *ptMissile);
+static int __fastcall MissileOnHitSpawnFan(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitFireBall(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitGasPotion(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitExplosivePotion(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitHolyBolt(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitAddOverlay(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitImmolationArrow(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitBoneSpirit(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitFreezingArrowExplode(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitChainLightning(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitMeteorCenter(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitScatter(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitBoneSpear(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget);
+BOOL __fastcall MissileSpawnFuryBolt(SKILLUNITSEARCH *ptFound, UNIT *ptMissile);
+BOOL __fastcall MissileSpawnHeavenBolt(SKILLUNITSEARCH *ptFound, UNIT *ptMissile);
+static int __fastcall MissileOnHitFistOfHeavensDelay(UNIT *ptMissile, UNIT *ptTarget);
+DWORD __fastcall MissileSpawnRingOfEight(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nSkill, int nLevel, int nStride);
+static int __fastcall MissileOnHitPantherPotGreen(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitGrimWard(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitFrozenOrb(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitSpawnBurst(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitFirehead(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitMephistoFlyingRocks(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitMephistoNoDraw(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitHellMeteorDown(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitCatapultLand(UNIT *ptMissile, UNIT *ptTarget);
+void __fastcall MissileOnMadeChargedBolt(UNIT *ptMissile, DWORD dwArg);
+int __fastcall MissileOnHitChargedBall(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitSpikeBall(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitMeteorBall(UNIT *ptMissile, UNIT *ptTarget);
+void __fastcall MissileSpawnBurst(UNIT *ptFrom, int nInner, int nVelocity, int nOuter, int nOuterMissile);
+static int __fastcall MissileOnHitLightningJavelin(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitLargeMonster(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitBoulderEmerge(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitSpawnVine(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitRockLand(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitRecycleVine(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitBaalMinions(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitNihlathakBurst(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitEndShake(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileTestCollideMonster(UNIT *ptMissile, MISSILESEEK *ptSeek);
+static int __fastcall MissileTestCollidePlayer(UNIT *ptMissile, MISSILESEEK *ptSeek);
+static int __fastcall MissileTestCollidePlayerMonster(UNIT *ptMissile, MISSILESEEK *ptSeek);
+static int __fastcall MissileTestCollideCanDestroy(UNIT *ptMissile, MISSILESEEK *ptSeek);
+static int __fastcall MissileOnHitIceBreak(UNIT *ptMissile, UNIT *ptTarget);
+UNIT * __fastcall MissileSpawnFootPrint(UNIT *ptMissile, int nStartFrame);
+static int __fastcall MissileOnHitHealingBolt(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateDiabloAppears(UNIT *ptMissile);
 static void __fastcall MissileUpdateHFSpirit(UNIT *ptMissile);
 static void __fastcall MissileUpdateHFFragmentThird(UNIT *ptMissile);
 static void __fastcall MissileUpdateHFFragmentPair(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitHFFragmentFirst(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitHFFragmentSecond(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitHFFragmentFirst(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitHFFragmentSecond(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateHFControl(UNIT *ptMissile);
 static void __fastcall MissileUpdateIzualControl(UNIT *ptMissile);
-static void __fastcall MissileUpdateTowerChestSpawner(UNIT *ptMissile);
 static void __fastcall MissileUpdateHoradricStaff(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitRadamentHandOfGod(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitRadamentHandOfGod(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateRadamentDeath(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitHellMeteorDown(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateTaintedSunControl(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitTaintedSunFlash(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitTaintedSunFlash(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateTaintedSunBall(UNIT *ptMissile);
 static void __fastcall MissileUpdateQueenDeathCenter(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitQueenDeathGlob(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitQueenDeathGlob(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateDurielDeathControl(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitDurielDeathRock(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitSpawnNextKeepFacing(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateRideOwner(UNIT *ptMissile);
-static void __fastcall MissileUpdateSkillRide(UNIT *ptMissile);
-static void __fastcall MissileUpdateScatter395(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitAssertStats41(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitSpawnRings408(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitSpawn580And623(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitSpawn622(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitSpawnAround412(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitBounce452(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateFirewallSound(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitLargeMonster(UNIT *ptMissile, UNIT *ptTarget);
-void __fastcall MissileSpawnBurst(UNIT *ptMissile, int nCount, int nVelocity, DWORD dwMissile);
-static void __fastcall MissileUpdateSpawnByFrequency(UNIT *ptMissile);
+static int __fastcall MissileOnHitDurielDeathRock(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateSpawnNextByParam(UNIT *ptMissile);
-static void __fastcall MissileUpdateTimedBursts(UNIT *ptMissile);
-static void __fastcall MissileUpdateShenkCatapults(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitSpawn604And621(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateSparkStorm(UNIT *ptMissile);
+void __fastcall MissileSpawnShenkCatapult(UNIT *ptMissile, UNIT *ptOther, int nMissile);
+static void __fastcall MissileUpdateNihlathakDeath(UNIT *ptMissile);
+void __fastcall MissileSpawnSideSpark(UNIT *ptMissile, UNIT *ptOther);
 static void __fastcall MissileUpdateCircleAround(UNIT *ptMissile);
-void __fastcall MissileSpawnShenkCatapult(UNIT *ptOwner, UNIT *ptMissile, DWORD dwMissile);
-void __fastcall MissileSpawnSideSpark(UNIT *ptOwner, UNIT *ptMissile);
-static void __fastcall MissileUpdateRateSpawner(UNIT *ptMissile);
-void __fastcall MissileSpawnFallingRock(UNIT *ptMissile, int nX, int nY);
-static void __fastcall MissileUpdateFollowState(UNIT *ptMissile);
+static void __fastcall MissileUpdateBaalDeath(UNIT *ptMissile);
+void __fastcall MissileSpawnStone(UNIT *ptMissile, int nAtX, int nAtY);
+static void __fastcall MissileUpdateBaalSpirit(UNIT *ptMissile);
 static void __fastcall MissileUpdateQuakeShake(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitEndShake(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateHeightBand(UNIT *ptMissile);
-static void __fastcall MissileUpdateSpawnNextBothWays(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitSpawn500(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitSpawnNextSlow(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitSpawnRings440Or433(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateSideWaves(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitBurst423(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitBurstAround(UNIT *ptMissile, UNIT *ptTarget);
-static BOOL __fastcall MissileOnHitRing420(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateRainDown(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitSpawn482And483(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateSpawn521(UNIT *ptMissile);
-static void __fastcall MissileUpdateEruption(UNIT *ptMissile);
-static void __fastcall MissileUpdateSprayAround(UNIT *ptMissile);
-static void __fastcall MissileUpdateKindByX(UNIT *ptMissile);
-static void __fastcall MissileUpdateRideAndFire(UNIT *ptMissile);
-static BOOL __fastcall MissileOnHitDisc591(UNIT *ptMissile, UNIT *ptTarget);
-static void __fastcall MissileUpdateWander(UNIT *ptMissile);
+static void __fastcall MissileUpdateStoneChip(UNIT *ptMissile);
+static int __fastcall MissileOnHitColdBall(UNIT *ptMissile, UNIT *ptTarget);
+static void __fastcall MissileUpdateAnyaSteam(UNIT *ptMissile);
+void __fastcall MissileSpawnSteam(UNIT *ptMissile, UNIT *ptSpawn, int nX, int nY);
+static void __fastcall MissileUpdateAncientDeath(UNIT *ptMissile);
 static void __fastcall MissileUpdateCircleEveryOther(UNIT *ptMissile);
+static int __fastcall MissileOnHitTauntLightning(UNIT *ptMissile, UNIT *ptTarget);
+static int __fastcall MissileOnHitTauntPoison(UNIT *ptMissile, UNIT *ptTarget);
+void __fastcall MissileUpdateDefault(UNIT *ptMissile);
+static void __fastcall MissileRemove(UNIT *ptMissile);
+UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, int fExplode);
+static void __fastcall MissileOnStateEnd(UNIT *ptUnit, DWORD dwState, STATLIST *hList);
+UNIT * __fastcall MissileSpawnAtPosition(UNIT *ptMissile, int nMissile, int nX, int nY, int nSkill, int nLevel);
+UNIT * __fastcall MissileSpawnTowardsPosition(UNIT *ptMissile, int nMissile, int nX, int nY, int nSkill, int nLevel);
+UNIT * __fastcall MissileSpawnWithParticles(UNIT *ptMissile, int nMissile, int nDX, int nDY, int nToX2, int nToY2, int nSkill, int nLevel, int nHeight);
+UNIT * __fastcall MissileSpawnFromOwnerAtTarget(UNIT *ptMissile, int nMissile, int nSkill, int nLevel);
 
-static const MISSILESPOT sgatSpot[7] =
+static int sganMeteorKinds[3] = { 69, 104, 105 };
+
+DWORD sgdwMissileLightSwitch = 1;
+
+static MISSILECOLLIDE sgatMissileCollide[9] =
 {
-	{ 3, -2, 4 },
-	{ 1, -3, 58 },
-	{ 3, 1, 13 },
-	{ -2, -3, 49 },
-	{ 1, 3, 22 },
-	{ -3, 0, 40 },
-	{ -2, 2, 31 },
+	{ NULL, 0 },
+	{ MissileTestCollidePlayer, 132 },
+	{ MissileTestCollideMonster, 260 },
+	{ MissileTestCollidePlayerMonster, 388 },
+	{ NULL, 0 },
+	{ MissileTestCollideMonster, 260 },
+	{ NULL, 4 },
+	{ MissileTestCollideCanDestroy, 64 },
+	{ MissileTestCollidePlayerMonster, 389 },
 };
 
-static const int sgaanRateA[6][NUM_RATE_FIELDS] =
+static PFNMDO sgapfnMissileDo[91] =
 {
-	{ 300, 25, 1 },
-	{ 250, 10, 3 },
-	{ 100, 8, 4 },
-	{ 75, 6, 4 },
-	{ 30, 4, 3 },
-	{ 0, 100, 0 },
+	NULL,
+	MissileUpdateDefault,
+	MissileUpdateStopAtAnimEnd,
+	MissileUpdateTrail,
+	MissileUpdateCloud,
+	MissileUpdateBlaze,
+	MissileUpdateFirewallMaker,
+	MissileUpdateBoneSpirit,
+	MissileUpdateChainLightning,
+	MissileUpdateMeteorCenter,
+	MissileUpdateMonBlizCenter,
+	MissileUpdateKillAtAnimEnd,
+	MissileUpdateShake,
+	MissileUpdateBlizzardCenter,
+	MissileUpdateTurnToTarget,
+	MissileUpdateFingerMageSpider,
+	MissileUpdateDiabWallMaker,
+	MissileUpdateCurseCenter,
+	MissileUpdateBoneSpear,
+	MissileUpdateFrozenOrb,
+	MissileUpdateFrozenOrbNova,
+	MissileUpdateBRDeathControl,
+	MissileUpdateBRDeathLightning,
+	MissileUpdateDenOfEvilLight,
+	MissileUpdateCairnStones,
+	MissileUpdateTowerMist,
+	MissileUpdateMephistoDeath,
+	MissileUpdateMephistoFirewall,
+	MissileUpdateMephistoNoDraw,
+	MissileUpdateAndyControl,
+	MissileUpdateTowerChestSpawner,
+	MissileUpdateHoradricStaff,
+	MissileUpdateRadamentDeath,
+	MissileUpdateTaintedSunControl,
+	MissileUpdateTaintedSunBall,
+	MissileUpdateQueenDeathCenter,
+	MissileUpdateDurielDeathControl,
+	MissileUpdateDiabloAppears,
+	MissileUpdateHFControl,
+	MissileUpdateHFFragmentPair,
+	MissileUpdateHFFragmentThird,
+	MissileUpdateHFSpirit,
+	MissileUpdateIzualControl,
+	MissileUpdateRideOwner,
+	MissileUpdateDistract,
+	MissileUpdateDistractFog,
+	MissileUpdateLightningJavelin,
+	MissileUpdateBoulder,
+	MissileUpdateEruption,
+	MissileUpdateSpawnVines,
+	MissileUpdateVolcanoRocks,
+	MissileUpdateRecycleWait,
+	MissileUpdateSpawnNextBothWays,
+	MissileUpdateTigerWake,
+	MissileUpdateAnyaSteam,
+	MissileUpdateAncientDeath,
+	MissileUpdateBaalTaunt,
+	MissileUpdateBladeCircle,
+	MissileUpdateChaosIce,
+	MissileUpdateStoneChip,
+	MissileUpdateCircleEveryOther,
+	MissileUpdateSpawnNextByParam,
+	MissileUpdateNihlathakDeath,
+	MissileUpdateCircleAround,
+	MissileUpdateBaalDeath,
+	MissileUpdateBaalSpirit,
+	MissileUpdateQuakeShake,
+	MissileUpdateTimedBursts,
+	MissileUpdateFireballTrail,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
 };
+static int sgnMissileDoFns = 91;
 
-static const int sgaanRateB[5][NUM_RATE_FIELDS] =
+static PFNMHIT sgapfnMissileHit[81] =
 {
-	{ 350, 10, 1 },
-	{ 300, 5, 1 },
-	{ 200, 4, 1 },
-	{ 175, 3, 1 },
-	{ 0, 100, 0 },
+	NULL,
+	MissileOnHitFireBall,
+	MissileOnHitGasPotion,
+	MissileOnHitExplosivePotion,
+	MissileOnHitSpawnBurst,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	MissileOnHitHolyBolt,
+	MissileOnHitAddOverlay,
+	NULL,
+	MissileOnHitImmolationArrow,
+	MissileOnHitBoneSpirit,
+	MissileOnHitFreezingArrowExplode,
+	NULL,
+	MissileOnHitChainLightning,
+	NULL,
+	MissileOnHitMeteorCenter,
+	MissileOnHitScatter,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	MissileOnHitBoneSpear,
+	MissileOnHitLightningFury,
+	MissileOnHitFistOfHeavensDelay,
+	NULL,
+	MissileOnHitPantherPotGreen,
+	MissileOnHitGrimWard,
+	MissileOnHitFrozenOrb,
+	MissileOnHitIceBreak,
+	MissileOnHitFirehead,
+	MissileOnHitMephistoFlyingRocks,
+	MissileOnHitMephistoNoDraw,
+	NULL,
+	MissileOnHitHellMeteorDown,
+	MissileOnHitRadamentHandOfGod,
+	MissileOnHitTaintedSunFlash,
+	MissileOnHitQueenDeathGlob,
+	MissileOnHitHealingBolt,
+	MissileOnHitDurielDeathRock,
+	MissileOnHitHFFragmentFirst,
+	MissileOnHitHFFragmentSecond,
+	MissileOnHitCatapultLand,
+	NULL,
+	MissileOnHitChargedBall,
+	MissileOnHitSpikeBall,
+	MissileOnHitColdBall,
+	NULL,
+	MissileOnHitMeteorBall,
+	MissileOnHitLightningJavelin,
+	MissileOnHitLargeMonster,
+	MissileOnHitBoulderEmerge,
+	MissileOnHitSpawnVine,
+	MissileOnHitRockLand,
+	MissileOnHitRecycleVine,
+	MissileOnHitBaalMinions,
+	NULL,
+	NULL,
+	MissileOnHitNihlathakBurst,
+	MissileOnHitEndShake,
+	MissileOnHitTauntLightning,
+	MissileOnHitTauntPoison,
+	MissileOnHitSpawnFan,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
 };
+static int sgnMissileHitFns = 81;
 
-static const int sgaanRateC[5][NUM_RATE_FIELDS] =
+static __inline MISSILESTXT *UnitGetMissilesRec(UNIT *ptUnit)
 {
-	{ 350, 3, 5 },
-	{ 300, 2, 3 },
-	{ 200, 3, 2 },
-	{ 175, 5, 1 },
-	{ 0, 100, 5 },
-};
+	return DataTblsGetMissiles(UnitGetClass(ptUnit));
+}
 
-static const int sgaanRateD[5][NUM_RATE_FIELDS] =
+static __inline short MissileRecGetSub(MISSILESTXT *ptRec, int nIndex)
 {
-	{ 420, 64, 0 },
-	{ 435, 20, 1 },
-	{ 470, 8, 1 },
-	{ 270, 5, 1 },
-	{ 0, 64, 0 },
-};
-extern const int scnRateD = 5;
-static struct
+	if (ptRec == NULL)
+		return -1;
+	return ptRec->CltSubMissile[nIndex];
+}
+
+static __inline int MissileCalcSkillLength(int nSkill, int nLevel)
 {
-	MISSILECOLLIDE sgatCollide[9];
-	MISSILEFNS sgatMissileFns[NUM_MISSILE_CLASSES];
-} sgtMissileData =
+	PTSKILLSTXT ptSkill;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return 0;
+	if (nLevel <= 0)
+		return 0;
+	return (nLevel - 1) * ptSkill->Param[3] + ptSkill->Param[2];
+}
+
+static __inline BOOL MissileTestSteamPlace(GAMEROOM *hRoom, int nMaxSquare, int nX, int nY, int nDX, int nDY)
 {
+	POINT tFrom;
+	POINT tTo;
+
+	if (!hRoom)
+		return FALSE;
+	int nSquare = nDX * nDX + nDY * nDY;
+	if (nSquare > nMaxSquare)
+		return FALSE;
+	tFrom.x = nX;
+	tFrom.y = nY;
+	tTo.x = nX + nDX;
+	tTo.y = nY + nDY;
+	return !CollisnTestLine(hRoom, &tFrom, &tTo, 4);
+}
+
+static int MissileGetTauntInterval(UNIT *ptMissile)
+{
+	int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (nUsed < 125)
 	{
-		{ NULL, 0 },
-		{ MissileTestCollideMonsterPlayer, 132 },
-		{ MissileTestCollideMonsterFlag, 260 },
-		{ MissileTestCollideUnitFlag, 388 },
-		{ NULL, 0 },
-		{ MissileTestCollideMonsterFlag, 260 },
-		{ NULL, 4 },
-		{ MissileTestCollideCanDestroy, 64 },
-		{ MissileTestCollideUnitFlag, 389 },
-	},
-	{
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 33 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 33 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 33 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 33 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 33 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2242, 2413, 29 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateStopAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateStopAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateStopAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateStopAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 2258, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2233, 359, 30 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 317, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 449, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdatePoisonJav, NULL, 259, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2233, 359, 30 },
-		{ MissileUpdateDefault, MissileOnHitExplodingArrow, 2242, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 407, 0, 65535 },
-		{ MissileUpdatePoisonJav, MissileOnHitPlagueJavelin, 259, 410, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOilPotion, 259, 404, 65535 },
-		{ MissileUpdateDefault, MissileOnHitExplosivePotion, 259, 407, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFulminatingPotion, 259, 410, 65535 },
-		{ MissileUpdateDefault, MissileOnHitRancidGasPotion, 259, 407, 65535 },
-		{ MissileUpdateDefault, MissileOnHitChokingGasPotion, 259, 407, 65535 },
-		{ MissileUpdateDefault, MissileOnHitStranglingGasPotion, 259, 407, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 407, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitHolyBolt, 2381, 2384, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2400, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2410, 2413, 29 },
-		{ MissileUpdateDefault, NULL, 2427, 359, 30 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFireBall, 2416, 2419, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateFirewallMaker, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 75 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 75 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 75 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 75 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 75 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateStopAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1119, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1119, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1119, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1119, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 407, 65535 },
-		{ NULL, NULL, 0, 0, 65535 },
-		{ NULL, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitImmolationArrow, 2242, 407, 65535 },
-		{ MissileUpdateBoneSpirit, MissileOnHitBoneSpirit, 2258, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFreezingArrowExplode, 2233, 2430, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayNova, 2439, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2427, 2430, 88 },
-		{ MissileUpdateDefault, NULL, 2373, 2384, 65535 },
-		{ MissileUpdateChainLightning, MissileOnHitChainLightning, 2434, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFreezingArrowExplode, 2424, 2430, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateChainLightning, NULL, 2434, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayLightningHit, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateMeteorCenter, MissileOnHitMeteorCenter, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateMonBlizCenter, NULL, 2393, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitMonBliz, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, MissileOnHitMonBliz, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, MissileOnHitMonBliz, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, MissileOnHitMonBliz, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2478, 2384, 204 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2473, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFrostNova, 2422, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2242, 2413, 29 },
-		{ MissileUpdateDefault, NULL, 2233, 359, 30 },
-		{ MissileUpdateChainLightning, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 438, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 430, 0, 30 },
-		{ MissileUpdateDefault, NULL, 426, 2413, 29 },
-		{ MissileUpdateDefault, NULL, 423, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFireBall, 429, 2419, 65535 },
-		{ MissileUpdateFirewallMaker, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateMeteorCenter, MissileOnHitMeteorCenter, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2242, 2413, 29 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 140 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2595, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 146 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2490, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2490, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdateChillBloodCloud, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlizzardCenter, NULL, 2393, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitBlizzard, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, MissileOnHitBlizzard, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, MissileOnHitBlizzard, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, MissileOnHitBlizzard, 2393, 2394, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2444, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2444, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2444, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2444, 0, 65535 },
-		{ MissileUpdateMonsterLight, MissileOnHitOverlayLightningHit, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitDiabLight, 764, 958, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 761, 0, 65535 },
-		{ MissileUpdateFingerMageSpider, MissileOnHitFingerMageSpider, 957, 958, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayLightningHit, 0, 0, 65535 },
-		{ MissileUpdateDiabWallMaker, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 762, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateCurseCenter, NULL, 0, 0, 65535 },
-		{ MissileUpdateBoneSpear, MissileOnHitBoneSpear, 2449, 2384, 216 },
-		{ MissileUpdateBoneSpirit, MissileOnHitBoneSpirit, 2452, 2384, 327 },
-		{ MissileUpdateDefault, NULL, 2422, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2400, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 309, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2242, 2413, 65535 },
-		{ MissileUpdateDefault, NULL, 2258, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayNova, 2439, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayNova, 2439, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 448, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2255, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitLightningFury, 2255, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 438, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 430, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 423, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2261, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 317, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2400, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2490, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 2595, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2400, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2434, 0, 65535 },
-		{ MissileUpdateChainLightning, MissileOnHitChainLightning, 2434, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFistOfHeavensDelay, 2379, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitHolyBolt, 2381, 2384, 204 },
-		{ MissileUpdateDefault, MissileOnHitWarcry, 2530, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2490, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2490, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitExplosivePotion, 259, 407, 65535 },
-		{ MissileUpdateDefault, MissileOnHitPantherPotGreen, 259, 407, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2635, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2635, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2635, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2635, 0, 65535 },
-		{ MissileUpdatePoisonJav, NULL, 2635, 0, 65535 },
-		{ MissileUpdatePoisonJav, NULL, 2635, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 426, 2413, 29 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitGrimWard, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitGrimWard, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitGrimWard, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitGrimWard, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitGrimWard, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitGrimWard, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateFrozenOrb, MissileOnHitFrozenOrb, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2424, 0, 65535 },
-		{ MissileUpdateFrozenOrbNova, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2427, 359, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateChainLightning, MissileOnHitChainLightning, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFreezingArrowExplode, 430, 2430, 65535 },
-		{ MissileUpdateDefault, MissileOnHitIceBreak, 385, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitIceBreak, 385, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitIceBreak, 385, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1297, 2419, 367 },
-		{ MissileUpdateDefault, MissileOnHitFirehead, 429, 2419, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateChainLightning, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 429, 2413, 65535 },
-		{ MissileUpdateDefault, NULL, 430, 2430, 65535 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitFireBall, 429, 2419, 65535 },
-		{ MissileUpdateBRDeathControl, NULL, 0, 0, 65535 },
-		{ MissileUpdateBRDeathLightning, NULL, 2255, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDenOfEvilLight, NULL, 0, 0, 65535 },
-		{ MissileUpdateCairnStones, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateChainLightning, NULL, 0, 0, 65535 },
-		{ MissileUpdateTowerMist, NULL, 704, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 704, 0, 330 },
-		{ MissileUpdateDefault, NULL, 0, 0, 294 },
-		{ MissileUpdateDefault, NULL, 0, 0, 295 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 619, 0, 297 },
-		{ MissileUpdateDefault, NULL, 620, 0, 298 },
-		{ MissileUpdateDefault, NULL, 621, 0, 65535 },
-		{ MissileUpdateMephistoDeath, NULL, 0, 0, 65535 },
-		{ MissileUpdateMephistoFirewall, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitMephistoFlyingRocks, 2410, 0, 303 },
-		{ MissileUpdateDefault, NULL, 2419, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 305 },
-		{ MissileUpdateDefault, NULL, 2413, 0, 65535 },
-		{ MissileUpdateMephistoNoDraw, MissileOnHitMephistoNoDraw, 0, 0, 65535 },
-		{ MissileUpdateAndyControl, NULL, 0, 0, 65535 },
-		{ MissileUpdateMephistoFirewall, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 450, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 450, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitAndyFallingDebris, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitAndyFallingDebris, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitAndyFallingDebris, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 453, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 453, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 453, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 453, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 453, 0, 65535 },
-		{ MissileUpdateChainLightning, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2595, 0, 65535 },
-		{ MissileUpdateStopAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 438, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 426, 2419, 65535 },
-		{ MissileUpdateDefault, NULL, 430, 2430, 65535 },
-		{ MissileUpdateDefault, NULL, 438, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateBoneSpirit, MissileOnHitBoneSpirit, 419, 2384, 327 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2577, 0, 65535 },
-		{ MissileUpdateTowerChestSpawner, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitHellMeteorDown, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateHoradricStaff, NULL, 39, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 40, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1953, 0, 342 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateRadamentDeath, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitRadamentHandOfGod, 2379, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 42, 0, 65535 },
-		{ MissileUpdateTaintedSunControl, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitTaintedSunFlash, 46, 0, 65535 },
-		{ MissileUpdateTaintedSunBall, NULL, 49, 0, 65535 },
-		{ MissileUpdateQueenDeathCenter, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitQueenDeathGlob, 1673, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 1678, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 1678, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitHealingBolt, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 359 },
-		{ MissileUpdateDefault, NULL, 0, 0, 360 },
-		{ MissileUpdateDefault, NULL, 0, 0, 361 },
-		{ MissileUpdateDefault, NULL, 0, 0, 362 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDurielDeathControl, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitDurielDeathRock, 0, 453, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateTowerMist, NULL, 669, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 669, 0, 370 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateDiabloAppears, NULL, 0, 0, 65535 },
-		{ MissileUpdateHFControl, NULL, 0, 0, 65535 },
-		{ MissileUpdateHFFragmentPair, MissileOnHitHFFragmentFirst, 0, 31, 65535 },
-		{ MissileUpdateHFFragmentPair, MissileOnHitHFFragmentSecond, 0, 31, 65535 },
-		{ MissileUpdateHFFragmentThird, NULL, 0, 31, 65535 },
-		{ MissileUpdateHFSpirit, NULL, 36, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateIzualControl, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1210, 0, 381 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2255, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnNextKeepFacing, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 387 },
-		{ MissileUpdateDefault, NULL, 2413, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnNextKeepFacing, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2323, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateRideOwner, NULL, 589, 0, 65535 },
-		{ MissileUpdateSkillRide, NULL, 0, 0, 65535 },
-		{ MissileUpdateScatter395, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 433, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitAssertStats41, 1187, 2419, 405 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateRideOwner, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnRings408, 0, 2255, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2400, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateRideOwner, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnAround412, 0, 2419, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnNextKeepFacing, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 414 },
-		{ MissileUpdateDefault, NULL, 0, 2413, 65535 },
-		{ MissileUpdateRideOwner, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitBurstAround, 2424, 2430, 65535 },
-		{ MissileUpdateDefault, MissileOnHitIceBreak, 0, 0, 65535 },
-		{ MissileUpdateRideOwner, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitRing420, 259, 1673, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 0, 0, 65535 },
-		{ MissileUpdateRideOwner, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitBurst423, 0, 2419, 65535 },
-		{ MissileUpdateBlaze, NULL, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1428, 2381, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 430 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateSideWaves, MissileOnHitSpawnRings440Or433, 0, 0, 433 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 435 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 437 },
-		{ MissileUpdatePoisonJavCloud, NULL, 0, 0, 65535 },
-		{ MissileUpdateSideWaves, MissileOnHitSpawnRings440Or433, 0, 0, 440 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2400, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateFirewallSound, MissileOnHitLargeMonster, 2331, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitBounce452, 2327, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2328, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2576, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 353, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 2576, 0, 65535 },
-		{ MissileUpdateFirewallMaker, NULL, 2576, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2326, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2326, 0, 65535 },
-		{ MissileUpdateSpawnByFrequency, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 537 },
-		{ MissileUpdateDefault, NULL, 0, 0, 538 },
-		{ MissileUpdateDefault, NULL, 0, 0, 539 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateSpawnNextByParam, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnNextSlow, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateSpawnNextByParam, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnNextSlow, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2350, 2394, 65535 },
-		{ MissileUpdateDefault, NULL, 2349, 2394, 65535 },
-		{ MissileUpdateRainDown, NULL, 2351, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawn482And483, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 450, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2416, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1890, 1893, 34 },
-		{ MissileUpdateDefault, NULL, 1890, 1893, 34 },
-		{ MissileUpdateDefault, NULL, 1890, 1893, 34 },
-		{ MissileUpdateDefault, NULL, 1890, 1893, 34 },
-		{ MissileUpdateDefault, NULL, 1890, 1893, 34 },
-		{ MissileUpdateDefault, NULL, 2326, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2326, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2400, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnNextKeepFacing, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 387 },
-		{ MissileUpdateTimedBursts, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawn500, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateKillAtAnimEnd, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 725, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawnNextKeepFacing, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2278, 2277, 65535 },
-		{ MissileUpdateDefault, NULL, 2278, 2277, 65535 },
-		{ MissileUpdateDefault, NULL, 2278, 2277, 65535 },
-		{ MissileUpdateDefault, NULL, 2278, 2277, 65535 },
-		{ MissileUpdateDefault, NULL, 2278, 2277, 65535 },
-		{ MissileUpdateDefault, NULL, 2278, 2277, 65535 },
-		{ MissileUpdateDefault, NULL, 2347, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateSpawnNextBothWays, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 259, 0, 65535 },
-		{ MissileUpdateSpawn521, NULL, 0, 0, 522 },
-		{ MissileUpdateBlaze, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 2433, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 2433, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateChainLightning, NULL, 2434, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 0, 0, 65535 },
-		{ MissileUpdateEruption, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2424, 0, 530 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 27, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateTimedBursts, NULL, 0, 0, 65535 },
-		{ MissileUpdateSprayAround, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 29, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateKindByX, NULL, 0, 0, 65535 },
-		{ MissileUpdateChainLightning, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdatePoisonJavCloud, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitDisc591, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateRideAndFire, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 472, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 476, 0, 34 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 362, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 359, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateMeteorCenter, MissileOnHitMeteorCenter, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateBlaze, NULL, 0, 0, 65535 },
-		{ MissileUpdateChainLightning, MissileOnHitChainLightning, 2434, 0, 65535 },
-		{ MissileUpdateWander, NULL, 2424, 2430, 65535 },
-		{ MissileUpdateHeightBand, NULL, 0, 0, 65535 },
-		{ MissileUpdateHeightBand, NULL, 0, 0, 65535 },
-		{ MissileUpdateHeightBand, NULL, 0, 0, 65535 },
-		{ MissileUpdateHeightBand, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateCurseCenter, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawn580And623, 450, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2340, 0, 65535 },
-		{ MissileUpdateCircleEveryOther, NULL, 2335, 0, 65535 },
-		{ MissileUpdateCircleEveryOther, NULL, 2335, 0, 65535 },
-		{ MissileUpdateCircleEveryOther, NULL, 2335, 0, 65535 },
-		{ MissileUpdateCircleEveryOther, NULL, 2335, 0, 65535 },
-		{ MissileUpdateCircleEveryOther, NULL, 2335, 0, 65535 },
-		{ MissileUpdateCircleEveryOther, NULL, 2335, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 588 },
-		{ MissileUpdateDefault, MissileOnHitSpawn622, 0, 0, 65535 },
-		{ MissileUpdateSpawnNextBothWays, NULL, 461, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 1187, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 1187, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 1187, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 1187, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 1187, 2413, 34 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateShenkCatapults, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitSpawn604And621, 41, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 41, 0, 605 },
-		{ MissileUpdateDefault, NULL, 41, 0, 65535 },
-		{ MissileUpdateSparkStorm, NULL, 0, 0, 65535 },
-		{ MissileUpdateCircleAround, NULL, 0, 0, 65535 },
-		{ MissileUpdateCircleAround, NULL, 0, 0, 65535 },
-		{ MissileUpdateCircleAround, NULL, 0, 0, 65535 },
-		{ MissileUpdateCircleAround, NULL, 0, 0, 65535 },
-		{ MissileUpdateCircleAround, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 478, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 479, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 28, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2433, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateRateSpawner, NULL, 0, 0, 65535 },
-		{ MissileUpdateFollowState, NULL, 36, 0, 65535 },
-		{ MissileUpdateFollowState, NULL, 36, 0, 65535 },
-		{ MissileUpdateFollowState, NULL, 36, 0, 65535 },
-		{ MissileUpdateFollowState, NULL, 36, 0, 65535 },
-		{ MissileUpdateFollowState, NULL, 36, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 464, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 465, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 466, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 0, 0, 638 },
-		{ MissileUpdateDefault, NULL, 0, 0, 638 },
-		{ MissileUpdateDefault, NULL, 0, 0, 638 },
-		{ MissileUpdateDefault, NULL, 0, 0, 65535 },
-		{ MissileUpdateQuakeShake, MissileOnHitEndShake, 0, 0, 65535 },
-		{ MissileUpdateDefault, NULL, 2373, 2384, 65535 },
-		{ MissileUpdateChainLightning, NULL, 2434, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 0, 0, 65535 },
-		{ MissileUpdateDefault, MissileOnHitOverlayChargedBolt, 2439, 0, 65535 },
-	},
-};
-
-void __fastcall MissileSetLightSwitch(DWORD dwValue)
-{
-	sgdwMissileLightSwitch = dwValue;
-}
-
-DWORD __fastcall MissileGetLightSwitch(void)
-{
-	return sgdwMissileLightSwitch;
-}
-
-static BOOL __fastcall MissileTestCollideMonsterFlag(UNIT *ptUnit)
-{
-	if (ptUnit->eType != UNIT_MONSTER)
-		return FALSE;
-	if (ptUnit->dwFlags0 & 8)
-		return TRUE;
-	return FALSE;
-}
-
-static BOOL __fastcall MissileTestCollideMonsterPlayer(UNIT *ptUnit)
-{
-	DWORD dwType;
-
-	dwType = ptUnit->eType;
-	if (dwType == UNIT_MONSTER && !StatsUnitGetAlignment(ptUnit))
-		return TRUE;
-	if (dwType != UNIT_PLAYER)
-		return FALSE;
-	if (ptUnit->dwFlags0 & 8)
-		return TRUE;
-	return FALSE;
-}
-
-static BOOL __fastcall MissileTestCollideUnitFlag(UNIT *ptUnit)
-{
-	if (ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
-		return FALSE;
-	if (ptUnit->dwFlags0 & 8)
-		return TRUE;
-	return FALSE;
-}
-
-static BOOL __fastcall MissileTestCollideCanDestroy(UNIT *ptUnit)
-{
-	MISSILESTXT *ptStats;
-
-	if (ptUnit->eType != UNIT_MISSILE)
-		return FALSE;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptUnit->dwClassId);
-	return ptStats->CanDestroy != 0;
-}
-
-void __fastcall MissileCreateUnitData(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dwClass)
-{
-	MISSILESTXT *ptStats;
-	PATH *hPath;
-	DWORD dwFlags;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwClass);
-#line 120
-	D2ASSERT(ptStats);
-	MissileCreateMissileData(ptUnit);
-	UnitSetMode(ptUnit, ptStats->CollideType);
-	PathCreate(0, hRoom, nX, nY, ptUnit, 1);
-	hPath = ptUnit->ptPath;
-	if (ptStats->Collision)
-		PathSetCollisionMask(hPath, 64);
-	else
-		PathSetCollisionMask(hPath, 0);
-	PathSetCollisionTestMask(hPath, sgtMissileData.sgatCollide[ptStats->CollideType].dwMask);
-	dwFlags = ptUnit->dwFlags0;
-	if (ptStats->CanDestroy)
-		ptUnit->dwFlags0 |= 4;
-	else
-		ptUnit->dwFlags0 &= ~4;
-	ptUnit->dwFlags0 = ptUnit->dwFlags0;
-	ptUnit->dwFlags0 &= ~10;
-	ptUnit->dwFlags0 |= 32;
-	ptUnit->dwFlags0 = ptUnit->dwFlags0;
-}
-
-void __fastcall MissileDestroyUnit(UNIT *ptUnit)
-{
-	MisStreamFree(ptUnit);
-	MissileFreeMissileData(ptUnit);
-	ParticleDestroyOnUnit(ptUnit);
-	GfxDestroyUnitInfo(ptUnit);
-	if (ghAct)
-	{
-		PathClearIfExists(ptUnit);
-		UnitRoomRemoveUnit(ptUnit);
+		return 25;
 	}
-	PathFreePool(0, ptUnit->ptPath);
-}
-
-void __fastcall MissileSpawnAroundUnit(UNIT *ptUnit, int nRadius, DWORD dwMissile, DWORD dwOneIn)
-{
-	int nX;
-	int nY;
-
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
-	MissileSpawnOnDisc(ptUnit, nX, nY, nRadius, dwMissile, dwOneIn);
-}
-
-void __fastcall MissileSpawnOnDisc(UNIT *ptUnit, int nX, int nY, int nRadius, DWORD dwMissile, DWORD dwOneIn)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	DWORD dwRoom;
-	int nRadiusSq;
-	int nDX;
-	int nDY;
-	int nDYSq;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwMissile);
-	nRadiusSq = nRadius * nRadius;
-	ptOwner = ptUnit;
-	if (ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
-		ptOwner = UnitFindReferenced(ptUnit);
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 513;
-	tCreate.hSource = ptOwner;
-	tCreate.nLevel = 1;
-	tCreate.dwMissile = dwMissile;
-	if (ptStats->RandStart)
-		tCreate.dwFlags = 513;
-	for (nDY = -nRadius; nDY <= nRadius; nDY++)
+	if (nUsed < 175)
 	{
-		nDYSq = nDY * nDY;
-		for (nDX = -nRadius; nDX <= nRadius; nDX++)
+		return 10;
+	}
+
+	return nUsed < 300 ? 3 : 15;
+}
+
+static int MissileGetCloudRadius(MISSILESTXT *ptRec, int nLeft)
+{
+	if (nLeft >= 30)
+	{
+		int nEnd;
+		if (nLeft < 85)
 		{
-			if (nDX * nDX + nDYSq > nRadiusSq)
-				continue;
-			if (dwOneIn && SeedRand(&ptUnit->tSeed, dwOneIn))
-				continue;
-			tCreate.nX = nDX + nX;
-			tCreate.nY = nDY + nY;
-			if (ptStats->RandStart)
-				tCreate.nStartFrame = (int)SeedRand(&ptUnit->tSeed, ptStats->RandStart);
-			dwRoom = UnitGetPathRoom(ptUnit);
-			if (D2CommonDungeonFindRoomGame(dwRoom, tCreate.nX, tCreate.nY))
-				MissileSpawnFromArgs(&tCreate);
+			return (nLeft - 15) / 4;
+		}
+
+		nEnd = ptRec->nRange - 50;
+		if (nLeft < nEnd)
+		{
+			return 12;
+		}
+		if (nLeft < ptRec->nRange)
+		{
+			nEnd = nLeft - nEnd;
+			return 12 - nEnd / 4;
 		}
 	}
+
+	return 1;
 }
 
-static BOOL __fastcall MissileOnHitExplodingArrow(UNIT *ptMissile, UNIT *ptTarget)
+static void MissileSetHoming(UNIT *ptMissile, UNIT *ptOther)
 {
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	int nRadius;
-	int nX;
-	int nY;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_EXPLODINGARROW);
-#line 352
-	D2ASSERT(ptStats);
-	ptOwner = ptMissile;
+	int nClass;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptOther);
+	if (!ptRec)
+	{
+		return;
+	}
 	if (ptMissile)
 	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
+		nClass = UnitIsDead(ptMissile);
+		if (nClass)
 		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 42;
-			MissileSpawnFromArgs(&tCreate);
+			ptMissile = 0;
 		}
 	}
-	nRadius = ptStats->Param1;
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	MissileSpawnOnDisc(ptMissile, nX, nY, nRadius, MISSILE_265, 1);
-	return TRUE;
-}
 
-static BOOL __fastcall MissileOnHitFreezingArrowExplode(UNIT *ptMissile, UNIT *ptTarget)
-{
-	int anX[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
-	int anY[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
-	int aanSet[3][5] = { { 4, 0, 1, 4, 5 }, { 4, 0, 2, 4, 6 }, { 3, 0, 3, 5, 0 } };
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nX;
-	int nY;
-	int nSet;
-	int nTurn;
-	int nCount;
-	int *pnDir;
-	int nDir;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_FREEZINGARROW);
-#line 373
-	D2ASSERT(ptStats);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	ptOwner = ptMissile;
+	nClass = (int)ptRec->nRange + ((int)MissileGetLevel(ptOther) - 1) * (int)ptRec->LevRange;
+	MissileSetRange(ptOther, nClass);
+	MissileSetRangeLeft(ptOther, nClass);
+	PATH *hPath = ptOther->ptPath;
 	if (ptMissile)
 	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 88;
-			MissileSpawnFromArgs(&tCreate);
-		}
+		PathSetTarget(hPath, ptMissile);
+		MissileSetScratchFirst(ptOther, 5);
+		nClass = (int)UnitGetProximityMetric(ptOther, ptMissile);
 	}
-	nSet = (int)SeedRand(&ptMissile->tSeed, 3);
-	nTurn = (int)SeedRand(&ptMissile->tSeed, 8);
-	if (aanSet[nSet][0] > 0)
-	{
-		nCount = aanSet[nSet][0];
-		pnDir = &aanSet[nSet][1];
-		do
-		{
-			nDir = (*pnDir + nTurn) % 8;
-			ptOwner = ptMissile;
-			if (ptMissile)
-			{
-				if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-					ptOwner = UnitFindReferenced(ptMissile);
-				if (ptOwner)
-				{
-					MISSILE_CLEAR(tCreate);
-					tCreate.dwFlags = 32;
-					tCreate.hSource = ptOwner;
-					tCreate.hSpawnLocation = ptMissile;
-					tCreate.nDX = 0;
-					tCreate.nDY = 0;
-					tCreate.nLevel = 1;
-					tCreate.dwMissile = 89;
-					ptNew = MissileSpawnFromArgs(&tCreate);
-					if (ptNew)
-						PathTurnToSquare(ptNew->ptPath, anX[nDir] + nX, anY[nDir] + nY, 0);
-				}
-			}
-			pnDir++;
-			nCount--;
-		} while (nCount);
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitIceBreak(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	DWORD dwMissile;
-	UNIT *ptNew;
-	UNIT *ptOwner;
-	int nX;
-	int nY;
-
-	if (ptTarget)
-		return FALSE;
-	dwMissile = 644;
-	switch (MissileGetClassId(ptMissile))
-	{
-	case 272:
-		dwMissile = 344;
-		break;
-	case 273:
-		dwMissile = 345;
-		break;
-	case 274:
-		dwMissile = 345;
-		break;
-	case 417:
-		dwMissile = 345;
-		break;
-	}
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner)
-	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = dwMissile;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-		{
-			PATH *ptSrcPath = ptMissile->ptPath;
-			PATH *ptDstPath = ptNew->ptPath;
-
-			PathSetFacingImmediate(ptDstPath, PathGetFacingRaw((DWORD)ptSrcPath));
-			UnitSetMissileAnimRate(ptNew, 128);
-		}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitOverlayLightningHit(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitMeteorCenter(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	DWORD dwSkill;
-	int nLevel;
-	int nX;
-	int nY;
-	int i;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	{
-		int anFiveX[5] = { 0, 4, 0, -4, 0 };
-		int anFiveY[5] = { 0, 0, 4, 0, -4 };
-		int anX[18] = { 2, -2, 0, 0, -3, 0, 3, -1, 1, -1, 2, -4, -3, -1, 0, 1, 3, 4 };
-		int anY[18] = { -2, -2, 2, 5, 3, 3, 3, 2, 1, -1, -1, -2, -2, -3, -4, -3, -3, -2 };
-	dwSkill = ptMissile->dwClassId != 133 ? (ptMissile->dwClassId != 564 ? 56 : 280) : 171;
-	nLevel = (int)MissileGetLevel(ptMissile);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	if (!ptOwner)
-		return TRUE;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 16385;
-	tCreate.hSource = ptOwner;
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = 103;
-	for (i = 0; i < 5; i++)
-	{
-		tCreate.nX = anFiveX[i] + nX;
-		tCreate.nY = anFiveY[i] + nY;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	tCreate.dwMissile = 154;
-	tCreate.dwFlags = 32769;
-	tCreate.nRange = SkillsCalcParamThreeByLevel(dwSkill, nLevel);
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (ptNew && ptNew->field_84)
-		DLightMapSetRadiusNow((LIGHT *)ptNew->field_84, 12);
-	tCreate.dwFlags = 49153;
-	tCreate.dwMissile = 105;
-	for (i = 0; i < 3; i++)
-	{
-		tCreate.nX = anX[i] + nX;
-		tCreate.nY = anY[i] + nY;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	tCreate.dwMissile = 104;
-	for (; i < 18; i++)
-	{
-		tCreate.nX = anX[i] + nX;
-		tCreate.nY = anY[i] + nY;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitBlizzard(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	DWORD dwMissile;
-	UNIT *ptOwner;
-	int nLevel;
-
-	dwMissile = SeedRand(&ptMissile->tSeed, 3) + 163;
-	nLevel = (int)MissileGetLevel(ptMissile);
-	ptOwner = ptMissile;
-	if (ptMissile)
-	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = nLevel;
-			tCreate.dwMissile = dwMissile;
-			MissileSpawnFromArgs(&tCreate);
-			return TRUE;
-		}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitMonBliz(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	DWORD dwMissile;
-	UNIT *ptOwner;
-	int nLevel;
-
-	dwMissile = SeedRand(&ptMissile->tSeed, 3) + 111;
-	nLevel = (int)MissileGetLevel(ptMissile);
-	ptOwner = ptMissile;
-	if (ptMissile)
-	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = nLevel;
-			tCreate.dwMissile = dwMissile;
-			MissileSpawnFromArgs(&tCreate);
-			return TRUE;
-		}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitOverlayNova(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNITFINDDATA tFound;
-	UNITFINDARGS tQuery;
-	UNIT *ptOwner;
-	UNIT *ptOwnerAgain;
-	UNIT *ptUnit;
-	DWORD dwRoom;
-	int nX;
-	int nY;
-	int nLevel;
-	int nMade;
-	int nMax;
-	int i;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner)
-	{
-		memset(&tFound, 0, sizeof(tFound));
-		ptOwnerAgain = UnitFindReferenced(ptMissile);
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		memset(&tQuery, 0, sizeof(tQuery));
-		tQuery.dwFlags = 8835;
-		tQuery.hExcluded = ptOwnerAgain;
-		tQuery.nX = nX;
-		tQuery.nY = nY;
-		tQuery.nDistance = (int)SkillsGetTypeParamThree(SKILL_LIGHTNING_FURY);
-		tQuery.pFieldPair = (void *)D2CommonFieldTblsAllocPair();
-		D2CommonFieldTblsSetPair(tQuery.pFieldPair, nX, nY);
-		dwRoom = (DWORD)D2CommonDungeonFindRoomGame(UnitGetPathRoom(ptMissile), nX, nY);
-		if (dwRoom)
-		{
-			UnitFindsInit(0, &tFound, dwRoom, nX, nY, SkillsGetTypeParamThree(SKILL_LIGHTNING_FURY), 0, &tQuery);
-			tFound.dwFlags = 8835;
-			UnitFindsFindUnits(&tFound);
-			D2CommonFieldTblsFreePair(tQuery.pFieldPair);
-		}
-		nLevel = (int)MissileGetLevel(ptMissile);
-		nMade = 0;
-		nMax = SkillsCalcParamOneByLevel(SKILL_LIGHTNING_FURY, nLevel);
-		for (i = 0; i < tFound.nNumUnits && nMade < nMax; i++)
-		{
-			ptUnit = tFound.phUnitsArray[i];
-			if (ptTarget == ptUnit)
-				continue;
-			if (!UnitTestSelectEnemy(ptOwner, ptUnit))
-				continue;
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nLevel = nLevel;
-			tCreate.dwMissile = 231;
-			tCreate.nDX = (int)D2CommonUnitGetX(ptUnit);
-			tCreate.nDY = (int)D2CommonUnitGetY(ptUnit);
-			MissileSpawnFromArgs(&tCreate);
-			nMade++; }
-		UnitFindsFreeArray(&tFound);
-		return TRUE; }
-	return TRUE;
-}
-static BOOL __fastcall MissileOnHitChainLightning(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	SKILLFINDTARGET tFind;
-	UNIT *ptOwner;
-	UNIT *ptHit;
-	UNIT *ptNew;
-	DWORD dwClass;
-	DWORD dwSkill;
-	int nCount;
-	int nX;
-	int nY;
-
-	ptHit = ptTarget;
-	ptOwner = UnitFindReferenced(ptMissile);
-	nCount = (int)MissileGetScratchFirst(ptMissile);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
-	dwClass = ptMissile->dwClassId;
-	switch (dwClass)
-	{
-	case 232:
-		dwSkill = 34;
-		break;
-	case 93:
-		dwSkill = 53;
-		break;
-	case 568:
-		dwSkill = 280;
-		break;
-	default:
-		return FALSE;
-	}
-
-	if (nCount <= 1 || !ptTarget || !ptOwner)
-		return TRUE;
-	MISSILE_CLEAR(tFind);
-	tFind.dwUnitId = ptTarget->dwId;
-	tFind.dwFlags = 3;
-	tFind.hUnit = ptOwner;
-	tFind.nX = nX;
-	tFind.nY = nY;
-	tFind.nRange = (int)SkillsGetTypeParamOne(dwSkill);
-	ptTarget = SkillsFindNextTarget(&tFind);
-	if (!ptTarget || ptTarget == ptHit)
-		return TRUE;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 33;
-	tCreate.hSource = ptOwner;
-	tCreate.hTarget = ptTarget;
-	tCreate.dwMissile = dwClass;
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	tCreate.nDX = (int)D2CommonUnitGetX(ptTarget);
-	tCreate.nDY = (int)D2CommonUnitGetY(ptTarget);
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (ptNew)
-	{
-		MissileSetScratchFirst(ptNew, nCount - 1);
-		MissileSetLastCollideUnit(ptNew, ptHit);
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitFistOfHeavensDelay(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNITFINDARGS tQuery;
-	UNITFINDDATA tFound;
-	UNIT *ptFrom;
-	UNIT *ptOwner;
-	DWORD eType;
-	DWORD dwRoom;
-	int nX;
-	int nY;
-	int nLevel;
-	int nMax;
-	int i;
-
-	if (ptTarget)
-		return FALSE;
-	eType = MissileGetScratchFirst(ptMissile);
-	ptFrom = UnitGetFromId(MissileGetScratchSecond(ptMissile), eType);
-	if (!ptFrom)
-		return FALSE;
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-		return FALSE;
-	nX = (int)D2CommonUnitGetX(ptFrom);
-	nY = (int)D2CommonUnitGetY(ptFrom);
-	memset(&tQuery, 0, sizeof(tQuery));
-	tQuery.dwFlags = 9859;
-	tQuery.hExcluded = ptOwner;
-	tQuery.nX = nX;
-	tQuery.nY = nY;
-	tQuery.nDistance = 20;
-	tQuery.pFieldPair = (void *)D2CommonFieldTblsAllocPair();
-	D2CommonFieldTblsSetPair(tQuery.pFieldPair, nX, nY);
-	dwRoom = (DWORD)D2CommonDungeonFindRoomGame(UnitGetPathRoom(ptMissile), nX, nY);
-	if (!dwRoom)
-		return FALSE;
-	UnitFindsInit(0, &tFound, dwRoom, nX, nY, 20, 0, &tQuery);
-	tFound.dwFlags = 9859;
-	UnitFindsFindUnits(&tFound);
-	nLevel = (int)MissileGetLevel(ptMissile);
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 32;
-	tCreate.hSource = ptOwner;
-	tCreate.hSpawnLocation = ptFrom;
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = 234;
-	nMax = SkillsCalcParamOneByLevel(SKILL_FIST_OF_THE_HEAVENS, nLevel);
-	for (i = 0; i < tFound.nNumUnits && nMax > 0; i++)
-	{
-		if (UnitTestSelectEnemy(ptOwner, tFound.phUnitsArray[i]))
-		{
-			tCreate.nDX = (int)D2CommonUnitGetX(tFound.phUnitsArray[i]);
-			tCreate.nDY = (int)D2CommonUnitGetY(tFound.phUnitsArray[i]);
-			if (tCreate.nDX != nX || tCreate.nDY != nY)
-				MissileSpawnFromArgs(&tCreate);
-		}
-	}
-	UnitFindsFreeArray(&tFound);
-	D2CommonFieldTblsFreePair(tQuery.pFieldPair);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitFireBall(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	int nRadius;
-	int nX;
-	int nY;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_FIREBALL);
-#line 797
-	D2ASSERT(ptStats);
-	ptOwner = ptMissile;
-	if (ptMissile)
-	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 42;
-			MissileSpawnFromArgs(&tCreate);
-		}
-	}
-	nRadius = ptStats->Param1;
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	MissileSpawnOnDisc(ptMissile, nX, nY, nRadius, MISSILE_265, 1);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitFirehead(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	int nRadius;
-	int nX;
-	int nY;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_FIREHEAD);
-	ptOwner = ptMissile;
-	if (ptMissile)
-	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 42;
-			MissileSpawnFromArgs(&tCreate);
-		}
-	}
-	nRadius = ptStats->Param1;
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	MissileSpawnOnDisc(ptMissile, nX, nY, nRadius, MISSILE_265, 1);
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 151, 2, 0, 0, 0, 0, 0);
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner && ptTarget)
-		GfxUnitAddOverlay(ptOwner, 168, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-void __fastcall MissileSpawnRing(UNIT *ptUnit, DWORD dwMissile, int nKind)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	int nStep;
-	int i;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwMissile);
-	int anX[16] = { 0, 1, 2, 2, 2, 2, 2, 1, 0, -1, -2, -2, -2, -2, -2, -1 };
-	int anY[16] = { 2, 2, 2, 1, 0, -1, -2, -2, -2, -2, -2, -1, 0, 1, 2, 2 };
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 31;
-	tCreate.hSource = UnitFindReferenced(ptUnit);
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.dwMissile = dwMissile;
-	tCreate.nX = (int)D2CommonUnitGetX(ptUnit);
-	tCreate.nY = (int)D2CommonUnitGetY(ptUnit);
-	tCreate.nVelocity = ptStats->Param1 << 7;
-	tCreate.nLevel = (int)MissileGetLevel(ptUnit);
-	tCreate.nSubLoops = tCreate.nLevel - 1;
-	for (i = 0; i < 16; i += 2)
-	{
-		tCreate.nDX = anX[i];
-		tCreate.nDY = anY[i];
-		MissileSpawnFromArgs(&tCreate);
-	}
-	tCreate.nVelocity = ptStats->Param2 << 7;
-	nStep = 2;
-	if (nKind != 2)
-	{
-		if (nKind != 3)
-			return;
-		nStep = 1;
-	}
-	for (i = 0; i < 15; i += nStep)
-	{
-		tCreate.nDX = anX[i + 1];
-		tCreate.nDY = anY[i + 1];
-		MissileSpawnFromArgs(&tCreate);
-	}
-}
-
-static BOOL __fastcall MissileOnHitPlagueJavelin(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MissileSpawnRing(ptMissile, MISSILE_PLAGUEJAVCLOUD, 3);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitOilPotion(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
-	ptOwner = ptMissile;
-	if (ptMissile)
-	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 29;
-			MissileSpawnFromArgs(&tCreate);
-			return TRUE;
-		}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitExplosivePotion(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
-	ptOwner = ptMissile;
-	if (ptMissile)
-	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 42;
-			MissileSpawnFromArgs(&tCreate);
-			return TRUE;
-		}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitFulminatingPotion(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	DWORD dwMissile;
-	UNIT *ptOwner;
-	UNIT *ptSpawned;
-
-	dwMissile = SeedRand(&ptMissile->tSeed, 3) + 52;
-	ptOwner = ptMissile;
-	if (ptMissile)
-	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 51;
-			MissileSpawnFromArgs(&tCreate);
-		}
-	}
-	ptOwner = ptMissile;
-	if (ptMissile && ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-		ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-		ptSpawned = NULL;
 	else
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 32;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nDX = 0;
-		tCreate.nDY = 0;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = dwMissile;
-		ptSpawned = MissileSpawnFromArgs(&tCreate);
+		int nPos;
+		int nToX2;
+		DWORD nSideStep = (int)MissileGetScratchSecond(ptOther);
+		DWORD nDY = nSideStep >> 16;
+		nPos = ClientUnitGetX(ptOther);
+
+		nToX2 = (short)nSideStep + nPos;
+		nPos = ClientUnitGetY(ptOther);
+
+		int nToY2 = (short)nDY + nPos;
+		PathSetTargetCoord(hPath, nToX2, nToY2);
+		MissileSetScratchFirst(ptOther, 6);
+		nClass = UnitUtilGetDistance(ptOther, nToX2, nToY2);
 	}
-	UnitSetDead(ptSpawned);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitRancidGasPotion(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MissileSpawnRing(ptMissile, MISSILE_RANCIDGASCLOUD, 1);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitChokingGasPotion(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MissileSpawnRing(ptMissile, MISSILE_CHOKINGGASCLOUD, 2);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitStranglingGasPotion(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MissileSpawnRing(ptMissile, MISSILE_STRANGLINGGASCLOUD, 3);
-	return TRUE;
-}
-
-void __fastcall MissileSpawnRingOfEight(UNIT *ptUnit, DWORD dwMissile, DWORD dwUnused3)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	int i;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwMissile);
-	int anX[8] = { 0, 2, 2, 2, 0, -2, -2, -2 };
-	int anY[8] = { 2, 2, 0, -2, -2, -2, 0, 2 };
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 31;
-	tCreate.hSource = UnitFindReferenced(ptUnit);
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.dwMissile = dwMissile;
-	tCreate.nX = (int)D2CommonUnitGetX(ptUnit);
-	tCreate.nY = (int)D2CommonUnitGetY(ptUnit);
-	tCreate.nVelocity = ptStats->Param1 << 7;
-	tCreate.nLevel = (int)MissileGetLevel(ptUnit);
-	tCreate.nSubLoops = tCreate.nLevel - 1;
-	for (i = 0; i < 8; i++)
+	if (nClass >= 25)
 	{
-		tCreate.nDX = anX[i];
-		tCreate.nDY = anY[i];
-		MissileSpawnFromArgs(&tCreate);
+		return;
 	}
+
+	PathCompute(hPath, ptOther, 0);
 }
 
-static BOOL __fastcall MissileOnHitPantherPotGreen(UNIT *ptMissile, UNIT *ptTarget)
+static BOOL MissileFindBoneSpiritTarget(UNIT *ptMissile)
 {
-	MissileSpawnRingOfEight(ptMissile, MISSILE_RANCIDGASCLOUD, 1);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitGrimWard(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	DWORD dwMissile;
-	int nLevel;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	nLevel = (int)MissileGetLevel(ptMissile);
-	if (!ptOwner)
-		return TRUE;
-	dwMissile = ptMissile->dwClassId + 1;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 1;
-	tCreate.hSource = ptOwner;
-	tCreate.dwMissile = dwMissile;
-	tCreate.nLevel = nLevel;
-	tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-	tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-	switch (dwMissile)
+	if (ptMissile)
 	{
-	case 250:
-	case 253:
-	case 256:
-		tCreate.dwFlags |= 32768;
-		tCreate.nRange = SkillsCalcParamThreeByLevel(SKILL_GRIM_WARD, nLevel);
-		break;
-	}
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (ptNew)
-		PathSetFacingImmediate(ptNew->ptPath, PathGetFacingRaw((DWORD)ptMissile->ptPath));
-	return TRUE;
-}
-
-#define MISSILE_CIRCLE_A \
-	{ 30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2, 0, -2, -5, -8, -11, -14, -16, -19, -21, \
-	  -23, -24, -26, -27, -28, -29, -29, -30, -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, \
-	  -8, -5, -2, 0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29 }
-#define MISSILE_CIRCLE_B \
-	{ 0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29, 30, 29, 29, 28, 27, 26, 24, 23, 21, 19, \
-	  16, 14, 11, 8, 5, 2, 0, -2, -5, -8, -11, -14, -16, -19, -21, -23, -24, -26, -27, -28, -29, -29, -30, \
-	  -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, -8, -5, -2 }
-
-static void __fastcall MissileUpdateFrozenOrb(UNIT *ptMissile)
-{
-	static const int nDirections = 64;
-	int anA[64] = MISSILE_CIRCLE_A;
-	int anB[64] = MISSILE_CIRCLE_B;
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	int nDirection;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner)
-	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 2;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.dwMissile = 261;
-		nDirection = (int)MissileGetScratchFirst(ptMissile);
-#line 1070
-		D2ASSERT(nDirection < nDirections);
-		D2ASSERT(nDirection >= 0);
-		tCreate.nDX = anA[nDirection];
-		tCreate.nDY = anB[nDirection];
-		MissileSpawnFromArgs(&tCreate);
-		MissileSetScratchFirst(ptMissile, (nDirection + 19) % 64);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateFrozenOrbNova(UNIT *ptMissile)
-{
-	PATH *hPath;
-	int nCount;
-	int nA;
-	int nB;
-	int nOldA;
-	int nNegB;
-	int nY;
-
-	nCount = (int)MissileCalcRangeUsed(ptMissile);
-	if (nCount < 6 && nCount % 2 == 0)
-	{
-		hPath = ptMissile->ptPath;
-		nA = (int)MissileGetScratchFirst(ptMissile);
-		nB = (int)MissileGetScratchSecond(ptMissile);
-		if (nA > 0)
+		int nRadius = ptMissile->dwClassId;
+		MISSILESTXT *ptRec = DataTblsGetMissiles(nRadius);
+		if (!ptRec)
 		{
-			if (nB > 0)
-				nNegB = -nB;
-			else
-				nNegB = -nB;
+			return 1;
+		}
+
+		nRadius = ptRec->Param[1];
+		DWORD dwState = (int)MissileGetScratchFirst(ptMissile);
+		if (dwState & 4)
+		{
+			return 1;
+		}
+
+		UNIT *ptOwner = UnitFindReferenced(ptMissile);
+		if (!ptOwner)
+		{
+			return 1;
+		}
+
+		MissileSetHoming(SkillsFindNextUnitNear(ptOwner, ClientUnitGetX(ptMissile), ClientUnitGetY(ptMissile), nRadius, 3, -1, 0), ptMissile);
+		return 0;
+	}
+	else
+	{
+		return 1;
+	}
+}
+
+static __inline DWORD MissileTestFlag3(UNIT *p)
+{
+	if (!p)
+	{
+			return 0;
+	}
+	return p->dwFlags0 >> 3 & 1;
+}
+
+static __inline DWORD MissileTestFlag2(UNIT *p)
+{
+	if (!p)
+	{
+			return 0;
+	}
+	return p->dwFlags0 >> 2 & 1;
+}
+
+static DWORD MissileTestCanHit(UNIT *ptMissile, UNIT *ptSeen, UNIT *ptOther, MISSILESTXT *ptRec)
+{
+	if (!UnitReadFlag0(ptSeen, 8))
+	{
+		return 0;
+	}
+	if (!UnitReadFlag0(ptSeen, 4))
+	{
+		return 0;
+	}
+	if (ptRec->NextHit && StatsGetState(ptSeen, 86))
+	{
+		return 0;
+	}
+	if (MissileTestLastCollideUnit(ptMissile, ptSeen))
+	{
+		return 0;
+	}
+	if (ptOther && !UnitTestSelectEnemy(ptOther, ptSeen) && !ptRec->CollideFriend)
+	{
+		return 0;
+	}
+	return 1;
+}
+
+static void MissileUpdateFlicker(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (ptMissile->nAnimPos & 768U)
+	{
+		return;
+	}
+
+	LIGHT *ptLight = (LIGHT *)ptMissile->field_84;
+	if (!ptLight)
+	{
+		return;
+	}
+
+	int nLightNow = DLightMapGetRadius(ptLight);
+	if (nLightNow < (int)(DWORD)ptRec->Light)
+	{
+		return;
+	}
+
+	int nRadius = ptRec->Light + ClientSeedRand(&ptMissile->tSeed, (DWORD)ptRec->Flicker);
+	DLightMapSetRadius(ptLight, nRadius);
+}
+
+static int MissileGetSpiritInterval(int nUsed)
+{
+	if (nUsed < 150)
+	{
+		return 20;
+	}
+	if (nUsed < 200)
+	{
+		return 15;
+	}
+	if (nUsed < 225)
+	{
+		return 10;
+	}
+
+	return nUsed < 375 ? 5 : 25;
+}
+
+static int MissileSpendPierce(UNIT *ptMissile)
+{
+	int nResult = 3;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(MissileGetClassId(ptMissile));
+	if (!(ptRec->abFlags[0] & gdwBitMasks[2]))
+		return 3;
+	int nPierce = StatsUnitGetValue(ptMissile, 328, 0);
+	if (nPierce)
+	{
+		nResult = 2;
+		StatsUnitSetValue(ptMissile, 328, nPierce - 1, 0);
+	}
+	return nResult;
+}
+
+static __inline DWORD MissileTestFlag21(UNIT *p)
+{
+	if (!p)
+	{
+			return 0;
+	}
+	return p->dwFlags0 >> 21 & 1;
+}
+
+static void MissileRollPierce(UNIT *ptMissile, UNIT *ptOther)
+{
+	MISSILESTXT *ptRec;
+	D2SEED tSeed;
+	int nPierce = 0;
+	if (!(!ptOther || ptOther->eType == UNIT_PLAYER || ptOther->eType == UNIT_MONSTER))
+	{
+		return;
+	}
+
+	int nClass = MissileGetClassId(ptMissile);
+	ptRec = DataTblsGetMissiles(nClass);
+	if (!(ptRec->abFlags[0] & gdwBitMasks[2]))
+	{
+		return;
+	}
+
+	int nChanceSum = StatsUnitGetValue(ptOther, 166, 0) + StatsGetTotalValue(ptOther, 156, 0);
+	if (!nChanceSum)
+	{
+		return;
+	}
+	if (UnitGetType(ptOther) == UNIT_PLAYER && UnitGetPlayer() != ptOther)
+	{
+		nChanceSum = 100;
+		SeedSet(&tSeed, 0);
+	}
+	else
+	{
+		SeedSet(&tSeed, StatsUnitGetBaseValue(ptOther, 328, 0));
+	}
+
+	while (true)
+	{
+		int nRoll = nPierce < 4 ? (int)(ClientSeedNext(&tSeed), tSeed.dwLow % 100) : nChanceSum;
+		if (nRoll >= nChanceSum)
+		{
+			break;
+		}
+
+		nPierce++;
+	}
+
+	StatsUnitSetValue(ptMissile, 328, nPierce, 0);
+}
+
+static __inline int MissileApplyRatio(int nValue, int nFactor, int nDivisor)
+{
+	if (!nDivisor)
+	{
+		return 0;
+	}
+	if (nValue > 1048576)
+	{
+		if (nDivisor > (nValue >> 4))
+		{
+			return (int)((__int64)nValue * nFactor / nDivisor);
+		}
+		return nFactor * (nValue / nDivisor);
+	}
+	if (nFactor > 65536)
+	{
+		if (nDivisor > (nFactor >> 4))
+		{
+			return (int)((__int64)nValue * nFactor / nDivisor);
+		}
+		return nValue * (nFactor / nDivisor);
+	}
+	return nFactor * nValue / nDivisor;
+}
+
+__inline int MissileRollBetween(D2SEED *ptSeed, int nMin, int nMax)
+{
+	if (nMin >= nMax)
+		return nMin;
+	return ClientSeedRand(ptSeed, nMax - nMin + 1) + nMin;
+}
+
+static __inline BOOL MissileTestLargeTarget(UNIT *ptTarget)
+{
+	if (!ptTarget)
+		return TRUE;
+	if (ptTarget->eType != UNIT_MONSTER)
+	{
+		return 0;
+	}
+
+	int nClass = ptTarget->dwClassId;
+	return MonStats2TestFlag(MonStats2GetRec(nClass), MONSTATS2TXT_FLAG_large);
+}
+
+static __inline int MissileRollSpread(D2SEED *ptSeed, int nRadius)
+{
+	return ClientSeedRand(ptSeed, nRadius * 2) - nRadius;
+}
+static void MissileSpawnRandomNear(int nRadius, int nMissile, UNIT *ptMissile)
+{
+
+	CMISSILEARGS tArgs;
+	int nDX = MissileRollSpread((D2SEED *)&ptMissile->tSeed, nRadius);
+	int nDY = MissileRollSpread((D2SEED *)&ptMissile->tSeed, nRadius);
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 33;
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.nX = ClientUnitGetX(ptMissile);
+	tArgs.nY = ClientUnitGetY(ptMissile);
+	tArgs.nDX = ClientUnitGetX(ptMissile) + nDX;
+	tArgs.nDY = ClientUnitGetY(ptMissile) + nDY;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = nMissile;
+	MissileSpawnFromArgs(&tArgs);
+}
+
+static void __fastcall MissileSpawnToObject(int nObjectKind, UNIT *ptMissile, UNIT *ptOther)
+{
+	CMISSILEARGS tArgs;
+	UNIT *ptObject = UnitGetFromId(nObjectKind, UNIT_OBJECT);
+	if (!ptObject)
+	{
+		return;
+	}
+
+	int nDeltaX = ClientUnitGetX(ptMissile) - ClientUnitGetX(ptObject);
+	int nDeltaY = ClientUnitGetY(ptMissile) - ClientUnitGetY(ptObject);
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.hSource = ptOther;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = 377;
+	ptObject = MissileSpawnFromArgs(&tArgs);
+	if (!ptObject)
+	{
+		return;
+	}
+
+	ParticleCreateOnUnit(ptObject);
+	ParticleSetPlace(ptObject, 0, 0, 0);
+	ParticleSetSpeed(ptObject, 0, 0, 2, 1);
+	ParticleSetAcceleration(ptObject, 0, 0, 0, 1);
+	MissileSetScratchFirst(ptObject, nDeltaX);
+	MissileSetScratchSecond(ptObject, nDeltaY);
+}
+
+static void MissileSpawnHandRing(UNIT *ptMissile, int nToX2)
+{
+	MISSILESTXT *ptRec = DataTblsGetMissiles(374);
+	int anCircleX[14] = { -4, 2, 4, -3, -2, 3, 5, -3, -5, 5, -6, -1, 0, 6 };
+	int anCircleY[14] = { 6, 4, -4, -2, 1, 7, 0, 3, -4, -3, 4, -5, 5, -3 };
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 33026;
+	tArgs.dwMissile = 374;
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	for (int i = 0; i < (int)arrsize(anCircleX); i++)
+	{
+		int nDX = anCircleX[i];
+		int nDY = anCircleY[i];
+		tArgs.nDX = nDX;
+		tArgs.nDY = nDY;
+		int nAbsX = ClientAbs(nDX);
+		int nAbsY = ClientAbs(nDY);
+		int nDist;
+		if (nDX >= nDY)
+		{
+			nDist = (nAbsX + 2 * nAbsY) >> 1;
 		}
 		else
-			nNegB = -nB;
-		nOldA = nA;
-		nA = (nA + nNegB) / 2;
-		nB = (nOldA + nB) / 2;
-		nY = (int)D2CommonUnitGetY(ptMissile) + nB;
-
-		PathSetTargetCoord(hPath, ((int)D2CommonUnitGetX(ptMissile) + nA), nY);
-		PathCompute(hPath, ptMissile);
-		MissileSetScratchFirst(ptMissile, nA);
-		MissileSetScratchSecond(ptMissile, nB);
+		{
+			nDist = (nAbsY + 2 * nAbsX) >> 1;
+		}
+		tArgs.nRange = ptRec->nRange * nDist / 6;
+		UNIT *ptPart = MissileSpawnFromArgs(&tArgs);
+		if (ptPart)
+		{
+			MissileSetScratchFirst(ptPart, nToX2);
+			MissileSetScratchSecond(ptPart, ClientSeedNext(&ptMissile->tSeed) % 35 + 10);
+		}
 	}
+}
+
+static void MissileSpawnBaalSpirit(UNIT *ptMissile, UNIT *ptOther)
+{
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 2;
+	tArgs.hSource = ptMissile;
+	tArgs.hSpawnLocation = ptOther;
+	tArgs.nDX = 20 - ClientSeedRand(&ptOther->tSeed, 40);
+	tArgs.nDY = 20 - ClientSeedRand(&ptOther->tSeed, 40);
+	tArgs.dwMissile = 285;
+	tArgs.nSkill = MissileGetIndexedByte(ptOther);
+	tArgs.nLevel = (int)MissileGetLevel(ptOther);
+	if (!tArgs.nDX && !tArgs.nDY)
+	{
+		tArgs.nDX = ClientSeedRand(&ptOther->tSeed, 19) + 1;
+	}
+
+	UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
+	if (!ptNew)
+	{
+		return;
+	}
+
+	MissileSetScratchFirst(ptNew, tArgs.nDX);
+	MissileSetScratchSecond(ptNew, tArgs.nDY);
+	ParticleSetPlace(ptNew, 0, 0, -10);
+}
+
+void __fastcall MissileSpawnKindsOnDisc(UNIT *ptMissile, int * pnMissiles, DWORD nKinds, int nRadius, int nOneIn, int nBelow)
+{
+	if (!UnitGetPathRoom(ptMissile))
+	{
+		return;
+	}
+
+	int i = 0;
+	int j = 0;
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	if (!ptSeed)
+	{
+		return;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1;
+	if (nOneIn)
+	{
+		tArgs.dwFlags = 32769;
+	}
+
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+
+	int nX = ClientUnitGetX(ptMissile);
+	int nY = ClientUnitGetY(ptMissile);
+	int nRadiusSq = nRadius * nRadius;
+	for (i = -nRadius; i <= nRadius; ++i)
+	{
+		for (j = -nRadius; j <= nRadius; ++j)
+		{
+			if (!MissileTestSteamPlace(UnitGetPathRoom(ptMissile), nRadiusSq, nX + i, nY + j, i, j))
+			{
+				continue;
+			}
+
+			GAMEROOM *hRoom = DLightMapFindRoom(UnitGetPathRoom(ptMissile), nX + i, nY + j);
+			if (!hRoom || DungeonRoomIsTown(hRoom))
+			{
+				continue;
+			}
+
+			if (nOneIn)
+			{
+				tArgs.nRange = ClientSeedRand(ptSeed, 25) + nOneIn - 12;
+			}
+			tArgs.nX = nX + i;
+			tArgs.nY = nY + j;
+			tArgs.dwMissile = pnMissiles[ClientSeedRand(ptSeed, nKinds)];
+			int nRoll = ClientSeedRand(ptSeed, 100);
+			if (nRoll < nBelow)
+			{
+				MissileSpawnFromArgs(&tArgs);
+			}
+		}
+	}
+}
+
+static void __fastcall MissileUpdateStopAtAnimEnd(UNIT *ptMissile)
+{
+	if (UnitTestAnimComplete(ptMissile))
+	{
+		UnitSetDead(ptMissile);
+		PathSetVelocity(ptMissile->ptPath, 0, D2_THIS_FILE, 127);
+	}
+
+	int nScreenX = UnitGetScreenX(ptMissile) - ScrollGetOffsetX();
+	if (nScreenX < 0 || nScreenX > gnViewWidth)
+	{
+		ClientKillMissile(ptMissile, NULL, FALSE);
+		return;
+	}
+	int nScreenY = UnitGetScreenY(ptMissile) - ScrollGetOffsetY();
+	if (nScreenY < 0 || nScreenY > gnVisibleHeight + 64)
+	{
+		ClientKillMissile(ptMissile, NULL, FALSE);
+		return;
+	}
+	MissileSetRangeLeft(ptMissile, 128);
 	MissileUpdateDefault(ptMissile);
 }
 
-static BOOL __fastcall MissileOnHitFrozenOrb(UNIT *ptMissile, UNIT *ptTarget)
+void __fastcall MissileSpawnTrail(UNIT *ptMissile, int nMissile, int nSteps, int nLoops)
 {
-	int anA[64] = MISSILE_CIRCLE_A;
-	int anB[64] = MISSILE_CIRCLE_B;
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int i;
+	CMISSILEARGS tArgs;
+	DWORD dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+	if (!dwCrossed)
+		return;
 
-	if (ptTarget)
-		return TRUE;
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-		return TRUE;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 2;
-	tCreate.hSource = ptOwner;
-	tCreate.hSpawnLocation = ptMissile;
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	tCreate.dwMissile = 262;
-	for (i = 0; i < 64; i += 4)
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 5;
+	if (nSteps > 0)
 	{
-		tCreate.nDX = anA[i];
-		tCreate.nDY = anB[i];
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
+		tArgs.nRange = nSteps;
+		tArgs.dwFlags = 32773;
+	}
+	if (nLoops > 0)
+	{
+		tArgs.nSubLoops = nLoops;
+		tArgs.dwFlags |= 8;
+	}
+
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.dwMissile = nMissile;
+	int nAcross = ClientUnitGetX(ptMissile);
+
+	tArgs.nX = nAcross;
+	int nDown = ClientUnitGetY(ptMissile);
+
+	tArgs.nY = nDown;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.nSubLoops = tArgs.nLevel * 2 - 2;
+	MissileSpawnFromArgs(&tArgs);
+}
+
+static void __fastcall MissileUpdateTrail(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec;
+	int nClass;
+	DWORD dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+	if (dwCrossed)
+	{
+		int nLevel;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltSubMissile[0] >= 0)
 		{
-			MissileSetScratchFirst(ptNew, anA[i]);
-			MissileSetScratchSecond(ptNew, anB[i]);
+			nLevel = (int)MissileGetLevel(ptMissile);
+			nLevel = MissileCalcMissFormula(ptMissile, UnitFindReferenced(ptMissile), ptRec->CltCalc1, nClass, nLevel);
+			MissileSpawnTrail(ptMissile, (int)ptRec->CltSubMissile[0], 0, nLevel);
 		}
 	}
-	return TRUE;
+
+	MissileUpdateDefault(ptMissile);
 }
 
-static BOOL __fastcall MissileOnHitHolyBolt(UNIT *ptMissile, UNIT *ptTarget)
+void __fastcall MissileSpawnScattered(UNIT *ptMissile, DWORD nEveryN, int nCount, int nRadius, int nMissile)
 {
-	CMISSILEARGS tCreate;
-	MONSTATS *ptMonStats;
-	UNIT *ptOwner;
-	BOOL fOwner;
-
-	fOwner = TRUE;
-	if (ptTarget)
+	if ((int)nMissile < 0 || (int)nMissile >= sgptDataTables->nNumMissiles)
 	{
-		ptOwner = UnitFindReferenced(ptMissile);
-		if (!ptOwner)
-			fOwner = FALSE;
-		switch (ptTarget->eType)
-		{
-		case UNIT_PLAYER:
-			break;
-		case UNIT_MONSTER:
-			ptMonStats = (MONSTATS *)MonsterTblsGetStats(ptTarget->dwClassId);
-			if (ptMonStats->bLUndead || ptMonStats->bHUndead)
-			{
-				MISSILE_CLEAR(tCreate);
-				tCreate.hSource = ptOwner;
-				tCreate.hSpawnLocation = ptMissile;
-				tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-				tCreate.dwMissile = 204;
-				if (fOwner)
-					MissileSpawnFromArgs(&tCreate);
-				return TRUE;
-			}
-			break;
-		default:
-			return FALSE;
-		}
-		if (ptOwner && ptOwner->eType == UNIT_PLAYER && (UnitTestSelectPet(ptOwner, ptTarget) || UnitTestSelectAlly(ptOwner, ptTarget)))
-		{
-			GfxUnitAddOverlay(ptTarget, 26, 2, 0, 0, 0, 0, 0);
-			return TRUE;
-		}
-		return FALSE;
+		return;
 	}
-	return TRUE;
-}
 
-static BOOL __fastcall MissileOnHitWarcry(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		UnitAddOverlay(ptTarget, 54, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitOverlayChargedBolt(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitImmolationArrow(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MISSILESTXT *ptStats;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(230);
-	if (ptMissile && ptStats)
-		MissileSpawnFireOnDisc(ptMissile, (int)SkillsGetTypeParamOne(SKILL_IMMOLATION_ARROW), ((int)MissileGetLevel(ptMissile) - 1) * ptStats->LevRange + ptStats->Range);
-	return TRUE;
-}
-
-static void __fastcall MissileSpawnFireOnDisc(UNIT *ptMissile, int nRadius, int nRange)
-{
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	DWORD dwPair;
-	DWORD dwRoom;
-	BOOL fMasked;
-	int nX;
-	int nY;
-	int nRadiusSq;
-	int nA;
-	int nB;
-	int nAtY;
-	int nPosX;
-	int nPosY;
-
-	dwPair = (DWORD)D2CommonFieldTblsAllocPair();
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	nRadiusSq = nRadius * nRadius;
-	D2CommonFieldTblsSetPair(dwPair, nX, nY);
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 1;
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	if (nRange)
-		tCreate.dwFlags |= 32768;
-	dwRoom = UnitGetPathRoom(ptMissile);
-	for (nA = -nRadius; nA <= nRadius; nA++)
+	if ((int)MissileGetRangeLeft(ptMissile) && (DWORD)ClientSeedRand(&ptMissile->tSeed, nEveryN) > 0)
 	{
-		for (nB = -nRadius; nB <= nRadius; nB++)
+		return;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 32;
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = nMissile;
+
+	int nDX = 0;
+	int nDY = 0;
+	int nX = ClientUnitGetX(ptMissile);
+	int nY = ClientUnitGetY(ptMissile);
+	for (int i = 0; i < nCount; ++i)
+	{
+		nDX = ClientSeedRand(&ptMissile->tSeed, 2 * nRadius) - nRadius;
+		nDY = ClientSeedRand(&ptMissile->tSeed, 2 * nRadius) - nRadius;
+		nDX += nDX < 0 ? -nRadius : nRadius;
+		nDY += nDY < 0 ? -nRadius : nRadius;
+		tArgs.nDX = nDX + nX;
+		tArgs.nDY = nDY + nY;
+		MissileSpawnFromArgs(&tArgs);
+	}
+}
+
+static void __fastcall MissileUpdateCloud(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	MissileSpawnScattered(ptMissile, ptRec->CltParam[0], ptRec->CltParam[1], ptRec->CltParam[2], (int)ptRec->CltSubMissile[0]);
+	MissileUpdateDefault(ptMissile);
+	return;
+}
+
+static void __fastcall MissileUpdateBlaze(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nFrame = ptMissile->nAnimPos >> 8;
+	if (nFrame == ptRec->SubStart - 1)
+	{
+		ptMissile->nAnimPos = (ClientSeedRand(&ptMissile->tSeed, (DWORD)ptRec->SubStop - (DWORD)ptRec->SubStart) + nFrame) << 8;
+	}
+	else if ((int)MissileGetRangeLeft(ptMissile) == ptRec->SubStart)
+	{
+		int nFrameNow = ptRec->SubStart - 3;
+		if (nFrameNow < 0)
+			nFrameNow = 0;
+		ptMissile->nAnimPos = nFrameNow << 8;
+	}
+	else if ((int)MissileGetRangeLeft(ptMissile) < (int)(DWORD)ptRec->SubStart)
+	{
+		nFrame -= 2;
+		if (nFrame < 0)
+			nFrame = 0;
+		ptMissile->nAnimPos = nFrame << 8;
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static __inline void MissileCopyPlace(UNIT *ptTo, UNIT *ptFrom)
+{
+	int nX = UnitGetXFixed(ptFrom);
+	int nY = UnitGetYFixed(ptFrom);
+	PATH *ptPath = ptTo->ptPath;
+
+	PathSetRawX(ptPath, nX);
+	PathSetRawY(ptPath, nY);
+}
+
+static void __fastcall MissileUpdateFirewallMaker(UNIT *ptMissile)
+{
+	CMISSILEARGS tArgs;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	int nPart = StepTestSquareCrossed(ptMissile->ptPath);
+	if (nPart)
+	{
+		MISSILESTXT *ptRec;
+		ptRec = UnitGetMissilesRec(ptMissile);
+		if (!ptRec || ptRec->CltSubMissile[0] < 0)
 		{
-			nAtY = nB + nY;
-			nPosY = nAtY;
-			nPosX = nA + nX;
-			if (!dwRoom)
-				continue;
-			if (nB * nB + nA * nA > nRadiusSq)
-				continue;
-			fMasked = FALSE;
-			while (FieldTblsStep(dwPair, &nPosX, &nPosY))
+			MissileRemove(ptMissile);
+			return;
+		}
+
+		int nStartX = ClientUnitGetX(ptMissile);
+		int nHereY = ClientUnitGetY(ptMissile);
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 33;
+		tArgs.hSource = ptOwner;
+		tArgs.nX = nStartX;
+		tArgs.nY = nHereY;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+		MISSILESTXT *ptSubRec = DataTblsGetMissiles(ptRec->CltSubMissile[0]);
+		if (!ptSubRec)
+		{
+			MissileRemove(ptMissile);
+			return;
+		}
+
+		if (ptSubRec->nRange)
+		{
+			tArgs.dwFlags |= 32768;
+			tArgs.nRange = ptSubRec->nRange;
+		}
+		if (ptRec->CltSubMissile[1] >= 0)
+		{
+			if (ptRec->CltSubMissile[2] >= 0)
 			{
-				if (CollisnTestPoint(dwRoom, nPosX, nPosY, 4) == 4)
+				nPart = ClientSeedRand(&ptMissile->tSeed, 3);
+				switch (nPart)
 				{
-					fMasked = TRUE;
-					break;
+					case 0:
+						{
+							tArgs.dwMissile = (int)ptRec->CltSubMissile[1];
+							break;
+						}
+					case 1:
+						{
+							tArgs.dwMissile = (int)ptRec->CltSubMissile[2];
+							break;
+						}
 				}
 			}
-			if (fMasked)
-				continue;
-			dwRoom = (DWORD)D2CommonDungeonFindRoomGame(dwRoom, nA + nX, nAtY);
-			if (!dwRoom)
-				continue;
-			if (DungeonRoomIsTown(dwRoom))
-				continue;
-			if (nRange)
-				tCreate.nRange = (int)SeedRand(ptSeed, 25) + nRange - 12;
-			switch (SeedRand(ptSeed, 3))
+			else
 			{
-			case 0:
-				tCreate.dwMissile = 69;
-				break;
-			case 1:
-				tCreate.dwMissile = 104;
-				break;
-			case 2:
-				tCreate.dwMissile = 105;
-				break;
+				nPart = ClientSeedRand(&ptMissile->tSeed, 2);
+				if (!nPart)
+				{
+					tArgs.dwMissile = (int)ptRec->CltSubMissile[1];
+				}
 			}
-			tCreate.nX = nA + nX;
-			tCreate.nY = nAtY;
-			if (SeedRand(ptSeed, 4))
-				MissileSpawnFromArgs(&tCreate);
+		}
+		if (!ptRec->CltParam[0] || (nPart = ClientSeedRand(&ptMissile->tSeed, ptRec->CltParam[0]) , nPart != 0))
+		{
+			tArgs.dwFlags |= 16384;
+		}
+
+		tArgs.nDX = ClientUnitGetX(ptMissile);
+		tArgs.nDY = ClientUnitGetY(ptMissile);
+		UNIT *ptSub = MissileSpawnFromArgs(&tArgs);
+		if (ptSub)
+		{
+			MissileCopyPlace(ptSub, ptMissile);
 		}
 	}
-	D2CommonFieldTblsFreePair(dwPair);
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateBoneSpirit(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (DungeonRoomIsTown(UnitGetPathRoom(ptMissile)))
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	if ((int)MissileGetScratchFirst(ptMissile) & 1)
+	{
+		UnitModeRemoveStaleTarget(ptMissile);
+		UNIT *ptTarget = PathGetTarget(ptMissile->ptPath);
+		if (ptTarget && (UnitIsDead(ptTarget) || ptOwner && !UnitTestSelectEnemy(ptOwner, ptTarget)))
+		{
+			ptTarget = 0;
+		}
+
+		int nEveryRecalc = ptRec->CltParam[0];
+		if (nEveryRecalc <= 0)
+		{
+			nEveryRecalc = 5;
+		}
+		if (ptTarget && !((int)MissileCalcRangeUsed(ptMissile) % nEveryRecalc))
+		{
+			int nDistance = (int)UnitGetProximityMetric(ptMissile, ptTarget);
+			if (nDistance > 3 && nDistance < 25)
+			{
+				PathCompute(ptMissile->ptPath, ptMissile, 0);
+			}
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+void __fastcall MissileOnMadeTrail(UNIT *ptMissile, DWORD dwSource)
+{
+	DWORD nRolled;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && dwSource))
+	{
+		return;
+	}
+
+	int nAnimShift = 0;
+	if (ptRec->CltParam[1] > 0)
+	{
+		nRolled = ClientSeedRand(&((UNIT *)dwSource)->tSeed, ptRec->CltParam[1]);
+		nAnimShift = nRolled - ptRec->CltParam[1] / 2;
+	}
+
+	ParticleSetPlace(ptMissile, 0, 0, nAnimShift);
+	PathSetFacingImmediate(ptMissile->ptPath, PathGetFacing(((UNIT *)dwSource)->ptPath));
+	PathSetFacingFree(ptMissile->ptPath, 0);
+	nRolled = ClientSeedRand(&ptMissile->tSeed, (DWORD)ptRec->AnimLen);
+	ptMissile->nAnimPos = nRolled << 8;
+}
+
+static void __fastcall MissileUpdateChainLightning(UNIT *ptMissile)
+{
+	int nUsed;
+	DWORD dwCrossed;
+	MISSILESTXT *ptRec;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+	if (ptRec->CltSubMissile[0] < 0)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (nUsed >= (int)(DWORD)ptRec->InitSteps)
+	{
+		dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+		if (dwCrossed)
+		{
+			CMISSILEARGS tArgs;
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 1;
+			tArgs.hSource = UnitFindReferenced(ptMissile);
+			tArgs.nX = ClientUnitGetX(ptMissile);
+			tArgs.nY = ClientUnitGetY(ptMissile);
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+			tArgs.nSubLoops = ptRec->CltParam[0] < 1 ? 1 : ptRec->CltParam[0];
+
+			tArgs.pfnModify = MissileOnMadeTrail;
+			tArgs.dwModifyArg = (int)ptMissile;
+			MissileSpawnFromArgs(&tArgs);
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateMeteorCenter(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	if (ptRec->CltSubMissile[0] < 0)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nTicks = D2Max(1, ptRec->CltParam[0]);
+	int nPlaneStep = D2Max(1, ptRec->CltParam[1]);
+	int nSpeedZ = nPlaneStep * nTicks;
+	int nHeightStep = D2Max(1, ptRec->CltParam[2]);
+	int nSpeedX = nHeightStep * nTicks;
+
+	int nEnd = SkillsCalcSkillsFormula(UnitFindReferenced(ptMissile), ptSkill->calc[0], nSkill, (int)MissileGetLevel(ptMissile));
+	nEnd = D2Min(D2Max(nEnd, 1), 60);
+
+	int nEvery = 60 / nEnd;
+	LIGHT *ptLight = (LIGHT *)ptMissile->field_84;
+	int nLight = ptLight ? DLightMapGetRadius(ptLight) : 0;
+	int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (!((nUsed + 1) % nEvery) && nLight < nEnd && ptLight)
+	{
+		DLightMapSetRadiusNow(ptLight, nLight + 1);
+	}
+
+	if (!nUsed)
+	{
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 1;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.nX = ClientUnitGetX(ptMissile);
+		tArgs.nY = ClientUnitGetY(ptMissile);
+		tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		UNIT *ptSub = MissileSpawnFromArgs(&tArgs);
+		if (ptSub)
+		{
+			ParticleSetPlace(ptSub, -nSpeedX, 0, nSpeedZ);
+			ParticleSetSpeed(ptSub, nHeightStep, 0, -nPlaneStep, 1);
+		}
+
+		if (ptRec->CltSubMissile[1] > 0)
+		{
+			tArgs.dwMissile = (int)ptRec->CltSubMissile[1];
+			ptSub = MissileSpawnFromArgs(&tArgs);
+			if (ptSub)
+			{
+				ParticleSetPlace(ptSub, -nSpeedX, 0, nSpeedZ);
+				ParticleSetSpeed(ptSub, nHeightStep, 0, -nPlaneStep, 1);
+			}
+		}
+	}
+
+	if (nUsed == nTicks - 2)
+	{
+		int hLoop = UnitSndGetFirstInstance(ptMissile);
+		if (hLoop)
+		{
+			SoundInstRemoveUnitMaybeStop(hLoop, ptMissile, 1);
+		}
+
+		if (ptRec->ProgSound > 0)
+		{
+			SoundInstCreateOrReuse((int)ptRec->ProgSound, ptMissile, 0, 0, 0);
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+UNIT * __fastcall MissileSpawnNearOnFrames(UNIT *ptMissile, int nRadius, int nEvery, int nMissile)
+{
+	CMISSILEARGS tArgs;
+	if (nEvery <= 0)
+	{
+		return NULL;
+	}
+
+	int nLeftOrX = (int)MissileCalcRangeUsed(ptMissile);
+	if (nLeftOrX % nEvery)
+	{
+		return NULL;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return NULL;
+	}
+
+	GAMEROOM *hRoom = UnitGetPathRoom(ptMissile);
+	if (!hRoom)
+	{
+		return NULL;
+	}
+
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	SeedSet(ptSeed, ClientUnitGetX(ptMissile) + (int)MissileCalcRangeUsed(ptMissile));
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 8195;
+	tArgs.hSource = ptOwner;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = nMissile;
+	nRadius--;
+	int nDX = nRadius - ClientSeedRand(ptSeed, nRadius * 2);
+	int nDY = nRadius - ClientSeedRand(ptSeed, nRadius * 2);
+	int nX = ClientUnitGetX(ptMissile) + nDX;
+	tArgs.nX = nX;
+	tArgs.nY = ClientUnitGetY(ptMissile) + nDY;
+	int dwBlocked = CollisnTestPoint(hRoom, tArgs.nX, tArgs.nY, 4);
+	if (dwBlocked != 0)
+	{
+		return NULL;
+	}
+
+	ptOwner = MissileSpawnFromArgs(&tArgs);
+	return ptOwner;
+}
+
+void __fastcall MissileOnMadeFall(UNIT *ptMissile)	/* FIT: the word (external): inline fits as well, in 1.10 and in 1.14d */
+{
+	int nMissile = UnitGetClass(ptMissile);
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nSpeed = D2Max(1, ptRec->CltParam[1]);
+	int nFirstHeight = nSpeed > ptRec->CltParam[0] ? nSpeed : ptRec->CltParam[0];
+
+	ParticleSetPlace(ptMissile, 0, 0, nFirstHeight);
+	ParticleSetSpeed(ptMissile, 0, 0, -nSpeed, 1);
+	MissileSetRange(ptMissile, nFirstHeight / nSpeed);
+	MissileSetRangeLeft(ptMissile, nFirstHeight / nSpeed);
+}
+
+void __fastcall MissileOnMadeFallAnim(UNIT *ptMissile)	/* FIT: the word (external): inline fits as well, in 1.10 and in 1.14d */
+{
+	int nClass;
+	MISSILESTXT *ptRec;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+	if (ptRec->CltParam[1] <= 0)
+	{
+		return;
+	}
+
+	ParticleSetPlace(ptMissile, 0, 0, ptRec->CltParam[0]);
+	ParticleSetSpeed(ptMissile, 0, 0, -ptRec->CltParam[1], 1);
+	nClass = ptRec->CltParam[0] / ptRec->CltParam[1];
+	MissileSetRange(ptMissile, nClass);
+	MissileSetRangeLeft(ptMissile, nClass);
+	return;
+}
+
+static void __fastcall MissileUpdateMonBlizCenter(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltSubMissile[0] < 0)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nPiece = ptRec->CltSubMissile[0];
+	if (nPiece < ptRec->CltSubMissile[1])
+		nPiece = MissileRollBetween((D2SEED *)&ptMissile->tSeed, nPiece, ptRec->CltSubMissile[1]);
+
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	nLevel /= D2Max(1, ptRec->CltParam[2]);
+	int nCount = ptRec->CltParam[0] + D2Max(2, nLevel);
+	int nDelay = D2Max(3, ptRec->CltParam[1] - nLevel);
+	UNIT *ptTrail = MissileSpawnNearOnFrames(ptMissile, nCount, nDelay, (int)nPiece);
+	if (ptTrail)
+	{
+		MissileOnMadeFall(ptTrail);
+	}
+
+	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateKillAtAnimEnd(UNIT *ptMissile)
@@ -2127,962 +1526,3146 @@ static void __fastcall MissileUpdateKillAtAnimEnd(UNIT *ptMissile)
 		UnitDestroyLight(ptMissile);
 		return;
 	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
-static void __fastcall MissileUpdateStopAtAnimEnd(UNIT *ptMissile)
+static void __fastcall MissileUpdateShake(UNIT *ptMissile)
 {
-	int nOff;
+	MISSILESTXT *ptRec;
+	int nArg3;
+	int nThird;
+	if (ptMissile)
+	{
+		int nUsed;
+		nThird = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nThird);
+		if (ptRec && ptRec->CltParam[0] > 0 && ptRec->CltParam[1] > 0)
+		{
+			nUsed = (int)MissileCalcRangeUsed(ptMissile);
+			if (!nUsed)
+			{
+				nThird = ptRec->CltParam[1] / 3;
+				nArg3 = nThird * 25000 / 25;
+				ViewStartShake(ptRec->CltParam[0], nArg3, (ptRec->CltParam[1] + nThird * -2) * 25000 / 25, nArg3);
+			}
 
-	if (UnitTestAnimComplete(ptMissile))
-	{
-		UnitSetDead(ptMissile);
-		PathSetVelocity(ptMissile->ptPath, 0);
+			MissileUpdateDefault(ptMissile);
+			return;
+		}
 	}
-	nOff = (int)UnitGetScreenX(ptMissile);
-	nOff -= ScrollGetOffsetX();
-	if (nOff < 0 || nOff > gnViewWidth)
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateTimedBursts(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
 	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
+		MissileRemove(ptMissile);
 		return;
 	}
-	nOff = (int)UnitGetScreenY(ptMissile);
-	nOff -= ScrollGetOffsetY();
-	if (nOff < 0 || nOff > gnVisibleHeight + 64)
+	if (ptRec->CltSubMissile[0] > 0 && (int)MissileCalcRangeUsed(ptMissile) == ptRec->CltParam[0])
 	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
+		MissileSpawnAtPosition(UnitFindReferenced(ptMissile), (int)ptRec->CltSubMissile[0], ClientUnitGetX(ptMissile), ClientUnitGetY(ptMissile), MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
 	}
-	MissileSetRangeLeft(ptMissile, 128);
+	if (ptRec->CltSubMissile[1] > 0 && (int)MissileCalcRangeUsed(ptMissile) == ptRec->CltParam[1])
+	{
+		MissileSpawnAtPosition(UnitFindReferenced(ptMissile), (int)ptRec->CltSubMissile[1], ClientUnitGetX(ptMissile), ClientUnitGetY(ptMissile), MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+	}
+	if (ptRec->CltSubMissile[2] > 0 && (int)MissileCalcRangeUsed(ptMissile) == ptRec->CltParam[2])
+	{
+		MissileSpawnAtPosition(UnitFindReferenced(ptMissile), (int)ptRec->CltSubMissile[2], ClientUnitGetX(ptMissile), ClientUnitGetY(ptMissile), MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+	}
+
 	MissileUpdateDefault(ptMissile);
+	return;
 }
 
-static BOOL __fastcall MissileOnHitBoneSpear(UNIT *ptMissile, UNIT *ptTarget)
+static void __fastcall MissileUpdateBlizzardCenter(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
+	int nSubKind;
 	UNIT *ptOwner;
-
-	if (ptTarget)
-	{
-		ptOwner = ptMissile;
-		if (ptMissile)
-		{
-			if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-				ptOwner = UnitFindReferenced(ptMissile);
-			if (ptOwner)
-			{
-				MISSILE_CLEAR(tCreate);
-				tCreate.dwFlags = 32;
-				tCreate.hSource = ptOwner;
-				tCreate.hSpawnLocation = ptMissile;
-				tCreate.nDX = 0;
-				tCreate.nDY = 0;
-				tCreate.nLevel = 1;
-				tCreate.dwMissile = 204;
-				MissileSpawnFromArgs(&tCreate);
-			}
-		}
-		return FALSE;
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitBoneSpirit(UNIT *ptMissile, UNIT *ptTarget)
-{
-	SKILLFINDTARGET tFind;
-	MISSILESTXT *ptStats;
-	PATH *hPath;
-	UNIT *ptOwner;
-	UNIT *ptNext;
-	DWORD dwRoom;
-	DWORD dwBits;
-	DWORD dwWay;
-	int nReach;
-	int nRange;
-	int nDist;
-	int nX;
-	int nY;
-	int i;
-
-	hPath = ptMissile->ptPath;
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner && !UnitIsDead(ptOwner))
-	{
-		dwRoom = UnitGetPathRoom(ptMissile);
-		if (!(dwRoom && DungeonRoomIsTown(dwRoom)) && (ptTarget || !(MissileGetScratchFirst(ptMissile) & 4)))
-		{
-			dwBits = MissileGetScratchFirst(ptMissile);
-			if (dwBits & 1)
-			{
-				if (ptTarget && ptTarget != (UNIT *)PathGetTarget(hPath))
-					return FALSE;
-			}
-			else if (dwBits & 2)
-			{
-				if ((int)MissileGetRangeLeft(ptMissile) <= 0)
-				{
-				if (!(MissileGetScratchFirst(ptMissile) & 4))
-				{
-					ptOwner = UnitFindReferenced(ptMissile);
-					if (ptOwner)
-					{
-						switch (ptMissile->dwClassId)
-						{
-						case 86:
-							nReach = (int)SkillsGetTypeParamOne(22);
-							break;
-						case 193:
-							nReach = (int)SkillsGetTypeParamOne(93);
-							break;
-						case 329:
-							nReach = (int)SkillsGetTypeParamOne(211);
-							break;
-						default:
-							return TRUE;
-						}
-							for (i = 0; i < (int)(sizeof(tFind) / sizeof(DWORD)); i++)
-								((DWORD *)&tFind)[i] = 0;
-							tFind.dwFlags = 3;
-							tFind.hUnit = ptOwner;
-							tFind.dwUnitId = 0xFFFFFFFF;
-							tFind.nX = (int)D2CommonUnitGetX(ptMissile);
-							tFind.nY = (int)D2CommonUnitGetY(ptMissile);
-							tFind.nRange = nReach;
-							ptNext = SkillsFindNextTarget(&tFind);
-							ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-							hPath = ptMissile->ptPath;
-							if (!(ptNext && UnitIsDead(ptNext)))
-						{
-								nRange = ((int)MissileGetLevel(ptMissile) - 1) * ptStats->LevRange + ptStats->Range;
-								MissileSetRange(ptMissile, nRange);
-								MissileSetRangeLeft(ptMissile, nRange);
-								if (ptNext)
-								{
-									PathSetTarget(hPath, ptNext);
-									MissileSetScratchFirst(ptMissile, 5);
-									nDist = (int)UnitGetProximityMetric(ptMissile, ptNext);
-								}
-								else
-								{
-									dwWay = MissileGetScratchSecond(ptMissile);
-									nX = (int)D2CommonUnitGetX(ptMissile) + (short)dwWay;
-									nY = (int)D2CommonUnitGetY(ptMissile) + (short)(dwWay >> 16);
-									PathSetTargetCoord(hPath, nX, nY);
-									MissileSetScratchFirst(ptMissile, 6);
-									nDist = UnitUtilGetDistance(ptMissile, nX, nY);
-								}
-								if (nDist < 25)
-									PathCompute(hPath, ptMissile);
-						}
-						return FALSE;
-					}
-				}
-				}
-				else
-				{
-					if (MissileGetScratchFirst(ptMissile) & 4)
-						return TRUE;
-					return FALSE;
-				}
-			}
-		}
-	}
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateBoneSpirit(UNIT *ptMissile)
-{
-	PATH *hPath;
-	UNIT *ptOwner;
-	UNIT *ptTarget;
-	int nDist;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner || UnitIsDead(ptOwner) || DungeonRoomIsTown(UnitGetPathRoom(ptMissile)))
-	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
-	}
-	if (MissileGetScratchFirst(ptMissile) & 1)
-	{
-		UnitModeRemoveStaleTarget(ptMissile);
-		hPath = ptMissile->ptPath;
-		ptTarget = (UNIT *)PathGetTarget(hPath);
-		if (ptTarget && !UnitIsDead(ptTarget) && UnitTestSelectEnemy(ptOwner, ptTarget) && (int)MissileGetRangeLeft(ptMissile) % 5 == 0)
-		{
-			nDist = (int)UnitGetProximityMetric(ptMissile, ptTarget);
-			if (nDist > 3 && nDist < 25)
-				PathCompute(hPath, ptMissile);
-		}
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdatePoisonJav(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
 	int nLevel;
-
-	if (StepTestSquareCrossed(ptMissile->ptPath))
+	int nWait;
+	MISSILESTXT *ptRec;
+	if (ptMissile && UnitGetClass(ptMissile) >= 0 && UnitGetClass(ptMissile) < sgptDataTables->nNumMissiles)
+		ptRec = &sgptDataTables->ptMissilesTxt[UnitGetClass(ptMissile)];
+	else
+		ptRec = 0;
+	if (!ptRec || ptRec->CltSubMissile[0] < 0)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 8205;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.dwMissile = 39;
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.nSubLoops = nLevel + nLevel - 2;
-		tCreate.nLevel = nLevel;
-		MissileSpawnFromArgs(&tCreate);
+		MissileRemove(ptMissile);
+		return;
 	}
-	MissileUpdateDefault(ptMissile);
-}
 
-static void __fastcall MissileUpdatePoisonJavCloud(UNIT *ptMissile)
-{
-	MissileSpawnScattered(ptMissile, 24, 1, 6, MISSILE_POISONPUFF);
-	MissileUpdateDefault(ptMissile);
-}
+	int nMin = ptRec->CltSubMissile[0];
+	nSubKind = nMin;
+	if (nMin < ptRec->CltSubMissile[1])
+		nSubKind = MissileRollBetween((D2SEED *)&ptMissile->tSeed, nMin, ptRec->CltSubMissile[1]);
 
-static void __fastcall MissileSpawnScattered(UNIT *ptMissile, DWORD dwOneIn, int nCount, int nSpread, DWORD dwMissile)
-{
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-	DWORD dwBound; UNIT *ptOwner;
-	int i;
-
-	if (dwOneIn && SeedRand(&ptMissile->tSeed, dwOneIn) && MissileGetRangeLeft(ptMissile))
-		return;
-	ptOwner = UnitFindReferenced(ptMissile); MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 32;
-	tCreate.hSource = ptOwner;
-	tCreate.hSpawnLocation = ptMissile;
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	tCreate.dwMissile = dwMissile;
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	if (nCount <= 0)
-		return;
-	dwBound = (DWORD)(nSpread + nSpread);
-	i = nCount;
-	do
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	PTSKILLSTXT ptSkill;
+	if ((int)nSkill >= 0 && (int)nSkill < sgptDataTables->nNumSkills)
+		ptSkill = &sgptDataTables->ptSkillsTxt[nSkill];
+	else
+		ptSkill = 0;
+	if (!ptSkill)
 	{
-		nDX = (int)(dwBound ? SeedRand(ptSeed, dwBound) : 0) - nSpread;
-		nDY = (int)(dwBound ? SeedRand(ptSeed, dwBound) : 0) - nSpread;
-		if (nDX < 0)
-			nDX -= nSpread;
-		else
-			nDX += nSpread;
-		if (nDY < 0)
-			nDY -= nSpread;
-		else
-			nDY += nSpread;
-		tCreate.nDX = nDX + nX;
-		tCreate.nDY = nDY + nY;
-		MissileSpawnFromArgs(&tCreate);
-		i--;
-	} while (i);
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	ptOwner = UnitFindReferenced(ptMissile);
+	nLevel = (int)MissileGetLevel(ptMissile);
+	nWait = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[0], nSkill, nLevel);
+	int nFrom = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[1], nSkill, nLevel);
+	if (nFrom && nWait > 0)
+	{
+		UNIT *ptTrail = MissileSpawnNearOnFrames(ptMissile, nWait, nFrom, nSubKind);
+		if (ptTrail)
+			MissileOnMadeFall(ptTrail);
+
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	MissileRemove(ptMissile);
 }
 
-static void __fastcall MissileUpdateChillBloodCloud(UNIT *ptMissile)
+static void __fastcall MissileUpdateTurnToTarget(UNIT *ptMissile)
 {
-	MissileSpawnScattered(ptMissile, 6, 2, 6, MISSILE_CHILLBLOODPUFF);
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	UNIT *ptTarget = UnitFindPathTarget(ptMissile);
+	if (!(ptTarget || (ptTarget = UnitFindPathTarget(ptOwner)) != NULL))
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	int nEveryRecalc = ptRec->CltParam[2];
+	if (nEveryRecalc <= 0)
+	{
+		nEveryRecalc = 5;
+	}
+
+	if ((int)MissileCalcRangeUsed(ptMissile) % nEveryRecalc)
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	if ((int)UnitGetProximityMetric(ptMissile, ptTarget) <= ptRec->CltParam[3])
+	{
+
+		int nAtX = ClientUnitGetX(ptMissile);
+		int nAtY = ClientUnitGetY(ptMissile);
+		int nToX2 = ClientUnitGetX(ptTarget);
+		int nToY2 = ClientUnitGetY(ptTarget);
+		int nPaceLen = ptRec->CltParam[4];
+		if (nPaceLen < 1)
+		{
+			nPaceLen = 1;
+		}
+
+		int nDeltaX = 0;
+		int nDeltaY = 0;
+		if (nToX2 > nAtX)
+		{
+			nDeltaX = nPaceLen;
+		}
+		else if (nToX2 < nAtX)
+		{
+			nDeltaX = -nPaceLen;
+		}
+		if (nToY2 > nAtY)
+		{
+			nDeltaY = nPaceLen;
+		}
+		else if (nToY2 < nAtY)
+		{
+			nDeltaY = -nPaceLen;
+		}
+
+		PathSetTargetCoord(ptMissile->ptPath, ClientUnitGetX(ptMissile) + nDeltaX, ClientUnitGetY(ptMissile) + nDeltaY);
+		PathCompute(ptMissile->ptPath, ptMissile, 0);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
-static void __fastcall MissileUpdateFirewallMaker(UNIT *ptMissile)
+static void __fastcall MissileUpdateFingerMageSpider(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
+	MISSILESTXT *ptRec;
 	UNIT *ptOwner;
-	UNIT *ptNew;
-	PATH *hPath;
-	DWORD dwA;
-	DWORD dwB;
-	int nX;
-	int nY;
-
+	int nDistance;
+	CMISSILEARGS tArgs;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
 	ptOwner = UnitFindReferenced(ptMissile);
 	if (!ptOwner)
 	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
+		MissileRemove(ptMissile);
 		return;
 	}
-	if (StepTestSquareCrossed(ptMissile->ptPath))
+	nDistance = (int)MissileGetScratchFirst(ptMissile);
+	if (nDistance <= -ptRec->CltParam[1])
 	{
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 33;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		switch (ptMissile->dwClassId)
+		MissileRemove(ptMissile);
+		return;
+	}
+	if (nDistance <= 0)
+		MissileSetScratchFirst(ptMissile, nDistance - 1);
+	if (!PathGetVelocity(ptMissile->ptPath))
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	UNIT *ptTarget = PathGetTarget(ptMissile->ptPath);
+	if (!ptTarget)
+		ptTarget = UnitFindPathTarget(ptOwner);
+
+	int nFramePart = ptRec->CltParam[2];
+	if (nFramePart <= 0)
+		nFramePart = 5;
+	if (ptTarget && !((int)MissileGetRangeLeft(ptMissile) % nFramePart))
+	{
+		if (nDistance > 0 && (int)UnitGetProximityMetric(ptMissile, ptTarget) < ptRec->CltParam[3])
 		{
-		default:
-			ptStats = (MISSILESTXT *)MissileTblsGetMissile(69);
-			tCreate.dwFlags |= 32768;
-			tCreate.nRange = ptStats->Range;
-			switch (SeedRand(&ptMissile->tSeed, 3))
+			int nX = ClientUnitGetX(ptMissile);
+			int nY = ClientUnitGetY(ptMissile);
+			int nToX2 = ClientUnitGetX(ptTarget);
+			int nToY2 = ClientUnitGetY(ptTarget);
+			int nStride = ptRec->CltParam[4];
+			if (nStride < 1)
+				nStride = 1;
+			int nStepX = 0;
+			int nStepY = 0;
+			if (nToX2 > nX)
+				nStepX = nStride;
+			else if (nToX2 < nX)
+				nStepX = -nStride;
+			if (nToY2 > nY)
+				nStepY = nStride;
+			else if (nToY2 < nY)
+				nStepY = -nStride;
+			PathSetTargetCoord(ptMissile->ptPath, ClientUnitGetX(ptMissile) + nStepX, ClientUnitGetY(ptMissile) + nStepY);
+			PathCompute(ptMissile->ptPath, ptMissile, 0);
+		}
+	}
+	if (ptRec->CltSubMissile[0] > 0)
+	{
+		int nPart = ptRec->CltParam[0] > 1 ? ptRec->CltParam[0] : 1;
+		if (!((int)MissileGetRangeLeft(ptMissile) % nPart) && nDistance > 0)
+		{
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 5;
+			tArgs.nX = ClientUnitGetX(ptMissile);
+			tArgs.nY = ClientUnitGetY(ptMissile);
+			tArgs.nRange = (int)MissileGetRange(ptMissile) - 1;
+			tArgs.nVelocity = 0;
+			tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+			tArgs.hSource = ptOwner;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			UNIT *ptSpawn = MissileSpawnFromArgs(&tArgs);
+			if (ptSpawn)
+				MissileSetScratchFirst(ptSpawn, 0);
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateDiabWallMaker(UNIT *ptMissile)
+{
+	UNIT *ptOwner;
+	DWORD dwRoll2;
+	CMISSILEARGS tArgs;
+	int nClass;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltSubMissile[0] >= 0)
+		{
+			ptOwner = UnitFindReferenced(ptMissile);
+			if (ptOwner)
 			{
-			case 0:
-				tCreate.dwMissile = 104;
-				break;
-			case 1:
-				tCreate.dwMissile = 105;
-				break;
-			case 2:
-				tCreate.dwMissile = 69;
-				break;
+				dwRoll2 = StepTestSquareCrossed(ptMissile->ptPath);
+				if (dwRoll2)
+				{
+					memset(&tArgs, 0, sizeof(tArgs));
+					tArgs.dwFlags = 33;
+					dwRoll2 = ClientSeedRand(&ptMissile->tSeed, 4);
+					if (dwRoll2)
+					{
+						tArgs.dwFlags = 16417;
+					}
+
+					tArgs.hSource = UnitFindReferenced(ptMissile);
+					tArgs.nX = ClientUnitGetX(ptMissile);
+					tArgs.nY = ClientUnitGetY(ptMissile);
+					tArgs.nDX = ClientUnitGetX(ptMissile);
+					tArgs.nDY = ClientUnitGetY(ptMissile);
+					tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+					tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+					tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+					MissileSpawnFromArgs(&tArgs);
+				}
+
+				MissileUpdateDefault(ptMissile);
+				return;
 			}
-			break;
-		case 458:
-			tCreate.dwMissile = 457;
-			break;
-		case 452:
-			tCreate.dwMissile = 455;
-			break;
-		case 130:
-			tCreate.dwMissile = tCreate.hSource->dwClassId != 45 ? 131 : 331;
-			break;
-		}
-		if (SeedRand(&ptMissile->tSeed, 4))
-			tCreate.dwFlags |= 16384;
-		tCreate.nDX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nDY = (int)D2CommonUnitGetY(ptMissile);
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-		{
-			dwA = UnitGetXFixed(ptMissile);
-			dwB = UnitGetYFixed(ptMissile);
-			hPath = ptNew->ptPath;
-			PathSetRawX(hPath, dwA);
-			PathSetRawY(hPath, dwB);
 		}
 	}
-	MissileUpdateDefault(ptMissile);
+
+	MissileRemove(ptMissile);
 }
 
-static void __fastcall MissileUpdateChainLightning(UNIT *ptMissile)
+static void __fastcall MissileUpdateCurseCenter(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	PATH *hPath;
-	int nX;
-	int nY;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	hPath = ptMissile->ptPath;
-	if ((int)MissileCalcRangeUsed(ptMissile) >= (int)ptStats->InitSteps && StepTestSquareCrossed(hPath))
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.dwMissile = 99;
-		tCreate.nSubLoops = 3;
-		tCreate.pfnModify = MissileCreateTrailParticle;
-		tCreate.dwModifyArg = (DWORD)ptMissile;
-		MissileSpawnFromArgs(&tCreate);
+		MissileRemove(ptMissile);
+		return;
 	}
+
+	int nKind = MissileGetSpawnClass(ptMissile);
+	if (nKind == 0)
+	{
+		nKind = (int)ptRec->CltSubMissile[0];
+	}
+	if ((int)nKind < 0)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nReach = MissileGetSpawnRadius(ptMissile);
+	if (nReach <= 0)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	if ((int)MissileCalcRangeUsed(ptMissile) < ptRec->CltParam[0] && !((int)MissileCalcRangeUsed(ptMissile) % 3))
+	{
+		int nInner;
+		if (nReach > 4)
+			nInner = nReach / 2;
+		else
+			nInner = nReach;
+
+		MissileSpawnAroundUnit(ptMissile, nReach, nKind, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile), nInner, nReach > 4 ? 2 : 1);
+	}
+
 	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileCreateTrailParticle(UNIT *ptMissile, DWORD dwFrom)
-{
-	UNIT *ptFrom = (UNIT *)dwFrom;
-	MISSILESTXT *ptStats;
-	PATH *hPathFrom;
-	PATH *hPath;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-	hPathFrom = ptFrom->ptPath;
-	ParticleSetPlace(ptMissile, 0, 0, (int)SeedRand(&ptFrom->tSeed, 16) - 8);
-	hPath = ptMissile->ptPath;
-	PathSetFacingImmediate(hPath, PathGetFacingRaw((DWORD)hPathFrom));
-	PathSetFacingFree(hPath, 0);
-	DWORD dwLen = ptStats->AnimLen;
-	ptMissile->nAnimPos = (dwLen ? SeedRand(&ptMissile->tSeed, dwLen) : 0) << 8;
 }
 
 static void __fastcall MissileUpdateBoneSpear(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptNew;
-	PATH *hPath;
-	PATH *hPathNew;
-	DWORD dwA;
-	DWORD dwB;
-	int nX;
-	int nY;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	hPath = ptMissile->ptPath;
-	if ((int)MissileCalcRangeUsed(ptMissile) >= (int)ptStats->InitSteps && StepTestSquareCrossed(hPath))
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltSubMissile[0] < 0)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.dwMissile = 248;
-		tCreate.nSubLoops = 3;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+	if ((int)MissileCalcRangeUsed(ptMissile) >= (int)(DWORD)ptRec->InitSteps)
+	{
+		if (StepTestSquareCrossed(ptMissile->ptPath))
 		{
-			hPathNew = ptNew->ptPath;
-			PathSetFacingImmediate(hPathNew, PathGetFacingRaw((DWORD)ptMissile->ptPath));
-			dwA = UnitGetXFixed(ptMissile);
-			dwB = UnitGetYFixed(ptMissile);
-			PathSetRawX(hPathNew, dwA);
-			PathSetRawY(hPathNew, dwB);
+			int nX = ClientUnitGetX(ptMissile);
+			int nY = ClientUnitGetY(ptMissile);
+
+			CMISSILEARGS tArgs;
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 1;
+			tArgs.hSource = UnitFindReferenced(ptMissile);
+			tArgs.nX = nX;
+			tArgs.nY = nY;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+			tArgs.nSubLoops = ptRec->CltParam[0];
+
+			UNIT *ptSub = MissileSpawnFromArgs(&tArgs);
+			if (ptSub)
+			{
+				PathSetFacingImmediate(ptSub->ptPath, PathGetFacing(ptMissile->ptPath));
+				PathSetRawX(ptSub->ptPath, UnitGetXFixed(ptMissile));
+				PathSetRawY(ptSub->ptPath, UnitGetYFixed(ptMissile));
+				ParticleSetPlace(ptSub, 0, 0, ParticleGetUpWhole(ptMissile));
+			}
 		}
 	}
 	MissileUpdateDefault(ptMissile);
 }
 
-static void __fastcall MissileUpdateMonsterLight(UNIT *ptMissile)
+static void __fastcall MissileUpdateFrozenOrb(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	PATH *hPath;
-	UNIT *ptOwner;
-	DWORD dwMissile;
-	int nX;
-	int nY;
-
-	hPath = ptMissile->ptPath;
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	ptOwner = UnitFindReferenced(ptMissile);
-	dwMissile = 99;
-	if (ptOwner && MonsterUnitGetTypeLocalIndex(ptOwner) == 238)
-		dwMissile = 258;
-	if (StepTestSquareCrossed(hPath))
+	static const int sanSpreadX[64] =
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.dwMissile = dwMissile;
-		tCreate.nSubLoops = 3;
-		tCreate.pfnModify = MissileCreateTrailParticle;
-		tCreate.dwModifyArg = (DWORD)ptMissile;
-		MissileSpawnFromArgs(&tCreate);
+		30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2,
+		0, -2, -5, -8, -11, -14, -16, -19, -21, -23, -24, -26, -27, -28, -29, -29,
+		-30, -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, -8, -5, -2,
+		0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29
+	};
+	static const int sanSpreadY[64] =
+	{
+		0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29,
+		30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2,
+		0, -2, -5, -8, -11, -14, -16, -19, -21, -23, -24, -26, -27, -28, -29, -29,
+		-30, -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, -8, -5, -2
+	};
+
+	UNIT *ptOwner;
+	int nUsed;
+	CMISSILEARGS tArgs;
+	int nEveryN;
+	MISSILESTXT *ptRec;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltSubMissile[0] < 0)
+	{
+		MissileRemove(ptMissile);
+		return;
 	}
+
+	ptOwner = UnitFindReferenced(ptMissile);
+	nEveryN = D2Max(1, ptRec->CltParam[0]);
+
+	nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (!(nUsed % nEveryN <= 0))
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 2;
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+	int iSpot = (int)MissileGetScratchFirst(ptMissile) % 64;
+	if (iSpot < 0)
+	{
+		iSpot = -iSpot;
+	}
+
+	tArgs.nDX = sanSpreadX[iSpot];
+	tArgs.nDY = sanSpreadY[iSpot];
+	MissileSetScratchFirst(ptMissile, (ptRec->CltParam[1] + iSpot) % 64);
+	MissileSpawnFromArgs(&tArgs);
+
+	MissileUpdateDefault(ptMissile);
+}
+
+extern const int gcnMissileSpreadRows = 64;
+
+static void __fastcall MissileUpdateFrozenOrbNova(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nEveryN = D2Max(1, ptRec->CltParam[1]);
+	int nFrame = (int)MissileCalcRangeUsed(ptMissile);
+	if (!(nFrame < ptRec->CltParam[0] && !(nFrame % nEveryN)))
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	int nDX = (int)MissileGetScratchFirst(ptMissile);
+	int nDY = (int)MissileGetScratchSecond(ptMissile);
+	int nNegB;
+	if (nDX > 0)
+	{
+		if (nDY > 0)
+			nNegB = -nDY;
+		else
+			nNegB = -nDY;
+	}
+	else
+		nNegB = -nDY;
+	int nOld = nDX;
+	nDX = (nDX + nNegB) / 2;
+	nDY = (nOld + nDY) / 2;
+	PathSetTargetCoord(ptMissile->ptPath, ClientUnitGetX(ptMissile) + nDX, ClientUnitGetY(ptMissile) + nDY);
+	PathCompute(ptMissile->ptPath, ptMissile, 0);
+	MissileSetScratchFirst(ptMissile, nDX);
+	MissileSetScratchSecond(ptMissile, nDY);
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateBRDeathControl(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nWait;
-	int nSteps;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	nWait = (int)MissileGetScratchFirst(ptMissile);
-	if (ptOwner)
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltSubMissile[0] < 0)
 	{
-		if (!nWait)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptOwner;
-			ptSeed = (D2SEED *)&ptMissile->tSeed;
-			tCreate.dwFlags = 2;
-			tCreate.dwMissile = 285;
-			tCreate.nLevel = 1;
-			tCreate.nDX = 20 - (int)SeedRand(ptSeed, 40);
-			tCreate.nDY = 20 - (int)SeedRand(ptSeed, 40);
-			if (!tCreate.nDX && !tCreate.nDY)
-				tCreate.nDX = (int)SeedRand(ptSeed, 19) + 1;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-			{
-				MissileSetScratchFirst(ptNew, tCreate.nDX);
-				MissileSetScratchSecond(ptNew, tCreate.nDY);
-			}
-			nSteps = (int)MissileCalcRangeUsed(ptMissile);
-			if (nSteps < 125)
-				nWait = 25;
-			else if (nSteps < 175)
-				nWait = 10;
-			else
-				nWait = nSteps < 300 ? 3 : 15;
-		}
-		MissileSetScratchFirst(ptMissile, nWait - 1);
+		MissileRemove(ptMissile);
+		return;
 	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!(ptOwner))
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	int nWaitTicks = (int)MissileGetScratchFirst(ptMissile);
+	if (!nWaitTicks)
+	{
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 2;
+		tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.hSource = ptOwner;
+		tArgs.hSpawnLocation = ptOwner;
+		tArgs.nDX = ClientSeedRand(&ptMissile->tSeed, 2 * ptRec->CltParam[0] + 1) - ptRec->CltParam[0];
+		tArgs.nDY = ClientSeedRand(&ptMissile->tSeed, 2 * ptRec->CltParam[0] + 1) - ptRec->CltParam[0];
+		if (!tArgs.nDX && !tArgs.nDY)
+		{
+			tArgs.nDX = ClientSeedRand(&ptMissile->tSeed, ptRec->CltParam[0]) + 1;
+		}
+
+		UNIT *ptSub = MissileSpawnFromArgs(&tArgs);
+		if (ptSub)
+		{
+			MissileSetScratchFirst(ptSub, tArgs.nDX);
+			MissileSetScratchSecond(ptSub, tArgs.nDY);
+		}
+
+		nWaitTicks = MissileGetTauntInterval(ptMissile);
+	}
+
+	MissileSetScratchFirst(ptMissile, nWaitTicks - 1);
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateBRDeathLightning(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	PATH *hPath;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nA;
-	int nB;
-	int nNewA;
-	int nNewB;
-	int nX;
-	int nY;
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
 
-	ptOwner = UnitFindReferenced(ptMissile);
-	hPath = ptMissile->ptPath;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!(ptOwner))
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	if (ptRec->CltSubMissile[0] >= 0 && StepTestSquareCrossed(ptMissile->ptPath))
+	{
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.hSource = ptOwner;
+		tArgs.hSpawnLocation = ptMissile;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		int nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+		tArgs.nLevel = nLevel;
+		tArgs.pfnModify = MissileOnMadeTrail;
+		tArgs.dwModifyArg = (int)ptMissile;
+		UNIT *ptSpawn = MissileSpawnFromArgs(&tArgs);
+		if (ptSpawn)
+		{
+			ParticleSetPlace(ptSpawn, 0, 0, ParticleGetUpWhole(ptMissile));
+		}
+	}
+
+	int nPeriod = ptRec->CltParam[0];
+	if (nPeriod < 1)
+	{
+		nPeriod = 1;
+	}
+	if (!((int)MissileCalcRangeUsed(ptMissile) % nPeriod))
+	{
+		int nDeltaX = (int)MissileGetScratchFirst(ptMissile);
+		int nDeltaY = (int)MissileGetScratchSecond(ptMissile);
+		int nTurnedX;
+		int nTurnedY;
+		if (ClientSeedRand(&ptMissile->tSeed, 2))
+		{
+			nTurnedX = nDeltaX - nDeltaY;
+			nTurnedY = nDeltaY + nDeltaX;
+		}
+		else
+		{
+			nTurnedX = nDeltaY + nDeltaX;
+			nTurnedY = nDeltaY - nDeltaX;
+		}
+		nTurnedX = nTurnedX * 3 / 4;
+		nTurnedY = nTurnedY * 3 / 4;
+		if (nTurnedX || nTurnedY)
+		{
+			PathSetTargetCoord(ptMissile->ptPath, ClientUnitGetX(ptMissile) + nTurnedX, ClientUnitGetY(ptMissile) + nTurnedY);
+			PathCompute(ptMissile->ptPath, ptMissile, 0);
+		}
+		MissileSetScratchFirst(ptMissile, nTurnedX);
+		MissileSetScratchSecond(ptMissile, nTurnedY);
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateDenOfEvilLight(UNIT *ptMissile)
+{
+	if ((int)MissileGetRangeLeft(ptMissile) < 100)
+		MissileSetRangeLeft(ptMissile, 500);
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateCairnStones(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec;
+	if (ptMissile && UnitGetClass(ptMissile) >= 0 && UnitGetClass(ptMissile) < sgptDataTables->nNumMissiles)
+		ptRec = &sgptDataTables->ptMissilesTxt[UnitGetClass(ptMissile)];
+	else
+		ptRec = 0;
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nLeft = (int)MissileGetRangeLeft(ptMissile);
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	int nStartFrame = ptRec->CltParam[0];
+	int nEndFrame = nStartFrame + 125;
+	if (nLeft < ptRec->nRange - nStartFrame && nLeft > nStartFrame && ptRec->CltSubMissile[0] > 0)
+	{
+		UNIT *ptTrail = MissileSpawnNearOnFrames(ptMissile, ptRec->CltParam[2], ptRec->CltParam[1], (int)ptRec->CltSubMissile[0]);
+		if (ptTrail)
+			MissileOnMadeFallAnim(ptTrail);
+	}
+
+	if (nLeft < nEndFrame && nLeft > nStartFrame)
+	{
+		UNIT *ptStone = (UnitGetPathRoom(ptMissile))->ptUnitFirst;
+		for (; ptStone; ptStone = ptStone->ptRoomNext)
+		{
+			if (UnitGetType(ptStone) == UNIT_OBJECT && (DWORD)UnitGetClass(ptStone) >= 17 && (DWORD)UnitGetClass(ptStone) < 22)
+			{
+				if (ptRec->CltSubMissile[0] > 0)
+				{
+					UNIT *ptSub = MissileSpawnAtPosition(ptOwner, (int)ptRec->CltSubMissile[0], ClientUnitGetX(ptStone), ClientUnitGetY(ptStone), MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+					if (ptSub)
+						MissileOnMadeFallAnim(ptSub);
+				}
+
+				if (ptRec->CltSubMissile[1] > 0 && !(nLeft % 8))
+				{
+					int dwTargetId = (int)MissileGetScratchFirst(ptMissile);
+					UNIT *ptTarget = dwTargetId ? UnitGetFromId(dwTargetId, UNIT_OBJECT) : NULL;
+					if (!ptTarget)
+						MissileSetScratchFirst(ptMissile, UnitGetId(ptStone));
+					else
+					{
+						CMISSILEARGS tArgs;
+						memset(&tArgs, 0, sizeof(tArgs));
+						tArgs.dwFlags = 1057;
+						tArgs.hSource = ptOwner;
+						tArgs.nX = ClientUnitGetX(ptStone);
+						tArgs.nY = ClientUnitGetY(ptStone);
+						tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+						tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+						tArgs.dwMissile = (int)ptRec->CltSubMissile[1];
+						tArgs.nDX = ClientUnitGetX(ptTarget);
+						tArgs.nDY = ClientUnitGetY(ptTarget);
+						MissileSpawnFromArgs(&tArgs);
+						if (!ClientSeedRand(&ptTarget->tSeed, 4))
+							MissileSetScratchFirst(ptMissile, UnitGetId(ptStone));
+					}
+				}
+			}
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateTowerMist(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (ptRec && ptRec->CltSubMissile[0] >= 0)
+	{
+		int nEvery2 = D2Max(1, ptRec->CltParam[2]);
+		if ((int)MissileCalcRangeUsed(ptMissile) % nEvery2)
+		{
+			MissileUpdateDefault(ptMissile);
+			return;
+		}
+
+		int nDX = ClientSeedRand(UnitReadSeed(ptMissile), 2 * ptRec->CltParam[0] + 1) - ptRec->CltParam[0];
+		int nDY = ClientSeedRand(UnitReadSeed(ptMissile), 2 * ptRec->CltParam[0] + 1) - ptRec->CltParam[0];
+		int nX = ClientUnitGetX(ptMissile) + ClientSeedRand(UnitReadSeed(ptMissile), 2 * ptRec->CltParam[1] + 1) - ptRec->CltParam[1];
+		int nY = ClientUnitGetY(ptMissile) + ClientSeedRand(UnitReadSeed(ptMissile), 2 * ptRec->CltParam[1] + 1) - ptRec->CltParam[1];
+
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 33;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.nX = nX;
+		tArgs.nY = nY;
+		tArgs.nDX = nX + nDX;
+		tArgs.nDY = nY + nDY;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+		MissileSpawnFromArgs(&tArgs);
+		MissileUpdateDefault(ptMissile);
+	}
+	else
+	{
+		MissileRemove(ptMissile);
+	}
+}
+
+static void __fastcall MissileUpdateMephistoDeath(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
 	if (!ptOwner)
 	{
 		MissileUpdateDefault(ptMissile);
 		return;
 	}
-	if (StepTestSquareCrossed(hPath))
-	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 286;
-		tCreate.pfnModify = MissileCreateTrailParticle;
-		tCreate.dwModifyArg = (DWORD)ptMissile;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-			ParticleSetPlace(ptNew, 0, 0, ParticleGetUpWhole(ptMissile));
-	}
-	if ((int)MissileCalcRangeUsed(ptMissile) % 3 == 0)
-	{
-		nA = (int)MissileGetScratchFirst(ptMissile);
-		nB = (int)MissileGetScratchSecond(ptMissile);
-		if (SeedRand(&ptMissile->tSeed, 2))
-		{
-			nNewA = nA - nB;
-			nNewB = nB + nA;
-		}
-		else
-		{
-			nNewA = nB + nA;
-			nNewB = nB - nA;
-		}
-		nNewA = (nNewA * 3) / 4;
-		nNewB = (nNewB * 3) / 4;
-		nY = (int)D2CommonUnitGetY(ptMissile) + nNewB;
 
-		PathSetTargetCoord(hPath, ((int)D2CommonUnitGetX(ptMissile) + nNewA), nY);
-		PathCompute(hPath, ptMissile);
-		MissileSetScratchFirst(ptMissile, nNewA);
-		MissileSetScratchSecond(ptMissile, nNewB);
+	int nRange = ptRec->CltParam[2];
+	if (ptRec->CltSubMissile[0] > 0)
+	{
+		int nWaitTicks = (int)MissileGetScratchFirst(ptMissile);
+		if (nWaitTicks <= 0)
+		{
+			MissileSpawnFlame(ptOwner, ptMissile, (int)ptRec->CltSubMissile[0], nRange);
+			nWaitTicks = ptRec->CltParam[0];
+		}
+
+		MissileSetScratchFirst(ptMissile, nWaitTicks - 1);
 	}
+	if (ptRec->CltSubMissile[1] > 0)
+	{
+		int nWaitTicks = (int)MissileGetScratchSecond(ptMissile);
+		if (nWaitTicks <= 0)
+		{
+			CMISSILEARGS tArgs;
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwMissile = (int)ptRec->CltSubMissile[1];
+			tArgs.dwFlags = 258;
+			tArgs.hSource = ptOwner;
+			tArgs.hSpawnLocation = ptMissile;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = ClientSeedRand((D2SEED *)&ptMissile->tSeed, 5) + 1;
+			tArgs.nDX = ClientSeedRand((D2SEED *)&ptMissile->tSeed, nRange * 2 + 1) - nRange;
+			tArgs.nDY = ClientSeedRand((D2SEED *)&ptMissile->tSeed, nRange * 2 + 1) - nRange;
+			if (!tArgs.nDX && !tArgs.nDY)
+				tArgs.nDX = ClientSeedRand((D2SEED *)&ptMissile->tSeed, nRange - 1) + 1;
+
+			UNIT *ptFlame = MissileSpawnFromArgs(&tArgs);
+			if (ptFlame)
+				MissileSetScratchFirst(ptFlame, ClientSeedRand((D2SEED *)&ptMissile->tSeed, 5));
+
+			nWaitTicks = ptRec->CltParam[1];
+		}
+
+		MissileSetScratchSecond(ptMissile, nWaitTicks - 1);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
-static void __fastcall MissileUpdateMephistoDeath(UNIT *ptMissile)
+UNIT * __fastcall MissileSpawnFlame(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nRadius)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nWait;
-	int nCount;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	nWait = (int)MissileGetScratchFirst(ptMissile);
-	nCount = (int)MissileGetScratchSecond(ptMissile);
-	if (ptOwner)
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 2;
+	tArgs.dwMissile = nMissile;
+	tArgs.hSource = ptMissile;
+	tArgs.hSpawnLocation = ptOther;
+	tArgs.nSkill = MissileGetIndexedByte(ptOther);
+	tArgs.nLevel = (int)MissileGetLevel(ptOther);
+	tArgs.nDX = ClientSeedRand(&ptOther->tSeed, nRadius * 2 + 1) - nRadius;
+	tArgs.nDY = ClientSeedRand(&ptOther->tSeed, nRadius * 2 + 1) - nRadius;
+	if (!tArgs.nDX && !tArgs.nDY)
 	{
-		if (!nWait)
-		{
-			MissileSpawnToDrawnPlace(ptOwner, ptMissile, MISSILE_MEPHISTOFIREWALLMAKER);
-			nWait = 16;
-		}
-		nWait--;
-		MissileSetScratchFirst(ptMissile, nWait);
-		if (!nCount)
-		{
-			MISSILE_CLEAR(tCreate);
-			ptSeed = (D2SEED *)&ptMissile->tSeed;
-			tCreate.dwFlags = 258;
-			tCreate.dwMissile = 302;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nLevel = (int)SeedRand(ptSeed, 5) + 1;
-			tCreate.nDX = 20 - (int)SeedRand(ptSeed, 40);
-			tCreate.nDY = 20 - (int)SeedRand(ptSeed, 40);
-			if (!tCreate.nDX && !tCreate.nDY)
-				tCreate.nDX = (int)SeedRand(ptSeed, 19) + 1;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-				MissileSetScratchFirst(ptNew, SeedRand(ptSeed, 5));
-			nCount = 4;
-		}
-		nCount--;
-		MissileSetScratchSecond(ptMissile, nCount);
+		tArgs.nDX = ClientSeedRand(&ptOther->tSeed, nRadius - 1) + 1;
 	}
-	MissileUpdateDefault(ptMissile);
-}
 
-static UNIT * __fastcall MissileSpawnToDrawnPlace(UNIT *ptOwner, UNIT *ptFrom, DWORD dwMissile)
-{
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptNew;
-
-	MISSILE_CLEAR(tCreate);
-	tCreate.hSource = ptOwner;
-	ptSeed = (D2SEED *)&ptFrom->tSeed;
-	tCreate.hSpawnLocation = ptFrom;
-	tCreate.dwFlags = 2;
-	tCreate.dwMissile = dwMissile;
-	tCreate.nLevel = 1;
-	tCreate.nDX = 20 - (int)SeedRand(ptSeed, 40);
-	tCreate.nDY = 20 - (int)SeedRand(ptSeed, 40);
-	if (!tCreate.nDX && !tCreate.nDY)
-		tCreate.nDX = (int)SeedRand(ptSeed, 19) + 1;
-	ptNew = MissileSpawnFromArgs(&tCreate);
+	UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
 	if (ptNew)
 	{
-		MissileSetScratchFirst(ptNew, tCreate.nDX);
-		MissileSetScratchSecond(ptNew, tCreate.nDY);
+		MissileSetScratchFirst(ptNew, tArgs.nDX);
+		MissileSetScratchSecond(ptNew, tArgs.nDY);
 	}
+
 	return ptNew;
 }
 
 static void __fastcall MissileUpdateMephistoFirewall(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	PATH *hPath;
+	MISSILESTXT *ptRec;
+	DWORD dwCrossed;
+	int nSideX;
+	int nToY2;
+	int nClass;
+	CMISSILEARGS tArgs;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
 	UNIT *ptOwner;
-	int nA;
-	int nB;
-	int nNewA;
-	int nNewB;
-	int nX;
-	int nY;
 
 	ptOwner = UnitFindReferenced(ptMissile);
-	hPath = ptMissile->ptPath;
-	if (!ptOwner)
+	if (!(ptOwner))
 	{
 		MissileUpdateDefault(ptMissile);
 		return;
 	}
-	if (StepTestSquareCrossed(hPath))
-	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 301;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	if ((int)MissileCalcRangeUsed(ptMissile) % 4 == 0)
-	{
-		nA = (int)MissileGetScratchFirst(ptMissile);
-		nB = (int)MissileGetScratchSecond(ptMissile);
-		switch (SeedRand(&ptMissile->tSeed, 4))
-		{
-		case 0:
-			nNewA = ((nA - nB) * 3) / 4;
-			nNewB = ((nB + nA) * 3) / 4;
-			break;
-		case 2:
-			nNewA = ((nB + nA) * 3) / 4;
-			nNewB = ((nB - nA) * 3) / 4;
-			break;
-		default:
-			nNewA = nA;
-			nNewB = nB;
-			break;
-		}
-		nY = (int)D2CommonUnitGetY(ptMissile) + nNewB;
 
-		PathSetTargetCoord(hPath, ((int)D2CommonUnitGetX(ptMissile) + nNewA), nY);
-		PathCompute(hPath, ptMissile);
-		MissileSetScratchFirst(ptMissile, nNewA);
-		MissileSetScratchSecond(ptMissile, nNewB);
+	if (ptRec->CltSubMissile[0] > 0)
+	{
+		dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+		if (dwCrossed)
+		{
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.hSource = ptOwner;
+			tArgs.hSpawnLocation = ptMissile;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			int nLevel = (int)MissileGetLevel(ptMissile);
+			tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+			tArgs.nLevel = nLevel;
+			MissileSpawnFromArgs(&tArgs);
+		}
 	}
+
+	nClass = ptRec->CltParam[0];
+	if (nClass < 1)
+	{
+		nClass = 1;
+	}
+
+	nSideX = (int)MissileCalcRangeUsed(ptMissile);
+	if (!(nSideX % nClass))
+	{
+		int nToX2 = (int)MissileGetScratchFirst(ptMissile);
+		nToY2 = (int)MissileGetScratchSecond(ptMissile);
+		int nNewX;
+		int nNewY;
+		switch (ClientSeedNext(&ptMissile->tSeed) & 3)
+		{
+			case 0:
+				nNewX = (nToX2 - nToY2) * 3 / 4;
+				nNewY = (nToY2 + nToX2) * 3 / 4;
+				break;
+			case 2:
+				nNewX = (nToY2 + nToX2) * 3 / 4;
+				nNewY = (nToY2 - nToX2) * 3 / 4;
+				break;
+			default:
+				nNewX = nToX2;
+				nNewY = nToY2;
+				break;
+		}
+
+		PathSetTargetCoord(ptMissile->ptPath, ClientUnitGetX(ptMissile) + nNewX, ClientUnitGetY(ptMissile) + nNewY);
+		PathCompute(ptMissile->ptPath, ptMissile, 0);
+		MissileSetScratchFirst(ptMissile, nNewX);
+		MissileSetScratchSecond(ptMissile, nNewY);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateMephistoNoDraw(UNIT *ptMissile)
 {
-	int anX[4] = { -1, 0, 1, 0 };
-	int anY[4] = { 0, -1, 0, 1 };
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	int nX;
-	int nY;
-	int i;
+	static const int sanStepX[4] = { -1, 0, 1, 0 };
+	static const int sanStepY[4] = { 0, -1, 0, 1 };
 
-	if (MissileCalcRangeUsed(ptMissile) == 15)
+	UNIT *ptOwner;
+	int nUsed;
+	int nOwnerY;
+	int nOffset;
+	CMISSILEARGS tArgs;
+	if (ptMissile)
 	{
-		ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
+		MISSILESTXT *ptRec;
+		nOffset = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nOffset);
+		if (ptRec && ptRec->CltSubMissile[0] >= 0)
 		{
-			nX = (int)D2CommonUnitGetX(ptOwner);
-			nY = (int)D2CommonUnitGetY(ptOwner);
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 8193;
-			tCreate.hSource = ptOwner;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 115;
-			for (i = 0; i < 4; i++)
+			ptOwner = UnitFindReferenced(ptMissile);
+			if (!ptOwner)
 			{
-				tCreate.nX = anX[i] + nX;
-				tCreate.nY = anY[i] + nY;
-				MissileSpawnFromArgs(&tCreate);
+				MissileUpdateDefault(ptMissile);
+				return;
 			}
+			{
+				nUsed = (int)MissileCalcRangeUsed(ptMissile);
+				if (nUsed != ptRec->CltParam[0])
+				{
+					MissileUpdateDefault(ptMissile);
+					return;
+				}
+				{
+					nUsed = ClientUnitGetX(ptOwner);
+					nOwnerY = ClientUnitGetY(ptOwner);
+					memset(&tArgs, 0, sizeof(tArgs));
+					tArgs.dwFlags = 8193;
+					tArgs.hSource = ptOwner;
+					tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+					tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+					tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+					nOffset = 0;
+					do
+					{
+						tArgs.nX = *(int*)((char*)sanStepX + nOffset) + nUsed;
+						tArgs.nY = *(int*)((char*)sanStepY + nOffset) + nOwnerY;
+						MissileSpawnFromArgs(&tArgs);
+						nOffset += 4;
+					} while (nOffset < 16);
+				}
+			}
+
+			MissileUpdateDefault(ptMissile);
+			return;
 		}
 	}
-	MissileUpdateDefault(ptMissile);
+
+	MissileRemove(ptMissile);
+}
+
+extern const int gcnMissileStepRows = 4;
+
+void __fastcall MissileSpawnDebris(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nCount)
+{
+	DWORD nRollX;
+	DWORD nRollY;
+	DWORD nRollZ;
+	CMISSILEARGS tArgs;
+	DWORD nSpanZ;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nMissile);
+	if (!ptRec)
+	{
+		return;
+	}
+
+	DWORD nSpan = nCount * 7;
+	DWORD nSafeCount = (int)nSpan > 8 ? 8 : nSpan;
+	for (int i = 0; i < (int)nSafeCount; i++)
+	{
+		UNIT *ptSub;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.hSource = ptMissile;
+		tArgs.hSpawnLocation = ptOther;
+		tArgs.nSkill = MissileGetIndexedByte(ptOther);
+		tArgs.nLevel = (int)MissileGetLevel(ptOther);
+		tArgs.dwMissile = nMissile;
+		ptSub = MissileSpawnFromArgs(&tArgs);
+		if (ptSub)
+		{
+			nRollX = ClientSeedRand(&ptOther->tSeed, nSpan) - (int)nSpan / 2;
+			nRollY = ClientSeedRand(&ptOther->tSeed, nSpan) - (int)nSpan / 2;
+			nSpanZ = ptRec->CltParam[1];
+			nRollZ = ClientSeedRand(&ptOther->tSeed, nSpanZ);
+
+			ParticleCreateOnUnit(ptSub);
+			ParticleSetPlace(ptSub, nRollX, nRollY, ptRec->CltParam[0]);
+			ParticleSetSpeed(ptSub, 0, 0, nRollZ, 1);
+			ParticleSetAcceleration(ptSub, 0, 0, ptRec->CltParam[2], 1);
+		}
+
+	}
+}
+
+void __fastcall MissileSpawnBolt(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nFrames, int nLevel)
+{
+	int nAtX;
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nMissile);
+	if (!ptRec)
+	{
+		return;
+	}
+	if (ptRec->CltSubMissile[0] > 0)
+	{
+		MissileSpawnDebris(ptMissile, ptOther, (int)ptRec->CltSubMissile[0], nLevel);
+	}
+	if (ptRec->ProgSound > 0 && nFrames == 315)
+	{
+		SoundInstCreateOrReuse((int)ptRec->ProgSound, ptMissile, 0, 0, 0);
+	}
+
+	bool fEven = !(nFrames % 2);
+	if (!fEven)
+	{
+		return;
+	}
+	if (nLevel < 3)
+	{
+		fEven = !(nFrames % 16);
+		if (!fEven)
+		{
+			return;
+		}
+	}
+
+	int nCadence = 4;
+	if (nLevel < 3)
+	{
+		nCadence = 1;
+	}
+	else if (nLevel < 6)
+	{
+		nCadence = 2;
+	}
+	else if (nLevel < 9)
+	{
+		nCadence = 3;
+	}
+
+	int nDX = 0;
+	nLevel = 0;
+	if ((int)nCadence > 1)
+	{
+		DWORD nRollStart;
+		nRollStart = ClientSeedRand(&ptOther->tSeed, nCadence);
+		nDX = nRollStart - nCadence / 2;
+		nRollStart = ClientSeedRand(&ptOther->tSeed, nCadence);
+		nLevel = nRollStart - nCadence / 2;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1;
+	tArgs.hSource = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptOther);
+	tArgs.nLevel = (int)MissileGetLevel(ptOther);
+	tArgs.dwMissile = nMissile;
+	nAtX = ClientUnitGetX(ptOther);
+
+	tArgs.nX = nAtX + nDX;
+	nDX = ClientUnitGetY(ptOther);
+
+	tArgs.nY = nDX + nLevel;
+	MissileSpawnFromArgs(&tArgs);
+}
+
+static __inline int MissileRollAround(UNIT *ptUnit, int nRadius)
+{
+	return ClientSeedRand(UnitReadSeed(ptUnit), 2 * nRadius + 1) - nRadius;
+}
+void __fastcall MissileSpawnFallingRock(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nRadius)
+{
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nMissile);
+	if (!ptRec)
+	{
+		return;
+	}
+
+	if (!UnitGetPathRoom(ptOther))
+	{
+		return;
+	}
+	if (ptRec->CltSubMissile[0] > nMissile)
+	{
+		nMissile = MissileRollBetween(UnitReadSeed(ptOther), nMissile, ptRec->CltSubMissile[0]);
+		ptRec = DataTblsGetMissiles(nMissile);
+		if (!ptRec)
+		{
+			return;
+		}
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1;
+	tArgs.hSource = ptMissile;
+	tArgs.dwMissile = nMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptOther);
+	tArgs.nLevel = (int)MissileGetLevel(ptOther);
+	int nRadiusSq = nRadius * nRadius;
+	int nTries = 0;
+	while (nTries < 4)
+	{
+		nTries++;
+		int nDX = MissileRollAround(ptOther, nRadius);
+		int nDY = MissileRollAround(ptOther, nRadius);
+		if (nDX * nDX + nDY * nDY > nRadiusSq)
+		{
+			continue;
+		}
+
+		nDX += ClientUnitGetX(ptOther);
+		nDY += ClientUnitGetY(ptOther);
+		GAMEROOM *hRoom = DLightMapFindRoom(UnitGetPathRoom(ptOther), nDX, nDY);
+		if (!hRoom || CollisnTestPatternAny(hRoom, nDX, nDY, 0, 1))
+		{
+			continue;
+		}
+
+		tArgs.nX = nDX;
+		tArgs.nY = nDY;
+		UNIT *ptSub = MissileSpawnFromArgs(&tArgs);
+		if (ptSub)
+		{
+			ParticleCreateOnUnit(ptSub);
+			if (nRadius == 6)
+			{
+				ParticleSetPlace(ptSub, 0, 0, 2 * ptRec->CltParam[0]);
+				ParticleSetSpeed(ptSub, 0, 0, 2 * -ptRec->CltParam[1], 1);
+			}
+			else
+			{
+				ParticleSetPlace(ptSub, 0, 0, ptRec->CltParam[0]);
+				ParticleSetSpeed(ptSub, 0, 0, -ptRec->CltParam[1], 1);
+			}
+			return;
+		}
+	}
+}
+
+void __fastcall MissileSpawnRocksOnFrames(UNIT *ptMissile, UNIT *ptOther, int nMissile, DWORD nFrames)	/* FIT: the word (external): inline fits as well, in 1.10 and in 1.14d */
+{
+	if ((int)nFrames > 200 && (int)nFrames < 225)
+	{
+		MissileSpawnFallingRock(ptMissile, ptOther, nMissile, 6);
+		MissileSpawnFallingRock(ptMissile, ptOther, nMissile, 6);
+		return;
+	}
+
+	bool fEven = !((int)nFrames % 4);
+	if (!fEven)
+	{
+		return;
+	}
+
+	MissileSpawnFallingRock(ptMissile, ptOther, nMissile, 20);
+}
+
+void __fastcall MissileSpawnSubKeepFacing(UNIT *ptMissile, int nMissile)	/* FIT: the word (external): inline fits as well, in 1.10 and in 1.14d */
+{
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	UNIT *ptNew = MissileSpawnTowardsPosition(ptMissile, nMissile, 0, 0, MissileGetIndexedByte(ptMissile), nLevel);
+	if (!ptNew)
+	{
+		return;
+	}
+
+	PathSetFacingImmediate(ptNew->ptPath, PathGetFacing(ptMissile->ptPath));
 }
 
 static void __fastcall MissileUpdateAndyControl(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nSteps;
-	int nSize;
-	int nRange;
-	int nLow;
-	int nSpread;
-	int nCount;
-	int i;
-	int nReach;
-	int nA;
-	int nB;
-	int nDX;
-	int nDY;
-	DWORD dwThird;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	nSteps = (int)MissileCalcRangeUsed(ptMissile);
-	if (ptOwner)
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
 	{
-		ptSeed = (D2SEED *)&ptMissile->tSeed;
-		if (nSteps > 10)
-		{
-			if (nSteps < 30)
-			{
-				nSize = 1;
-			}
-			else if (nSteps < 85)
-			{
-				nSize = (nSteps - 15) / 4;
-			}
-			else
-			{
-				nRange = ((MISSILESTXT *)MissileTblsGetMissile(MISSILE_ANDYCONTROL0))->Range;
-				nLow = nRange - 50;
-				if (nSteps < nLow)
-					nSize = 12;
-				else if (nSteps < nRange)
-					nSize = 12 - (nSteps - nLow) / 4;
-				else
-					nSize = 1;
-			}
-			nSpread = nSize * 7;
-			nCount = nSpread <= 8 ? nSpread : 8;
-			for (i = 0; i < nCount; i++)
-			{
-				MISSILE_CLEAR(tCreate);
-				tCreate.hSource = ptOwner;
-				tCreate.hSpawnLocation = ptMissile;
-				tCreate.nLevel = 1;
-				tCreate.dwMissile = 311;
-				ptNew = MissileSpawnFromArgs(&tCreate);
-				if (ptNew)
-				{
-					nA = nSpread / 2 - (int)(nSpread ? SeedRand(ptSeed, nSpread) : 0);
-					nB = (int)(nSpread ? SeedRand(ptSeed, nSpread) : 0);
-					dwThird = SeedRand(ptSeed, 6);
-					ParticleCreateOnUnit(ptNew);
-					ParticleSetPlace(ptNew, nA, nSpread / 2 - nB, -30);
-					ParticleSetSpeed(ptNew, 0, 0, dwThird, 1);
-					ParticleSetAcceleration(ptNew, 0, 0, 3, 1);
-				}
-			}
-			if (nSteps % 2 == 0)
-			{
-				if (nSize >= 3 || nSteps % 16 == 0)
-				{
-					if (nSize >= 3)
-					{
-						if (nSize < 6)
-							nReach = 2;
-						else
-							nReach = (nSize >= 9) + 3;
-						nDX = nReach / 2 - (int)SeedRand(ptSeed, nReach);
-						nDY = nReach / 2 - (int)(nReach ? SeedRand(ptSeed, nReach) : 0);
-					}
-					else
-					{
-						nDX = 0;
-						nDY = 0;
-					}
-
-					MISSILE_CLEAR(tCreate);
-					tCreate.dwFlags = 1;
-					tCreate.hSource = ptOwner;
-					tCreate.nLevel = 1;
-					tCreate.dwMissile = 310;
-					tCreate.nX = (int)D2CommonUnitGetX(ptMissile) + nDX;
-					tCreate.nY = (int)D2CommonUnitGetY(ptMissile) + nDY;
-					MissileSpawnFromArgs(&tCreate);
-				}
-			}
-			if (nSteps == 315)
-				SoundInstCreateOrReuse(451, ptOwner, 0, 0, 0);
-		}
-		if (nSteps % 25 == 0)
-			MissileSpawnToDrawnPlace(ptOwner, ptMissile, MISSILE_ANDYFIREWALLMAKER);
-		if (nSteps == 90)
-		{
-			ViewStartShake(8, 2000, 3000, 2000);
-		}
-		else if (nSteps > 115 && nSteps < 315)
-		{
-			if (nSteps > 200 && nSteps < 225)
-			{
-				MissileSpawnAndyFallingDebris(ptOwner, ptMissile, 8);
-				MissileSpawnAndyFallingDebris(ptOwner, ptMissile, 8);
-			}
-			else if (nSteps % 4 == 0)
-			{
-				MissileSpawnAndyFallingDebris(ptOwner, ptMissile, 40);
-			}
-		}
+		MissileRemove(ptMissile);
+		return;
 	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	int nFrame = (int)MissileCalcRangeUsed(ptMissile);
+	if (ptRec->CltSubMissile[0] > 0 && nFrame > 10)
+	{
+		MissileSpawnBolt(ptOwner, ptMissile, (int)ptRec->CltSubMissile[0], nFrame, MissileGetCloudRadius(ptRec, nFrame));
+	}
+
+	int nPeriod = D2Max(1, ptRec->CltParam[0]);
+	if (ptRec->CltSubMissile[1] > 0 && !(nFrame % nPeriod))
+	{
+		MissileSpawnFlame(ptOwner, ptMissile, (int)ptRec->CltSubMissile[1], 20);
+	}
+
+	int nParam = ptRec->CltParam[1];
+	if (nParam > 0 && nFrame == 90)
+	{
+		int nThird = nParam / 3;
+		int nTickOne = nThird * 25000 / 25;
+		int nTickTwo = (nParam - 2 * nThird) * 25000 / 25;
+		ViewStartShake(8, nTickOne, nTickTwo, nTickOne);
+	}
+	if (ptRec->CltSubMissile[2] > 0 && nFrame > 115 && nFrame < 315)
+	{
+		MissileSpawnRocksOnFrames(ptOwner, ptMissile, (int)ptRec->CltSubMissile[2], nFrame);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
-static void __fastcall MissileSpawnAndyFallingDebris(UNIT *ptOwner, UNIT *ptFrom, int nSpread)
+static void __fastcall MissileSpawnAroundSelf(UNIT *ptMissile, MISSILESTXT *ptRec)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-	DWORD dwRoom;
-	DWORD dwDraw;
-	int nSpreadSq;
-	int nX;
-	int nY;
-	int i;
+	CMISSILEARGS tArgs;
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	int nRange = ptRec->CltParam[2];
+	int nDX = ClientSeedRand(ptSeed, nRange * 2 + 1) - nRange;
+	int nDY = ClientSeedRand(ptSeed, nRange * 2 + 1) - nRange;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 33;
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.nX = ClientUnitGetX(ptMissile);
+	tArgs.nY = ClientUnitGetY(ptMissile);
+	tArgs.nDX = ClientUnitGetX(ptMissile) + nDX;
+	tArgs.nDY = ClientUnitGetY(ptMissile) + nDY;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+	MissileSpawnFromArgs(&tArgs);
+}
 
-	ptNew = NULL;
-	dwDraw = SeedRand(&ptFrom->tSeed, 3);
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwMissile = dwDraw + 312;
-	tCreate.dwFlags = 1;
-	tCreate.nLevel = 1;
-	tCreate.hSource = ptOwner;
-	nSpreadSq = nSpread * nSpread;
-	for (i = 0; i < 4 && !ptNew; i++)
+static void __fastcall MissileUpdateTowerChestSpawner(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (ptRec && ptRec->CltSubMissile[0] >= 0)
 	{
-		nX = nSpread / 2 - (int)(nSpread ? SeedRand(&ptFrom->tSeed, nSpread) : 0);
-		nY = nSpread / 2 - (int)(nSpread ? SeedRand(&ptFrom->tSeed, nSpread) : 0);
-		if (nY * nY + nX * nX >= nSpreadSq)
-			continue;
-		nX += (int)D2CommonUnitGetX(ptFrom);
-		nY += (int)D2CommonUnitGetY(ptFrom);
-		dwRoom = UnitGetPathRoom(ptFrom);
-		if (!dwRoom)
-			continue;
-		dwRoom = (DWORD)D2CommonDungeonFindRoomGame(dwRoom, nX, nY);
-		if (!dwRoom)
-			continue;
-		if (CollisnTestPatternAnyRaw(dwRoom, nX, nY, 0, 1))
-			continue;
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-	}
-	if (!ptNew)
+		int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+		if (nUsed == ptRec->CltParam[0])
+		{
+			MissileSetScratchSecond(ptMissile, 1);
+		}
+
+		if ((int)MissileGetScratchSecond(ptMissile))
+		{
+			int nEveryFrame = D2Max(1, ptRec->CltParam[1]);
+			if (!(nUsed % nEveryFrame))
+			{
+				MissileSpawnAroundSelf(ptMissile, ptRec);
+			}
+		}
+
+		MissileUpdateDefault(ptMissile);
 		return;
-	ParticleCreateOnUnit(ptNew);
-	if (nSpread == 8)
+	}
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateRideOwner(UNIT *ptMissile)
+{
+	UNIT *ptOwner;
+
+	ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
 	{
-		ParticleSetPlace(ptNew, 0, 0, 400);
-		ParticleSetSpeed(ptNew, 0, 0, (DWORD)-50, 1);
+		MissileRemove(ptMissile);
+		return;
+	}
+	if ((int)ptOwner->eType >= UNIT_PLAYER && (int)ptOwner->eType <= UNIT_MONSTER)
+	{
+		int fDead = UnitIsDead(ptOwner);
+		if (fDead)
+		{
+			ClientKillMissile(ptMissile, NULL, 0);
+			return;
+		}
+	}
+
+	StepRideHorse(ptMissile, ptOwner);
+	UnitStepAnimPos(ptMissile);
+}
+
+static void __fastcall MissileUpdateDistract(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = NULL;
+	if (ptMissile)
+		ptRec = DataTblsGetMissiles(ptMissile->dwClassId);
+	if (ptRec && ptRec->CltSubMissile[0] >= 0)
+	{
+		UNIT *ptOwner = UnitFindReferenced(ptMissile);
+		if (!ptOwner)
+		{
+			UnitDestroyClientById(UnitGetId(ptMissile), UnitGetType(ptMissile));
+			return;
+		}
+		{
+			SKILL *ptSkill = UnitGetSkillThirdCached(ptOwner);
+			if (ptSkill && SkillsGetNodeType(ptSkill, D2_THIS_FILE, 2285) == MissileGetIndexedByte(ptMissile))
+			{
+				if (StepTestSquareCrossed(ptMissile->ptPath))
+				{
+					MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltSubMissile[0], 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+				}
+
+				StepRideHorse(ptMissile, ptOwner);
+				MissileUpdateDefault(ptMissile);
+				return;
+			}
+		}
+	}
+
+	UnitDestroyClientById(!ptMissile ? -1 : ptMissile->dwId, !ptMissile ? 6 : ptMissile->eType);
+}
+
+static void __fastcall MissileUpdateDistractFog(UNIT *ptMissile)
+{
+	int nClass;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltSubMissile[0] >= 0)
+		{
+			MissileSpawnScattered(ptMissile, ptRec->CltParam[0], ptRec->CltParam[1], ptRec->CltParam[2], (int)ptRec->CltSubMissile[0]);
+			MissileUpdateDefault(ptMissile);
+			return;
+		}
+	}
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateLightningJavelin(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec;
+	int nAtX;
+	int nUsed;
+	DWORD dwCrossed;
+	if (ptMissile)
+	{
+		int nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltSubMissile[0] >= 0)
+		{
+			if (!ptMissile->ptPath)
+			{
+				UnitDestroyClientById(UnitGetId(ptMissile), UnitGetType(ptMissile));
+				return;
+			}
+			int nSide = ClientUnitGetX(ptMissile);
+			nAtX = ClientUnitGetY(ptMissile);
+			nUsed = (int)MissileCalcRangeUsed(ptMissile);
+			if (nUsed < 2)
+			{
+				int nDeltaX = PathGetTargetX(ptMissile->ptPath) - nSide;
+				int nDeltaY = PathGetTargetY(ptMissile->ptPath) - nAtX;
+				MissileSetScratchFirst(ptMissile, -nDeltaY);
+				MissileSetScratchSecond(ptMissile, nDeltaX);
+			}
+
+			dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+			if (dwCrossed)
+			{
+				CMISSILEARGS tArgs;
+				memset(&tArgs, 0, sizeof(tArgs));
+				tArgs.dwFlags = 11;
+				tArgs.hSource = UnitFindReferenced(ptMissile);
+				tArgs.nX = nSide;
+				tArgs.nY = nAtX;
+				tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+				tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+				tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+				tArgs.nSubLoops = ptRec->CltParam[0];
+				tArgs.nDX = (int)MissileGetScratchFirst(ptMissile);
+				tArgs.nDY = (int)MissileGetScratchSecond(ptMissile);
+				MissileSpawnFromArgs(&tArgs);
+				nSide = (int)MissileGetScratchFirst(ptMissile);
+				tArgs.nDX = -nSide;
+				nSide = (int)MissileGetScratchSecond(ptMissile);
+				tArgs.nDY = -nSide;
+				MissileSpawnFromArgs(&tArgs);
+			}
+
+			MissileUpdateDefault(ptMissile);
+			return;
+		}
+	}
+
+	UnitDestroyClientById(!ptMissile ? -1 : ptMissile->dwId, !ptMissile ? 6 : ptMissile->eType);
+}
+
+static void __fastcall MissileUpdateFireballTrail(UNIT *ptMissile)
+{
+	DWORD dwCrossed;
+	CMISSILEARGS tArgs;
+	int nClass;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltSubMissile[0])
+		{
+			dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+			if (dwCrossed)
+			{
+				memset(&tArgs, 0, sizeof(tArgs));
+				tArgs.dwFlags = 9;
+				tArgs.hSource = UnitFindReferenced(ptMissile);
+				tArgs.nX = ClientUnitGetX(ptMissile);
+				tArgs.nY = ClientUnitGetY(ptMissile);
+				tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+				int nLevel = (int)MissileGetLevel(ptMissile);
+				int nValue = ptRec->CltParam[0];
+				tArgs.nLevel = nLevel;
+				tArgs.nSubLoops = nValue;
+				tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+				MissileSpawnFromArgs(&tArgs);
+			}
+
+			MissileUpdateDefault(ptMissile);
+			return;
+		}
+	}
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateBoulder(UNIT *ptMissile)
+{
+	int nBounced;
+	int nToX2;
+	MISSILESTXT *ptRec;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+	if (ptRec->ProgSound > 0)
+	{
+		nBounced = (int)MissileGetScratchFirst(ptMissile);
+		nToX2 = ParticleGetBounces(ptMissile);
+		if (nBounced && nBounced != nToX2)
+		{
+			SoundInstCreateOrReuse((int)ptRec->ProgSound, ptMissile, 0, 0, 0);
+		}
+
+		MissileSetScratchFirst(ptMissile, nToX2);
+	}
+
+	MissileUpdateFirewallMaker(ptMissile);
+	return;
+}
+
+static void __fastcall MissileUpdateEruption(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltSubMissile[0] < 0)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	GAMEROOM *hRoom = UnitGetPathRoom(ptMissile);
+	if (!hRoom)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	int nRadius = SkillsCalcSkillsFormula(UnitFindReferenced(ptMissile), ptSkill->calc[0], nSkill, nLevel);
+	int nEvery = SkillsCalcSkillsFormula(UnitFindReferenced(ptMissile), ptSkill->calc[1], nSkill, nLevel);
+	if (nEvery < 1)
+	{
+		nEvery = 1;
+	}
+
+	int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (nUsed % nEvery)
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	SeedSet(ptSeed, ClientUnitGetX(ptMissile) + nUsed);
+	--nRadius;
+	int nDiameter = 2 * nRadius;
+	int nX = ClientUnitGetX(ptMissile) + ClientSeedRand(ptSeed, 2 * nRadius) - nRadius;
+	int nY = ClientUnitGetY(ptMissile) + ClientSeedRand(ptSeed, 2 * nRadius) - nRadius;
+	if (!(!CollisnTestPoint(hRoom, nX, nY, 64 | 4 | 1)))
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 8193;
+	tArgs.hSource = ptOwner;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+	tArgs.nX = nX;
+	tArgs.nY = nY;
+	UNIT *ptSub = MissileSpawnFromArgs(&tArgs);
+	if (ptSub)
+	{
+		UnitSetDead(ptSub);
+	}
+	if (ptRec->CltSubMissile[1] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltSubMissile[1];
+		MissileSpawnFromArgs(&tArgs);
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateSpawnVines(UNIT *ptMissile)
+{
+	int nUsed;
+	int nEveryFrame;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nEveryFrame = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nEveryFrame);
+		if (ptRec && ptRec->CltSubMissile[0] >= 0)
+		{
+			nUsed = (int)MissileCalcRangeUsed(ptMissile);
+			nEveryFrame = ptRec->CltParam[0];
+			if (nEveryFrame < 1)
+			{
+				nEveryFrame = 1;
+			}
+			if (!(nUsed % nEveryFrame))
+			{
+				MissileSpawnSubKeepFacing(ptMissile, (int)ptRec->CltSubMissile[0]);
+			}
+
+			MissileUpdateDefault(ptMissile);
+			return;
+		}
+	}
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateVolcanoRocks(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltSubMissile[0] < 0)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	int nReach2 = ptRec->CltParam[1];
+	if (nReach2 <= 0)
+	{
+		nReach2 = SkillsCalcSkillsFormula(ptOwner, ptSkill->aurarangecalc, nSkill, nLevel);
+		if (nReach2 < 1)
+			nReach2 = 1;
+	}
+
+	int nEveryN = ptRec->CltParam[0];
+	if (nEveryN <= 0)
+	{
+		nEveryN = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[3], nSkill, nLevel);
+		if (nEveryN < 1)
+			nEveryN = 1;
+	}
+
+	int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (nUsed > ptRec->CltParam[2] && nUsed < ptRec->CltParam[3] && !(nUsed % nEveryN))
+	{
+		D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+		SeedSet(ptSeed, (int)MissileGetScratchFirst(ptMissile));
+		int nX = ClientUnitGetX(ptMissile) + ClientSeedRand(ptSeed, 2 * nReach2 + 1) - nReach2;
+		int nY = ClientUnitGetY(ptMissile) + ClientSeedRand(ptSeed, 2 * nReach2 + 1) - nReach2;
+		MissileSetScratchFirst(ptMissile, SeedGetLow(ptSeed));
+		MissileSpawnWithParticles(ptMissile, (int)ptRec->CltSubMissile[0], 0, 0, nX, nY, MissileGetIndexedByte(ptMissile), nLevel, ptRec->CltParam[4]);
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateRecycleWait(UNIT *ptMissile)
+{
+	int nFromX;
+	int nAtY;
+	DWORD dwRoll;
+	UNIT *ptOwner;
+	MISSILESTXT *ptRec;
+	int nMade;
+	int nClass;
+	int nUsed;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (ptRec->CltSubMissile[0] >= 0 && nUsed == ptRec->CltParam[0])
+	{
+		nFromX = ClientUnitGetX(ptMissile);
+		nAtY = ClientUnitGetY(ptMissile);
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 8193;
+		tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.nX = nFromX;
+		tArgs.nY = nAtY;
+		MissileSpawnFromArgs(&tArgs);
+		nClass = ptRec->CltParam[3];
+		nMade = 0;
+		if (ptRec->CltParam[2] > 0)
+		{
+			do
+			{
+				dwRoll = ClientSeedRand(&ptMissile->tSeed, nClass * 2 + 1);
+				tArgs.nX = dwRoll + (nFromX - nClass);
+				dwRoll = ClientSeedRand(&ptMissile->tSeed, nClass * 2 + 1);
+				tArgs.nY = dwRoll + (nAtY - nClass);
+				MissileSpawnFromArgs(&tArgs);
+				nMade++;
+			} while (nMade < ptRec->CltParam[2]);
+		}
+	}
+	if (ptRec->CltSubMissile[1] >= 0 && nUsed == ptRec->CltParam[1])
+	{
+		ptOwner = UnitFindReferenced(ptMissile);
+		if (ptOwner)
+		{
+			ptOwner->dwFlags |= 262144;
+			CMISSILEARGS tArgs;
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 8192;
+			tArgs.dwMissile = (int)ptRec->CltSubMissile[1];
+			tArgs.hSource = ptOwner;
+			tArgs.hSpawnLocation = ptMissile;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			ptOwner = MissileSpawnFromArgs(&tArgs);
+			if (ptOwner && ptRec->ProgSound > 0)
+			{
+				SoundInstCreateOrReuse((int)ptRec->ProgSound, ptOwner, 0, 0, 0);
+			}
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
+	return;
+}
+
+static void __fastcall MissileUpdateSpawnNextBothWays(UNIT *ptMissile)
+{
+	UNIT *ptOwner;
+	DWORD dwCrossed;
+	int nSideX;
+	int nSideY;
+	int nClass;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+			if (ptRec && ptRec->CltSubMissile[0] >= 0)
+			{
+				ptOwner = UnitFindReferenced(ptMissile);
+				if (ptOwner)
+				{
+					dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+					if (dwCrossed)
+					{
+						nSideX = (int)MissileGetScratchFirst(ptMissile);
+						nSideY = (int)MissileGetScratchSecond(ptMissile);
+						CMISSILEARGS tArgs;
+						memset(&tArgs, 0, sizeof(tArgs));
+						tArgs.dwFlags = 2;
+						tArgs.hSource = ptOwner;
+						tArgs.hSpawnLocation = ptMissile;
+						tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+						tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+						tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+						tArgs.nDX = nSideX;
+						tArgs.nDY = nSideY;
+						MissileSpawnFromArgs(&tArgs);
+						tArgs.nDX = -nSideX;
+						tArgs.nDY = -nSideY;
+						MissileSpawnFromArgs(&tArgs);
+					}
+
+					MissileUpdateDefault(ptMissile);
+					return;
+				}
+			}
+	}
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateTigerWake(UNIT *ptMissile)
+{
+	DWORD dwCrossed;
+	CMISSILEARGS tArgs;
+	int nClass;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (MissileRecGetSub(ptRec, 0) >= 0)
+		{
+			dwCrossed = StepTestSquareCrossed(ptMissile->ptPath);
+			if (dwCrossed)
+			{
+				memset(&tArgs, 0, sizeof(tArgs));
+				tArgs.hSource = UnitFindReferenced(ptMissile);
+				tArgs.hSpawnLocation = ptMissile;
+				tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+				int nLevel = (int)MissileGetLevel(ptMissile);
+				tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+				tArgs.nLevel = nLevel;
+				MissileSpawnFromArgs(&tArgs);
+			}
+
+			MissileUpdateBoneSpirit(ptMissile);
+			return;
+		}
+	}
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateBaalTaunt(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nFrames = (int)MissileCalcRangeUsed(ptMissile);
+	int nCount = 0;
+	do
+	{
+		if ((&ptRec->CltSubMissile[0])[nCount] < 0 || (&ptRec->CltParam[1])[nCount] <= 0)
+		{
+			break;
+		}
+
+		++nCount;
+	} while (nCount < 3);
+
+	if (nCount <= 0)
+	{
+		ClientKillMissile(ptMissile, NULL, 0);
+		return;
+	}
+
+	if (nFrames < ptRec->CltParam[0])
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	SeedSet(&ptMissile->tSeed, ClientUnitGetX(ptMissile));
+	int nIndex = ClientSeedRand(&ptMissile->tSeed, nCount);
+	if (nFrames % (&ptRec->CltParam[1])[nIndex])
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = (int)(&ptRec->CltSubMissile[0])[nIndex];
+	UNIT *ptSub = MissileSpawnFromArgs(&tArgs);
+	if (ptSub)
+	{
+		ClientKillMissile(ptSub, NULL, 1);
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+static void __fastcall MissileUpdateBladeCircle(UNIT *ptMissile)
+{
+	BOOL fPlaceGiven;
+	UNIT *ptPiece;
+	int nMost;
+	UNIT *ptOwner;
+	CMISSILEARGS tArgs;
+	DWORD dwOwnerY;
+	DWORD dwOwnerX;
+	int nToY2;
+	int nClass;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltSubMissile[0] >= 0)
+		{
+			ptPiece = UnitFindReferenced(ptMissile);
+			if (!ptPiece)
+			{
+				MissileRemove(ptMissile);
+			}
+			else
+			{
+				MissileUpdateRideOwner(ptMissile);
+				fPlaceGiven = SkillsGetAimPosition(ptPiece, &dwOwnerX, &dwOwnerY);
+				if (fPlaceGiven)
+				{
+					nToY2 = (int)MissileGetScratchSecond(ptMissile);
+					nMost = (int)MissileGetScratchFirst(ptMissile);
+					if (nToY2 < nMost)
+					{
+						MissileSetScratchSecond(ptMissile, nToY2 + 1);
+					}
+
+					memset(&tArgs, 0, sizeof(tArgs));
+					tArgs.dwFlags = 32;
+					tArgs.hSource = ptPiece;
+					tArgs.hSpawnLocation = ptPiece;
+					tArgs.nDX = dwOwnerX;
+					tArgs.nDY = dwOwnerY;
+					tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+					tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+					tArgs.dwMissile = (int)ptRec->CltSubMissile[0];
+					ptOwner = MissileSpawnFromArgs(&tArgs);
+					if (ptOwner)
+					{
+						PathSetType(ptOwner->ptPath, 14);
+						PathCompute(ptOwner->ptPath, ptOwner, 0);
+					}
+
+					MissileSetScratchSecond(ptMissile, 0);
+					MissileUpdateDefault(ptMissile);
+					return;
+				}
+			}
+
+			return;
+		}
+	}
+
+	MissileRemove(ptMissile);
+}
+
+static void __fastcall MissileUpdateChaosIce(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	int nEvery = D2Max(1, ptRec->Param[0]);
+	if ((int)MissileCalcRangeUsed(ptMissile) % nEvery)
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	if (!ptSeed)
+	{
+		MissileRemove(ptMissile);
+		return;
+	}
+
+	SeedSet(ptSeed, (int)MissileGetScratchFirst(ptMissile));
+	int nToY2 = (int)MissileGetScratchSecond(ptMissile);
+	int nDX = (short)nToY2;
+	int nDY = (short)((DWORD)nToY2 >> 16);
+	int nCrossX;
+	int nCrossY;
+	if (ClientSeedRand(ptSeed, 2))
+	{
+		nCrossX = -nDY;
+		nCrossY = nDX;
 	}
 	else
 	{
-		ParticleSetPlace(ptNew, 0, 0, 200);
-		ParticleSetSpeed(ptNew, 0, 0, (DWORD)-25, 1);
+		nCrossY = -nDX;
+		nCrossX = nDY;
+	}
+
+	int nStepX = (nCrossX + nDX * 4) / 4;
+	int nStepY = (nCrossY + nDY * 4) / 4;
+	if (!nStepX)
+	{
+		nStepX = 1;
+	}
+	if (!nStepY)
+	{
+		nStepY = 1;
+	}
+
+	PathSetTargetCoord(ptMissile->ptPath, ClientUnitGetX(ptMissile) + nStepX, ClientUnitGetY(ptMissile) + nStepY);
+	PathCompute(ptMissile->ptPath, ptMissile, 0);
+	MissileSetScratchFirst(ptMissile, SeedGetLow(ptSeed));
+	MissileSetScratchSecond(ptMissile, ((WORD)nStepY << 16) + (WORD)nStepX);
+	MissileUpdateDefault(ptMissile);
+}
+
+void __fastcall MissileSpawnOnDisc(UNIT *ptMissile, int nCenterX, int nCenterY, int nRadius, int nMissile, int nSkill, int nLevel, int nChance, int nStride)
+{
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nMissile);
+
+	UNIT *ptOwner = ptMissile;
+	if (!ptMissile || (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER))
+	{
+		ptOwner = UnitFindReferenced(ptMissile);
+		if (!ptOwner)
+		{
+			return;
+		}
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 513;
+	if (ptRec->RandStart)
+	{
+		tArgs.dwFlags |= 512;
+	}
+	tArgs.hSource = ptOwner;
+	tArgs.nSkill = nSkill;
+	tArgs.dwMissile = nMissile;
+	tArgs.nLevel = nLevel;
+
+	int nRadiusSq = nRadius * nRadius;
+	for (int nDY = -nRadius; nDY <= nRadius; nDY += nStride)
+	{
+		int nShiftYSquare = nDY * nDY;
+		for (int nDX = -nRadius; nDX <= nRadius; nDX += nStride)
+		{
+			if (nDX * nDX + nShiftYSquare <= nRadiusSq && (DWORD)ClientSeedRand(&ptMissile->tSeed, nChance) <= 0)
+			{
+				tArgs.nX = nDX + nCenterX;
+				tArgs.nY = nDY + nCenterY;
+				if (ptRec->RandStart)
+				{
+					tArgs.nStartFrame = ClientSeedRand(&ptMissile->tSeed, ptRec->RandStart);
+				}
+
+				GAMEROOM *hRoom = UnitGetPathRoom(ptMissile);
+				if ((DWORD)DLightMapFindRoom(hRoom, tArgs.nX, tArgs.nY))
+				{
+					MissileSpawnFromArgs(&tArgs);
+				}
+			}
+		}
 	}
 }
 
-static BOOL __fastcall MissileOnHitAndyFallingDebris(UNIT *ptMissile, UNIT *ptTarget)
+void __fastcall MissileSpawnAroundUnit(UNIT *ptMissile, int nRadius, int nMissile, int nSkill, int nLevel, DWORD nChance, int nStride)	/* FIT: its place: behind MissileSpawnOnDisc as in 1.14d; 1.06b has it directly in front */
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	DWORD dwDraw;
+	int nAtY;
+	int nAtX;
+	nAtY = ClientUnitGetY(ptMissile);
 
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner && ptMissile)
+	nAtX = ClientUnitGetX(ptMissile);
+
+	MissileSpawnOnDisc(ptMissile, nAtX, nAtY, nRadius, nMissile, nSkill, nLevel, nChance, nStride);
+}
+
+void __fastcall MissileSpawnRing(UNIT *ptMissile, int nMissile, int nExtra, int nStride, int nLoops)
+{
+	static const int sanRingX[16] =
 	{
-		dwDraw = SeedRand(&ptMissile->tSeed, 5);
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwMissile = dwDraw + 315;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nLevel = 1;
-		MissileSpawnFromArgs(&tCreate);
-		return TRUE;
+		0, 1, 2, 2, 2, 2, 2, 1, 0, -1, -2, -2, -2, -2, -2, -1
+	};
+	static const int sanRingY[16] =
+	{
+		2, 2, 2, 1, 0, -1, -2, -2, -2, -2, -2, -1, 0, 1, 2, 2
+	};
+
+	MISSILESTXT *ptRec;
+	CMISSILEARGS tArgs;
+	ptRec = DataTblsGetMissiles(nMissile);
+	if (nMissile == 0)
+	{
+		return;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 23;
+	if (nLoops > 0)
+	{
+		tArgs.dwFlags = 31;
+		tArgs.nSubLoops = nLoops;
+	}
+
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.dwMissile = nMissile;
+	int nAcross = ClientUnitGetX(ptMissile);
+
+	tArgs.nX = nAcross;
+	int nDown = ClientUnitGetY(ptMissile);
+
+	tArgs.nY = nDown;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.nVelocity = ptRec->Param[0] << 7;
+	if (nStride < 1)
+	{
+		nStride = 1;
+	}
+
+	int i;
+	for (i = 0; i < 16; i += nStride)
+	{
+		tArgs.nDX = sanRingX[i];
+		tArgs.nDY = sanRingY[i];
+		MissileSpawnFromArgs(&tArgs);
+	}
+
+	if (nExtra <= 0)
+	{
+		return;
+	}
+
+	tArgs.nVelocity = ptRec->Param[1] << 7;
+	for (i = 0; i < 15; i += nExtra)
+	{
+		tArgs.nDX = sanRingX[i + 1];
+		tArgs.nDY = sanRingY[i + 1];
+		MissileSpawnFromArgs(&tArgs);
+	}
+}
+
+static int __fastcall MissileOnHitSpawnFan(UNIT *ptMissile, UNIT *ptTarget)
+{
+	static const int sanFanY[8] = { 16, 16, 0, -16, -16, -16, 0, 16 };
+	static const int sanFanX[8] = { 0, 16, 16, 16, 0, -16, -16, -16 };
+
+	CMISSILEARGS tArgs;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	int nClass;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 2;
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	nClass = ptRec->cHitPar[0];
+	if (nClass < 1)
+	{
+		nClass = 1;
+	}
+
+	DWORD nByteStep = (DWORD)nClass * 4;
+	int nFanSlot = 0;
+	do
+	{
+		UNIT *ptSub;
+		tArgs.nDX = *(int*)((char*)sanFanY + nFanSlot);
+		tArgs.nDY = *(int*)((char*)sanFanX + nFanSlot);
+		ptSub = MissileSpawnFromArgs(&tArgs);
+		if (ptSub)
+		{
+			MissileSetScratchFirst(ptSub, *(int*)((char*)sanFanY + nFanSlot));
+			MissileSetScratchSecond(ptSub, *(int*)((char*)sanFanX + nFanSlot));
+		}
+
+		nFanSlot += nByteStep;
+	} while (nFanSlot < 32);
+
+	return 1;
+}
+
+extern const int gcnMissileFanRows = 8;
+
+static BOOL __fastcall MissileOnHitFireBall(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	DWORD nHitArg2 = ptRec->cHitPar[1];
+	MissileSpawnAroundUnit(ptMissile, ptRec->cHitPar[0], 265, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile), nHitArg2, 1);
+	return 1;
+}
+
+static int __fastcall MissileOnHitGasPotion(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	MissileSpawnRing(ptMissile, (int)ptRec->CltHitSubMissile[0], ptRec->cHitPar[0], ptRec->cHitPar[1], ptRec->cHitPar[2]);
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitExplosivePotion(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltHitSubMissile[0] < 0)
+	{
+		return 1;
+	}
+
+	MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltHitSubMissile[0], 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+	if (ptRec->CltHitSubMissile[1] >= 0)
+	{
+		int nSubKind = (int)ptRec->CltHitSubMissile[1];
+		if (ptRec->CltHitSubMissile[2] > ptRec->CltHitSubMissile[1])
+		{
+			nSubKind = MissileRollBetween((D2SEED *)&ptMissile->tSeed, (int)ptRec->CltHitSubMissile[1], (int)ptRec->CltHitSubMissile[2]);
+		}
+
+		UNIT *ptSub = MissileSpawnTowardsPosition(ptMissile, nSubKind, 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+		if (ptSub)
+		{
+			UnitSetDead(ptSub);
+		}
 	}
 	return TRUE;
+}
+
+static BOOL __fastcall MissileOnHitHolyBolt(UNIT *ptMissile, UNIT *ptTarget)
+{
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || !ptTarget)
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (ptRec->cHitPar[0] && ptOwner && (UnitTestSelectPet(ptOwner, ptTarget) || UnitTestSelectAlly(ptOwner, ptTarget)))
+	{
+		if (ptRec->ProgOverlay > 0)
+		{
+			GfxUnitAddOverlay(ptTarget, ptRec->ProgOverlay, 2, 0, 0, 0, 0, 0);
+			return 1;
+		}
+		return 1;
+	}
+
+	switch (ptTarget->eType)
+	{
+		case UNIT_PLAYER:
+			if (ptRec->cHitPar[1])
+			{
+				return 0;
+			}
+			break;
+		case UNIT_MONSTER:
+			switch (ptRec->cHitPar[1])
+			{
+				case 2:
+					if (!MonsterRegionUnitIsDemon(ptTarget))
+					{
+						return 0;
+					}
+					break;
+				default:
+					if (!MonsterRegionUnitIsUndead(ptTarget))
+					{
+						return 0;
+					}
+					break;
+			}
+			break;
+		default:
+			return 0;
+	}
+
+	if (ptRec->CltHitSubMissile[0] >= 0)
+	{
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.hSource = ptOwner;
+		tArgs.hSpawnLocation = ptMissile;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.dwMissile = 204;
+		MissileSpawnFromArgs(&tArgs);
+	}
+	return 1;
+}
+
+static int __fastcall MissileOnHitAddOverlay(UNIT *ptMissile, UNIT *ptTarget)
+{
+	if (!(ptTarget && ptMissile))
+	{
+		return 1;
+	}
+
+	int nClass = ptMissile->dwClassId;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nClass);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	short nOverlay = ptRec->ProgOverlay;
+	if (nOverlay <= 0)
+	{
+		return 1;
+	}
+
+	GfxUnitAddOverlay(ptTarget, (int)nOverlay, 2, 0, 0, 0, 0, 0);
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitImmolationArrow(UNIT *ptMissile, UNIT *ptTarget)
+{
+	int anChildKinds[3];
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+	{
+		return 1;
+	}
+
+	int nPieces = 0;
+	short* ptSub = &ptRec->CltHitSubMissile[0];
+	do
+	{
+		if (*ptSub < 0)
+		{
+			break;
+		}
+
+		anChildKinds[nPieces] = *ptSub;
+		nPieces++;
+		ptSub++;
+	} while (nPieces < 3);
+
+	if (nPieces > 0)
+	{
+		int nSubLoops = ptRec->cHitPar[0];
+		if (nSubLoops <= 0)
+		{
+			nSubLoops = SkillsCalcSkillsFormula(UnitFindReferenced(ptMissile), ptSkill->calc[0], nSkill, nLevel);
+			if (nSubLoops < 1)
+			{
+				nSubLoops = 1;
+			}
+		}
+
+		int nRange = MissileCalcMissFormula(ptMissile, UnitFindReferenced(ptMissile), ptRec->SHitCalc1, UnitGetClass(ptMissile), nLevel);
+		if (nRange <= 0)
+		{
+			nRange = (int)ptRec->LevRange * (nLevel - 1) + (int)ptRec->nRange;
+		}
+
+		MissileSpawnKindsOnDisc(ptMissile, anChildKinds, nPieces, nSubLoops, nRange, ptRec->cHitPar[1]);
+	}
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitBoneSpirit(UNIT *ptMissile, UNIT *ptTarget)
+{
+	PATH *hPath = ptMissile->ptPath;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner || UnitIsDead(ptOwner))
+	{
+		return 1;
+	}
+
+	GAMEROOM *hRoom = UnitGetPathRoom(ptMissile);
+	if (hRoom && DungeonRoomIsTown(hRoom))
+	{
+		return 1;
+	}
+
+	DWORD dwState = (int)MissileGetScratchFirst(ptMissile);
+	if (!(ptTarget || !(dwState & 4)))
+	{
+		return 1;
+	}
+	if (dwState & 1)
+	{
+		if (ptTarget && (ptOwner = PathGetTarget(hPath) , ptTarget != ptOwner))
+		{
+			return 0;
+		}
+	}
+	else
+	{
+		int nLeft;
+		if (dwState & 2)
+		{
+			nLeft = (int)MissileGetRangeLeft(ptMissile);
+			if (nLeft <= 0)
+			{
+				if (MissileFindBoneSpiritTarget(ptMissile))
+					return TRUE;
+				return FALSE;
+			}
+
+			if (dwState & 4)
+				return TRUE;
+			return FALSE;
+		}
+	}
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitFreezingArrowExplode(UNIT *ptMissile, UNIT *ptTarget)
+{
+	static const int sanTurnX[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+	static const int sanTurnY[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
+	static const int sanShatter[15] =
+	{
+		4, 0, 1, 4, 5, 4, 0, 2, 4, 6, 3, 0, 3, 5, 0
+	};
+
+	int nLevel;
+	DWORD nDir;
+	int nAtX;
+	int nAtY;
+	int nClass;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	nAtX = ClientUnitGetX(ptMissile);
+
+	nAtY = ClientUnitGetY(ptMissile);
+	if (ptRec->CltHitSubMissile[0] >= 0)
+	{
+		nLevel = (int)MissileGetLevel(ptMissile);
+		MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltHitSubMissile[0], 0, 0, MissileGetIndexedByte(ptMissile), nLevel);
+	}
+	if (ptRec->CltHitSubMissile[1] >= 0)
+	{
+
+		nClass = ClientSeedNext(&ptMissile->tSeed) % 3;
+		int nTurn = ClientSeedNext(&ptMissile->tSeed) & 7;
+		for (int iSpawn2 = 0; iSpawn2 < sanShatter[nClass * 5]; iSpawn2++)
+		{
+			UNIT *ptSub;
+			nDir = sanShatter[nClass * 5 + 1 + iSpawn2] + nTurn & 7;
+			nLevel = (int)MissileGetLevel(ptMissile);
+			ptSub = MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltHitSubMissile[1], 0, 0, MissileGetIndexedByte(ptMissile), nLevel);
+			if (ptSub)
+			{
+				PathTurnToSquare(ptSub->ptPath, sanTurnX[nDir] + nAtX, sanTurnY[nDir] + nAtY, 0);
+			}
+		}
+	}
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitChainLightning(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+	if (!ptTarget)
+	{
+		return 1;
+	}
+
+	if (ptRec->ProgOverlay > 0)
+		GfxUnitAddOverlay(ptTarget, ptRec->ProgOverlay, 2, 0, 0, 0, 0, 0);
+
+	int nBounces = (int)MissileGetScratchFirst(ptMissile);
+	if (nBounces <= 1)
+	{
+		return 1;
+	}
+
+	int nCenterX = ClientUnitGetX(ptMissile);
+	int nCenterY = ClientUnitGetY(ptMissile);
+	int nRange = ptRec->cHitPar[0];
+	if (nRange <= 0)
+	{
+		int nSkill = MissileGetIndexedByte(ptMissile);
+		int nSkillRank = (int)MissileGetLevel(ptMissile);
+		PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+		if (!ptSkill)
+		{
+			return 1;
+		}
+
+		nRange = SkillsCalcSkillsFormula(ptOwner, ptSkill->aurarangecalc, nSkill, nSkillRank);
+		if (nRange < 1)
+			nRange = 1;
+	}
+
+	UNIT *ptLastTarget = ptTarget;
+	ptTarget = SkillsFindNextUnitNear(ptOwner, nCenterX, nCenterY, nRange, 558467, UnitGetId(ptTarget), NULL);
+	if (!ptTarget)
+	{
+		return 1;
+	}
+	if (ptTarget == ptLastTarget)
+	{
+		return 1;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 33;
+	tArgs.hSource = ptOwner;
+	tArgs.hTarget = ptTarget;
+	tArgs.dwMissile = UnitGetClass(ptMissile);
+	tArgs.nX = nCenterX;
+	tArgs.nY = nCenterY;
+	tArgs.nDX = ClientUnitGetX(ptTarget);
+	tArgs.nDY = ClientUnitGetY(ptTarget);
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	UNIT *ptChain = MissileSpawnFromArgs(&tArgs);
+	if (ptChain)
+	{
+		MissileSetScratchFirst(ptChain, nBounces - 1);
+		MissileSetLastCollideUnit(ptChain, ptLastTarget);
+	}
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitMeteorCenter(UNIT *ptMissile, UNIT *ptTarget)
+{
+	static const int sanMeteorY[18] =
+	{
+		2, -2, 0, 0, -3, 0, 3, -1, 1, -1, 2, -4, -3, -1, 0, 1,
+		3, 4
+	};
+	static const int sanMeteorX[18] =
+	{
+		-2, -2, 2, 5, 3, 3, 3, 2, 1, -1, -1, -2, -2, -3, -4, -3,
+		-3, -2
+	};
+	static const int sanNearX[5] = { 0, 4, 0, -4, 0 };
+	static const int sanNearY[5] = { 0, 0, 4, 0, -4 };
+
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	if (!DataTblsGetSkills(nSkill))
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	int nAtX = ClientUnitGetX(ptMissile);
+	int nAtY = ClientUnitGetY(ptMissile);
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 16385;
+	tArgs.hSource = ptOwner;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	if (ptRec->CltHitSubMissile[0] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+		int nCount = ptRec->cHitPar[0];
+		for (int iSpawn = 0; iSpawn < nCount; ++iSpawn)
+		{
+			tArgs.nX = nAtX + sanNearX[iSpawn % 5];
+			tArgs.nY = nAtY + sanNearY[iSpawn % 5];
+			MissileSpawnFromArgs(&tArgs);
+		}
+	}
+
+	if (ptRec->CltHitSubMissile[1] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[1];
+		tArgs.dwFlags = 32769;
+		tArgs.nRange = MissileCalcSkillLength(nSkill, nLevel);
+		tArgs.nX = nAtX;
+		tArgs.nY = nAtY;
+		UNIT *ptCenter = MissileSpawnFromArgs(&tArgs);
+		if (ptCenter && ptCenter->field_84)
+		{
+			DLightMapSetRadiusNow((LIGHT *)ptCenter->field_84, 12);
+		}
+	}
+
+	tArgs.dwFlags = 49153;
+	int iRing = 0;
+	if (ptRec->CltHitSubMissile[2] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[2];
+		iRing = ptRec->cHitPar[1];
+		for (int iSpawn = 0; iSpawn < iRing; ++iSpawn)
+		{
+			tArgs.nX = nAtX + sanMeteorY[iSpawn % 18];
+			tArgs.nY = nAtY + sanMeteorX[iSpawn % 18];
+			MissileSpawnFromArgs(&tArgs);
+		}
+	}
+
+	if (ptRec->CltHitSubMissile[3] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[3];
+		int nCount = ptRec->cHitPar[2];
+		for (int iSpawn = iRing; iSpawn < iRing + nCount; ++iSpawn)
+		{
+			tArgs.nX = nAtX + sanMeteorY[iSpawn % 18];
+			tArgs.nY = nAtY + sanMeteorX[iSpawn % 18];
+			MissileSpawnFromArgs(&tArgs);
+		}
+	}
+
+	return 1;
+}
+
+static int __fastcall MissileOnHitScatter(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	int nSubKind = (int)ptRec->CltHitSubMissile[0];
+	if (ptRec->CltHitSubMissile[1] > ptRec->CltHitSubMissile[0] && (int)nSubKind < (int)ptRec->CltHitSubMissile[1])
+	{
+		DWORD nRollStart;
+		nRollStart = ClientSeedRand(&ptMissile->tSeed, (int)ptRec->CltHitSubMissile[1] - nSubKind + 1);
+		nSubKind += nRollStart;
+	}
+
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	MissileSpawnTowardsPosition(ptMissile, nSubKind, 0, 0, MissileGetIndexedByte(ptMissile), nLevel);
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitBoneSpear(UNIT *ptMissile, UNIT *ptTarget)
+{
+	int nClass;
+	if (!ptTarget)
+	{
+		return 1;
+	}
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltHitSubMissile[0] >= 0)
+		{
+			MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltHitSubMissile[0], 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+			return 0;
+		}
+	}
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	int nAtX = ClientUnitGetX(ptMissile);
+	int nAtY = ClientUnitGetY(ptMissile);
+	int nRange = ptRec->cHitPar[0];
+	if (nRange <= 0)
+	{
+		nRange = SkillsCalcSkillsFormula(ptOwner, ptSkill->aurarangecalc, nSkill, nLevel);
+		if (nRange < 1)
+		{
+			nRange = 1;
+		}
+	}
+
+	int nMaxVictims = ptRec->cHitPar[1];
+	if (nMaxVictims <= 0)
+	{
+		nMaxVictims = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[0], nSkill, nLevel);
+		if (nMaxVictims < 1)
+		{
+			nMaxVictims = 1;
+		}
+	}
+
+	DWORD dwFilter = ptSkill->aurafilter;
+	if (!dwFilter)
+	{
+		dwFilter = 42883;
+	}
+
+	MISSILENEARARGS tFind;
+	tFind.hSource = ptOwner;
+	tFind.hSpawnLocation = ptMissile;
+	tFind.nSkill = nSkill;
+	tFind.nLevel = nLevel;
+	tFind.nMaxVictims = nMaxVictims;
+	tFind.dwMissile = (int)ptRec->CltHitSubMissile[0];
+	SkillsForEachUnitNear(ptOwner, nAtX, nAtY, nRange, dwFilter, MissileSpawnFuryBolt, &tFind, 1);
+	return 1;
+}
+
+BOOL __fastcall MissileSpawnFuryBolt(SKILLUNITSEARCH *ptFound, UNIT *ptMissile)
+{
+	CMISSILEARGS tArgs;
+	MISSILENEARARGS * ptFind = (MISSILENEARARGS *)ptFound->pData;
+	if (ptFound->nHits >= ptFind->nMaxVictims)
+	{
+		return 0;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 32;
+	tArgs.hSource = ptFind->hSource;
+	tArgs.hSpawnLocation = ptFind->hSpawnLocation;
+	tArgs.nSkill = ptFind->nSkill;
+	tArgs.nLevel = ptFind->nLevel;
+	tArgs.dwMissile = ptFind->dwMissile;
+	int nHereX = ClientUnitGetX(ptMissile);
+
+	tArgs.nDX = nHereX;
+	int nHereY = ClientUnitGetY(ptMissile);
+
+	tArgs.nDY = nHereY;
+	MissileSpawnFromArgs(&tArgs);
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitFistOfHeavensDelay(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->HitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+	{
+		return 1;
+	}
+
+	if (!UnitGetFromId((int)MissileGetScratchSecond(ptMissile), (DWORD)(int)MissileGetScratchFirst(ptMissile)))
+	{
+		return 0;
+	}
+
+	int nAtX = ClientUnitGetX(ptMissile);
+	int nAtY = ClientUnitGetY(ptMissile);
+	int nRange = ptRec->cHitPar[0];
+	if (nRange <= 0)
+	{
+		nRange = SkillsCalcSkillsFormula(ptOwner, ptSkill->aurarangecalc, nSkill, nLevel);
+		if (nRange < 1)
+		{
+			nRange = 1;
+		}
+	}
+	int nParam = ptRec->cHitPar[1];
+	if (nParam <= 0)
+	{
+		nParam = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[3], nSkill, nLevel);
+	}
+
+	int dwFilter = ptSkill->aurafilter;
+	if (dwFilter)
+	{
+		dwFilter = 42627;
+	}
+
+	MISSILENEARARGS tFind;
+	tFind.hSource = ptOwner;
+	tFind.hSpawnLocation = ptMissile;
+	tFind.nSkill = nSkill;
+	tFind.nLevel = nLevel;
+	tFind.dwMissile = (int)ptRec->CltHitSubMissile[0];
+	SkillsForEachUnitNear(ptOwner, nAtX, nAtY, nRange, dwFilter, MissileSpawnHeavenBolt, &tFind, 0);
+	return 1;
+}
+
+BOOL __fastcall MissileSpawnHeavenBolt(SKILLUNITSEARCH *ptFound, UNIT *ptMissile)
+{
+	CMISSILEARGS tArgs;
+	MISSILENEARARGS * ptFind = (MISSILENEARARGS *)ptFound->pData;
+	if (ptFound->nHits >= ptFind->nMaxVictims)
+	{
+		return 0;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 32;
+	tArgs.hSource = ptFind->hSource;
+	tArgs.hSpawnLocation = ptFind->hSpawnLocation;
+	tArgs.nSkill = ptFind->nSkill;
+	tArgs.nLevel = ptFind->nLevel;
+	tArgs.dwMissile = ptFind->dwMissile;
+	int nHereX = ClientUnitGetX(ptMissile);
+
+	tArgs.nDX = nHereX;
+	int nHereY = ClientUnitGetY(ptMissile);
+
+	tArgs.nDY = nHereY;
+	MissileSpawnFromArgs(&tArgs);
+	return 1;
+}
+
+DWORD __fastcall MissileSpawnRingOfEight(UNIT *ptMissile, UNIT *ptOther, int nMissile, int nSkill, int nLevel, int nStride)
+{
+	static const int sanEightY[8] = { 0, 2, 2, 2, 0, -2, -2, -2 };
+	static const int sanEightX[8] = { 2, 2, 0, -2, -2, -2, 0, 2 };
+
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nMissile);
+	if (!ptRec)
+	{
+		return 0;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 31;
+	tArgs.hSource = ptMissile;
+	tArgs.hSpawnLocation = ptOther;
+	tArgs.dwMissile = nMissile;
+	int nAcross = ClientUnitGetX(ptOther);
+
+	tArgs.nX = nAcross;
+	int nDown = ClientUnitGetY(ptOther);
+
+	tArgs.nY = nDown;
+	tArgs.nLevel = nLevel;
+	tArgs.nSkill = nSkill;
+	tArgs.nSubLoops = nLevel - 1;
+	tArgs.nVelocity = ptRec->Param[0] << 7;
+	DWORD nByteStep = (DWORD)nStride * 4;
+	int nFanSlot = 0;
+	do
+	{
+		tArgs.nDX = *(int*)((char*)sanEightY + nFanSlot);
+		tArgs.nDY = *(int*)((char*)sanEightX + nFanSlot);
+		MissileSpawnFromArgs(&tArgs);
+		nFanSlot += nByteStep;
+	} while (nFanSlot < 32);
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitPantherPotGreen(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltHitSubMissile[0] < 0)
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+	if (!ptTarget)
+	{
+		ptTarget = ptMissile;
+	}
+
+	MissileSpawnRingOfEight(ptOwner, ptTarget, (int)ptRec->CltHitSubMissile[0], MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile), D2Max(1, ptRec->cHitPar[0]));
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitGrimWard(UNIT *ptMissile, UNIT *ptTarget)
+{
+	CMISSILEARGS tArgs;
+	int nClass;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+	{
+		return 1;
+	}
+
+	nClass = ptRec->cHitPar[0];
+	if (!nClass)
+	{
+		nClass = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[0], nSkill, nLevel);
+		if (nClass < 5)
+		{
+			nClass = 5;
+		}
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1;
+	tArgs.hSource = ptOwner;
+	tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+	tArgs.nSkill = nLevel;
+	tArgs.nLevel = nLevel;
+	tArgs.nX = ClientUnitGetX(ptMissile);
+	tArgs.nY = ClientUnitGetY(ptMissile);
+	if (nClass > 0)
+	{
+		tArgs.dwFlags |= 32768;
+		tArgs.nRange = nClass;
+	}
+
+	UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
+	if (ptNew)
+	{
+		PathSetFacingImmediate(ptNew->ptPath, PathGetFacing(ptMissile->ptPath));
+	}
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitFrozenOrb(UNIT *ptMissile, UNIT *ptTarget)
+{
+	static const int sanOrbX[64] =
+	{
+		30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2,
+		0, -2, -5, -8, -11, -14, -16, -19, -21, -23, -24, -26, -27, -28, -29, -29,
+		-30, -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, -8, -5, -2,
+		0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29
+	};
+	static const int sanOrbY[64] =
+	{
+		0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29,
+		30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2,
+		0, -2, -5, -8, -11, -14, -16, -19, -21, -23, -24, -26, -27, -28, -29, -29,
+		-30, -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, -8, -5, -2
+	};
+
+	UNIT *ptOwner;
+	UNIT *ptSub;
+	int nShift;
+	int nClass;
+	CMISSILEARGS tArgs;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltHitSubMissile[0] >= 0)
+		{
+			ptOwner = UnitFindReferenced(ptMissile);
+			if (!ptOwner)
+			{
+				return 1;
+			}
+
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 2;
+			tArgs.hSource = ptOwner;
+			tArgs.hSpawnLocation = ptMissile;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+			nClass = ptRec->cHitPar[0];
+			if (nClass < 1)
+			{
+				nClass = 1;
+			}
+
+			DWORD nByteStep = (DWORD)nClass * 4;
+			nShift = 0;
+			do
+			{
+				tArgs.nDX = *(int*)((char*)sanOrbX + nShift);
+				tArgs.nDY = *(int*)((char*)sanOrbY + nShift);
+				ptSub = MissileSpawnFromArgs(&tArgs);
+				if (ptSub)
+				{
+					MissileSetScratchFirst(ptSub, *(int*)((char*)sanOrbX + nShift));
+					MissileSetScratchSecond(ptSub, *(int*)((char*)sanOrbY + nShift));
+				}
+
+				nShift += nByteStep;
+			} while (nShift < 256);
+
+			return 1;
+		}
+	}
+	return TRUE;
+}
+
+static int __fastcall MissileOnHitSpawnBurst(UNIT *ptMissile, UNIT *ptTarget)
+{
+	static const int sanBurstX[64] =
+	{
+		30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2,
+		0, -2, -5, -8, -11, -14, -16, -19, -21, -23, -24, -26, -27, -28, -29, -29,
+		-30, -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, -8, -5, -2,
+		0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29
+	};
+	static const int sanBurstY[64] =
+	{
+		0, 2, 5, 8, 11, 14, 16, 19, 21, 23, 24, 26, 27, 28, 29, 29,
+		30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2,
+		0, -2, -5, -8, -11, -14, -16, -19, -21, -23, -24, -26, -27, -28, -29, -29,
+		-30, -29, -29, -28, -27, -26, -24, -23, -21, -19, -16, -14, -11, -8, -5, -2
+	};
+
+	UNIT *ptOwner;
+	UNIT *ptSub;
+	int nShift;
+	int nClass;
+	CMISSILEARGS tArgs;
+	if (ptMissile)
+	{
+		MISSILESTXT *ptRec;
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltHitSubMissile[0] >= 0)
+		{
+			ptOwner = UnitFindReferenced(ptMissile);
+			if (!ptOwner)
+			{
+				return 1;
+			}
+
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 2;
+			tArgs.hSource = ptOwner;
+			tArgs.hSpawnLocation = ptMissile;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+			nClass = ptRec->cHitPar[0];
+			if (nClass < 1)
+			{
+				nClass = 1;
+			}
+
+			DWORD nByteStep = (DWORD)nClass * 4;
+			nShift = 0;
+			do
+			{
+				tArgs.nDX = *(int*)((char*)sanBurstX + nShift);
+				tArgs.nDY = *(int*)((char*)sanBurstY + nShift);
+				ptSub = MissileSpawnFromArgs(&tArgs);
+				if (ptSub)
+				{
+					MissileSetScratchFirst(ptSub, *(int*)((char*)sanBurstX + nShift));
+					MissileSetScratchSecond(ptSub, *(int*)((char*)sanBurstY + nShift));
+				}
+
+				nShift += nByteStep;
+			} while (nShift < 256);
+
+			return 1;
+		}
+	}
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitFirehead(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	int nSkill = MissileGetIndexedByte(ptMissile);
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	if (ptRec->CltHitSubMissile[0] >= 0)
+	{
+		MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltHitSubMissile[0], 0, 0, nSkill, nLevel);
+	}
+	if (ptRec->CltHitSubMissile[1] >= 0)
+	{
+		MissileSpawnAroundUnit(ptMissile, ptRec->cHitPar[0], (int)ptRec->CltHitSubMissile[1], nSkill, nLevel, ptRec->cHitPar[1], 1);
+	}
+	if (ptTarget)
+	{
+		GfxUnitAddOverlay(ptTarget, 151, 2, 0, 0, 0, 0, 0);
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (ptOwner && ptTarget && ptRec->ProgOverlay > 0)
+	{
+		GfxUnitAddOverlay(ptOwner, (int)ptRec->ProgOverlay, 2, 0, 0, 0, 0, 0);
+	}
+
+	return 1;
 }
 
 static BOOL __fastcall MissileOnHitMephistoFlyingRocks(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	int nCount;
-	int i;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-		return TRUE;
-	nCount = (int)MissileGetScratchFirst(ptMissile);
-	if (nCount > 0)
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltHitSubMissile[0] < 0)
 	{
-		ptSeed = (D2SEED *)&ptMissile->tSeed;
-		i = nCount;
-		do {
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 258;
-			tCreate.dwMissile = 304;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nLevel = (int)SeedRand(ptSeed, 5) + 1;
-			tCreate.nDX = 20 - (int)SeedRand(ptSeed, 40);
-			tCreate.nDY = 20 - (int)SeedRand(ptSeed, 40);
-			if (!tCreate.nDX && !tCreate.nDY)
-				tCreate.nDX = (int)SeedRand(ptSeed, 19) + 1;
-			MissileSpawnFromArgs(&tCreate);
-			i--;
-		} while (i);
+		return 1;
 	}
-	return TRUE;
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 258;
+	tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	int nRange = D2Max(3, ptRec->cHitPar[0]);
+	int nCount = (int)MissileGetScratchFirst(ptMissile);
+	for (int i = 0; i < nCount; i++)
+	{
+		tArgs.nLevel = ClientSeedNext((D2SEED *)&ptMissile->tSeed) % 5 + 1;
+		tArgs.nDX = ClientSeedRand((D2SEED *)&ptMissile->tSeed, nRange * 2 + 1) - nRange;
+		tArgs.nDY = ClientSeedRand((D2SEED *)&ptMissile->tSeed, nRange * 2 + 1) - nRange;
+		if (!tArgs.nDX && !tArgs.nDY)
+			tArgs.nDX = ClientSeedRand((D2SEED *)&ptMissile->tSeed, nRange) + 1;
+
+		MissileSpawnFromArgs(&tArgs);
+	}
+
+	return 1;
 }
 
 static BOOL __fastcall MissileOnHitMephistoNoDraw(UNIT *ptMissile, UNIT *ptTarget)
@@ -3095,533 +4678,704 @@ static BOOL __fastcall MissileOnHitMephistoNoDraw(UNIT *ptMissile, UNIT *ptTarge
 	return TRUE;
 }
 
-static void __fastcall MissileUpdateBlizzardCenter(UNIT *ptMissile)
+static BOOL __fastcall MissileOnHitHellMeteorDown(UNIT *ptMissile, UNIT *ptTarget)
 {
-	UNIT *ptNew;
-	DWORD dwMissile;
-	int nFrequency;
-	int nSpread;
-
-	dwMissile = SeedRand(&ptMissile->tSeed, 4) + 159;
-
-	ptNew = MissileSpawnNearOnFrames(ptMissile, ((int)SkillsGetTypeParamOne(SKILL_BLIZZARD)), ((int)SkillsGetTypeParamThree(SKILL_BLIZZARD)), dwMissile);
-	if (ptNew)
+	int nAtY;
+	int nAtX;
+	if (ptTarget)
 	{
-		ParticleSetPlace(ptNew, 0, 0, 120);
-		ParticleSetSpeed(ptNew, 0, 0, (DWORD)-5, 1);
-		MissileSetRange(ptNew, 24);
-		MissileSetRangeLeft(ptNew, 24);
+		return 0;
 	}
-	MissileUpdateDefault(ptMissile);
+
+	nAtY = ClientUnitGetY(ptMissile);
+
+	nAtX = ClientUnitGetX(ptMissile);
+
+	int dwMask = 1;
+	int nWidth = 3;
+	int dwBlocked = CollisnTestSize(UnitGetPathRoom(ptMissile), nAtX, nAtY, nWidth, dwMask);
+	if (dwBlocked != 0)
+	{
+		return 1;
+	}
+
+	int nClass = ptMissile->dwClassId;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nClass);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	MissileSpawnKindsOnDisc(ptMissile, sganMeteorKinds, 3, ptRec->Param[0], 25, 75);
+	return 1;
 }
 
-static UNIT * __fastcall MissileSpawnNearOnFrames(UNIT *ptMissile, int nSpread, int nFrequency, DWORD dwMissile)
+static int __fastcall MissileOnHitCatapultLand(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	DWORD dwRoom;
-	DWORD dwBound;
-	int nDX;
-	int nDY;
-
-#line 307
-	D2ASSERT(nFrequency);
-	if (!((int)MissileGetRangeLeft(ptMissile) % nFrequency)) {
-		ptOwner = UnitFindReferenced(ptMissile);
-		if (!ptOwner)
-			return NULL;
-		ptSeed = (D2SEED *)&ptMissile->tSeed;
-		nDX = (int)D2CommonUnitGetX(ptMissile);
-		nDX += (int)MissileGetRangeLeft(ptMissile);
-		SeedSet(ptSeed, nDX);
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 8195;
-		tCreate.hSource = ptOwner;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		nSpread--;
-		dwBound = (DWORD)(nSpread + nSpread);
-		tCreate.dwMissile = dwMissile;
-		nDX = nSpread - (int)(dwBound ? SeedRand(ptSeed, dwBound) : 0);
-		nDY = (int)(dwBound ? SeedRand(&ptMissile->tSeed, dwBound) : 0);
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile) + nDX;
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile) + (nSpread - nDY);
-		dwRoom = UnitGetPathRoom(ptMissile);
-		if (!dwRoom)
-			return NULL;
-		if (CollisnTestPoint(dwRoom, tCreate.nX, tCreate.nY, 4))
-			return NULL;
-		return MissileSpawnFromArgs(&tCreate); }
-	return NULL;
-}
-
-static void __fastcall MissileUpdateMonBlizCenter(UNIT *ptMissile)
-{
-	UNIT *ptNew;
-	DWORD dwMissile;
-	int nLevel;
-
-	dwMissile = SeedRand(&ptMissile->tSeed, 4) + 107;
-	nLevel = (int)MissileGetLevel(ptMissile);
-	ptNew = MissileSpawnNearOnFrames(ptMissile, nLevel + 5, nLevel, dwMissile);
-	if (ptNew)
-	{
-		ParticleSetPlace(ptNew, 0, 0, 120);
-		ParticleSetSpeed(ptNew, 0, 0, (DWORD)-5, 1);
-		MissileSetRange(ptNew, 24);
-		MissileSetRangeLeft(ptNew, 24);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateMeteorCenter(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-	DWORD dwLight;
-	DWORD dwSkill;
-	DWORD dwMissile;
-	DWORD dwSound;
-	int nLevel;
-	int nRadius;
-	int nMax;
-	int nLeft;
-
-	dwLight = ptMissile->field_84;
-	nLevel = (int)MissileGetLevel(ptMissile) - 1;
-	if (dwLight)
-		nRadius = DLightMapGetRadius((LIGHT *)dwLight);
-	else
-		nRadius = 0;
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
-	switch (ptMissile->dwClassId)
-	{
-	case 133:
-		dwSkill = 171;
-		dwMissile = 132;
-		break;
-	case 564:
-		dwSkill = 280;
-		dwMissile = 563;
-		break;
-	default:
-		dwSkill = 56;
-		dwMissile = 100;
-		break;
-	}
-	if (dwSkill == 280)
-		nMax = (int)SkillsGetTypeParamTwo(dwSkill);
-	else
-		nMax = SkillsCalcParamOneByLevel(dwSkill, nLevel);
-	if (nMax > 60)
-		nMax = 60;
-	else if (!nMax)
-		nMax = 1;
-	if (nLeft % (60 / nMax) == 0 && nRadius < nMax && dwLight)
-		DLightMapSetRadiusNow((LIGHT *)dwLight, nRadius + 1);
-	if (nLeft == 59)
-	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		tCreate.dwMissile = dwMissile;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-		{
-			ParticleSetPlace(ptNew, -885, 0, 1475);
-			ParticleSetSpeed(ptNew, 15, 0, (DWORD)-25, 1);
-		}
-		tCreate.dwMissile = 102;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-		{
-			ParticleSetPlace(ptNew, -885, 0, 1475);
-			ParticleSetSpeed(ptNew, 15, 0, (DWORD)-25, 1);
-		}
-	}
-	else if (nLeft == 2)
-	{
-		dwSound = UnitSndGetFirstInstance(ptMissile);
-		if (dwSound)
-			SoundInstRemoveUnitMaybeStop(dwSound, ptMissile, 1);
-		SoundInstCreateOrReuse(2438, ptMissile, 0, 0, 0);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateBlaze(UNIT *ptMissile)
-{
-	MISSILESTXT *ptStats;
-	int nFrame;
-	int nStart;
-	int nSpan;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-	nFrame = ptMissile->nAnimPos >> 8;
-	if (nFrame == (int)ptStats->SubStart - 1)   /* FIT: the cast, as in the two compares below; one operator less turns two stack slots in MissileUpdateFingerMageSpider */
-	{
-		nStart = ptStats->SubStart;
-		nSpan = (int)ptStats->SubStop - nStart;
-		ptMissile->nAnimPos = ((nSpan ? SeedRand(&ptMissile->tSeed, nSpan) : 0) + nFrame) << 8;
-		MissileUpdateDefault(ptMissile);
-		return;
-	}
-	if ((int)MissileGetRangeLeft(ptMissile) == (int)ptStats->SubStart)
-	{
-		nFrame = ptStats->SubStart - 3;
-		if (nFrame < 0)
-		{
-#line 2843
-			D2WARN(nFrame >= 0);
-			nFrame = 0;
-		}
-		ptMissile->nAnimPos = nFrame << 8;
-		MissileUpdateDefault(ptMissile);
-		return;
-	}
-	if ((int)MissileGetRangeLeft(ptMissile) < (int)ptStats->SubStart)
-	{
-		nFrame -= 2;
-		if (nFrame < 0)
-			nFrame = 0;
-		ptMissile->nAnimPos = nFrame << 8;
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateCurseCenter(UNIT *ptMissile)
-{
-	DWORD dwMissile;
-	int nRadius;
-	int nX;
-	int nY;
-
-	dwMissile = MissileGetSpawnClass(ptMissile);
-	nRadius = (int)MissileGetSpawnRadius(ptMissile);
-	if (ptMissile->dwClassId == 576)
-		dwMissile = 551;
-	if ((int)MissileCalcRangeUsed(ptMissile) < 10)
-	{
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		MissileSpawnOnDisc(ptMissile, nX, nY, nRadius, dwMissile, 20);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-UNIT * __fastcall MissileSpawnFootPrint(UNIT *ptUnit, int nFrame)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-	BYTE bDirection;
-
-	ptNew = NULL;
-	if (ptUnit->ptPath)
-	{
-		bDirection = PathGetFacing(ptUnit->ptPath);
-		MISSILE_CLEAR(tCreate);
-		tCreate.hSource = ptUnit;
-		tCreate.hSpawnLocation = ptUnit;
-		tCreate.dwMissile = 84;
-		tCreate.nLevel = 1;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-		{
-			ptNew->nAnimPos = nFrame << 8;
-			if (ptNew->ptPath)
-				PathSetFacingSmoothed(ptNew->ptPath, bDirection);
-			UnitSetDead(ptNew); }
-	}
-	return ptNew;
-}
-
-static void __fastcall MissileUpdateDiabWallMaker(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	DWORD hSkill;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
-	}
-	if (StepTestSquareCrossed(ptMissile->ptPath))
-	{
-		hSkill = SkillsFindByKeyAnyItem(ptOwner, 197);
-#line 2940
-		D2ASSERT(hSkill);
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 33;
-		if (SeedRand(&ptMissile->tSeed, 4))
-			tCreate.dwFlags |= 16384;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		tCreate.nLevel = (int)SkillsCalcNodeLevel(ptOwner, hSkill, 1);
-		tCreate.dwMissile = 180;
-		tCreate.nDX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nDY = (int)D2CommonUnitGetY(ptMissile);
-		MissileSpawnFromArgs(&tCreate);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateFingerMageSpider(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
 	PATH *hPath;
-	UNIT *ptTarget;
-	UNIT *ptOwner;
-	int nLevel;
-	DWORD dwTheirs;
-	int nDX;
-	int nDY;
+	if (ptTarget)
+	{
+		return 0;
+	}
 
-	hPath = ptMissile->ptPath;
-#line 2967
-	D2ASSERT(hPath);
-	ptTarget = (UNIT *)PathGetTarget(hPath);
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
 	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
+		return 1;
 	}
-	nLevel = (int)MissileGetLevel(ptMissile);
-	if (nLevel < -20)
+
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	UNIT *ptSub = MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltHitSubMissile[0], 0, 0, MissileGetIndexedByte(ptMissile), nLevel);
+	if (ptSub)
 	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
+		PATH *hOldPath = ptMissile->ptPath;
+		hPath = ptSub->ptPath;
+		PathSetFacingImmediate(hPath, PathGetFacing(hOldPath));
+		PathSetFacingFree(hPath, 0);
+		nLevel = (int)MissileGetScratchFirst(ptMissile);
+		MissileSetScratchFirst(ptSub, nLevel);
 	}
-	if (nLevel <= 0)
-		MissileSetLevel(ptMissile, nLevel - 1);
-	if (!ptTarget)
-		ptTarget = UnitFindPathTarget(ptOwner);
-	if (ptTarget && (int)MissileGetRangeLeft(ptMissile) % 5 == 0 && nLevel > 0 && (int)UnitGetProximityMetric(ptMissile, ptTarget) < 20)
-	{
-		nDX = 0;
-		nDY = 0;
-		if (D2CommonUnitGetX(ptTarget) > D2CommonUnitGetX(ptMissile))
-		{
-			nDX = 2;
-		}
-		else
-		{
-			dwTheirs = D2CommonUnitGetX(ptTarget);
-			if (dwTheirs < D2CommonUnitGetX(ptMissile))
-				nDX = -2;
-		}
-		dwTheirs = D2CommonUnitGetY(ptTarget);
-		if (dwTheirs > D2CommonUnitGetY(ptMissile))
-		{
-			nDY = 2;
-		}
-		else
-		{
-			dwTheirs = D2CommonUnitGetY(ptTarget);
-			if (dwTheirs < D2CommonUnitGetY(ptMissile))
-				nDY = -2;
-		}
-		PathSetTargetCoord(hPath, (int)D2CommonUnitGetX(ptMissile) + nDX, (int)D2CommonUnitGetY(ptMissile) + nDY);
-		PathCompute(hPath, ptMissile);
-	}
-	if ((int)MissileGetRangeLeft(ptMissile) % 3 == 0 && nLevel > 0)
-	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		tCreate.nRange = (int)MissileGetRange(ptMissile) - 1;
-		tCreate.nVelocity = 0;
-		tCreate.dwMissile = ptMissile->dwClassId;
-		tCreate.hSource = ptOwner;
-		tCreate.nLevel = 0;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	MissileUpdateDefault(ptMissile);
+
+	return 1;
 }
 
-static BOOL __fastcall MissileOnHitHealingBolt(UNIT *ptMissile, UNIT *ptTarget)
+void __fastcall MissileOnMadeChargedBolt(UNIT *ptMissile, DWORD dwArg)
 {
-	UNIT *ptOwner;
-
-	if (!ptTarget)
-		return TRUE;
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-		return TRUE;
-	if (ptOwner->eType == UNIT_PLAYER && ptTarget->eType == UNIT_MONSTER && RosterPetsGetOwnerId(ptTarget->dwId) == ptOwner->dwId)
+	int nDistance;
+	if (!ptMissile)
 	{
-		switch (RosterPetsGetKind(ptTarget->dwId))
+		return;
+	}
+
+	int nRange = (int)MissileGetRange(ptMissile);
+	nDistance = nRange > 255 ? 255 : nRange;
+
+	PATH *hPath = ptMissile->ptPath;
+	DWORD dwSeed = PathGetTargetX(hPath);
+	SeedSet(&ptMissile->tSeed, dwSeed);
+	PathSetType(hPath, 10);
+	PathSetDistMax(hPath, nDistance);
+	PathCompute(hPath, ptMissile, 0);
+}
+
+int __fastcall MissileOnHitChargedBall(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->HitSubMissile[0] < 0)
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 3;
+	tArgs.nX = ClientUnitGetX(ptMissile);
+	tArgs.nY = ClientUnitGetY(ptMissile);
+	tArgs.hSource = ptOwner;
+	tArgs.dwMissile = (int)ptRec->HitSubMissile[0];
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.pfnModify = MissileOnMadeChargedBolt;
+	int nCount = ((int)MissileGetLevel(ptMissile) - 1) * ptRec->cHitPar[1] + ptRec->cHitPar[0];
+	if (nCount <= 0)
+	{
+		int nSkill = MissileGetIndexedByte(ptMissile);
+		int nLevel = (int)MissileGetLevel(ptMissile);
+		PTSKILLSTXT ptSkill = DataTblsGetSkills(nSkill);
+		if (!ptSkill)
 		{
-		case 3:
-		case 4:
-		case 5:
-		case 6:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
-		case 16:
-			return TRUE;
+			return 1;
 		}
+
+		nCount = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[3], nSkill, nLevel);
+		if (nCount < 1)
+		{
+			nCount = 1;
+		}
+	}
+
+	SkillsSpawnMissileRings(nCount, &tArgs);
+	return 1;
+}
+
+static int __fastcall MissileOnHitSpikeBall(UNIT *ptMissile, UNIT *ptTarget)
+{
+	PTSKILLSTXT ptSkill;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	int nCount = (nLevel - 1) * ptRec->cHitPar[1] + ptRec->cHitPar[0];
+	if (nCount <= 0)
+	{
+		int nSkill;
+		nSkill = MissileGetIndexedByte(ptMissile);
+		ptSkill = DataTblsGetSkills(nSkill);
+		if (!ptSkill)
+		{
+			return 1;
+		}
+
+		nCount = SkillsCalcSkillsFormula(ptOwner, ptSkill->calc[3], nSkill, nLevel);
+		if (nCount < 1)
+		{
+			nCount = 1;
+		}
+	}
+
+	SkillsSpawnMissilesAroundAim(ptMissile, (int)ptRec->CltHitSubMissile[0], nCount, nCount / 4, MissileGetIndexedByte(ptMissile), nLevel);
+	if (ptRec->CltHitSubMissile[1] >= 0)
+	{
+		MissileSpawnTowardsPosition(ptMissile, (int)ptRec->CltHitSubMissile[1], ClientUnitGetX(ptMissile), ClientUnitGetY(ptMissile), MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+	}
+
+	return 1;
+}
+
+static int __fastcall MissileOnHitMeteorBall(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	MissileSpawnBurst(ptMissile, ptRec->cHitPar[0], ptRec->cHitPar[1], (int)ptRec->CltHitSubMissile[0], (int)ptRec->CltHitSubMissile[1]);
+	return 1;
+}
+
+void __fastcall MissileSpawnBurst(UNIT *ptFrom, int nInner, int nVelocity, int nOuter, int nOuterMissile)
+{
+	static const int sanRockY[18] =
+	{
+		2, -2, 0, 0, -3, 0, 3, -1, 1, -1, 2, -4, -3, -1, 0, 1,
+		3, 4
+	};
+	static const int sanRockX[18] =
+	{
+		-2, -2, 2, 5, 3, 3, 3, 2, 1, -1, -1, -2, -2, -3, -4, -3,
+		-3, -2
+	};
+
+	int nToY2;
+	int nToX2;
+	CMISSILEARGS tArgs;
+	int nAtY;
+	int nAtX;
+	DWORD nSpan;
+	UNIT *ptOwner = UnitFindReferenced(ptFrom);
+	if (!ptOwner)
+		return;
+
+	int nSkill = MissileGetIndexedByte(ptFrom);
+	int nLevel = (int)MissileGetLevel(ptFrom);
+	nAtX = ClientUnitGetX(ptFrom);
+
+	nAtY = ClientUnitGetY(ptFrom);
+	if (nOuter >= 0)
+	{
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 1316;
+		tArgs.hSource = ptOwner;
+		tArgs.hSpawnLocation = ptFrom;
+		tArgs.dwMissile = 456;
+		tArgs.nSkill = nSkill;
+		tArgs.nLevel = nLevel;
+		tArgs.nVelocity = nVelocity;
+		int nSpread = nInner * 2;
+		if (nInner > 0)
+		{
+			nSpan = nSpread * 2 + 1;
+			int nLeft = nInner;
+			do
+			{
+				nToX2 = ClientSeedRand(&ptFrom->tSeed, nSpan) - nSpread + nAtX;
+				nToY2 = ClientSeedRand(&ptFrom->tSeed, nSpan) - nSpread + nAtY;
+				if ((int)UnitUtilGetDistance(ptFrom, nToX2, nToY2) > 3)
+				{
+					tArgs.nDX = nToX2;
+					tArgs.nDY = nToY2;
+					MissileSpawnFromArgs(&tArgs);
+				}
+
+				nLeft--;
+			} while (nLeft);
+		}
+	}
+	if ((int)nOuterMissile < 0)
+		return;
+
+	for (int i = 0; i < (int)arrsize(sanRockY); i++)
+	{
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 1;
+		tArgs.hSource = ptOwner;
+		tArgs.nX = sanRockY[i] + nAtX;
+		tArgs.nY = sanRockX[i] + nAtY;
+		tArgs.nSkill = nSkill;
+		tArgs.nLevel = nLevel;
+		tArgs.dwMissile = nOuterMissile;
+		MissileSpawnFromArgs(&tArgs);
+	}
+}
+
+static int __fastcall MissileOnHitLightningJavelin(UNIT *ptMissile, UNIT *ptTarget)
+{
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0 && ptRec->cHitPar[0] > 0))
+	{
+		return 1;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 3;
+	tArgs.nX = ClientUnitGetX(ptMissile);
+	tArgs.nY = ClientUnitGetY(ptMissile);
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	if (ptRec->cHitPar[1])
+	{
+		tArgs.pfnModify = SkillsSorOnMissileMadeSetPath;
+	}
+
+	SkillsSpawnMissileRings(ptRec->cHitPar[0], &tArgs);
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitLargeMonster(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	if (MissileTestLargeTarget(ptTarget))
+	{
+		if (ptRec->CltHitSubMissile[0] >= 0)
+		{
+			MissileSpawnAtPosition(UnitFindReferenced(ptMissile), ptRec->CltHitSubMissile[0], ClientUnitGetX(ptMissile), ClientUnitGetY(ptMissile), MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+		}
+
+		MissileSpawnBurst(ptMissile, ptRec->cHitPar[0], ptRec->cHitPar[1], ptRec->CltHitSubMissile[1], ptRec->CltHitSubMissile[2]);
+		return 1;
 	}
 	return FALSE;
 }
 
-static BOOL __fastcall MissileOnHitFingerMageSpider(UNIT *ptMissile, UNIT *ptTarget)
+static int __fastcall MissileOnHitBoulderEmerge(UNIT *ptMissile, UNIT *ptTarget)
 {
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 126, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitDiabLight(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 145, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitFrostNova(UNIT *ptMissile, UNIT *ptTarget)
-{
-	if (ptTarget)
-		GfxUnitAddOverlay(ptTarget, 36, 2, 0, 0, 0, 0, 0);
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateDenOfEvilLight(UNIT *ptMissile)
-{
-	int nLeft = (int)MissileGetRangeLeft(ptMissile);
-	if (nLeft < 100)
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
 	{
-		MissileSetRangeLeft(ptMissile, 500);
+		return 1;
 	}
 
-	MissileUpdateDefault(ptMissile);
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 33;
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	int nAcross = ClientUnitGetX(ptMissile);
+
+	tArgs.nX = nAcross;
+	int nDown = ClientUnitGetY(ptMissile);
+
+	tArgs.nY = nDown;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+	tArgs.nDX = PathGetTargetX(ptMissile->ptPath);
+	tArgs.nDY = PathGetTargetY(ptMissile->ptPath);
+	UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
+	if (ptNew)
+	{
+		ParticleSetBounce(ptNew, ptRec->cHitPar[0], ptRec->cHitPar[1]);
+		ParticleSetFall(ptNew, 0, ptRec->cHitPar[2]);
+		ParticleSetNoStepLimit(ptNew);
+	}
+
+	return 1;
 }
 
-static void __fastcall MissileUpdateCairnStones(UNIT *ptMissile)
+static int __fastcall MissileOnHitSpawnVine(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	CMISSILEARGS tBolt;
-	MISSILESTXT *ptStats;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltHitSubMissile[0] < 0)
+		return 1;
+	if (!ptTarget)
+	{
+		MissileSpawnSubKeepFacing(ptMissile, ptRec->CltHitSubMissile[0]);
+		return 1;
+	}
+	return 0;
+}
+
+static int __fastcall MissileOnHitRockLand(UNIT *ptMissile, UNIT *ptTarget)
+{
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	if (ptRec->CltHitSubMissile[0] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+		MissileSpawnFromArgs(&tArgs);
+	}
+	if (ptRec->CltHitSubMissile[1] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[1];
+		MissileSpawnFromArgs(&tArgs);
+	}
+	if (ptRec->CltHitSubMissile[2] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[2];
+		MissileSpawnFromArgs(&tArgs);
+	}
+
+	return 1;
+}
+
+static int __fastcall MissileOnHitRecycleVine(UNIT *ptMissile, UNIT *ptTarget)
+{
+	MISSILESTXT *ptRec;
 	UNIT *ptOwner;
 	UNIT *ptNew;
-	UNIT *ptUnit;
-	UNIT *ptOther;
-	DWORD dwId;
-	int nLeft;
-	int nParam;
-	int nShowEnd;
-	int nX;
-	int nY;
+	CMISSILEARGS tArgs;
+	int nClass;
+	if (ptMissile)
+	{
+		nClass = ptMissile->dwClassId;
+		ptRec = DataTblsGetMissiles(nClass);
+		if (ptRec && ptRec->CltHitSubMissile[0] >= 0)
+		{
+			ptOwner = UnitFindReferenced(ptMissile);
+			if (!ptOwner)
+			{
+				return 1;
+			}
 
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_CAIRNSTONES);
-	ptOwner = UnitFindReferenced(ptMissile);
-	nParam = ptStats->Param1;
-	nShowEnd = nParam + 125;
-	if (nLeft < ptStats->Range - nParam && nLeft > nParam)
-	{
-		ptNew = MissileSpawnNearOnFrames(ptMissile, 17, ptStats->Param2, MISSILE_CAIRN_STONES_BOLT);
-		if (ptNew)
-		{
-			ParticleSetPlace(ptNew, 0, 0, 280);
-			ParticleSetSpeed(ptNew, 0, 0, (DWORD)-70, 1);
-			MissileSetRange(ptNew, 4);
-			MissileSetRangeLeft(ptNew, 4);
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			tArgs.hSource = ptOwner;
+			tArgs.hSpawnLocation = ptMissile;
+			ptNew = MissileSpawnFromArgs(&tArgs);
+			if (ptNew)
+			{
+				PathSetFacingImmediate(ptNew->ptPath, PathGetFacing(ptMissile->ptPath));
+			}
+
+			return 1;
 		}
 	}
-	if (nLeft < nShowEnd && nLeft > nParam)
-	{
-		for (ptUnit = ((DUNGEONROOM *)UnitGetPathRoom(ptMissile))->ptUnitFirst; ptUnit; ptUnit = ptUnit->ptRoomNext)
-		{
-			if (ptUnit->eType != UNIT_OBJECT || ptUnit->dwClassId < 17 || ptUnit->dwClassId >= 22)
-				continue;
-			nY = (int)D2CommonUnitGetY(ptUnit);
-			nX = (int)D2CommonUnitGetX(ptUnit);
-			if (ptOwner)
-			{
-				MISSILE_CLEAR(tCreate);
-				tCreate.dwFlags = 1;
-				tCreate.hSource = ptOwner;
-				tCreate.nX = nX;
-				tCreate.nY = nY;
-				tCreate.nLevel = 1;
-				tCreate.dwMissile = 384;
-				ptNew = MissileSpawnFromArgs(&tCreate);
-				if (ptNew)
-				{
-					ParticleSetPlace(ptNew, 0, 0, 280);
-					ParticleSetSpeed(ptNew, 0, 0, (DWORD)-70, 1);
-					MissileSetRange(ptNew, 4);
-					MissileSetRangeLeft(ptNew, 4);
-				}
-			}
-			if (nLeft % 8)
-				continue;
-			dwId = MissileGetScratchFirst(ptMissile);
-			ptOther = NULL;
-			if (dwId)
-				ptOther = UnitGetFromId(dwId, UNIT_OBJECT);
-			if (!ptOther)
-			{
-				MissileSetScratchFirst(ptMissile, ptUnit->dwId);
-				continue;
-			}
-			MISSILE_CLEAR(tBolt);
-			tBolt.dwFlags = 1057;
-			tBolt.hSource = ptOwner;
-			tBolt.nX = (int)D2CommonUnitGetX(ptUnit);
-			tBolt.nY = (int)D2CommonUnitGetY(ptUnit);
-			tBolt.nLevel = 1;
-			tBolt.dwMissile = 290;
-			tBolt.nDX = (int)D2CommonUnitGetX(ptOther);
-			tBolt.nDY = (int)D2CommonUnitGetY(ptOther);
-			MissileSpawnFromArgs(&tBolt);
-			if (!SeedRand(&ptOther->tSeed, 4))
-				MissileSetScratchFirst(ptMissile, ptUnit->dwId);
-		}
-	}
-	MissileUpdateDefault(ptMissile);
+
+	return 1;
 }
 
-static void __fastcall MissileUpdateTowerMist(UNIT *ptMissile)
+static int __fastcall MissileOnHitBaalMinions(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	int nDX;
-	int nDY;
-	int nX;
-	int nY;
-	int nRX;
-	int nRY;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+	if (ptTarget)
+	{
+		return 0;
+	}
 
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	nDX = (int)SeedRand(ptSeed, 20) - 10;
-	nDY = (int)SeedRand(ptSeed, 20) - 10;
-	nRX = (int)SeedRand(ptSeed, 6);
-	nX = (int)D2CommonUnitGetX(ptMissile) + nRX - 3;
-	nRY = (int)SeedRand(ptSeed, 6);
-	nY = (int)D2CommonUnitGetY(ptMissile) + nRY - 3;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 33;
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	tCreate.nDX = nX + nDX;
-	tCreate.nDY = nY + nDY;
-	tCreate.nLevel = 1;
-	tCreate.dwMissile = ptMissile->dwClassId + 1;
-	MissileSpawnFromArgs(&tCreate);
-	MissileUpdateDefault(ptMissile);
+	MissileSpawnAroundUnit(ptMissile, ptRec->cHitPar[0], (int)ptRec->CltHitSubMissile[0], MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile), ptRec->cHitPar[1], 1);
+	return 1;
+}
+
+static int __fastcall MissileOnHitNihlathakBurst(UNIT *ptMissile, UNIT *ptTarget)
+{
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return 1;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	if (ptRec->CltHitSubMissile[0] >= 0)
+	{
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+		MissileSpawnFromArgs(&tArgs);
+	}
+	if (ptRec->CltHitSubMissile[1] >= 0)
+	{
+		UNIT *ptNew;
+		tArgs.dwMissile = (int)ptRec->CltHitSubMissile[1];
+		ptNew = MissileSpawnFromArgs(&tArgs);
+		if (ptNew)
+		{
+			ParticleSetPlace(ptNew, 0, 0, ptRec->cHitPar[0]);
+		}
+	}
+
+	return 1;
+}
+
+static BOOL __fastcall MissileOnHitEndShake(UNIT *ptMissile, UNIT *ptTarget)
+{
+	if (!ptTarget)
+	{
+		ViewEndShake();
+		return TRUE;
+	}
+	return FALSE;
+}
+
+void __fastcall MissileSetLightSwitch(DWORD dwValue)
+{
+	sgdwMissileLightSwitch = dwValue;
+}
+
+DWORD __fastcall MissileGetLightSwitch(void)
+{
+	return sgdwMissileLightSwitch;
+}
+
+static int __fastcall MissileTestCollideMonster(UNIT *ptMissile, MISSILESEEK *ptSeek)
+{
+	if (UnitGetType(ptMissile) != UNIT_MONSTER)
+	{
+		return 0;
+	}
+
+	if (!MissileTestCanHit(ptSeek->hMissile, ptMissile, ptSeek->hOwner, ptSeek->ptRec))
+		return FALSE;
+	return TRUE;
+}
+
+static int __fastcall MissileTestCollidePlayer(UNIT *ptMissile, MISSILESEEK *ptSeek)
+{
+	int nUnitType = ptMissile ? (int)ptMissile->eType : -1;
+	if (nUnitType == UNIT_MONSTER && StatsUnitGetAlignment(ptMissile) == 2)
+	{
+		return 1;
+	}
+	if (nUnitType != UNIT_PLAYER)
+	{
+		return 0;
+	}
+
+	if (!MissileTestCanHit(ptSeek->hMissile, ptMissile, ptSeek->hOwner, ptSeek->ptRec))
+		return FALSE;
+	return TRUE;
+}
+
+static int __fastcall MissileTestCollidePlayerMonster(UNIT *ptMissile, MISSILESEEK *ptSeek)
+{
+	if ((ptMissile && (ptMissile->eType == UNIT_PLAYER || ptMissile->eType == UNIT_MONSTER)) == 0)
+	{
+		return 0;
+	}
+
+	if (!MissileTestCanHit(ptSeek->hMissile, ptMissile, ptSeek->hOwner, ptSeek->ptRec))
+		return FALSE;
+	return TRUE;
+}
+
+static int __fastcall MissileTestCollideCanDestroy(UNIT *ptMissile, MISSILESEEK *ptSeek)
+{
+	if (UnitGetType(ptMissile) == UNIT_MISSILE)
+	{
+		int nClass = ptMissile->dwClassId;
+		MISSILESTXT *ptRec;
+		if ((ptRec = DataTblsGetMissiles(nClass)) && ptRec->abFlags[0] & gdwBitMasks[4])
+		{
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
+void __fastcall MissileCreateUnitData(UNIT *ptMissile, GAMEROOM *hRoom, int nX, int nY, DWORD nFlags)
+{
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		return;
+	}
+
+	MissileCreateMissileData(ptMissile);
+	UnitSetMode(ptMissile, (DWORD)ptRec->CollideType);
+	PathCreate(NULL, hRoom, nX, nY, ptMissile, 1);
+	PATH *hPath = ptMissile->ptPath;
+	if (ptRec->Collision != 0)
+	{
+		PathSetCollisionMask(hPath, 64);
+	}
+	else
+	{
+		PathSetCollisionMask(hPath, 0);
+	}
+
+	PathSetCollisionTestMask(hPath, sgatMissileCollide[ptRec->CollideType].dwMask);
+	if (ptRec->abFlags[0] & gdwBitMasks[4])
+	{
+		ptMissile->dwFlags0 |= 4;
+	}
+	else
+	{
+		ptMissile->dwFlags0 &= ~4;
+	}
+
+	ptMissile->dwFlags0 = ptMissile->dwFlags0 & ~(8 | 2) | 32;
+}
+
+void __fastcall MissileDestroyUnit(UNIT *ptMissile)
+{
+	MisStreamFree(ptMissile);
+	MissileFreeMissileData(ptMissile);
+	ParticleDestroyOnUnit(ptMissile);
+	GfxDestroyUnitInfo(ptMissile);
+	if (ghAct)
+	{
+		PathClearIfExists(ptMissile);
+		UnitRoomRemoveUnit(ptMissile);
+	}
+
+	PathFreePool(NULL, ptMissile->ptPath);
+	ptMissile->ptPath = 0;
+}
+
+static BOOL __fastcall MissileOnHitIceBreak(UNIT *ptMissile, UNIT *ptTarget)
+{
+	int nX;
+	PATH *hPath;
+	if (ptTarget)
+	{
+		return 0;
+	}
+
+	int nMelt = ~0;
+	int nAtY = MissileGetClassId(ptMissile);
+	switch (nAtY)
+	{
+		case 272:
+			nMelt = 344;
+		break;
+		case 273:
+			nMelt = 345;
+			break;
+		case 274:
+			nMelt = 345;
+			break;
+		case 417:
+			nMelt = 345;
+			break;
+	}
+
+	nAtY = ClientUnitGetY(ptMissile);
+
+	nX = ClientUnitGetX(ptMissile);
+
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	UNIT *ptOwner = MissileSpawnAtPosition(UnitFindReferenced(ptMissile), nMelt, nX, nAtY, MissileGetIndexedByte(ptMissile), nLevel);
+	if (ptOwner)
+	{
+		PATH *hOldPath = ptMissile->ptPath;
+		hPath = ptOwner->ptPath;
+		PathSetFacingImmediate(hPath, PathGetFacing(hOldPath));
+		UnitSetMissileAnimRate(ptOwner, 128);
+	}
+
+	return 1;
+}
+
+UNIT * __fastcall MissileSpawnFootPrint(UNIT *ptMissile, int nStartFrame)
+{
+	CMISSILEARGS tArgs;
+	UNIT *ptPiece = 0;
+	if (ptMissile->ptPath)
+	{
+		BYTE bFacing;
+		bFacing = PathGetFacing(ptMissile->ptPath);
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.hSource = ptMissile;
+		tArgs.hSpawnLocation = ptMissile;
+		tArgs.dwMissile = 84;
+		tArgs.nLevel = 1;
+		ptPiece = MissileSpawnFromArgs(&tArgs);
+		if (ptPiece)
+		{
+			ptPiece->nAnimPos = nStartFrame << 8;
+			if (ptPiece->ptPath)
+			{
+				PathSetFacingSmoothed(ptPiece->ptPath, bFacing);
+			}
+
+			UnitSetDead(ptPiece);
+		}
+	}
+
+	return ptPiece;
+}
+
+static BOOL __fastcall MissileOnHitHealingBolt(UNIT *ptMissile, UNIT *ptTarget)
+{
+	if (!ptTarget)
+	{
+		return 1;
+	}
+
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
+	{
+		return 1;
+	}
+	if (ptOwner->eType != UNIT_PLAYER)
+	{
+		return 0;
+	}
+	if (ptTarget->eType != UNIT_MONSTER)
+	{
+		return 0;
+	}
+
+	DWORD dwOwnerId = RosterPetsGetOwnerId(ptTarget->dwId);
+	return dwOwnerId == UnitGetId(ptOwner);
 }
 
 static void __fastcall MissileUpdateDiabloAppears(UNIT *ptMissile)
@@ -3638,19 +5392,14 @@ static void __fastcall MissileUpdateDiabloAppears(UNIT *ptMissile)
 
 static void __fastcall MissileUpdateHFSpirit(UNIT *ptMissile)
 {
-	int nSteps;
-
-	nSteps = (int)MissileCalcRangeUsed(ptMissile);
-	switch (nSteps)
+	switch ((int)MissileCalcRangeUsed(ptMissile))
 	{
-	case 35:
-		MissileTblsGetMissile(ptMissile->dwClassId);
-		UnitSetMissileAnimRate(ptMissile, ptMissile->nAnimRate << 1);
-		break;
 	case 8:
-		MissileTblsGetMissile(ptMissile->dwClassId);
 		ParticleSetAcceleration(ptMissile, 0, 0, 256, 0);
 		UnitSetMissileAnimRate(ptMissile, (int)ptMissile->nAnimRate >> 1);
+		break;
+	case 35:
+		UnitSetMissileAnimRate(ptMissile, ptMissile->nAnimRate * 2);
 		break;
 	}
 	MissileUpdateDefault(ptMissile);
@@ -3658,107 +5407,89 @@ static void __fastcall MissileUpdateHFSpirit(UNIT *ptMissile)
 
 static void __fastcall MissileUpdateHFFragmentThird(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptObject;
-	UNIT *ptNew;
-	int nWait;
-	int nTheirs;
-	int nDX;
-	int nDY;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner)
+	int nClass;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
 	{
-		nWait = (int)MissileGetScratchSecond(ptMissile);
-		if (!nWait)
-		{
-			nTheirs = (int)MissileGetScratchFirst(ptMissile);
-			ptObject = UnitGetFromId(nTheirs, UNIT_OBJECT);
-			if (ptObject)
-			{
-				nDX = (int)D2CommonUnitGetX(ptMissile) - (int)D2CommonUnitGetX(ptObject);
-				nDY = (int)D2CommonUnitGetY(ptMissile) - (int)D2CommonUnitGetY(ptObject);
-				MISSILE_CLEAR(tCreate);
-				tCreate.hSource = ptOwner;
-				tCreate.hSpawnLocation = ptMissile;
-				tCreate.nLevel = 1;
-				tCreate.dwMissile = 377;
-				ptNew = MissileSpawnFromArgs(&tCreate);
-				if (ptNew)
-				{
-					ParticleCreateOnUnit(ptNew);
-					ParticleSetPlace(ptNew, 0, 0, 0);
-					ParticleSetSpeed(ptNew, 0, 0, 2, 1);
-					ParticleSetAcceleration(ptNew, 0, 0, 0, 1);
-					MissileSetScratchFirst(ptNew, nDX);
-					MissileSetScratchSecond(ptNew, nDY);
-				}
-			}
-			nWait = (int)SeedRand(&ptMissile->tSeed, 35) + 10;
-		}
-		MissileSetScratchSecond(ptMissile, nWait - 1);
+		MissileUpdateDefault(ptMissile);
+		return;
 	}
+
+	int nWait = (int)MissileGetScratchSecond(ptMissile);
+	if (!nWait)
+	{
+		DWORD dwRoll;
+		nClass = (int)MissileGetScratchFirst(ptMissile);
+		MissileSpawnToObject(nClass, ptMissile, ptOwner);
+		dwRoll = ClientSeedRand(&ptMissile->tSeed, 35);
+		nWait = dwRoll + 10;
+	}
+
+	MissileSetScratchSecond(ptMissile, nWait - 1);
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateHFFragmentPair(UNIT *ptMissile)
 {
-	UNIT *ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner)
-	{
+	if (UnitFindReferenced(ptMissile))
 		ptMissile->nAnimPos = 0;
-	}
-
 	MissileUpdateDefault(ptMissile);
 }
 
 static BOOL __fastcall MissileOnHitHFFragmentFirst(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-
-	ptOwner = UnitFindReferenced(ptMissile);
+	int nToX2;
+	CMISSILEARGS tArgs;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
 	if (ptOwner)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.dwMissile = 375;
-		tCreate.nLevel = 1;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-			MissileSetScratchFirst(ptNew, MissileGetScratchFirst(ptMissile));
+		UNIT *ptPiece;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.hSource = ptOwner;
+		tArgs.hSpawnLocation = ptMissile;
+		tArgs.dwMissile = 375;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		ptPiece = MissileSpawnFromArgs(&tArgs);
+		if (ptPiece)
+		{
+			nToX2 = (int)MissileGetScratchFirst(ptMissile);
+			MissileSetScratchFirst(ptPiece, nToX2);
+		}
 	}
-	return TRUE;
+
+	return 1;
 }
 
 static BOOL __fastcall MissileOnHitHFFragmentSecond(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
 	UNIT *ptNew;
+	MISSILESTXT *ptRec;
+	CMISSILEARGS tArgs;
+	ptRec = DataTblsGetMissiles(373);
 
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_HFCONTROL);
-	ptOwner = UnitFindReferenced(ptMissile);
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
 	if (ptOwner)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 32773;
-		tCreate.hSource = ptOwner;
-		tCreate.dwMissile = 376;
-		tCreate.nLevel = 1;
-		tCreate.nVelocity = 0;
-		tCreate.nRange = ptStats->Range;
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		ptNew = MissileSpawnFromArgs(&tCreate);
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 32773;
+		tArgs.hSource = ptOwner;
+		tArgs.dwMissile = 376;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.nVelocity = 0;
+		tArgs.nRange = (int)ptRec->nRange;
+		int nAcross = ClientUnitGetX(ptMissile);
+
+		tArgs.nX = nAcross;
+		int nDown = ClientUnitGetY(ptMissile);
+
+		tArgs.nY = nDown;
+		ptNew = MissileSpawnFromArgs(&tArgs);
 		if (ptNew)
 		{
 			MissileSetScratchFirst(ptNew, MissileGetScratchFirst(ptMissile));
-			MissileSetScratchSecond(ptNew, SeedRand(&ptMissile->tSeed, 35) + 10);
+			MissileSetScratchSecond(ptNew, ClientSeedRand(&ptMissile->tSeed, 35) + 10);
 		}
 	}
 	return TRUE;
@@ -3766,1342 +5497,819 @@ static BOOL __fastcall MissileOnHitHFFragmentSecond(UNIT *ptMissile, UNIT *ptTar
 
 static void __fastcall MissileUpdateHFControl(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	DWORD dwId;
-	int nSteps;
-	int nAbsX;
-	int nAbsY;
-	int nWay;
-	int i;
-
-	dwId = MissileGetScratchFirst(ptMissile);
-	nSteps = (int)MissileCalcRangeUsed(ptMissile);
-	if (UnitGetFromId(dwId, UNIT_OBJECT) && nSteps == 10)
+	int dwId = (int)MissileGetScratchFirst(ptMissile);
+	int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	UNIT *ptObject = UnitGetFromId(dwId, UNIT_OBJECT);
+	if (!ptObject)
 	{
-		ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_HFFRAGMENT1);
-		int anX[14] = { -4, 2, 4, -3, -2, 3, 5, -3, -5, 5, -6, -1, 0, 6 };
-		int anY[14] = { 6, 4, -4, -2, 1, 7, 0, 3, -4, -3, 4, -5, 5, -3 };
-		ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			memset(&tCreate, 0, sizeof(tCreate));
-			tCreate.dwFlags = 33026;
-			tCreate.dwMissile = 374;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nLevel = 1;
-			for (i = 0; i < 14; i++)
-			{
-				tCreate.nDX = anX[i];
-				tCreate.nDY = anY[i];
-				nAbsX = anX[i] < 0 ? -anX[i] : anX[i];
-				nAbsY = anY[i] < 0 ? -anY[i] : anY[i];
-				if (anX[i] >= anY[i])
-					nWay = (nAbsX + nAbsY * 2) >> 1;
-				else
-					nWay = (nAbsY + nAbsX * 2) >> 1;
-				tCreate.nRange = ptStats->Range * nWay / 6;
-				ptNew = MissileSpawnFromArgs(&tCreate);
-				if (ptNew)
-				{
-					MissileSetScratchFirst(ptNew, dwId);
-					MissileSetScratchSecond(ptNew, SeedRand(&ptMissile->tSeed, 35) + 10);
-				}
-			}
-		}
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+	if (nUsed == 10)
+	{
+		MissileSpawnHandRing(ptMissile, dwId);
 		ViewStartShake(4, 80, 80, 400);
 	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateIzualControl(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nLeft;
-	int nDX;
-	int nDY;
-	int nX;
-	int nY;
+	UNIT *ptPiece;
+	MISSILESTXT *ptRec;
+	int nLeft = (int)MissileGetRangeLeft(ptMissile);
+	ptRec = DataTblsGetMissiles(379);
 
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_IZUAL_CONTROL);
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	nDX = (int)SeedRand(ptSeed, 20) - 10;
-	nDY = (int)SeedRand(ptSeed, 20);
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 33;
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-	tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-	tCreate.nDX = (int)D2CommonUnitGetX(ptMissile) + nDX;
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	tCreate.nLevel = 1;
-	tCreate.dwMissile = 380;
-	tCreate.nDY = nY + nDY - 10;
-	MissileSpawnFromArgs(&tCreate);
-	if (nLeft < ptStats->Range - ptStats->Param1 && nLeft > ptStats->Range - ptStats->Param2)
+	MissileSpawnRandomNear(10, 380, ptMissile);
+	if (nLeft < (int)ptRec->nRange - ptRec->Param[0] && nLeft > (int)ptRec->nRange - ptRec->Param[1])
 	{
-		ptOwner = UnitFindReferenced(ptMissile);
+		UNIT *ptOwner = UnitFindReferenced(ptMissile);
+		D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
 		if (ptOwner)
 		{
-			nX = (int)SeedRand(ptSeed, 10);
-			nX = nX + (int)D2CommonUnitGetX(ptOwner) - 5;
-			nY = (int)SeedRand(ptSeed, 10);
-			nY = nY + (int)D2CommonUnitGetY(ptOwner) - 5;
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.nDX = nX;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDY = nY;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 382;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
+			int nToX2 = ClientUnitGetX(ptOwner) + MissileRollSpread(ptSeed, 5);
+			int nToY2 = ClientUnitGetY(ptOwner) + MissileRollSpread(ptSeed, 5);
+			CMISSILEARGS tArgs;
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 32;
+			tArgs.hSource = ptOwner;
+			tArgs.hSpawnLocation = ptMissile;
+			tArgs.nDX = nToX2;
+			tArgs.nDY = nToY2;
+			tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+			tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+			tArgs.dwMissile = 382;
+			ptPiece = MissileSpawnFromArgs(&tArgs);
+			if (ptPiece)
 			{
-				int nAccel = (int)SeedRand(ptSeed, 3) + 3;
-				ParticleSetAcceleration(ptNew, 0, 0, (DWORD)-nAccel, 1);
-				ParticleSetFall(ptNew, 0, 15);
-				ParticleSetNoStepLimit(ptNew);
+				int nRoll = ClientSeedRand(ptSeed, 3);
+				nRoll += 3;
+				ParticleSetAcceleration(ptPiece, 0, 0, -nRoll, 1);
+				ParticleSetFall(ptPiece, 0, 15);
+				ParticleSetNoStepLimit(ptPiece);
 			}
 		}
 	}
-	MissileUpdateDefault(ptMissile);
-}
 
-static void __fastcall MissileUpdateTowerChestSpawner(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	D2SEED *ptSeed;
-	int nLeft;
-	int nDX;
-	int nDY;
-	int nY;
-
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_TOWERCHESTSPAWNER);
-	if (nLeft == ptStats->Range - ptStats->Param1)
-		MissileSetScratchSecond(ptMissile, 1);
-	if (MissileGetScratchSecond(ptMissile) && nLeft % ptStats->Param2 == 0)
-	{
-		ptSeed = (D2SEED *)&ptMissile->tSeed;
-		nDX = (int)SeedRand(ptSeed, 20) - 10;
-		nDY = (int)SeedRand(ptSeed, 20);
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 33;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		tCreate.nDX = (int)D2CommonUnitGetX(ptMissile) + nDX;
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		tCreate.nLevel = 1;
-		tCreate.nDY = nY + nDY - 10;
-		tCreate.dwMissile = 292;
-		MissileSpawnFromArgs(&tCreate);
-	}
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateHoradricStaff(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	const MISSILESPOT *ptSpot;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	PATH *hPath;
-	int nLeft;
-	int nAt;
-	int nX;
-	int nY, nCur;
+	static const MISSILESPOT sgatStaffPieces[7] =
+	{
+	{
+			3,
+			-2,
+			4
+	},
+	{
+			1,
+			-3,
+			58
+	},
+	{
+			3,
+			1,
+			13
+	},
+	{
+			-2,
+			-3,
+			49
+	},
+	{
+			1,
+			3,
+			22
+	},
+	{
+			-3,
+			0,
+			40
+	},
+	{
+			-2,
+			2,
+			31
+	}
+	};
 
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
-	ptOwner = UnitFindReferenced(ptMissile);
+	CMISSILEARGS tArgs;
+	UNIT *ptNew;
+	int nLeft = (int)MissileGetRangeLeft(ptMissile);
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
 	if (nLeft == 150)
 		ViewStartShake(25, 0, 4000, 0);
-	nAt = 325;
-	for (nCur = (int)&sgatSpot[0].dwDirection; nCur < (int)&sgatSpot[7].dwDirection; nCur += sizeof(MISSILESPOT))
-	{	ptSpot = (const MISSILESPOT *)(nCur - 8);
-		if (nLeft > nAt)
+
+	for (int i = 0; i < (int)arrsize(sgatStaffPieces); i++)
+	{
+		const MISSILESPOT* ptSpread = &sgatStaffPieces[i];
+		int nAge = 325 - 25 * i;
+		if (nLeft > nAge)
 			break;
-		if (nLeft == nAt)
+
+		if (nLeft == nAge)
 		{
-			nY = (int)D2CommonUnitGetY(ptMissile) + ptSpot->nDY;
-			nX = (int)D2CommonUnitGetX(ptMissile) + ptSpot->nDX;
+			int nY = ClientUnitGetY(ptMissile);
+			int nX = ClientUnitGetX(ptMissile);
+			int nLevel = (int)MissileGetLevel(ptMissile);
+			int nSkill = MissileGetIndexedByte(ptMissile);
 			if (ptOwner)
 			{
-				MISSILE_CLEAR(tCreate);
-				tCreate.dwFlags = 1;
-				tCreate.hSource = ptOwner;
-				tCreate.nX = nX;
-				tCreate.nY = nY;
-				tCreate.nLevel = 1;
-				tCreate.dwMissile = 340;
-				ptNew = MissileSpawnFromArgs(&tCreate);
+				memset(&tArgs, 0, sizeof(tArgs));
+				tArgs.dwFlags = 1;
+				tArgs.hSource = ptOwner;
+				tArgs.nX = ptSpread->nDX + nX;
+				tArgs.nY = ptSpread->nDY + nY;
+				tArgs.nSkill = nSkill;
+				tArgs.nLevel = nLevel;
+				tArgs.dwMissile = 340;
+				ptNew = MissileSpawnFromArgs(&tArgs);
 				if (ptNew)
 				{
-					PathSetFacingImmediate(ptNew->ptPath, (BYTE)ptSpot->dwDirection);
+					PathSetFacingImmediate(ptNew->ptPath, ptSpread->nDirection);
 					MissileSetRange(ptNew, nLeft);
 					MissileSetRangeLeft(ptNew, nLeft);
 				}
 			}
 		}
-		nAt -= 25;
 	}
 	if (nLeft < 165 && nLeft % 2 == 0)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 33;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		tCreate.nDX = (int)D2CommonUnitGetX(ptMissile) - 13;
-		tCreate.nDY = (int)D2CommonUnitGetY(ptMissile) + 3;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 339;
-		ptNew = MissileSpawnFromArgs(&tCreate);
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 33;
+		tArgs.hSource = ptOwner;
+		tArgs.nX = ClientUnitGetX(ptMissile);
+		tArgs.nY = ClientUnitGetY(ptMissile);
+		tArgs.nDX = ClientUnitGetX(ptMissile) - 13;
+		tArgs.nDY = ClientUnitGetY(ptMissile) + 3;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.dwMissile = 339;
+		ptNew = MissileSpawnFromArgs(&tArgs);
 		if (ptNew)
 		{
 			ParticleSetPlace(ptNew, 0, 0, 70);
-			ParticleSetSpeed(ptNew, 0, 0, (DWORD)-1, 1);
-			hPath = ptNew->ptPath;
+			ParticleSetSpeed(ptNew, 0, 0, -1, 1);
+			PATH *hPath = ptNew->ptPath;
 			PathSetFacingImmediate(hPath, 21);
 			PathSetFacingFree(hPath, 0);
 		}
 	}
+
 	if (nLeft < 150)
 	{
-		nX = (int)D2CommonUnitGetX(ptMissile) - 13;
-		nY = (int)D2CommonUnitGetY(ptMissile) + 3;
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 33;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nDX = (int)SeedRand(&ptMissile->tSeed, 5) + nX + 1;
-		tCreate.nDY = (int)SeedRand(&ptMissile->tSeed, 10) + nY - 5;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 150;
-		ptNew = MissileSpawnFromArgs(&tCreate);
+		int nPuffX = ClientUnitGetX(ptMissile) - 13;
+		int nPuffY = ClientUnitGetY(ptMissile) + 3;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 33;
+		tArgs.hSource = ptOwner;
+		tArgs.nX = nPuffX;
+		tArgs.nY = nPuffY;
+		D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+		DWORD dwRollX = ClientSeedNext(ptSeed);
+		tArgs.nDX = nPuffX + (int)(dwRollX % 5) + 1;
+		DWORD dwRollY = ClientSeedNext(ptSeed);
+		tArgs.nDY = nPuffY + (int)(dwRollY % 10) - 5;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.dwMissile = 150;
+		ptNew = MissileSpawnFromArgs(&tArgs);
 		if (ptNew)
 			UnitSetMissileAnimRate(ptNew, 64);
 	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static BOOL __fastcall MissileOnHitRadamentHandOfGod(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptNew;
-	int nCount;
-	int nX;
-	int nY;
-	int i;
-
+	UNIT *ptPiece;
+	CMISSILEARGS tArgs;
+	int nAtY;
+	int nAtX;
+	DWORD dwRoll;
 	if (ptTarget)
-		return FALSE;
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	SeedSet(ptSeed, MissileGetScratchSecond(ptMissile));
-	nCount = (int)MissileGetScratchFirst(ptMissile);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 33;
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	tCreate.dwMissile = 349;
-	tCreate.nLevel = 1;
-	for (i = 0; i < nCount; i++)
 	{
-		tCreate.nDX = (int)SeedRand(ptSeed, 20) + (nX - 10);
-		tCreate.nDY = (int)SeedRand(ptSeed, 20) + (nY - 10);
-		if (tCreate.nDX == nX && tCreate.nDY == nY)
+		return 0;
+	}
+
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	SeedSet(ptSeed, (int)MissileGetScratchSecond(ptMissile));
+	int nPieces = (int)MissileGetScratchFirst(ptMissile);
+	nAtX = ClientUnitGetX(ptMissile);
+
+	nAtY = ClientUnitGetY(ptMissile);
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 33;
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	tArgs.nX = nAtX;
+	tArgs.nY = nAtY;
+	tArgs.dwMissile = 349;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	for (int nIndex = 0; nIndex < nPieces; nIndex++)
+	{
+		int nRolledX;
+		dwRoll = ClientSeedRand(ptSeed, 20);
+		nRolledX = (int)dwRoll - 10 + nAtX;
+		dwRoll = ClientSeedRand(ptSeed, 20);
+		tArgs.nDX = nRolledX;
+		tArgs.nDY = dwRoll - 10 + nAtY;
+		if (tArgs.nDX == nAtX && tArgs.nDY == nAtY)
 		{
-			i--;
+			nIndex--;
 		}
 		else
 		{
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-				SkillsSorOnMissileMadeSetPath(ptNew, tCreate.nDX);
-		}
-	}
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateRadamentDeath(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nLeft;
-	int nX;
-	int nY;
-	int i;
-
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
-	ptOwner = UnitFindReferenced(ptMissile);
-	for (i = 0; i < 5; i++)
-	{
-		if (nLeft > sgaanRateA[i][RATE_ABOVE])
-			break;
-	}
-	if (nLeft % sgaanRateA[i][RATE_EVERY] == 0)
-	{
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 1;
-			tCreate.hSource = ptOwner;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 348;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
+			ptPiece = MissileSpawnFromArgs(&tArgs);
+			if (ptPiece)
 			{
-				MissileSetScratchFirst(ptNew, sgaanRateA[i][RATE_VALUE]);
-				MissileSetScratchSecond(ptNew, nLeft);
+				SkillsSorOnMissileMadeSetPath(ptPiece, tArgs.nDX);
 			}
 		}
 	}
-	MissileUpdateDefault(ptMissile);
+
+	return 1;
 }
 
-static BOOL __fastcall MissileOnHitHellMeteorDown(UNIT *ptMissile, UNIT *ptTarget)
+static const MISSILERATE sgatSunRates[6] =
 {
-	MISSILESTXT *ptStats;
-	int nX;
-	int nY;
+	{ 300, 25, 1 },
+	{ 250, 10, 3 },
+	{ 100, 8, 4 },
+	{ 75, 6, 4 },
+	{ 30, 4, 3 },
+	{ 0, 100, 0 },
+};
 
-	if (ptTarget)
-		return FALSE;
-
-	if (!CollisnTestSize(UnitGetPathRoom(ptMissile), ((int)D2CommonUnitGetX(ptMissile)), ((int)D2CommonUnitGetY(ptMissile)), 3, 1))
+static void __fastcall MissileUpdateRadamentDeath(UNIT *ptMissile)
+{
+	int nSkill;
+	UNIT *ptOwner;
+	CMISSILEARGS tArgs;
+	int nAtY;
+	int nAtX;
+	int nLeft = (int)MissileGetRangeLeft(ptMissile);
+	ptOwner = UnitFindReferenced(ptMissile);
+	int iSpot = 0;
+	for (iSpot = 0; iSpot < (int)arrsize(sgatSunRates) - 1; ++iSpot)
 	{
-		ptStats = (MISSILESTXT *)MissileTblsGetMissile(MISSILE_HELLMETEORDOWN);
-		MissileSpawnFireOnDisc(ptMissile, ptStats->Param1, 25);
+		if (nLeft > (int)(DWORD)sgatSunRates[iSpot].nAbove)
+		{
+			break;
+		}
 	}
-	return TRUE;
+
+	if (!(nLeft % sgatSunRates[iSpot].nEvery))
+	{
+		int nLevel;
+		nAtY = ClientUnitGetY(ptMissile);
+
+		nAtX = ClientUnitGetX(ptMissile);
+
+		nLevel = (int)MissileGetLevel(ptMissile);
+		nSkill = MissileGetIndexedByte(ptMissile);
+		if (ptOwner)
+		{
+			memset(&tArgs, 0, sizeof(tArgs));
+			tArgs.dwFlags = 1;
+			tArgs.hSource = ptOwner;
+			tArgs.nX = nAtX;
+			tArgs.nY = nAtY;
+			tArgs.nSkill = nSkill;
+			tArgs.nLevel = nLevel;
+			tArgs.dwMissile = 348;
+			ptOwner = MissileSpawnFromArgs(&tArgs);
+			if (ptOwner)
+			{
+				MissileSetScratchFirst(ptOwner, sgatSunRates[iSpot].nValue);
+				MissileSetScratchSecond(ptOwner, nLeft);
+			}
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateTaintedSunControl(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-	UNIT *ptObject;
-	int nLeft;
-	int nX;
-	int nY;
-	int nA;
-	int nB;
-	int i;
-	int j;
-	D2SEED *ptSeed;
+	static const int sanFlashRates[15] =
+	{
+		350, 10, 1, 300, 5, 1, 200, 4, 1, 175, 3, 1, 0, 100, 0
+	};
 
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
-	for (i = 0; i < 4; i++)
+	int nLeft = (int)MissileGetRangeLeft(ptMissile);
+	int iSpot;
+	for (iSpot = 0; iSpot < 4; ++iSpot)
 	{
-		if (nLeft > sgaanRateB[i][RATE_ABOVE])
-			break;
-	}
-	if (nLeft % sgaanRateB[i][RATE_EVERY] == 0)
-	{
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 351;
-		for (j = 0; j < sgaanRateB[i][RATE_VALUE]; j++)
+		if (nLeft > sanFlashRates[iSpot * 3])
 		{
-			nA = (int)SeedRand(ptSeed, 10) - 5;
-			if ((nA < 0 ? -nA : nA) < 2)
-				nA = 5;
-			nB = (int)SeedRand(ptSeed, 10) - 5;
-			if ((nB < 0 ? -nB : nB) < 2)
-				nB = 5;
-			tCreate.nX = nX + nA * 2;
-			tCreate.nY = nY + nB * 2;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-				MissileSetScratchFirst(ptNew, ptMissile->dwId);
+			break;
 		}
 	}
+
+	if (nLeft % sanFlashRates[iSpot * 3 + 1] == 0)
+	{
+		int nAtX = ClientUnitGetX(ptMissile);
+		int nAtY = ClientUnitGetY(ptMissile);
+
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 1;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.dwMissile = 351;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		for (int nPieces = 0; nPieces < sanFlashRates[iSpot * 3 + 2]; ++nPieces)
+		{
+			D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+			DWORD dwRoll = ClientSeedRand(ptSeed, 10);
+			int nRollX = dwRoll - 5;
+			if ((ClientAbs(nRollX)) < 2)
+			{
+				nRollX = 5;
+			}
+
+			dwRoll = ClientSeedRand(ptSeed, 10);
+			int nRollY = dwRoll - 5;
+			if ((ClientAbs(nRollY)) < 2)
+			{
+				nRollY = 5;
+			}
+
+			tArgs.nX = nAtX + 2 * nRollX;
+			tArgs.nY = nAtY + 2 * nRollY;
+			UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
+			if (ptNew)
+			{
+				MissileSetScratchFirst(ptNew, UnitGetId(ptMissile));
+			}
+		}
+	}
+
 	if (nLeft < 25)
+	{
 		MissileSetScratchFirst(ptMissile, 3);
+	}
 	else if (nLeft < 75)
+	{
 		MissileSetScratchFirst(ptMissile, 2);
+	}
+
 	if (nLeft <= 1)
 	{
-		ptObject = UnitGetFromId(MissileGetScratchSecond(ptMissile), UNIT_OBJECT);
+		UNIT *ptObject = UnitGetFromId((int)MissileGetScratchSecond(ptMissile), UNIT_OBJECT);
 		if (ptObject)
 		{
 			GfxUnitAddOverlay(ptObject, 182, 3, 0, 0, 0, 0, 0);
 			if (!ptObject->field_84)
+			{
 				ptObject->field_84 = (DWORD)DLightMapCreateLight(ptObject, 2, 60, 255, 255, 255, 255);
+			}
 		}
 	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static BOOL __fastcall MissileOnHitTaintedSunFlash(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptOther;
-	UNIT *ptNew;
-
+	CMISSILEARGS tArgs;
 	if (ptTarget)
-		return FALSE;
-	ptOther = UnitGetFromClientId(MissileGetScratchFirst(ptMissile), UNIT_MISSILE);
-	if (!(ptOther))
-		return TRUE;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 40993;
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.dwMissile = 352;
-	tCreate.nLevel = 1;
-	tCreate.nRange = (int)MissileGetRangeLeft(ptOther);
-	tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-	tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-	tCreate.nDX = (int)D2CommonUnitGetX(ptOther);
-	tCreate.nDY = (int)D2CommonUnitGetY(ptOther);
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (ptNew)
-		MissileSetScratchFirst(ptNew, ptOther->dwId);
+	{
+		return 0;
+	}
+
+	int dwId = (int)MissileGetScratchFirst(ptMissile);
+	UNIT *ptBall = UnitGetFromClientId(dwId, UNIT_MISSILE);
+	if (ptBall)
+	{
+		UNIT *ptNew;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 40993;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.dwMissile = 352;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.nRange = (int)MissileGetRangeLeft(ptBall);
+		int nAcross = ClientUnitGetX(ptMissile);
+
+		tArgs.nX = nAcross;
+		int nDown = ClientUnitGetY(ptMissile);
+
+		tArgs.nY = nDown;
+		int nHereX = ClientUnitGetX(ptBall);
+
+		tArgs.nDX = nHereX;
+		int nHereY = ClientUnitGetY(ptBall);
+
+		tArgs.nDY = nHereY;
+		ptNew = MissileSpawnFromArgs(&tArgs);
+		if (ptNew)
+		{
+			MissileSetScratchFirst(ptNew, UnitGetId(ptBall));
+		}
+		return 1;
+	}
 
 	return TRUE;
 }
 
 static void __fastcall MissileUpdateTaintedSunBall(UNIT *ptMissile)
 {
-	D2SEED *ptSeed;
-	PATH *hPath;
-	UNIT *ptOther;
-	int nState;
-	int nTheirs;
-	int nDist;
-	int nNear;
-	int nDX;
-	int nDY;
-
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	nState = (int)MissileGetScratchSecond(ptMissile);
-	hPath = ptMissile->ptPath;
-	ptOther = UnitGetFromClientId(MissileGetScratchFirst(ptMissile), UNIT_MISSILE);
-	if (ptOther)
+	int nState = (int)MissileGetScratchSecond(ptMissile);
+	PATH *hPath = ptMissile->ptPath;
+	if (!hPath)
 	{
-		nTheirs = (int)MissileGetScratchFirst(ptOther);
-		nDist = (int)UnitGetProximityMetric(ptMissile, ptOther);
-		nNear = (int)SeedRand(ptSeed, 5);
-		if (nNear <= 1)
-			nNear = 1;
-		if (nState != nTheirs && nTheirs > 1)
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	UNIT *ptPartner = UnitGetFromClientId((int)MissileGetScratchFirst(ptMissile), UNIT_MISSILE);
+	if (!ptPartner)
+	{
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	int nPhase = (int)MissileGetScratchFirst(ptPartner);
+	int nDistance = (int)UnitGetProximityMetric(ptMissile, ptPartner);
+	int nNearest = ClientSeedRand(&ptMissile->tSeed, 5);
+	if (nNearest <= 1)
+		nNearest = 1;
+	if (nState != nPhase && nPhase > 1)
+	{
+		MissileSetScratchSecond(ptMissile, nPhase);
+		switch (nPhase)
 		{
-			MissileSetScratchSecond(ptMissile, nTheirs);
-			switch (nTheirs)
-			{
-			case 2:
-				PathSetVelocity(hPath, 0);
-				ParticleSetResumed(ptMissile);
-				ParticleSetSpeed(ptMissile, 0, 0, 6, 1);
-				ParticleSetEnd(ptMissile, 0, 0, SeedRand(ptSeed, 40) + 170, 0);
-				ParticleSetEndFromBelow(ptMissile, 1);
-				PathSetTargetCoord(hPath, (int)D2CommonUnitGetX(ptOther), (int)D2CommonUnitGetY(ptOther));
-				PathSetVelocity(hPath, 768);
-				PathCompute(hPath, ptMissile);
-				break;
-			case 3:
-				ParticleSetResumed(ptMissile);
-				ParticleSetSpeed(ptMissile, 0, 0, (DWORD)-6, 1);
-				ParticleSetEnd(ptMissile, 0, 0, SeedRand(ptSeed, 40), 0);
-				ParticleSetEndFromBelow(ptMissile, 0);
-				PathCompute(hPath, ptMissile);
-				break;
 			case 4:
 				ParticleSetResumed(ptMissile);
 				ParticleSetSpeed(ptMissile, 0, 0, 20, 1);
 				ParticleSetEnd(ptMissile, 0, 0, 400, 0);
 				ParticleSetEndFromBelow(ptMissile, 1);
-				PathCompute(hPath, ptMissile);
+				PathCompute(hPath, ptMissile, 0);
 				break;
-			}
-		}
-		else if (nDist < nNear && !nState)
-		{
-			MissileSetScratchSecond(ptMissile, 1);
-			ParticleSetResumed(ptMissile);
-			ParticleSetSpeed(ptMissile, 0, 0, 1, 1);
-		}
-		else if (nState == 1)
-		{
-			nDX = (int)D2CommonUnitGetX(ptMissile) - (int)D2CommonUnitGetX(ptOther);
-			nDY = (int)D2CommonUnitGetY(ptMissile) - (int)D2CommonUnitGetY(ptOther);
-			if (nDX || nDY)
-			{
-				PathSetTargetCoord(hPath, (int)D2CommonUnitGetX(ptMissile) - nDY, (int)D2CommonUnitGetY(ptMissile) + nDX);
-				PathSetVelocity(hPath, 2560);
-				PathCompute(hPath, ptMissile);
-			}
-		}
-		else if (nState == 3)
-		{
-			PathSetTargetCoord(hPath, (int)D2CommonUnitGetX(ptOther), (int)D2CommonUnitGetY(ptOther));
-			PathSetVelocity(hPath, 512);
-			PathCompute(hPath, ptMissile);
+			case 3:
+				ParticleSetResumed(ptMissile);
+				ParticleSetSpeed(ptMissile, 0, 0, -6, 1);
+				ParticleSetEnd(ptMissile, 0, 0, ClientSeedRand((D2SEED *)&ptMissile->tSeed, 40), 0);
+				ParticleSetEndFromBelow(ptMissile, 0);
+				PathCompute(hPath, ptMissile, 0);
+				break;
+			case 2:
+				PathSetVelocity(hPath, 0, D2_THIS_FILE, 6004);
+				ParticleSetResumed(ptMissile);
+				ParticleSetSpeed(ptMissile, 0, 0, 6, 1);
+				ParticleSetEnd(ptMissile, 0, 0, ClientSeedRand((D2SEED *)&ptMissile->tSeed, 40) + 170, 0);
+				ParticleSetEndFromBelow(ptMissile, 1);
+				PathSetTargetCoord(hPath, ClientUnitGetX(ptPartner), ClientUnitGetY(ptPartner));
+				PathSetVelocity(hPath, 768, D2_THIS_FILE, 6012);
+				PathCompute(hPath, ptMissile, 0);
+				break;
 		}
 	}
+	else if (nDistance < nNearest && !nState)
+	{
+		MissileSetScratchSecond(ptMissile, 1);
+		ParticleSetResumed(ptMissile);
+		ParticleSetSpeed(ptMissile, 0, 0, 1, 1);
+	}
+	else if (nState == 1)
+	{
+		int nDeltaX = ClientUnitGetX(ptMissile) - ClientUnitGetX(ptPartner);
+		int nDeltaY = ClientUnitGetY(ptMissile) - ClientUnitGetY(ptPartner);
+		if (nDeltaX || nDeltaY)
+		{
+			PathSetTargetCoord(hPath, ClientUnitGetX(ptMissile) - nDeltaY, ClientUnitGetY(ptMissile) + nDeltaX);
+			PathSetVelocity(hPath, 2560, D2_THIS_FILE, 6046);
+			PathCompute(hPath, ptMissile, 0);
+		}
+	}
+	else if (nState == 3)
+	{
+		PathSetTargetCoord(hPath, ClientUnitGetX(ptPartner), ClientUnitGetY(ptPartner));
+		PathSetVelocity(hPath, 512, D2_THIS_FILE, 6055);
+		PathCompute(hPath, ptMissile, 0);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateQueenDeathCenter(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-
-	if ((int)MissileGetRangeLeft(ptMissile) % 4 == 0)
+	CMISSILEARGS tArgs;
+	DWORD nLeft = (int)MissileGetRangeLeft(ptMissile);
+	bool fNow = !((int)nLeft % 4);
+	if (fNow)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 9505;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.dwMissile = 354;
-		tCreate.nLevel = 1;
-		tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-		tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-		ptSeed = (D2SEED *)&ptMissile->tSeed;
-		tCreate.nDX = tCreate.nX - (int)SeedRand(ptSeed, 12);
-		tCreate.nDY = (int)SeedRand(ptSeed, 13) + tCreate.nY - 6;
-		MissileSpawnFromArgs(&tCreate);
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 9505;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.dwMissile = 354;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		int nAtX = ClientUnitGetX(ptMissile);
+		tArgs.nX = nAtX;
+		tArgs.nY = ClientUnitGetY(ptMissile);
+		tArgs.nDX = tArgs.nX - ClientSeedNext(&ptMissile->tSeed) % 12;
+		tArgs.nDY = ClientSeedNext(&ptMissile->tSeed) % 13 - 6 + tArgs.nY;
+		MissileSpawnFromArgs(&tArgs);
 	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static BOOL __fastcall MissileOnHitQueenDeathGlob(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	PATH *hPath, *hOldPath;
-	DWORD dwMissile;
-	int nLevel;
-
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	if (SeedRand(ptSeed, 2) > 0)
-		return TRUE;
-	dwMissile = SeedRand(ptSeed, 2) + ptMissile->dwClassId + 1;
-	nLevel = (int)MissileGetLevel(ptMissile);
-	ptOwner = ptMissile;
-	if (ptMissile)
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	if ((int)ClientSeedRand(ptSeed, 2) > 0)
 	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = nLevel;
-			tCreate.dwMissile = dwMissile;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-			{
-				hPath = ptNew->ptPath; hOldPath = ptMissile->ptPath;
-				PathSetFacingImmediate(hPath, PathGetFacingRaw((DWORD)hOldPath));
-				PathSetFacingFree(hPath, 0);
-			}
-		}
+		return 1;
 	}
-	return TRUE;
+
+	int nMissile = UnitGetClass(ptMissile) + ClientSeedRand(ptSeed, 2) + 1;
+	UNIT *ptSub = MissileSpawnTowardsPosition(ptMissile, nMissile, 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+	if (ptSub)
+	{
+		PATH *ptPath = ptMissile->ptPath;
+		PATH *hPath = ptSub->ptPath;
+		PathSetFacingImmediate(hPath, PathGetFacing(ptPath));
+		PathSetFacingFree(hPath, 0);
+	}
+
+	return 1;
 }
 
 static void __fastcall MissileUpdateDurielDeathControl(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptNew;
-	int nLeft;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-	int i;
+	static const MISSILERATE sgatDurielRates[5] =
+	{
+	{
+			350,
+			3,
+			5
+	},
+	{
+			300,
+			2,
+			3
+	},
+	{
+			200,
+			3,
+			2
+	},
+	{
+			175,
+			5,
+			1
+	},
+	{
+			0,
+			100,
+			5
+	}
+	};
 
-	nLeft = (int)MissileGetRangeLeft(ptMissile);
+	int nLeft = (int)MissileGetRangeLeft(ptMissile);
 	if (nLeft == 325)
+	{
 		ViewStartShake(20, 0, 6000, 0);
-	for (i = 0; i < 4; i++)
-	{
-		if (nLeft > sgaanRateC[i][RATE_ABOVE])
-			break;
 	}
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	if (nLeft % sgaanRateC[i][RATE_EVERY] == 0)
+
+	int iSpot = 0;
+	while (iSpot < (int)arrsize(sgatDurielRates) - 1 && nLeft <= (int)sgatDurielRates[iSpot].nAbove)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 8193;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.dwMissile = 42;
-		tCreate.nLevel = 1;
-		nDX = (int)SeedRand(ptSeed, 40) - 20;
-		nDY = (int)SeedRand(ptSeed, 40) - 20;
-		tCreate.nX = nDX + nX;
-		tCreate.nY = nDY + nY;
-		MissileSpawnFromArgs(&tCreate);
+		++iSpot;
 	}
-	if (nLeft % sgaanRateC[i][RATE_VALUE] == 0)
+
+	int nAtX = ClientUnitGetX(ptMissile);
+	int nAtY = ClientUnitGetY(ptMissile);
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	if (!(nLeft % sgatDurielRates[iSpot].nEvery))
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 8193;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.dwMissile = 364;
-		tCreate.nLevel = 1;
-		nDX = (int)SeedRand(ptSeed, 40) - 20;
-		nDY = (int)SeedRand(ptSeed, 40) - 20;
-		tCreate.nX = nDX + nX;
-		tCreate.nY = nDY + nY;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 8193;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.dwMissile = 42;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		int nRollX = ClientSeedRand(ptSeed, 40);
+		int nRollY = ClientSeedRand(ptSeed, 40);
+		tArgs.nX = nRollX - 20 + nAtX;
+		tArgs.nY = nRollY - 20 + nAtY;
+		MissileSpawnFromArgs(&tArgs);
+	}
+	if (!(nLeft % sgatDurielRates[iSpot].nValue))
+	{
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 8193;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.dwMissile = 364;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		int nRollX = ClientSeedRand(ptSeed, 40);
+		int nRollY = ClientSeedRand(ptSeed, 40);
+		tArgs.nX = nRollX - 20 + nAtX;
+		tArgs.nY = nRollY - 20 + nAtY;
+		UNIT *ptRock = MissileSpawnFromArgs(&tArgs);
+		if (ptRock)
 		{
-			ParticleSetPlace(ptNew, 0, 0, 150);
-			ParticleSetSpeed(ptNew, 0, 0, (DWORD)-10, 1);
-			MissileSetRange(ptNew, 15);
-			MissileSetRangeLeft(ptNew, 15);
-			MissileSetAnimRate(ptNew, 128);
+			ParticleSetPlace(ptRock, 0, 0, 150);
+			ParticleSetSpeed(ptRock, 0, 0, -10, 1);
+			MissileSetRange(ptRock, 15);
+			MissileSetRangeLeft(ptRock, 15);
+			MissileSetAnimRate(ptRock, 128);
 		}
 	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static BOOL __fastcall MissileOnHitDurielDeathRock(UNIT *ptMissile, UNIT *ptTarget)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
 	if (ptTarget)
-		return FALSE;
-	SkillsSpawnMissilesAroundAim(ptMissile, MISSILE_DURIELDEATHDEBRIS, 3, 6, 1);
-	ptOwner = ptMissile;
-	if (ptMissile)
 	{
-		if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-			ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 32;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nDX = 0;
-			tCreate.nDY = 0;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 366;
-			MissileSpawnFromArgs(&tCreate);
-		}
+		return 0;
 	}
-	return TRUE;
-}
 
-static inline UNIT *MissileSpawnFromSelf(UNIT *ptUnit, DWORD dwMissile, int nLevel, int nDX, int nDY)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
-	ptOwner = ptUnit;
-	if (!ptUnit)
-		return NULL;
-	if (ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
-		ptOwner = UnitFindReferenced(ptUnit);
-	if (!ptOwner)
-		return NULL;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 32;
-	tCreate.hSource = ptOwner;
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.nDX = nDX;
-	tCreate.nDY = nDY;
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = dwMissile;
-	return MissileSpawnFromArgs(&tCreate);
-}
-
-static BOOL __fastcall MissileOnHitSpawnNextKeepFacing(UNIT *ptMissile, UNIT *ptTarget)
-{
-	UNIT *ptNew;
-	PATH *hPath, *hOldPath;
-	DWORD dwClass;
-	DWORD dwNext;
-	int nLevel;
-
-	if (ptTarget)
-		return FALSE;
-	dwClass = ptMissile->dwClassId;
+	int nLevel = (int)MissileGetLevel(ptMissile);
+	SkillsSpawnMissilesAroundAim(ptMissile, 365, 3, 6, MissileGetIndexedByte(ptMissile), nLevel);
 	nLevel = (int)MissileGetLevel(ptMissile);
-	dwNext = dwClass + 1;
-	ptNew = MissileSpawnFromSelf(ptMissile, dwNext, nLevel, 0, 0);
-	if (ptNew)
-	{
-		hPath = ptNew->ptPath; hOldPath = ptMissile->ptPath;
-		PathSetFacingImmediate(hPath, PathGetFacing(hOldPath));
-		PathSetFacingFree(hPath, 0);
-		MissileSetScratchFirst(ptNew, MissileGetScratchFirst(ptMissile));
-	}
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateRideOwner(UNIT *ptMissile)
-{
-	UNIT *ptOwner;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
-	}
-	if ((int)ptOwner->eType >= UNIT_PLAYER && (int)ptOwner->eType <= UNIT_MONSTER && UnitIsDead(ptOwner))
-	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
-	}
-	StepRideHorse(ptMissile, ptOwner);
-	UnitStepAnimPos(ptMissile);
-}
-
-static __inline BOOL MissileTestRideSkill(UNIT *ptOwner)
-{
-	DWORD hSkill;
-
-	if (!ptOwner)
-		return FALSE;
-	hSkill = UnitGetSkillThirdCached(ptOwner);
-	if (!hSkill)
-		return FALSE;
-	if (D2CommonSkillsGetNodeType(hSkill) != 268 || D2CommonSkillsGetNodeType(hSkill) != 279)
-		return FALSE;
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateSkillRide(UNIT *ptMissile)
-{
-	UNIT *ptOwner;
-	int nLevel;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!MissileTestRideSkill(ptOwner))
-		UnitDestroyClientById(ptMissile->dwId, ptMissile->eType);
-	else
-	{
-		if (StepTestSquareCrossed(ptMissile->ptPath))
-		{
-			nLevel = (int)MissileGetLevel(ptMissile);
-			MissileSpawnFromSelf(ptMissile, 394, nLevel, 0, 0);
-		}
-		StepRideHorse(ptMissile, ptOwner);
-		MissileUpdateDefault(ptMissile);
-	}
-}
-
-static void __fastcall MissileUpdateScatter395(UNIT *ptMissile)
-{
-	MissileSpawnScattered(ptMissile, 36, 1, 6, 395);
-	MissileUpdateDefault(ptMissile);
-}
-
-static BOOL __fastcall MissileOnHitAssertStats41(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MISSILESTXT *ptStats;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(41);
-#line 4528
-	D2ASSERT(ptStats);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitSpawnRings408(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	int nCount;
-
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 3;
-	tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-	tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.dwMissile = 408;
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	tCreate.pfnModify = SkillsSorOnMissileMadeSetPath;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(407);
-	nCount = ((int)MissileGetLevel(ptMissile) - 1) * ptStats->Param2 + ptStats->Param1;
-	SkillsSpawnMissileRings(nCount, &tCreate);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitSpawn580And623(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-		return TRUE;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 1;
-	tCreate.hSource = ptOwner;
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-	tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-	tCreate.dwMissile = 580;
-	MissileSpawnFromArgs(&tCreate);
-	tCreate.dwMissile = 623;
-	MissileSpawnFromArgs(&tCreate);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitSpawn622(UNIT *ptMissile, UNIT *ptTarget)
-{
-	UNIT *ptNew;
-	PATH *hPath, *hOldPath;
-	int nLevel;
-
-	if (!ptTarget)
-	{
-		nLevel = (int)MissileGetLevel(ptMissile);
-		ptNew = MissileSpawnFromSelf(ptMissile, 622, nLevel, 0, 0);
-		if (ptNew)
-		{
-			hPath = ptNew->ptPath; hOldPath = ptMissile->ptPath;
-			PathSetFacingImmediate(hPath, PathGetFacing(hOldPath));
-			PathSetFacingFree(hPath, 0);
-		}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitSpawnAround412(UNIT *ptMissile, UNIT *ptTarget)
-{
-	int nLevel;
-	int nCount;
-	int nX;
-	int nY;
-
-	nLevel = (int)MissileGetLevel(ptMissile);
-	nCount = (int)SkillsCalcParamOneByLevel(288, nLevel);
-	SkillsSpawnMissilesAroundAim(ptMissile, 412, nCount, nCount / 4, nLevel);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	MissileSpawnFromSelf(ptMissile, 29, 1, nX, nY);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitBounce452(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 33;
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-	tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	tCreate.dwMissile = 452;
-	tCreate.nDX = (int)PathGetTargetXRaw((DWORD)ptMissile->ptPath);
-	tCreate.nDY = (int)PathGetTargetYRaw((DWORD)ptMissile->ptPath);
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	ParticleSetBounce(ptNew, 2, 50);
-	ParticleSetFall(ptNew, 0, 10);
-	ParticleSetNoStepLimit(ptNew);
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateFirewallSound(UNIT *ptMissile)
-{
-	int nOld;
-	int nBounces;
-
-	nOld = (int)MissileGetScratchFirst(ptMissile);
-	nBounces = ParticleGetBounces(ptMissile);
-	if (nOld && nOld != nBounces)
-		SoundInstCreateOrReuse(2416, ptMissile, 0, 0, 0);
-	MissileSetScratchFirst(ptMissile, nBounces);
-	MissileUpdateFirewallMaker(ptMissile);
-}
-
-static __inline BOOL MissileTestLargeTarget(UNIT *ptTarget)
-{
-	if (!ptTarget)
-		return TRUE;
-	if (ptTarget->eType != UNIT_MONSTER)
-		return FALSE;
-	if (!((MONSTATS *)MonsterTblsGetStats(ptTarget->dwClassId))->eLarge)
-		return FALSE;
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitLargeMonster(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	int nLevel;
-	int nX;
-	int nY;
-
-	if (MissileTestLargeTarget(ptTarget))
-	{
-		nLevel = (int)MissileGetLevel(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 1;
-			tCreate.hSource = ptOwner;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = nLevel;
-			tCreate.dwMissile = 454;
-			MissileSpawnFromArgs(&tCreate);
-		}
-		MissileSpawnBurst(ptMissile, 10, 15, 455);
-		return TRUE;
-	}
-	return FALSE;
-}
-
-void __fastcall MissileSpawnBurst(UNIT *ptMissile, int nCount, int nVelocity, DWORD dwMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	int nX;
-	int nY;
-	int nSpread;
-	int nDX;
-	int nDY;
-	int nLevel;
-	int i;
-	DWORD *pSeed;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 1316;
-	tCreate.hSource = ptOwner;
-	tCreate.hSpawnLocation = ptMissile;
-	tCreate.dwMissile = 456;
-	tCreate.nVelocity = nVelocity;
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	nSpread = nCount * 2;
-	pSeed = &ptMissile->tSeed;
-	for (i = 0; i < nCount; i++)
-	{
-		nDX = (nSpread * 2 ? SeedRand(pSeed, nSpread * 2) : 0) - nSpread + nX;
-		nDY = (nSpread * 2 ? SeedRand(pSeed, nSpread * 2) : 0) - nSpread + nY;
-		if ((int)UnitUtilGetDistance(ptMissile, nDX, nDY) > 3)
-		{
-			tCreate.nDX = nDX;
-			tCreate.nDY = nDY;
-			MissileSpawnFromArgs(&tCreate);
-		}
-	}
-	nLevel = (int)MissileGetLevel(ptMissile);
-	{
-		int anDX[18] = { 2, -2, 0, 0, -3, 0, 3, -1, 1, -1, 2, -4, -3, -1, 0, 1, 3, 4 };
-		int anDY[18] = { -2, -2, 2, 5, 3, 3, 3, 2, 1, -1, -1, -2, -2, -3, -4, -3, -3, -2 };
-		CMISSILEARGS tRing;
-
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		for (i = 0; i < 18; i++)
-		{
-			if (ptOwner)
-			{
-				MISSILE_CLEAR(tRing);
-				tRing.dwFlags = 1;
-				tRing.hSource = ptOwner;
-				tRing.nX = anDX[i] + nX;
-				tRing.nY = anDY[i] + nY;
-				tRing.nLevel = nLevel;
-				tRing.dwMissile = dwMissile;
-				MissileSpawnFromArgs(&tRing);
-			}
-		}
-	}
-}
-
-static void __fastcall MissileUpdateSpawnByFrequency(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	DWORD hRoom;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nRange;
-	int nRadius;
-	int nFrequency;
-	int nX;
-	int nY;
-	D2SEED *ptSeed;
-
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	hRoom = UnitGetPathRoom(ptMissile);
-	ptOwner = UnitFindReferenced(ptMissile);
-	nRange = (int)MissileGetRangeLeft(ptMissile);
-	nRadius = (int)SkillsGetTypeParamOne(234);
-	nFrequency = (int)SkillsGetTypeParamTwo(234);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-#line 4754
-	D2ASSERT(nFrequency);
-	if (ptOwner && hRoom && nRange % nFrequency == 0)
-	{
-		SeedSet(ptSeed, nX + nRange);
-		nRadius--;
-		nX += nRadius - (nRadius * 2 ? SeedRand(ptSeed, nRadius * 2) : 0);
-		nY += nRadius - (nRadius * 2 ? SeedRand(ptSeed, nRadius * 2) : 0);
-		if (!CollisnTestPoint(hRoom, nX, nY, 69))
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 8193;
-			tCreate.hSource = ptOwner;
-			tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-			tCreate.dwMissile = 462;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-			{
-				UnitSetDead(ptNew);
-				UnitSetMissileAnimRate(ptNew, 128);
-				tCreate.dwMissile = 464;
-				if (MissileSpawnFromArgs(&tCreate))
-				{
-					UnitSetDead(ptNew);
-					UnitSetMissileAnimRate(ptNew, 128);
-				}
-			}
-		}
-	}
-	MissileUpdateDefault(ptMissile);
+	MissileSpawnTowardsPosition(ptMissile, 366, 0, 0, MissileGetIndexedByte(ptMissile), nLevel);
+	return 1;
 }
 
 static void __fastcall MissileUpdateSpawnNextByParam(UNIT *ptMissile)
 {
-	UNIT *ptNew;
-	PATH *hPath, *hOldPath;
-	MISSILESTXT *ptStats;
-	DWORD dwClass;
-	DWORD dwNext;
-	int nRange;
-	int nLevel;
-
-	nRange = (int)MissileGetRangeLeft(ptMissile);
-	dwClass = ptMissile->dwClassId;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwClass);
-	if (nRange % ptStats->Param1 == 0)
-	{
-		nLevel = (int)MissileGetLevel(ptMissile);
-		dwNext = dwClass + 1;
-		ptNew = MissileSpawnFromSelf(ptMissile, dwNext, nLevel, 0, 0);
-		if (ptNew)
-		{
-			hPath = ptNew->ptPath; hOldPath = ptMissile->ptPath;
-			PathSetFacingImmediate(hPath, PathGetFacing(hOldPath));
-			UnitSetMissileAnimRate(ptNew, 32);
-		}
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateTimedBursts(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
 	int nUsed;
-	int nX;
-	int nY;
-	int i;
-
-	nUsed = (int)MissileCalcRangeUsed(ptMissile);
-	if (nUsed == 20)
-	{
-		nX = (int)D2CommonUnitGetX(ptMissile) - 1;
-		nY = (int)D2CommonUnitGetY(ptMissile) - 1;
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 8193;
-		tCreate.dwMissile = 499;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.nX = nX + 1;
-		tCreate.nY = nY + 1;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-			UnitSetMissileAnimRate(ptNew, 64);
-		for (i = 0; i < 3; i++)
-		{
-			tCreate.nX = SeedRand(&ptMissile->tSeed, 3) + nX;
-			tCreate.nY = SeedRand(&ptMissile->tSeed, 3) + nY;
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-				UnitSetMissileAnimRate(ptNew, 64);
-		}
-	}
-	else if (nUsed == 45)
-	{
-		ptOwner = UnitFindReferenced(ptMissile);
-		if (ptOwner)
-		{
-			ptOwner->dwFlags |= 262144;
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 8192;
-			tCreate.dwMissile = 501;
-			tCreate.hSource = ptOwner;
-			tCreate.hSpawnLocation = ptMissile;
-			tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-			ptNew = MissileSpawnFromArgs(&tCreate);
-			if (ptNew)
-				SoundInstCreateOrReuse(2458, ptNew, 0, 0, 0);
-		}
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateShenkCatapults(UNIT *ptMissile)
-{
-	UNIT *ptOwner;
-	int nDelay;
-	int nUsed;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	nDelay = (int)MissileGetScratchFirst(ptMissile);
-	if (ptOwner)
-	{
-		if (!nDelay)
-		{
-			if (SeedRand(&ptMissile->tSeed, 2))
-				MissileSpawnShenkCatapult(ptOwner, ptMissile, 416);
-			else
-				MissileSpawnShenkCatapult(ptOwner, ptMissile, 422);
-			nUsed = (int)MissileCalcRangeUsed(ptMissile);
-			if (nUsed < 150)
-				nDelay = 20;
-			else if (nUsed < 200)
-				nDelay = 15;
-			else if (nUsed < 225)
-				nDelay = 10;
-			else if (nUsed < 375)
-				nDelay = 5;
-			else
-				nDelay = 25;
-		}
-		MissileSetScratchFirst(ptMissile, nDelay - 1);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-#define SHENK_CATAPULT_FRAMES	25
-
-void __fastcall MissileSpawnShenkCatapult(UNIT *ptOwner, UNIT *ptMissile, DWORD dwMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-	MISSILESTXT *ptStats;
-	int nDX;
-	int nDY;
-	int nPlaceX;
-	int nPlaceY;
-	int nSpeedX;
-	int nSpeedY;
-
-	nDX = 0;
-	nDY = 0;
-	MonsterGetTypeDirection(ptOwner, &nDX, &nDY);
-#line 4954
-	D2ASSERT(nDX || nDY);
-	MISSILE_CLEAR(tCreate);
-	tCreate.hSource = ptOwner;
-	tCreate.dwFlags = 1;
-	tCreate.dwMissile = dwMissile;
-	tCreate.nLevel = 1;
-	tCreate.nX = (int)SeedRand(&ptMissile->tSeed, 20) + (int)D2CommonUnitGetX(ptMissile) - 10;
-	tCreate.nY = (int)SeedRand(&ptMissile->tSeed, 20) + (int)D2CommonUnitGetY(ptMissile) - 10;
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (!ptNew)
-		return;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwMissile);
-#line 4970
-	D2ASSERTMSG(SHENK_CATAPULT_FRAMES == ptStats->Range, "SHENK_CATAPULT_FRAMES == ptStats->nRange");
-	nPlaceX = -nDX * 25;
-	nPlaceY = -nDY * 25;
-	nSpeedX = nDX;
-	nSpeedY = nDY;
-	DungeonCalcSubtileToScreen(&nPlaceX, &nPlaceY);
-	DungeonCalcSubtileToScreen(&nSpeedX, &nSpeedY);
-	ParticleSetPlace(ptNew, nPlaceX, nPlaceY, 400);
-	ParticleSetSpeed(ptNew, (DWORD)nSpeedX, (DWORD)nSpeedY, (DWORD)-16, 1);
-	ParticleUpdate(ptNew);
-}
-
-static BOOL __fastcall MissileOnHitSpawn604And621(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-
-	MISSILE_CLEAR(tCreate);
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.hSpawnLocation = ptMissile;
-	tCreate.dwMissile = 604;
-	tCreate.nLevel = 1;
-	MissileSpawnFromArgs(&tCreate);
-	tCreate.dwMissile = 621;
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (ptNew)
-		ParticleSetPlace(ptNew, 0, 0, 85);
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateSparkStorm(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nUsed;
-	int nX;
-	int nY;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	int nWait = (int)MissileGetScratchFirst(ptMissile);
 	if (!ptOwner)
 	{
 		MissileUpdateDefault(ptMissile);
 		return;
 	}
-	MissileSpawnSideSpark(ptOwner, ptMissile);
-	MissileSpawnSideSpark(ptOwner, ptMissile);
-	if (nUsed > 60 && nUsed % 20 == 0)
+	if (!nWait)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 2;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nDX = 20 - SeedRand(&ptMissile->tSeed, 40);
-		tCreate.nDY = 20 - SeedRand(&ptMissile->tSeed, 40);
-		tCreate.dwMissile = 285;
-		tCreate.nLevel = 1;
-		if (!tCreate.nDX && !tCreate.nDY)
-			tCreate.nDX = SeedRand(&ptMissile->tSeed, 19) + 1;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
+		if (ClientSeedRand(&ptMissile->tSeed, 2))
 		{
-			MissileSetScratchFirst(ptNew, tCreate.nDX);
-			MissileSetScratchSecond(ptNew, tCreate.nDY);
-			ParticleSetPlace(ptNew, 0, 0, -10);
+			MissileSpawnShenkCatapult(ptOwner, ptMissile, 416);
 		}
+		else
+		{
+			MissileSpawnShenkCatapult(ptOwner, ptMissile, 422);
+		}
+
+		nUsed = (int)MissileCalcRangeUsed(ptMissile);
+		nWait = MissileGetSpiritInterval(nUsed);
 	}
-	if (nUsed == 25)
-	{
-		nY = (int)D2CommonUnitGetY(ptMissile) + 2;
-		nX = (int)D2CommonUnitGetX(ptMissile) + 2;
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 618;
-		MissileSpawnFromArgs(&tCreate);
-		nY = (int)D2CommonUnitGetY(ptMissile) + 2;
-		nX = (int)D2CommonUnitGetX(ptMissile) + 2;
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.hSource = ptOwner;
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 617;
-		MissileSpawnFromArgs(&tCreate);
-	}
+
+	MissileSetScratchFirst(ptMissile, nWait - 1);
 	MissileUpdateDefault(ptMissile);
 }
 
-void __fastcall MissileSpawnSideSpark(UNIT *ptOwner, UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
-	DWORD dwMissile;
-	int anDX[4] = { 1, 0, -1, 0 };
-	int anDY[4] = { 0, 1, 0, -1 };
-	int nHeight;
-	int nDir;
-	int nCX;
-	int nCY;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
+#define SHENK_CATAPULT_FRAMES 25
 
-	nHeight = SeedRand(&ptMissile->tSeed, 125);
-	nDir = SeedRand(&ptMissile->tSeed, 4);
-	nCX = (int)D2CommonUnitGetX(ptMissile);
-	nCY = (int)D2CommonUnitGetY(ptMissile);
-	nX = anDX[nDir] + nCX;
-	nY = anDY[nDir] + nCY;
-	nDX = nX - nCX;
-	nDY = nY - nCY;
-	switch (SeedRand(&ptMissile->tSeed, 30))
+void __fastcall MissileSpawnShenkCatapult(UNIT *ptMissile, UNIT *ptOther, int nMissile)
+{
+
+	CMISSILEARGS tArgs;
+	int nDX = 0;
+	int nDY = 0;
+	MonsterGetTypeDirection(ptMissile, &nDX, &nDY);
+#line 6224
+	D2ASSERT(nDX || nDY);
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1;
+	tArgs.hSource = ptMissile;
+	tArgs.dwMissile = nMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptOther);
+	tArgs.nLevel = (int)MissileGetLevel(ptOther);
+	int nAtX = ClientUnitGetX(ptOther);
+	tArgs.nX = ClientSeedNext(&ptOther->tSeed) % 20 - 10 + nAtX;
+	int nAtY = ClientUnitGetY(ptOther);
+	tArgs.nY = ClientSeedNext(&ptOther->tSeed) % 20 - 10 + nAtY;
+	UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
+	if (!ptNew)
 	{
-	case 0:
-		dwMissile = 608;
-		break;
-	case 1:
-		dwMissile = 609;
-		break;
-	case 2:
-		dwMissile = 610;
-		break;
-	case 3:
-		dwMissile = 611;
-		break;
-	default:
-		dwMissile = 607;
-		break;
+		return;
 	}
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 3;
-	tCreate.hSource = ptOwner;
-	tCreate.dwMissile = dwMissile;
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	tCreate.nDX = nDY;
-	tCreate.nLevel = 1;
-	tCreate.nDY = -nDX;
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (ptNew)
+	MISSILESTXT *ptStats = DataTblsGetMissiles(nMissile);
+#line 6241
+	D2ASSERT(SHENK_CATAPULT_FRAMES == ptStats->nRange);
+
+	int nBackX = nDX * -25;
+	int nBackY = nDY * -25;
+	int nShiftX = nDX;
+	int nScreenY = nDY;
+	DungeonCalcSubtileToScreen(&nBackX, &nBackY);
+	DungeonCalcSubtileToScreen(&nShiftX, &nScreenY);
+	ParticleSetPlace(ptNew, nBackX, nBackY, 400);
+	ParticleSetSpeed(ptNew, nShiftX, nScreenY, -16, 1);
+	ParticleUpdate(ptNew);
+}
+
+static void __fastcall MissileUpdateNihlathakDeath(UNIT *ptMissile)
+{
+	int nAtX;
+	int nLevel;
+	int nHoleY;
+	int nHoleX;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (!ptOwner)
 	{
-		ParticleSetPlace(ptNew, 0, 0, nHeight);
-		MissileSetScratchFirst(ptNew, D2CommonUnitGetX(ptMissile));
-		MissileSetScratchSecond(ptNew, D2CommonUnitGetY(ptMissile));
+		MissileUpdateDefault(ptMissile);
+		return;
 	}
+	{
+		int nAtY;
+		MissileSpawnSideSpark(ptOwner, ptMissile);
+		MissileSpawnSideSpark(ptOwner, ptMissile);
+		if (nUsed > 60 && nUsed % 20 == 0)
+		{
+			MissileSpawnBaalSpirit(ptOwner, ptMissile);
+		}
+		if (nUsed == 25)
+		{
+			nAtY = ClientUnitGetY(ptMissile);
+
+			nAtX = ClientUnitGetX(ptMissile);
+
+			nLevel = (int)MissileGetLevel(ptMissile);
+			MissileSpawnAtPosition(ptOwner, 618, nAtX + 2, nAtY + 2, MissileGetIndexedByte(ptMissile), nLevel);
+			nHoleY = ClientUnitGetY(ptMissile);
+
+			nHoleX = ClientUnitGetX(ptMissile);
+
+			nUsed = (int)MissileGetLevel(ptMissile);
+			MissileSpawnAtPosition(ptOwner, 617, nHoleX + 2, nHoleY + 2, MissileGetIndexedByte(ptMissile), nUsed);
+		}
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+void __fastcall MissileSpawnSideSpark(UNIT *ptMissile, UNIT *ptOther)
+{
+	int anShiftX[4] = { 1, 0, -1, 0 };
+	int anShiftY[4] = { 0, 1, 0, -1 };
+	int nDepth = ClientSeedRand(UnitReadSeed(ptOther), 125);
+	int nDirection = ClientSeedRand(UnitReadSeed(ptOther), 4);
+	int nAtX = ClientUnitGetX(ptOther);
+	int nAtY = ClientUnitGetY(ptOther);
+	int nSpawnX = nAtX + anShiftX[nDirection];
+	int nSpawnY = nAtY + anShiftY[nDirection];
+	int nDeltaX = nSpawnX - nAtX;
+	int nDeltaY = nSpawnY - nAtY;
+	int nKind;
+	switch (ClientSeedRand(UnitReadSeed(ptOther), 30))
+	{
+		case 0:
+			nKind = 608;
+			break;
+		case 1:
+			nKind = 609;
+			break;
+		case 2:
+			nKind = 610;
+			break;
+		case 3:
+			nKind = 611;
+			break;
+		default:
+			nKind = 607;
+	}
+
+	CMISSILEARGS tArgs;
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 3;
+	tArgs.hSource = ptMissile;
+	tArgs.dwMissile = nKind;
+	tArgs.nX = nSpawnX;
+	tArgs.nY = nSpawnY;
+	tArgs.nSkill = MissileGetIndexedByte(ptOther);
+	tArgs.nLevel = (int)MissileGetLevel(ptOther);
+	tArgs.nDX = nDeltaY;
+	tArgs.nDY = -nDeltaX;
+	UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
+	if (!ptNew)
+	{
+		return;
+	}
+
+	ParticleSetPlace(ptNew, 0, 0, nDepth);
+	MissileSetScratchFirst(ptNew, ClientUnitGetX(ptOther));
+	MissileSetScratchSecond(ptNew, ClientUnitGetY(ptOther));
 }
 
 static void __fastcall MissileUpdateCircleAround(UNIT *ptMissile)
@@ -5113,942 +6321,463 @@ static void __fastcall MissileUpdateCircleAround(UNIT *ptMissile)
 	int nDY;
 
 	hPath = ptMissile->ptPath;
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
+	nX = (int)ClientUnitGetX(ptMissile);
+	nY = (int)ClientUnitGetY(ptMissile);
 	nDX = nX - (int)MissileGetScratchFirst(ptMissile);
 	nDY = nY - (int)MissileGetScratchSecond(ptMissile);
 	PathSetTargetCoord(hPath, nX + nDY, nY - nDX);
-	PathCompute(hPath, ptMissile);
+	PathCompute(hPath, ptMissile, 0);
 	MissileUpdateDefault(ptMissile);
 }
 
-static void __fastcall MissileUpdateRateSpawner(UNIT *ptMissile)
+static void __fastcall MissileUpdateBaalDeath(UNIT *ptMissile)
 {
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	UNIT *ptTarget;
-	DWORD dwMissile;
-	int nRange;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-	int i;
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+static const MISSILERATE sgatBaalRates[5] =
+{
+	{
+			420,
+			64,
+			0
+	},
+	{
+			435,
+			20,
+			1
+	},
+	{
+			470,
+			8,
+			1
+	},
+	{
+			270,
+			5,
+			1
+	},
+	{
+			0,
+			64,
+			0
+	}
+	};
 
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (ptOwner == NULL)
 	{
 		MissileUpdateDefault(ptMissile);
 		return;
 	}
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	nRange = (int)MissileGetRangeLeft(ptMissile);
-	for (i = 0; i < 4; i++)
-	{
-		if (nRange > sgaanRateD[i][RATE_ABOVE])
-			break;
-	}
-	if (nRange % sgaanRateD[i][RATE_EVERY] == 0 && sgaanRateD[i][RATE_VALUE])
-	{
-		CMISSILEARGS tCreate;
 
-		dwMissile = SeedRand(ptSeed, 1) + 626;
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 2;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nDX = SeedRand(ptSeed, 40) - 20;
-		tCreate.nDY = SeedRand(ptSeed, 40) - 20;
-		tCreate.dwMissile = dwMissile;
-		tCreate.nLevel = 1;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-			MissileSetScratchFirst(ptNew, ptMissile->dwId);
+	int nLeft = (int)MissileGetRangeLeft(ptMissile);
+	int iSpawn = 0;
+	while (iSpawn < 4 && nLeft <= sgatBaalRates[iSpawn].nAbove)
+	{
+		++iSpawn;
 	}
-	if (nRange < 210)
+
+	if (nLeft % sgatBaalRates[iSpawn].nEvery == 0 && sgatBaalRates[iSpawn].nValue)
+	{
+		int nMissile = ClientSeedRand(ptSeed, 1) + 626;
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 2;
+		tArgs.hSource = ptOwner;
+		tArgs.hSpawnLocation = ptMissile;
+		tArgs.nDX = ClientSeedRand(ptSeed, 40) - 20;
+		tArgs.nDY = ClientSeedRand(ptSeed, 40) - 20;
+		tArgs.dwMissile = nMissile;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		UNIT *ptMade = MissileSpawnFromArgs(&tArgs);
+		if (ptMade != NULL)	/* FIT: inline size: calls in it */
+		{
+			MissileSetScratchFirst(ptMade, UnitGetId(ptMissile));
+		}
+	}
+
+	if (nLeft < 210)
+	{
 		MissileSetScratchFirst(ptMissile, 2);
+	}
 	else
+	{
 		MissileSetScratchFirst(ptMissile, 1);
-	switch (nRange)
-	{
-	case 450:
-		{
-			CMISSILEARGS tCreate;
-
-			nY = (int)D2CommonUnitGetY(ptMissile) + 1;
-			nX = (int)D2CommonUnitGetX(ptMissile) + 1;
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 1;
-			tCreate.hSource = ptOwner;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 631;
-			MissileSpawnFromArgs(&tCreate);
-		}
-		break;
-	case 425:
-		{
-			CMISSILEARGS tCreate;
-
-			nY = (int)D2CommonUnitGetY(ptMissile);
-			nX = (int)D2CommonUnitGetX(ptMissile);
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 1;
-			tCreate.hSource = ptOwner;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 632;
-			MissileSpawnFromArgs(&tCreate);
-		}
-		break;
-	case 375:
-		{
-			CMISSILEARGS tCreate;
-
-			nY = (int)D2CommonUnitGetY(ptMissile);
-			nX = (int)D2CommonUnitGetX(ptMissile);
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 1;
-			tCreate.hSource = ptOwner;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 633;
-			MissileSpawnFromArgs(&tCreate);
-		}
-		break;
-	case 325:
-		{
-			CMISSILEARGS tCreate;
-
-			nY = (int)D2CommonUnitGetY(ptMissile);
-			nX = (int)D2CommonUnitGetX(ptMissile);
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 1;
-			tCreate.hSource = ptOwner;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 634;
-			MissileSpawnFromArgs(&tCreate);
-		}
-		break;
 	}
-	if (MissileGetScratchSecond(ptMissile))
+
+	switch (nLeft)
 	{
-		ptTarget = (UNIT *)UnitFindsTestUnitNearRoom(UnitGetPathRoom(ptMissile), UNIT_MONSTER, 521);
-		if (ptTarget)
+		case 450:
 		{
-			nDX = SeedRand(ptSeed, 10) - 5;
-			nDY = SeedRand(ptSeed, 10) - 5;
-			nX = (int)D2CommonUnitGetX(ptTarget) + nDX;
-			nY = (int)D2CommonUnitGetY(ptTarget) + nDY;
-			MissileSpawnFallingRock(ptMissile, nX, nY);
+			int nY = ClientUnitGetY(ptMissile);
+			int nX = ClientUnitGetX(ptMissile);
+			MissileSpawnAtPosition(ptOwner, 631, nX + 1, nY + 1, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+			break;
+		}
+		case 425:
+		{
+			int nY = ClientUnitGetY(ptMissile);
+			int nX = ClientUnitGetX(ptMissile);
+			MissileSpawnAtPosition(ptOwner, 632, nX, nY, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+			break;
+		}
+		case 375:
+		{
+			int nY = ClientUnitGetY(ptMissile);
+			int nX = ClientUnitGetX(ptMissile);
+			MissileSpawnAtPosition(ptOwner, 633, nX, nY, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+			break;
+		}
+		case 325:
+		{
+			MissileSpawnAtPosition(ptOwner, 634, ClientUnitGetX(ptMissile), ClientUnitGetY(ptMissile), MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+			break;
 		}
 	}
+
+	if ((int)MissileGetScratchSecond(ptMissile))
+	{
+		UNIT *ptAngel = UnitFindsTestUnitNearRoom(UnitGetPathRoom(ptMissile), UNIT_MONSTER, 521);
+		if (ptAngel != NULL)	/* FIT: inline size: calls in it */
+		{
+			int nX = ClientSeedRand(&ptMissile->tSeed, 10) - 5;
+			int nY = ClientSeedRand(&ptMissile->tSeed, 10) - 5;
+			int nAtX = ClientUnitGetX(ptAngel) + nX;
+			int nAtY = ClientUnitGetY(ptAngel) + nY;
+			MissileSpawnStone(ptMissile, nAtX, nAtY);
+		}
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
-void __fastcall MissileSpawnFallingRock(UNIT *ptMissile, int nX, int nY)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptNew;
+extern const int gcnMissileBaalRates = 5;
 
-	if (CollisnTestSize(UnitGetPathRoom(ptMissile), nX, nY, 3, 1))
-		return;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 8193;
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	tCreate.dwMissile = SeedRand(&ptMissile->tSeed, 3) + 635;
-	tCreate.nLevel = 1;
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	ptNew = MissileSpawnFromArgs(&tCreate);
-	if (ptNew)
+void __fastcall MissileSpawnStone(UNIT *ptMissile, int nAtX, int nAtY)
+{
+	CMISSILEARGS tArgs;
+	int dwMask = 1;
+	int nWidth = 3;
+	int nX = nAtX;
+	int nY = nAtY;
+	int dwBlocked = CollisnTestSize(UnitGetPathRoom(ptMissile), nX, nY, nWidth, dwMask);
+	if (dwBlocked != 0)
 	{
-		ParticleSetPlace(ptNew, 0, 0, 250);
-		ParticleSetSpeed(ptNew, 0, 0, (DWORD)-10, 1);
-		MissileSetRange(ptNew, 25);
-		MissileSetRangeLeft(ptNew, 25);
-		MissileSetAnimRate(ptNew, 128);
+		return;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 8193;
+	tArgs.hSource = UnitFindReferenced(ptMissile);
+	DWORD dwRoll = ClientSeedNext(&ptMissile->tSeed);
+	tArgs.dwMissile = dwRoll % 3 + 635;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.nX = nAtX;
+	tArgs.nY = nAtY;
+	UNIT *ptNew = MissileSpawnFromArgs(&tArgs);
+	if (!ptNew)
+	{
+		return;
+	}
+
+	ParticleSetPlace(ptNew, 0, 0, 250);
+	ParticleSetSpeed(ptNew, 0, 0, -10, 1);
+	MissileSetRange(ptNew, 25);
+	MissileSetRangeLeft(ptNew, 25);
+	MissileSetAnimRate(ptNew, 128);
+}
+
+static __inline void MissileFlipBySide(UNIT *ptUnit, int *pnX, int *pnY)
+{
+	if (UnitGetId(ptUnit) & 2)
+	{
+		*pnX = -*pnX;
+		*pnY = -*pnY;
 	}
 }
 
-static void __fastcall MissileUpdateFollowState(UNIT *ptMissile)
+static void __fastcall MissileUpdateBaalSpirit(UNIT *ptMissile)
 {
-	PATH *hPath;
-	UNIT *ptOther;
-	int nState;
-	int nTheirs;
-	int nDX;
-	int nDY;
-
-	nState = (int)MissileGetScratchSecond(ptMissile);
-	hPath = ptMissile->ptPath;
-	ptOther = UnitGetFromClientId(MissileGetScratchFirst(ptMissile), UNIT_MISSILE);
-	if (!ptOther)
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	int nState = (int)MissileGetScratchSecond(ptMissile);
+	PATH *hPath = ptMissile->ptPath;
+	if (!hPath)
 	{
 		MissileUpdateDefault(ptMissile);
 		return;
 	}
-	nTheirs = (int)MissileGetScratchFirst(ptOther);
-	if (nState != nTheirs && nTheirs >= 2 && !SeedRand(&ptMissile->tSeed, 25))
+
+	UNIT *ptPartner2 = UnitGetFromClientId((int)MissileGetScratchFirst(ptMissile), UNIT_MISSILE);
+	if (!ptPartner2)
 	{
-		MissileSetScratchSecond(ptMissile, nTheirs);
-		switch (nTheirs)
+		MissileUpdateDefault(ptMissile);
+		return;
+	}
+
+	int dwPartnerId = (int)MissileGetScratchFirst(ptPartner2);
+	if (nState != dwPartnerId && dwPartnerId >= 2 && !ClientSeedRand(ptSeed, 25))
+	{
+		MissileSetScratchSecond(ptMissile, dwPartnerId);
+		switch (dwPartnerId)
 		{
-		case 2:
-			PathSetVelocity(hPath, 3840);
-			PathSetTargetCoord(hPath, 15135, 5900);
-			PathCompute(hPath, ptMissile);
-			break;
+			case 2:
+				PathSetVelocity(hPath, 3840, D2_THIS_FILE, 6619);
+				PathSetTargetCoord(hPath, 15135, 5900);
+				PathCompute(hPath, ptMissile, 0);
+				break;
 		}
 	}
 	else if (nState == 0)
 	{
-		if (!SeedRand(&ptMissile->tSeed, 10))
+		if (!ClientSeedRand(ptSeed, 10))
 		{
 			MissileSetScratchSecond(ptMissile, 1);
 			ParticleSetResumed(ptMissile);
-			PathSetVelocity(hPath, 3840);
-			if (SeedRand(&ptMissile->tSeed, 2))
+			PathSetVelocity(hPath, 3840, D2_THIS_FILE, 6630);
+			if (ClientSeedRand(ptSeed, 2))
+			{
 				ParticleSetSpeed(ptMissile, 0, 0, 1, 1);
+			}
 		}
 	}
 	else if (nState == 1)
 	{
-		nDX = (int)D2CommonUnitGetX(ptMissile) - (int)D2CommonUnitGetX(ptOther);
-		nDY = (int)D2CommonUnitGetY(ptMissile) - (int)D2CommonUnitGetY(ptOther);
-		if (ptMissile->dwId & 2)
+		int nDeltaX = ClientUnitGetX(ptMissile) - ClientUnitGetX(ptPartner2);
+		int nDeltaY = ClientUnitGetY(ptMissile) - ClientUnitGetY(ptPartner2);
+		MissileFlipBySide(ptMissile, &nDeltaX, &nDeltaY);
+		if (nDeltaX || nDeltaY)
 		{
-			nDX = -nDX;
-			nDY = -nDY;
-		}
-		if (nDX || nDY)
-		{
-			PathSetTargetCoord(hPath, (int)D2CommonUnitGetX(ptMissile) - nDY, (int)D2CommonUnitGetY(ptMissile) + nDX);
-			PathCompute(hPath, ptMissile);
+			PathSetTargetCoord(hPath, ClientUnitGetX(ptMissile) - nDeltaY, ClientUnitGetY(ptMissile) + nDeltaX);
+			PathCompute(hPath, ptMissile, 0);
 		}
 	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
 static void __fastcall MissileUpdateQuakeShake(UNIT *ptMissile)
 {
-	UNIT *ptOwner;
-	int nDX;
-	int nDY;
-	int nX;
-	int nY;
-	BOOL fInLevel;
-	D2SEED *ptSeed;
-	int nLevelId;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	fInLevel = FALSE;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	BOOL fWorldstone = 0;
+	int nLevelId = 0;
 	if (ptOwner)
 	{
-		nLevelId = (int)D2CommonDungeonRoomGetLevelId(UnitGetPathRoom(ptOwner));
-		if (nLevelId >= 131 && nLevelId <= 132)
-			fInLevel = TRUE;
+		nLevelId = DungeonRoomGetLevelId(UnitGetPathRoom(ptOwner));
 	}
-	if (!ptOwner || !fInLevel)
+	switch (nLevelId)
 	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
+		case 131:
+		case 132:
+			fWorldstone = 1;
+			break;
+	}
+	if (!ptOwner || !fWorldstone)
+	{
+		MissileRemove(ptMissile);
 		return;
 	}
+
 	StepRideHorse(ptMissile, ptOwner);
 	UnitStepAnimPos(ptMissile);
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	if (!MissileGetScratchFirst(ptMissile) || !SeedRand(ptSeed, 64))
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	if (!(int)MissileGetScratchFirst(ptMissile) || !(ClientSeedRand(ptSeed, 64)))
 	{
 		ViewStartShake(6, 2000, 3000, 2000);
 		MissileSetScratchFirst(ptMissile, 1);
 	}
-	if (!SeedRand(ptSeed, 10))
+	if (!ClientSeedRand(ptSeed, 10))
 	{
-		nDX = SeedRand(ptSeed, 60) - 30;
-		nDY = SeedRand(ptSeed, 60) - 30;
-		nX = (int)D2CommonUnitGetX(ptMissile) + nDX;
-		nY = (int)D2CommonUnitGetY(ptMissile) + nDY;
-		MissileSpawnFallingRock(ptMissile, nX, nY);
+		DWORD nRollX = ClientSeedRand(ptSeed, 60);
+		DWORD nRollY = ClientSeedRand(ptSeed, 60);
+		int nX = ClientUnitGetX(ptMissile) + nRollX - 30;
+		int nY = ClientUnitGetY(ptMissile) + nRollY - 30;
+		MissileSpawnStone(ptMissile, nX, nY);
 	}
 }
 
-static BOOL __fastcall MissileOnHitEndShake(UNIT *ptMissile, UNIT *ptTarget)
+static void __fastcall MissileUpdateStoneChip(UNIT *ptMissile)
 {
-	if (!ptTarget)
+	int nLowest = -(int)MissileGetScratchFirst(ptMissile);
+	int nHighest = (int)MissileGetScratchSecond(ptMissile);
+	int nHeightNow = ParticleGetUpWhole(ptMissile);
+	if (nHeightNow >= nLowest && nHeightNow <= nHighest)
 	{
-		ViewEndShake();
-		return TRUE;
-	}
-	return FALSE;
-}
-
-static void __fastcall MissileUpdateHeightBand(UNIT *ptMissile)
-{
-	int nLow;
-	int nHigh;
-	int nUp;
-
-	nLow = -(int)MissileGetScratchFirst(ptMissile);
-	nHigh = (int)MissileGetScratchSecond(ptMissile);
-	nUp = ParticleGetUpWhole(ptMissile);
-	if (nUp >= nLow && nUp <= nHigh)
 		MissileUpdateDefault(ptMissile);
-	else
-		ClientKillMissile(ptMissile, NULL, FALSE);
-}
-
-static void __fastcall MissileUpdateSpawnNextBothWays(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	DWORD dwMissile;
-	int nDX;
-	int nDY;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (!ptOwner)
-	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
 		return;
 	}
-	dwMissile = ptMissile->dwClassId + 1;
-	if (StepTestSquareCrossed(ptMissile->ptPath))
-	{
-		nDX = (int)MissileGetScratchFirst(ptMissile);
-		nDY = (int)MissileGetScratchSecond(ptMissile);
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 2;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.nDX = nDX;
-		tCreate.dwMissile = dwMissile;
-		tCreate.nDY = nDY;
-		MissileSpawnFromArgs(&tCreate);
-		tCreate.nDX = -nDX;
-		tCreate.nDY = -nDY;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	MissileUpdateDefault(ptMissile);
+
+	MissileRemove(ptMissile);
 }
 
-static BOOL __fastcall MissileOnHitSpawn500(UNIT *ptMissile, UNIT *ptTarget)
+int MissileRollFrames(D2SEED *ptSeed, int nFrames)	/* FIT: external and not inline, so that an uncalled copy is there; chosen for the fold order, no witness in 1.10 */
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	PATH *hPath, *hOldPath;
+	return nFrames - ClientSeedRand(ptSeed, nFrames / 2);
+}
 
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner)
+static int __fastcall MissileOnHitColdBall(UNIT *ptMissile, UNIT *ptTarget)
+{
+	D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+	int anShiftX[] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+	int anShiftY[] = { 1, 1, 0, -1, -1, -1, 0, 1 };
+
+	int nAtX = ClientUnitGetX(ptMissile);
+	int nAtY = ClientUnitGetY(ptMissile);
+	MissileSpawnTowardsPosition(ptMissile, 88, 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+	for (int i = 0; i < 8; ++i)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwMissile = 500;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
+		int nToX2 = anShiftX[i] + nAtX;
+		int nToY2 = anShiftY[i] + nAtY;
+		UNIT *ptSub = MissileSpawnTowardsPosition(ptMissile, 89, 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+		if (ptSub)
 		{
-			UnitSetMissileAnimRate(ptNew, 64);
-			hPath = ptNew->ptPath; hOldPath = ptMissile->ptPath;
-			PathSetFacingImmediate(hPath, PathGetFacing(hOldPath));
+			PathTurnToSquare(ptSub->ptPath, nToX2, nToY2, 0);
+		}
+
+		UNIT *ptNext = MissileSpawnTowardsPosition(ptMissile, 417, nToX2, nToY2, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+		if (ptNext)
+		{
+			int nFrames = (int)MissileGetRange(ptNext);
+			nFrames = MissileRollFrames(ptSeed, nFrames);
+			MissileSetRange(ptNext, nFrames);
+			PATH *hPath = ptNext->ptPath;
+			PathSetVelocity(hPath, ClientSeedRand(ptSeed, PathGetVelocity(hPath)), D2_THIS_FILE, 6763);
+			ParticleSetFall(ptNext, 30, nFrames);
 		}
 	}
-	return TRUE;
+
+	return 1;
 }
 
-static BOOL __fastcall MissileOnHitSpawnNextSlow(UNIT *ptMissile, UNIT *ptTarget)
+static void __fastcall MissileUpdateAnyaSteam(UNIT *ptMissile)
 {
-	UNIT *ptNew;
-	PATH *hPath, *hOldPath;
-	DWORD dwClass;
-	DWORD dwNext;
-	int nLevel;
-
-	if (!ptTarget)
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	int nFrame = (int)MissileCalcRangeUsed(ptMissile);
+	int nAtX = ClientUnitGetX(ptMissile);
+	int nAtY = ClientUnitGetY(ptMissile);
+	if (nFrame < 110)
 	{
-		dwClass = ptMissile->dwClassId;
-		nLevel = (int)MissileGetLevel(ptMissile);
-		dwNext = dwClass + 1;
-		ptNew = MissileSpawnFromSelf(ptMissile, dwNext, nLevel, 0, 0);
-		if (ptNew)
+		int nCount;
+		if (!nFrame)
 		{
-			hPath = ptNew->ptPath; hOldPath = ptMissile->ptPath;
-			PathSetFacingImmediate(hPath, PathGetFacing(hOldPath));
-			UnitSetMissileAnimRate(ptNew, 32);
+			MissileSpawnAtPosition(ptOwner, 532, nAtX, nAtY, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
 		}
-		return TRUE;
-	}
-	return FALSE;
-}
-
-static BOOL __fastcall MissileOnHitSpawnRings440Or433(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	DWORD dwClass;
-	int nCount;
-
-	dwClass = ptMissile->dwClassId;
-	MISSILE_CLEAR(tCreate);
-	tCreate.dwFlags = 3;
-	tCreate.nX = (int)D2CommonUnitGetX(ptMissile);
-	tCreate.nY = (int)D2CommonUnitGetY(ptMissile);
-	tCreate.hSource = UnitFindReferenced(ptMissile);
-	if (dwClass == 438)
-	{
-		tCreate.dwMissile = 440;
-		nCount = 18;
-	}
-	else
-	{
-		tCreate.dwMissile = 433;
-		nCount = 10;
-	}
-	tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-	tCreate.pfnModify = SkillsSorOnMissileMadeSetPath;
-	SkillsSpawnMissileRings(nCount, &tCreate);
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateSideWaves(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	PATH *hPath;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	if ((int)MissileCalcRangeUsed(ptMissile) < 2)
-	{
-		hPath = ptMissile->ptPath;
-#line 5680
-		D2ASSERT(hPath);
-		nDX = (int)PathGetTargetXRaw((DWORD)hPath) - (int)D2CommonUnitGetX(ptMissile);
-		nDY = (int)PathGetTargetYRaw((DWORD)hPath) - (int)D2CommonUnitGetY(ptMissile);
-		MissileSetScratchFirst(ptMissile, -nDY);
-		MissileSetScratchSecond(ptMissile, nDX);
-	}
-	if (StepTestSquareCrossed(ptMissile->ptPath))
-	{
-		if (ptMissile->dwClassId == 438)
+		if (nFrame < 50)
 		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 11;
-			tCreate.hSource = UnitFindReferenced(ptMissile);
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-			tCreate.dwMissile = 439;
-			tCreate.nSubLoops = 3;
-			tCreate.nDX = (int)MissileGetScratchFirst(ptMissile);
-			tCreate.nDY = (int)MissileGetScratchSecond(ptMissile);
-			MissileSpawnFromArgs(&tCreate);
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 11;
-			tCreate.hSource = UnitFindReferenced(ptMissile);
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-			tCreate.dwMissile = 439;
-			tCreate.nSubLoops = 3;
-			tCreate.nDX = -(int)MissileGetScratchFirst(ptMissile);
-			tCreate.nDY = -(int)MissileGetScratchSecond(ptMissile);
-			MissileSpawnFromArgs(&tCreate);
+			nCount = 8;
 		}
 		else
 		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 11;
-			tCreate.hSource = UnitFindReferenced(ptMissile);
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-			tCreate.dwMissile = 432;
-			tCreate.nSubLoops = 3;
-			tCreate.nDX = (int)MissileGetScratchFirst(ptMissile);
-			tCreate.nDY = (int)MissileGetScratchSecond(ptMissile);
-			MissileSpawnFromArgs(&tCreate);
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 11;
-			tCreate.hSource = UnitFindReferenced(ptMissile);
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-			tCreate.dwMissile = 432;
-			tCreate.nSubLoops = 3;
-			tCreate.nDX = -(int)MissileGetScratchFirst(ptMissile);
-			tCreate.nDY = -(int)MissileGetScratchSecond(ptMissile);
-			MissileSpawnFromArgs(&tCreate);
+			nCount = nFrame < 80 ? 5 : 1;
 		}
-	}
-	MissileUpdateDefault(ptMissile);
-}
 
-static BOOL __fastcall MissileOnHitBurst423(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MissileSpawnBurst(ptMissile, 10, 15, 423);
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitBurstAround(UNIT *ptMissile, UNIT *ptTarget)
-{
-	int anDX[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
-	int anDY[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
-	UNIT *ptNew;
-	PATH *hPath;
-	int nX;
-	int nY;
-	int nPX;
-	int nPY;
-	int nRange;
-	int i;
-
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	MissileSpawnFromSelf(ptMissile, 88, (int)MissileGetLevel(ptMissile), 0, 0);
-	for (i = 0; i < 8; i++)
-	{
-		nPX = anDX[i] + nX;
-		nPY = anDY[i] + nY;
-		ptNew = MissileSpawnFromSelf(ptMissile, 89, (int)MissileGetLevel(ptMissile), 0, 0);
-		if (ptNew)
-			PathTurnToSquare(ptNew->ptPath, nPX, nPY, 0);
-		ptNew = MissileSpawnFromSelf(ptMissile, 417, (int)MissileGetLevel(ptMissile), nPX, nPY);
-		if (ptNew)
+		for (int i = 0; i < nCount; ++i)
 		{
-			nRange = (int)MissileGetRange(ptNew);
-			nRange -= SeedRand(&ptMissile->tSeed, nRange / 2);
-			MissileSetRange(ptNew, nRange);
-			hPath = ptNew->ptPath;
-			PathSetVelocity(hPath, SeedRand(&ptMissile->tSeed, PathGetVelocity(hPath)));
-			ParticleSetFall(ptNew, 30, nRange);
-		}
-	}
-	return TRUE;
-}
-
-static BOOL __fastcall MissileOnHitRing420(UNIT *ptMissile, UNIT *ptTarget)
-{
-	MissileSpawnRing(ptMissile, 420, 2);
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateRainDown(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	UNIT *ptOwner;
-	int nSeed;
-	int nRange;
-	int nDelay;
-	int nLevel;
-	int nUsed;
-	int nX;
-	int nY;
-
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	nSeed = (int)MissileGetScratchFirst(ptMissile);
-	nRange = (int)SkillsGetTypeParamOne(244);
-	nDelay = (int)SkillsGetTypeParamTwo(244);
-	nLevel = (int)MissileGetLevel(ptMissile);
-	nUsed = (int)MissileCalcRangeUsed(ptMissile);
-#line 5843
-	D2ASSERT(nDelay);
-	D2ASSERT(nRange);
-	if (nUsed > 2 && nUsed < 128 && nUsed % nDelay == 0)
-	{
-		SeedSet(ptSeed, nSeed);
-		nX = SeedRand(ptSeed, nRange * 2) - nRange + (int)D2CommonUnitGetX(ptMissile);
-		nY = SeedRand(ptSeed, nRange * 2) - nRange + (int)D2CommonUnitGetY(ptMissile);
-		MissileSetScratchFirst(ptMissile, SeedGetLow(ptSeed));
-		if (ptMissile)
-		{
-			switch (ptMissile->eType)
+			UNIT *ptNew = MissileSpawnAtPosition(ptOwner, 597, nAtX + 2, nAtY + 2, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+			if (ptNew)
 			{
-			case UNIT_PLAYER:
-				ptOwner = ptMissile;
-				break;
-			case UNIT_MONSTER:
-				ptOwner = ptMissile;
-				break;
-			default:
-				ptOwner = UnitFindReferenced(ptMissile);
-				break;
-			}
-			if (ptOwner)
-			{
-				MISSILE_CLEAR(tCreate);
-				tCreate.dwFlags = 1312;
-				tCreate.hSource = ptOwner;
-				tCreate.hSpawnLocation = ptMissile;
-				tCreate.nDX = nX;
-				tCreate.nDY = nY;
-				tCreate.dwFallHeight = 30;
-				tCreate.nLevel = nLevel;
-				tCreate.dwMissile = 481;
-				MissileSpawnFromArgs(&tCreate);
+				int nA = 50 - ClientSeedRand(&ptMissile->tSeed, 100);
+				int nB = 50 - ClientSeedRand(&ptMissile->tSeed, 100);
+				int nC = ClientSeedRand(&ptMissile->tSeed, 8);
+				ParticleSetPlace(ptNew, nA, nB, 0);
+				ParticleSetSpeed(ptNew, 0, 0, nC + 2, 1);
 			}
 		}
 	}
-	MissileUpdateDefault(ptMissile);
-}
 
-static BOOL __fastcall MissileOnHitSpawn482And483(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (ptOwner)
+	if (nFrame == 5)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwMissile = 482;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		MissileSpawnFromArgs(&tCreate);
-		tCreate.dwMissile = 483;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateSpawn521(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	if (StepTestSquareCrossed(ptMissile->ptPath))
-	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptMissile;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.dwMissile = 521;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	MissileUpdateBoneSpirit(ptMissile);
-}
-
-static inline BOOL MissileFindFreePointNear(UNIT *ptMissile, UNIT *ptOwner, int nX, int nY, int *pnX, int *pnY)
-{
-	DWORD hRoom;
-	BOOL fFail;
-	int nDX;
-	int nDY;
-	int i;
-
-	*pnX = nX;
-	*pnY = nY;
-	fFail = TRUE;
-	i = 0;
-	if (!ptMissile || !ptOwner)
-		return FALSE;
-	hRoom = UnitGetPathRoom(ptMissile);
-	if (!hRoom)
-		return FALSE;
-	for (; fFail && i < 4; i++)
-	{
-		nDX = 17 - SeedRand(&ptMissile->tSeed, 34);
-		nDY = 17 - SeedRand(&ptMissile->tSeed, 34);
-		if ((nDX < -1 || nDX > 1 || nDY < -1) && !CollisnTestPoint(hRoom, *pnX + nDX, *pnY + nDY, 4))
-		{
-			*pnX += nDX;
-			*pnY += nDY;
-			fFail = FALSE;
-		}
-	}
-	if (fFail)
-		return FALSE;
-	return TRUE;
-}
-
-static void __fastcall MissileUpdateEruption(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	int nUsed;
-	int nX;
-	int nY;
-	int nCount;
-	int nPX;
-	int nPY;
-	int nRise;
-	int i;
-
-	ptOwner = UnitFindReferenced(ptMissile);
-	nUsed = (int)MissileCalcRangeUsed(ptMissile);
-	nX = (int)D2CommonUnitGetX(ptMissile);
-	nY = (int)D2CommonUnitGetY(ptMissile);
-	if (nUsed < 110)
-	{
-		if (!nUsed && ptOwner)
-		{
-			MISSILE_CLEAR(tCreate);
-			tCreate.dwFlags = 1;
-			tCreate.hSource = ptOwner;
-			tCreate.nX = nX;
-			tCreate.nY = nY;
-			tCreate.nLevel = 1;
-			tCreate.dwMissile = 532;
-			MissileSpawnFromArgs(&tCreate);
-			nCount = 8;
-		}
-		else if (nUsed < 50)
-			nCount = 8;
-		else if (nUsed < 80)
-			nCount = 5;
-		else
-			nCount = 1;
-		for (i = 0; i < nCount; i++)
-		{
-			if (ptOwner)
-			{
-				MISSILE_CLEAR(tCreate);
-				tCreate.dwFlags = 1;
-				tCreate.hSource = ptOwner;
-				tCreate.nX = nX + 2;
-				tCreate.nY = nY + 2;
-				tCreate.nLevel = 1;
-				tCreate.dwMissile = 597;
-				ptNew = MissileSpawnFromArgs(&tCreate);
-				if (ptNew)
-				{
-					nPX = 50 - SeedRand(&ptMissile->tSeed, 100);
-					nPY = 50 - SeedRand(&ptMissile->tSeed, 100);
-					nRise = SeedRand(&ptMissile->tSeed, 8) + 2;
-					ParticleSetPlace(ptNew, nPX, nPY, 0);
-					ParticleSetSpeed(ptNew, 0, 0, (DWORD)nRise, 1);
-				}
-			}
-		}
-	}
-	if (nUsed == 5)
 		ViewStartShake(3, 600, 4000, 3000);
-	else if (nUsed >= 200)
+	}
+
+	if (nFrame < 200 && !(nFrame % 7))
 	{
-		MissileUpdateDefault(ptMissile);
+		MissileSpawnSteam(ptOwner, ptMissile, nAtX, nAtY);
+	}
+
+	MissileUpdateDefault(ptMissile);
+}
+
+void __fastcall MissileSpawnSteam(UNIT *ptMissile, UNIT *ptSpawn, int nX, int nY)
+{
+	CMISSILEARGS tArgs;
+	BOOL fSearch = TRUE;
+	int nTry = 0;
+	if (!ptSpawn || !ptMissile)
 		return;
-	}
-	if (nUsed % 7 == 0 && MissileFindFreePointNear(ptMissile, ptOwner, nX, nY, &nPX, &nPY))
+
+	GAMEROOM *hRoom = UnitGetPathRoom(ptSpawn);
+	if (!hRoom)
+		return;
+
+	do
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 1;
-		tCreate.nLevel = 1;
-		tCreate.hSource = ptOwner;
-		tCreate.dwMissile = 615;
-		tCreate.nX = nPX;
-		tCreate.nY = nPY;
-		MissileSpawnFromArgs(&tCreate);
-		tCreate.dwMissile = 616;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateSprayAround(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	D2SEED *ptSeed;
-	int nDX;
-	int nDY;
-	int nX;
-	int nY;
-	int nRX;
-	int nRY;
-
-	ptSeed = (D2SEED *)&ptMissile->tSeed;
-	if ((int)MissileCalcRangeUsed(ptMissile) % 3 == 0)
-	{
-		nDX = SeedRand(ptSeed, 20) - 10;
-		nDY = SeedRand(ptSeed, 20) - 10;
-		nRX = (int)SeedRand(ptSeed, 2);
-		nX = (int)D2CommonUnitGetX(ptMissile) + nRX - 1;
-		nRY = (int)SeedRand(ptSeed, 2);
-		nY = (int)D2CommonUnitGetY(ptMissile) + nRY - 1;
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 33;
-		tCreate.hSource = UnitFindReferenced(ptMissile);
-		tCreate.nX = nX;
-		tCreate.nY = nY;
-		tCreate.nDX = nX + nDX;
-		tCreate.nDY = nY + nDY;
-		tCreate.nLevel = 1;
-		tCreate.dwMissile = 542;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	MissileUpdateDefault(ptMissile);
-}
-
-static void __fastcall MissileUpdateKindByX(UNIT *ptMissile)
-{
-	CMISSILEARGS tCreate;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	DWORD dwSeed;
-	int nRange;
-	int nKind;
-	int nDelay;
-	int nSpread;
-	int nX;
-	int nY;
-	int nPX;
-	int nPY;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-	nRange = (int)MissileGetRangeLeft(ptMissile);
-	dwSeed = D2CommonUnitGetX(ptMissile);
-	SeedSet(&ptMissile->tSeed, dwSeed);
-	nKind = SeedRand(&ptMissile->tSeed, 2);
-	if (nRange <= ptStats->Range - ptStats->Param1)
-	{
-		switch (nKind)
+		if (nTry >= 4)
 		{
-		case 0:
-			nDelay = (int)SkillsGetTypeParamTwo(284);
-#line 6099
-			D2ASSERT(nDelay);
-			ptOwner = UnitFindReferenced(ptMissile);
-			if (ptOwner && nRange % nDelay == 0)
+			if (fSearch)
+				return;
+
+			break;
+		}
+
+		int nDX = 17 - ClientSeedNext(&ptSpawn->tSeed) % 34;
+		int nDY = 17 - ClientSeedNext(&ptSpawn->tSeed) % 34;
+		if (nDX < -1 || nDX > 1 || nDY < -1)
+		{
+			int nNewY = nDY + nY;
+			int nNewX = nDX + nX;
+			if (CollisnTestPoint(hRoom, nNewX, nNewY, 4) == 0)
 			{
-				dwSeed = D2CommonUnitGetX(ptMissile) + nRange;
-				SeedSet(&ptMissile->tSeed, dwSeed);
-				nSpread = ((MISSILESTXT *)MissileTblsGetMissile(547))->Param1;
-				nX = (int)D2CommonUnitGetX(ptMissile);
-				nY = (int)D2CommonUnitGetY(ptMissile);
-				nPX = SeedRand(&ptMissile->tSeed, nSpread * 2) + nX - nSpread;
-				nPY = SeedRand(&ptMissile->tSeed, nSpread * 2) + nY - nSpread;
-				MISSILE_CLEAR(tCreate);
-				tCreate.dwFlags = 32;
-				tCreate.hSource = ptOwner;
-				tCreate.hSpawnLocation = ptMissile;
-				tCreate.nLevel = 1;
-				tCreate.dwMissile = 547;
-				tCreate.nDX = nPX;
-				tCreate.nDY = nPY;
-				MissileSpawnFromArgs(&tCreate);
+				nX = nNewX;
+				nY = nNewY;
+				fSearch = FALSE;
 			}
-			break;
-		case 1:
-			if (nRange % (int)SkillsGetTypeParamOne(284) == 0)
-				MissileSpawnRing(ptMissile, 549, 2);
-			break;
 		}
-	}
-	MissileUpdateDefault(ptMissile);
+
+		nTry++;
+	} while (fSearch);
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1;
+	tArgs.hSource = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptSpawn);
+	tArgs.nLevel = (int)MissileGetLevel(ptSpawn);
+	tArgs.dwMissile = 615;
+	tArgs.nX = nX;
+	tArgs.nY = nY;
+	MissileSpawnFromArgs(&tArgs);
+	tArgs.dwMissile = 616;
+	MissileSpawnFromArgs(&tArgs);
 }
 
-static void __fastcall MissileUpdateRideAndFire(UNIT *ptMissile)
+static void __fastcall MissileUpdateAncientDeath(UNIT *ptMissile)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	PATH *hPath;
-	DWORD dwX;
-	DWORD dwY;
-	int nNeed;
-	int nCount;
-
-	nNeed = (int)MissileGetScratchFirst(ptMissile);
-	nCount = (int)MissileGetScratchSecond(ptMissile);
-	ptOwner = UnitFindReferenced(ptMissile);
-	MissileUpdateRideOwner(ptMissile);
-	if (!SkillsGetAimPosition(ptOwner, &dwX, &dwY))
-		return;
-	if (nCount >= nNeed)
+	int nUsed = (int)MissileCalcRangeUsed(ptMissile);
+	if (nUsed % 3 == 0)
 	{
-		MISSILE_CLEAR(tCreate);
-		tCreate.dwFlags = 32;
-		tCreate.hSource = ptOwner;
-		tCreate.hSpawnLocation = ptOwner;
-		tCreate.nDX = (int)dwX;
-		tCreate.nDY = (int)dwY;
-		tCreate.nLevel = (int)MissileGetLevel(ptMissile);
-		tCreate.dwMissile = 552;
-		ptNew = MissileSpawnFromArgs(&tCreate);
-		if (ptNew)
-		{
-			hPath = ptNew->ptPath;
-			PathSetType(hPath, 14);
-			PathCompute(hPath, ptNew);
-		}
-		MissileSetScratchSecond(ptMissile, 0);
+		D2SEED *ptSeed = (D2SEED *)&ptMissile->tSeed;
+		int nDX = ClientSeedRand(ptSeed, 20) - 10;
+		int nDY = ClientSeedRand(ptSeed, 20) - 10;
+		int nPos = ClientUnitGetX(ptMissile);
+
+		int nGoalX = nPos + (ClientSeedRand(ptSeed, 2)) - 1;
+		nPos = ClientUnitGetY(ptMissile);
+
+		int nGoalY = nPos + (ClientSeedRand(ptSeed, 2)) - 1;
+		CMISSILEARGS tArgs;
+		memset(&tArgs, 0, sizeof(tArgs));
+		tArgs.dwFlags = 33;
+		tArgs.hSource = UnitFindReferenced(ptMissile);
+		tArgs.nX = nGoalX;
+		tArgs.nY = nGoalY;
+		tArgs.nDX = nGoalX + nDX;
+		tArgs.nDY = nGoalY + nDY;
+		tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+		tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+		tArgs.dwMissile = 542;
+		MissileSpawnFromArgs(&tArgs);
 	}
-	else
-		MissileSetScratchSecond(ptMissile, nCount + 1);
-	MissileUpdateDefault(ptMissile);
-}
 
-static BOOL __fastcall MissileOnHitDisc591(UNIT *ptMissile, UNIT *ptTarget)
-{
-	int nX;
-	int nY;
-
-	if (!ptTarget)
-	{
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
-		MissileSpawnOnDisc(ptMissile, nX, nY, 10, 591, 20);
-		return TRUE;
-	}
-	return FALSE;
-}
-
-static void __fastcall MissileUpdateWander(UNIT *ptMissile)
-{
-	D2SEED *hRand;
-	PATH *hPath;
-	DWORD dwDir;
-	int nDirX;
-	int nDirY;
-	int nDX;
-	int nDY;
-
-	if ((int)MissileCalcRangeUsed(ptMissile) % 3 == 0)
-	{
-		hRand = (D2SEED *)&ptMissile->tSeed;
-#line 6251
-		D2ASSERT(hRand);
-		SeedSet(hRand, MissileGetScratchFirst(ptMissile));
-		dwDir = MissileGetScratchSecond(ptMissile);
-		nDirX = (short)dwDir;
-		nDirY = (short)(dwDir >> 16);
-		if (SeedRand(hRand, 2))
-		{
-			nDX = -nDirY;
-			nDY = nDirX;
-		}
-		else
-		{
-			nDX = nDirY;
-			nDY = -nDirX;
-		}
-		nDX = (nDX + nDirX * 4) / 4;
-		nDY = (nDY + nDirY * 4) / 4;
-		if (!nDX)
-			nDX = 1;
-		if (!nDY)
-			nDY = 1;
-		hPath = ptMissile->ptPath;
-#line 6279
-		D2ASSERT(hPath);
-		PathSetTargetCoord(hPath, (int)D2CommonUnitGetX(ptMissile) + nDX, (int)D2CommonUnitGetY(ptMissile) + nDY);
-		PathCompute(hPath, ptMissile);
-		MissileSetScratchFirst(ptMissile, SeedGetLow(&ptMissile->tSeed));
-		MissileSetScratchSecond(ptMissile, ((nDY & 65535) << 16) + (nDX & 65535));
-	}
 	MissileUpdateDefault(ptMissile);
 }
 
@@ -6063,643 +6792,854 @@ static void __fastcall MissileUpdateCircleEveryOther(UNIT *ptMissile)
 	if ((int)MissileCalcRangeUsed(ptMissile) % 2 == 0)
 	{
 		hPath = ptMissile->ptPath;
-		nX = (int)D2CommonUnitGetX(ptMissile);
-		nY = (int)D2CommonUnitGetY(ptMissile);
+		nX = (int)ClientUnitGetX(ptMissile);
+		nY = (int)ClientUnitGetY(ptMissile);
 		nDX = nX - (int)MissileGetScratchFirst(ptMissile);
 		nDY = nY - (int)MissileGetScratchSecond(ptMissile);
 		PathSetTargetCoord(hPath, nX + nDY, nY - nDX);
-		PathCompute(hPath, ptMissile);
+		PathCompute(hPath, ptMissile, 0);
 	}
 	MissileUpdateDefault(ptMissile);
 }
 
-void __fastcall MissileUpdate(UNIT *ptUnit)
+static int __fastcall MissileOnHitTauntLightning(UNIT *ptMissile, UNIT *ptTarget)
 {
-	DWORD dwClass;
-	MISSILESTXT *ptStats;
-	MISSILESTXT *ptStats2;
-	DWORD dwLight;
-	DWORD dwRand;
-	DWORD dwRoom;
-	DWORD dwY;
-	DWORD dwX;
-	PFNMDO pfnDo;
-
-	dwClass = ptUnit->dwClassId;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwClass);
-#line 7001
-	D2ASSERT(ptStats);
-	if (ptStats->Flicker)
+	CMISSILEARGS tArgs;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec || ptRec->CltHitSubMissile[0] < 0)
 	{
-		ptStats2 = (MISSILESTXT *)MissileTblsGetMissile(ptUnit->dwClassId);
-		if (!(ptUnit->nAnimPos & 768))
-		{
-			dwLight = ptUnit->field_84;
-			if (dwLight && DLightMapGetRadius((LIGHT *)dwLight) >= (int)ptStats2->Light && ptStats2->Param1 > 0)
-			{
-				dwRand = SeedRand(&ptUnit->tSeed, ptStats2->Param1);
-				DLightMapSetRadius((LIGHT *)dwLight, ptStats2->Light + dwRand);
-			}
-		}
+		return 1;
 	}
-	dwRoom = UnitGetPathRoom(ptUnit);
-	dwY = D2CommonUnitGetY(ptUnit);
 
-	if (DungeonRoomIsTown(D2CommonDungeonFindRoomGame(dwRoom, D2CommonUnitGetX(ptUnit), dwY)))
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (!ptOwner)
 	{
-		ClientKillMissile(ptUnit, NULL, FALSE);
+		return 1;
+	}
+
+	int nAtX = ClientUnitGetX(ptMissile);
+	SeedSet(&ptMissile->tSeed, nAtX);
+	int nHalf = D2Max(1, ptRec->cHitPar[0]);
+
+	nAtX = ClientUnitGetX(ptMissile);
+	int nAtY = ClientUnitGetY(ptMissile);
+	int nToX = ClientSeedRand(&ptMissile->tSeed, nHalf * 2 + 1) + (nAtX - nHalf);
+	int nToY = ClientSeedRand(&ptMissile->tSeed, nHalf * 2 + 1) + (nAtY - nHalf);
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 32;
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nSkill = MissileGetIndexedByte(ptMissile);
+	tArgs.nLevel = (int)MissileGetLevel(ptMissile);
+	tArgs.dwMissile = (int)ptRec->CltHitSubMissile[0];
+	tArgs.nDX = nToX;
+	tArgs.nDY = nToY;
+	MissileSpawnFromArgs(&tArgs);
+	return 1;
+}
+
+static int __fastcall MissileOnHitTauntPoison(UNIT *ptMissile, UNIT *ptTarget)
+{
+	int nBursts;
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	if (!(ptRec && ptRec->CltHitSubMissile[0] >= 0))
+	{
+		return 1;
+	}
+
+	nBursts = ptRec->cHitPar[0];
+	if (nBursts < 1)
+	{
+		nBursts = 1;
+	}
+
+	MissileSpawnRing(ptMissile, (int)ptRec->CltHitSubMissile[0], nBursts, 2, 0);
+	return 1;
+}
+
+void __fastcall MissileUpdate(UNIT *ptMissile)
+{
+	MISSILESTXT *ptRec;
+	int nAtY;
+	BOOL fTown;
+	ptRec = UnitGetMissilesRec(ptMissile);
+	if (!ptRec)
+	{
+		MissileRemove(ptMissile);
 		return;
 	}
-	pfnDo = sgtMissileData.sgatMissileFns[dwClass].pfnDo;
-	if (pfnDo)
-		pfnDo(ptUnit);
+	if (ptRec->Flicker != 0)
+	{
+		MissileUpdateFlicker(ptMissile);
+	}
+
+	GAMEROOM *hRoom = UnitGetPathRoom(ptMissile);
+	if (!hRoom)
+	{
+		int nX;
+		nAtY = ClientUnitGetY(ptMissile);
+
+		nX = ClientUnitGetX(ptMissile);
+
+		hRoom = DLightMapFindRoom((GAMEROOM *)NULL, nX, nAtY);
+	}
+	if ((ptRec->abFlags[1] & gdwBitMasks[2]) == 0)
+	{
+		fTown = DungeonRoomIsTown(hRoom);
+		if (fTown)
+		{
+			MissileRemove(ptMissile);
+			return;
+		}
+	}
+
+	short nDoFn = ptRec->pCltDoFunc;
+	if (!(nDoFn > 0 && nDoFn < sgnMissileDoFns))
+	{
+		return;
+	}
+
+	(*sgapfnMissileDo[nDoFn])(ptMissile);
 }
 
 void __fastcall MissileUpdateDefault(UNIT *ptMissile)
 {
-	MISSILESTXT *ptStats;
-	PATH *hPath;
-	DWORD dwMode;
-	int nActivate;
-	DWORD dwHit;
-	WORD *pwPoints;
-	int nPoints;
-	DWORD dwRoom;
-	int i;
-	WORD *pwPoint;
-	DWORD dwSize;
-	UNIT *ptHit;
-	int nSubStop;
-
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-#line 7023
-	D2ASSERT(ptStats);
-	if ((int)MissileCalcRangeUsed(ptMissile) > (int)ptStats->InitSteps)
-		ptMissile->dwFlags &= ~262144;
-	if (!ParticleTestActive(ptMissile))
+	if (!ptMissile)
 	{
-		ClientKillMissile(ptMissile, NULL, TRUE);
 		return;
 	}
-	if (!ptStats->LoopAnim)
+	MISSILESTXT *ptRec = DataTblsGetMissiles(ptMissile->dwClassId);
+	if (!ptRec)
 	{
-		if (!UnitTestAnimComplete(ptMissile))
-			UnitStepAnimPos(ptMissile);
+		return;
 	}
-	else
+
+	BOOL fAgain = 0;
+	switch (gnGameType)
 	{
-		if (ptStats->SubLoop)
+		case 0:
+		case 1:
+		case 6:
+		case 8:
+			if (UnitFindReferenced(ptMissile) == UnitGetPlayer())
+			{
+				fAgain = 1;
+			}
+			break;
+	}
+
+	MISSILESEEK tSeek;
+	for (;;)
+	{
+		const BOOL fDead = (int)MissileGetRangeLeft(ptMissile) <= (int)MissileGetActivateAt(ptMissile);
+		if (fDead && (int)MissileCalcRangeUsed(ptMissile) > ptRec->InitSteps)
 		{
-			nSubStop = ptStats->SubStop;
-			if ((int)MissileGetRangeLeft(ptMissile) > (int)ptStats->AnimLen - nSubStop + 1)
-				UnitStepAnimPosTo(ptMissile, ptStats->SubStart, nSubStop);
-			else
-				UnitStepAnimPos(ptMissile);
+			ptMissile->dwFlags &= ~262144;
 		}
-		else
-			UnitStepAnimPos(ptMissile);
-	}
-	hPath = ptMissile->ptPath;
-	if (PathGetVelocity(hPath))
-		StepUnitWalk(ptMissile, GameGetWalkStepArg());
-	MissileSetRangeLeft(ptMissile, MissileGetRangeLeft(ptMissile) - 1);
-	if ((int)MissileGetRangeLeft(ptMissile) <= 0)
-	{
-		ClientKillMissile(ptMissile, NULL, FALSE);
-		return;
-	}
-	dwMode = ptMissile->dwMode;
-	if (!dwMode)
-		return;
-
-	if ((int)MissileGetRangeLeft(ptMissile) > ((int)MissileGetActivateAt(ptMissile)))
-		return;
-	dwHit = PathGetLineOfSightRaw((DWORD)hPath);
-	if (dwHit & 5)
-	{
-		ClientKillMissile(ptMissile, NULL, TRUE);
-		return;
-	}
-	if (dwMode == 6 || !ptStats->ClientCol || !(WORD)dwHit)
-		return;
-	nPoints = (int)PathGetSavedSteps(hPath, &pwPoints);
-	dwRoom = UnitGetPathRoom(ptMissile);
-	for (i = 0; i < nPoints; i++)
-	{
-		pwPoint = pwPoints + i * 2;
-		dwSize = UnitGetSizeX(ptMissile);
-		ptHit = (UNIT *)UnitUtilFindUnitAtPoint(dwRoom, pwPoint[0], pwPoint[1], sgtMissileData.sgatCollide[dwMode].pfnCollide, dwSize);
-		if (ptHit && !UnitIsDead(ptHit))
+		if (!ParticleTestActive(ptMissile))
 		{
-			ClientKillMissile(ptMissile, ptHit, FALSE);
+		ClientKillMissile(ptMissile, NULL, TRUE);
 			return;
 		}
+		if (fDead)
+		{
+			if (!ptRec->LoopAnim)
+			{
+				if (!UnitTestAnimComplete(ptMissile))
+				{
+					UnitStepAnimPos(ptMissile);
+				}
+			}
+			else
+			{
+				if (ptRec->SubLoop)
+				{
+					int nSubStop = ptRec->SubStop;
+					if ((int)MissileGetRangeLeft(ptMissile) <= ptRec->AnimLen - nSubStop + 1)
+					{
+						UnitStepAnimPos(ptMissile);
+					}
+					else
+					{
+						UnitStepAnimPosTo(ptMissile, ptRec->SubStart, nSubStop);
+					}
+				}
+				else
+				{
+					UnitStepAnimPos(ptMissile);
+				}
+			}
+		}
+
+		PATH *hPath = ptMissile->ptPath;
+		if (PathGetVelocity(hPath))
+		{
+			StepUnitWalk(ptMissile, GameGetWalkStepArg());
+		}
+		MissileSetRangeLeft(ptMissile, (int)MissileGetRangeLeft(ptMissile) - 1);
+		if ((int)MissileGetRangeLeft(ptMissile) <= 0)
+		{
+		ClientKillMissile(ptMissile, NULL, FALSE);
+			return;
+		}
+		if (!fDead)
+		{
+			return;
+		}
+
+		if (ptRec->CltSrcTown > 0)
+		{
+			UNIT *ptOwner = UnitFindReferenced(ptMissile);
+			GAMEROOM *hOwnerRoom;
+			if (!ptOwner || ((hOwnerRoom = UnitGetPathRoom(ptOwner)) != NULL && DungeonRoomIsTown(hOwnerRoom)))
+			{
+				int nTownFrame = ptRec->CltSrcTown;
+				if ((int)MissileGetRangeLeft(ptMissile) >= nTownFrame)
+				{
+					MissileSetRangeLeft(ptMissile, nTownFrame);
+					if (!ptRec->LoopAnim)
+					{
+						int nFrameDelta = ptRec->AnimLen - ptRec->CltSrcTown;
+						if (nFrameDelta > 0)
+						{
+							ptMissile->nAnimPos = nFrameDelta << 8;
+						}
+					}
+				}
+			}
+		}
+
+		DWORD nMode = UnitGetMode(ptMissile);
+		if (!nMode)
+		{
+			return;
+		}
+		const WORD nBlockers = PathGetLineOfSight(hPath);
+		if (nBlockers & (4 | 1))
+		{
+			ClientKillMissile(ptMissile, NULL, 1);
+			return;
+		}
+		if (nMode == 6)
+		{
+			return;
+		}
+
+		tSeek.hMissile = ptMissile;
+		tSeek.hOwner = UnitFindReferenced(ptMissile);
+		tSeek.ptRec = ptRec;
+		if (ptRec->ClientCol && nBlockers)
+		{
+			TARGETCOORD *ptPoints;
+			int nPathSteps = PathGetSavedSteps(hPath, &ptPoints);
+			GAMEROOM *hRoom = UnitGetPathRoom(ptMissile);
+			for (int i = 0; i < nPathSteps; ++i)
+			{
+				UNIT *ptTarget = UnitUtilFindUnitAtPoint(hRoom, ptPoints[i].wX, ptPoints[i].wY, (PFNUNITUTILTEST)sgatMissileCollide[nMode].pfnCollide, &tSeek, UnitGetSizeX(ptMissile));
+				if (ptTarget && !UnitIsDead(ptTarget))
+				{
+					ClientKillMissile(ptMissile, ptTarget, 0);
+					return;
+				}
+			}
+		}
+		if (!fAgain)
+		{
+			return;
+		}
+		if ((int)MissileCalcRangeUsed(ptMissile) != 1)
+		{
+			return;
+		}
+		if (!PathGetVelocity(hPath))
+		{
+			return;
+		}
+		fAgain = 0;
 	}
 }
 
-static __inline DWORD MissileSpendPierce(UNIT *ptMissile)
+static void __fastcall MissileRemove(UNIT *ptMissile)
 {
-	DWORD dwResult;
-	MISSILESTXT *ptOwn;
-	DWORD dwPierce;
-
-	dwResult = 3;
-	ptOwn = (MISSILESTXT *)MissileTblsGetMissile(MissileGetClassId(ptMissile));
-	if (!ptOwn->Pierce)
-		return dwResult;
-	dwPierce = MissileGetIndexedByteRaw((DWORD)ptMissile, 0);
-	if (dwPierce)
+	short nSound;
+	if (!ptMissile)
 	{
-		dwResult = 2;
-		MissileSetIndexedByte(ptMissile, 0, dwPierce - 1);
+		return;
 	}
-	return dwResult;
+
+	int nClass = ptMissile->dwClassId;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nClass);
+	if (ptRec)
+	{
+		int hSound;
+		nSound = ptRec->TravelSound;
+		if (nSound >= 0)
+		{
+			hSound = UnitSndFindInstanceInGroup(ptMissile, (int)nSound);
+			if (hSound)
+			{
+				SoundInstRemoveUnitMaybeStop(hSound, ptMissile, 0);
+			}
+		}
+	}
+
+	LIGHT *ptLight = (LIGHT *)UnitTakeLight(ptMissile);
+	if (ptLight)
+	{
+		DLightMapEndLight(ptLight);
+	}
+	if (MissileTestFlag21(ptMissile) == 1)
+	{
+		UnitDestroyClientById(ptMissile->dwId, ptMissile->eType);
+		return;
+	}
+
+	UnitDestroyById(ptMissile->dwId, ptMissile->eType);
 }
 
 UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplode)
 {
-	CMISSILEARGS tCreate;
-	int nClass;
-	DWORD dwNext;
-	MISSILESTXT *ptStats;
-	UNIT *ptOwner;
-	UNIT *ptNew;
-	DWORD dwEnd;
-	DWORD hList;
-	PFNMHIT pfnHit;
-	int nLevel;
-	UNIT *ptMaker;
-	DWORD dwSound;
-	DWORD dwLight;
 
-	nClass = (int)ptMissile->dwClassId;
-	dwNext = sgtMissileData.sgatMissileFns[nClass].dwNext;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(nClass);
-	dwEnd = 3;
-	ptOwner = UnitFindReferenced(ptMissile);
-	ptNew = NULL;
-	if (!ptMissile || !ptStats || nClass < 0 || nClass >= 644)
-		return NULL;
-
-	if (ptTarget)
+	MISSILESTXT *ptRec = UnitGetMissilesRec(ptMissile);
+	int nNext = ptRec->ExplosionMissile;
+	int nEnd = 3;
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	UNIT *ptNext = NULL;
+	if (ptMissile)
 	{
-		if (ptStats->NextHit && StatsGetState(ptTarget, 86))
-			return NULL;
-		if (MissileTestLastCollideUnit(ptMissile, ptTarget))
-			return NULL;
-		MissileSetLastCollideUnit(ptMissile, ptTarget);
-		if (!(ptTarget->dwFlags0 & 4))
-			return NULL;
-		if (ptOwner && !UnitTestSelectEnemy(ptOwner, ptTarget) && !ptStats->CollideFriend)
-			return NULL;
-	}
-	if (ptOwner && ptTarget && (int)ptOwner->eType >= UNIT_PLAYER && (int)ptOwner->eType <= UNIT_MONSTER && (StatsGetState(ptOwner, 69) || StatsGetTotalValue(ptOwner, 156)))
-	{
-		dwEnd = MissileSpendPierce(ptMissile);
-	}
-	if (ptTarget || fExplode || ptStats->AlwaysExplode)
-	{
-		if (dwEnd & 2)
+		if (ptTarget)
 		{
-			if (ptStats->NextHit && ptTarget)
+			if (ptRec->NextHit && StatsGetState(ptTarget, 86))
 			{
-				hList = StatsAllocList(0, 2, ptStats->NextDelay, ptTarget->eType, ptTarget->dwId);
+				return NULL;
+			}
+
+			if (MissileTestLastCollideUnit(ptMissile, ptTarget))
+			{
+				return NULL;
+			}
+
+			MissileSetLastCollideUnit(ptMissile, ptTarget);
+			if (!UnitReadFlag0(ptTarget, 4))
+			{
+				return NULL;
+			}
+
+			if (ptOwner && !UnitTestSelectEnemy(ptOwner, ptTarget) && !ptRec->CollideFriend)
+			{
+				return NULL;
+			}
+		}
+
+		if (ptOwner && ptTarget && (ptRec->abFlags[0] & gdwBitMasks[2]) && (int)ptOwner->eType >= 0 && (int)ptOwner->eType <= UNIT_MONSTER)
+		{
+			if (StatsGetState(ptOwner, 69) || StatsGetTotalValue(ptOwner, 156, 0))
+				nEnd = MissileSpendPierce(ptMissile);
+		}
+
+		if ((ptTarget || fExplode || ptRec->AlwaysExplode) && (nEnd & 2))
+		{
+			if (ptRec->NextHit && ptTarget)
+			{
+				STATLIST *hList = StatsAllocList(NULL, 2, (DWORD)ptRec->NextDelay, UnitGetType(ptTarget), UnitGetId(ptTarget));
 				if (hList)
 				{
 					StatsSetListState(hList, 86);
 					StatsSetListRemoveCallback(hList, MissileOnStateEnd);
-					StatsUnitLinkList(ptTarget, hList);
-					D2CommonStatsUnitSetActiveStateBit(ptTarget, 86, 1);
+					StatsUnitLinkList(ptTarget, hList, 1);
+					StatsUnitSetActiveStateBit(ptTarget, 86, 1);
 				}
 			}
-			if (ptTarget && StatsGetState(ptTarget, 20))
-				SkillsSorSpawnReturnFire(ptMissile, ptTarget);
-			pfnHit = sgtMissileData.sgatMissileFns[nClass].pfnHit;
-			if (pfnHit && !pfnHit(ptMissile, ptTarget))
-				return NULL;
-			if (sgtMissileData.sgatMissileFns[nClass].dwHitSound)
-				SoundInstCreateOrReuse(sgtMissileData.sgatMissileFns[nClass].dwHitSound, ptMissile, 0, 0, 0);
-			if (dwNext != 65535)
-			{
-				nLevel = (int)MissileGetLevel(ptMissile);
-				ptMaker = ptMissile;
-				if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
-					ptMaker = UnitFindReferenced(ptMissile);
-				if (!ptMaker)
-				{
-					ptNew = NULL;
-				}
-				else
-				{
-					MISSILE_CLEAR(tCreate);
-					tCreate.dwFlags = 32;
-					tCreate.hSource = ptMaker;
-					tCreate.hSpawnLocation = ptMissile;
-					tCreate.nDX = 0;
-					tCreate.nDY = 0;
-					tCreate.nLevel = nLevel;
-					tCreate.dwMissile = dwNext;
-					ptNew = MissileSpawnFromArgs(&tCreate);
-					if (ptNew)
-					{
-						ParticleSetPlace(ptNew, ParticleGetAcrossWhole(ptMissile), ParticleGetDownWhole(ptMissile), ParticleGetUpWhole(ptMissile));
 
-						ParticleSetEnded(ptNew);
-						ParticleSetResumed(ptNew);
-						if (ptNew->dwClassId != 146)
-							PathSetFacingSmoothed(ptNew->ptPath, PathGetFacing(ptMissile->ptPath));
-						else
-							PathSetFacingSmoothed(ptNew->ptPath, SeedRand(&ptNew->tSeed, 64));
-					}
+			UnitEventRun(0, ptTarget, ptMissile, 0);
+
+			const short nHitFn = ptRec->pCltHitFunc;
+			if (nHitFn > 0 && nHitFn < sgnMissileHitFns && sgapfnMissileHit[nHitFn])
+			{
+				if (!sgapfnMissileHit[nHitFn](ptMissile, ptTarget))
+				{
+					return NULL;
+				}
+			}
+
+			const short nSound = ptRec->HitSound;
+			if (nSound >= 0)
+				SoundInstCreateOrReuse(nSound, ptMissile, 0, 0, 0);
+
+			if (ptRec->ExplosionMissile >= 0 && nNext != -1)
+			{
+				ptNext = MissileSpawnTowardsPosition(ptMissile, nNext, 0, 0, MissileGetIndexedByte(ptMissile), (int)MissileGetLevel(ptMissile));
+				if (ptNext)
+				{
+					ParticleSetPlace(ptNext, ParticleGetAcrossWhole(ptMissile), ParticleGetDownWhole(ptMissile), ParticleGetUpWhole(ptMissile));
+					ParticleSetEnded(ptNext);
+					ParticleSetResumed(ptNext);
+					if (!(ptNext->dwClassId == 146))
+						PathSetFacingSmoothed(ptNext->ptPath, PathGetFacing(ptMissile->ptPath));
+					else
+						PathSetFacingSmoothed(ptNext->ptPath, (BYTE)ClientSeedRand(&ptNext->tSeed, 64));
 				}
 			}
 		}
-		if (ptTarget && !ptStats->CollideKill)
+
+		if (ptTarget && !ptRec->CollideKill)
+		{
 			return NULL;
+		}
+
+		const short nSound = ptRec->TravelSound;
+		if (nSound >= 0)
+		{
+			int hSound = UnitSndFindInstanceInGroup(ptMissile, nSound);
+			if (hSound)
+				SoundInstRemoveUnitMaybeStop(hSound, ptMissile, 0);
+		}
+
+		LIGHT *ptLight = (LIGHT *)UnitTakeLight(ptMissile);
+		if (ptLight)
+			DLightMapEndLight(ptLight);
+
+		if (nEnd & 1)
+		{
+			if (MissileTestFlag21(ptMissile) == 1)
+				UnitDestroyClientById(ptMissile->dwId, ptMissile->eType);
+			else
+				UnitDestroyById(ptMissile->dwId, ptMissile->eType);
+		}
+
+		return ptNext;
 	}
-	dwSound = UnitSndFindInstanceInGroup(ptMissile, sgtMissileData.sgatMissileFns[nClass].dwSound);
-	if (dwSound)
-		SoundInstRemoveUnitMaybeStop(dwSound, ptMissile, 0);
-	dwLight = UnitTakeLight(ptMissile);
-	if (dwLight)
-		DLightMapEndLight((LIGHT *)dwLight);
-	if (dwEnd & 1)
+
+	return NULL;
+}
+
+static void __fastcall MissileOnStateEnd(UNIT *ptUnit, DWORD dwState, STATLIST *hList)
+{
+	StatsUnitSetActiveStateBit(ptUnit, dwState, 0);
+}
+
+static __inline int MissileAbs(int n)
+{
+	if (n < 0)
+		return -n;
+	return n;
+}
+
+UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptArgs)
+{
+	int nMissile = ptArgs->dwMissile;
+	MISSILESTXT *ptRec = DataTblsGetMissiles(nMissile);
+	if (!ptRec)
 	{
-		if ((ptMissile->dwFlags0 & 2097152) == 2097152)
-			UnitDestroyClientById(ptMissile->dwId, ptMissile->eType);
-		else
-			UnitDestroyById(ptMissile->dwId, ptMissile->eType);
+		return NULL;
 	}
-	return ptNew;
-}
 
-static void MissileRollPierce(UNIT *ptMissile, UNIT *ptOwner)
-{
-	MISSILESTXT *ptOwn;
-	DWORD hList;
-	int nBonus;
-	int nPierce;
-	int nChance;
-	int nMax;
-	D2SEED tSeed;
-
-	nBonus = 0;
-	nPierce = 0;
-	if (ptOwner && ptOwner->eType != UNIT_PLAYER && ptOwner->eType != UNIT_MONSTER)
-		return;
-	ptOwn = (MISSILESTXT *)MissileTblsGetMissile(MissileGetClassId(ptMissile));
-	if (!ptOwn->Pierce)
-		return;
-	hList = StatsFindListByState(ptOwner, 69);
-	if (hList)
-		nBonus = (int)StatsListGetValueA(hList, 166);
-	nChance = 0;
-	if (nBonus)
-		nChance = SkillsCalcCurveParamOne(nBonus, SKILL_PIERCE);
-	nChance += (int)StatsGetTotalValue(ptOwner, 156);
-	if (!nChance)
-		return;
-	if (ptOwner->eType == UNIT_PLAYER && UnitGetPlayer() != ptOwner)
-		nChance = 100;
-	else
-		SeedSet(&tSeed, StatsUnitGetBaseValue(ptOwner, 328));
-	nMax = (int)SkillsGetTypeParamThree(SKILL_PIERCE);
-	while (1)
-	{
-		if (nPierce >= nMax)
-			break;
-		if ((int)SeedRand(&tSeed, 100) >= nChance)
-			break;
-		nPierce++;
-	}
-	MissileSetIndexedByte(ptMissile, 0, nPierce);
-}
-
-static void __fastcall MissileOnStateEnd(UNIT *ptUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(ptUnit, dwState, 0);
-}
-
-UNIT * __fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate)
-{
-	int nPercent;
-	MISSILESTXT *ptStats;
 	int nX;
 	int nY;
-	DWORD dwFlags;
-	int nTargetX;
-	int nTargetY;
-	int nVel;
-	DWORD hList;
-	int nAtX;
-	int nAtY;
-	int nDelta;
-	UNIT *ptMissile;
-	int nRange;
-	PATH *hPath;
-	DWORD dwDist;
-	DWORD nXYVel;
-	DWORD dwFrames;
-	DWORD dwSound;
-	DWORD dwFacing;
+	if (ptArgs->dwFlags & 1)
+	{
+		nX = ptArgs->nX;
+		nY = ptArgs->nY;
+	}
+	else
+	{
+		if (!ptArgs->hSpawnLocation)
+		{
+			return NULL;
+		}
+		nX = ClientUnitGetX(ptArgs->hSpawnLocation);
+		nY = ClientUnitGetY(ptArgs->hSpawnLocation);
+	}
 
-	nPercent = 100;
-	if (!ptCreate->hSource)
-		return NULL;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptCreate->dwMissile);
-#line 7410
-	D2ASSERT(ptStats);
-	if (ptCreate->dwFlags & 1)
+	if (ptArgs->hSource)
 	{
-		nX = ptCreate->nX;
-		nY = ptCreate->nY;
+		if (!(DWORD)DLightMapFindRoom(UnitGetPathRoom(ptArgs->hSource), nX, nY)
+				&& !DungeonActFindRoomByPoint(ghAct, nX, nY))
+				{
+			return NULL;
+		}
 	}
 	else
 	{
-#line 7426
-		D2ASSERT(ptCreate->hSpawnLocation);
-		nX = (int)D2CommonUnitGetX(ptCreate->hSpawnLocation);
-		nY = (int)D2CommonUnitGetY(ptCreate->hSpawnLocation);
+		UNIT *ptPlayer = UnitGetPlayer();
+		if (ptPlayer && !(DWORD)DLightMapFindRoom(UnitGetPathRoom(ptPlayer), nX, nY)
+				&& !DungeonActFindRoomByPoint(ghAct, nX, nY))
+				{
+			return NULL;
+		}
 	}
-	if (!D2CommonDungeonFindRoomGame(UnitGetPathRoom(ptCreate->hSource), nX, nY) && !DungeonActFindRoomByPoint(ghAct, nX, nY))
-		return NULL;
-	dwFlags = ptCreate->dwFlags;
-	if (dwFlags & 2)
+
+	int nToX2;
+	int nToY2;
+	if (ptArgs->dwFlags & 2)
 	{
-		nTargetX = ptCreate->nDX + nX;
-		nTargetY = ptCreate->nDY + nY;
+		nToX2 = ptArgs->nDX + nX;
+		nToY2 = ptArgs->nDY + nY;
 	}
-	else if (dwFlags & 32)
+	else if (ptArgs->dwFlags & 32)
 	{
-		nTargetX = ptCreate->nDX;
-		nTargetY = ptCreate->nDY;
+		nToX2 = ptArgs->nDX;
+		nToY2 = ptArgs->nDY;
 	}
 	else
 	{
-		nTargetX = nX;
-		nTargetY = nY;
+		nToX2 = nX;
+		nToY2 = nY;
 	}
-	nVel = (dwFlags & 4)
-		? ((dwFlags & 16) ? ptCreate->nVelocity : ptCreate->nVelocity << 8)
-		: (int)((DWORD)ptStats->Vel << 8);
-	if (ptStats->CanSlow && ptCreate->hSource && StatsGetState(ptCreate->hSource, 87))
+
+	int nVelocity;
+	if (ptArgs->dwFlags & 4)
 	{
-		hList = StatsFindListByState(ptCreate->hSource, 87);
+		nVelocity = ptArgs->dwFlags & 16 ? ptArgs->nVelocity : ptArgs->nVelocity << 8;
+	}
+	else
+	{
+		nVelocity = (ptRec->Vel + ptRec->VelLev * ptArgs->nLevel / 8) << 8;
+	}
+
+	int nPercent = 100;
+	if (ptArgs->hSource && ptRec->abFlags[0] & gdwBitMasks[3]
+			&& StatsGetState(ptArgs->hSource, 87))
+			{
+		STATLIST *hList = StatsFindListByState(ptArgs->hSource, 87);
 		if (hList)
 		{
-			nPercent = (int)StatsListGetValueA(hList, 161);
-			nVel = nVel * nPercent / 100;
+			nPercent = StatsListGetValueA(hList, 161, 0);
+			nVelocity = MissileApplyRatio(nVelocity, nPercent, 100);
 		}
 	}
-	if (nVel)
+
+	if (nVelocity)
 	{
-		nVel = nVel * 75 / 100;
-		if (nVel)
+		nVelocity = MissileApplyRatio(nVelocity, 75, 100);
+	}
+
+	UNIT *ptTarget = ptArgs->hTarget;
+	if (nVelocity)
+	{
+		if (ptArgs->hSource && !ptTarget)
 		{
-			if (!ptCreate->hTarget && nTargetX == nX && nTargetY == nY)
-				SkillsCalcAheadPosition(ptCreate->hSource, &nTargetX, &nTargetY);
-			else if (ptCreate->hTarget && ptCreate->hSource && ptCreate->hTarget != ptCreate->hSource)
+			if (nToX2 == nX && nToY2 == nY)
 			{
-				nAtX = (int)D2CommonUnitGetX(ptCreate->hTarget);
-				if (nAtX == (int)D2CommonUnitGetX(ptCreate->hSource))
+				SkillsCalcAheadPosition(ptArgs->hSource, &nToX2, &nToY2);
+			}
+		}
+		else if (ptTarget && ptArgs->hSource && ptTarget != ptArgs->hSource
+				&& ClientUnitGetX(ptTarget) == ClientUnitGetX(ptArgs->hSource)
+				&& ClientUnitGetY(ptTarget) == ClientUnitGetY(ptArgs->hSource))
 				{
-					nAtY = (int)D2CommonUnitGetY(ptCreate->hTarget);
-					if (nAtY == (int)D2CommonUnitGetY(ptCreate->hSource))
-					{
-						SkillsCalcAheadPosition(ptCreate->hSource, &nTargetX, &nTargetY);
-						ptCreate->hTarget = NULL;
-					}
-				}
-			}
-			nAtX = nTargetX;
-			nAtY = nTargetY;
-			if (ptCreate->hTarget)
-			{
-				nAtX = (int)D2CommonUnitGetX(ptCreate->hTarget);
-				nAtY = (int)D2CommonUnitGetY(ptCreate->hTarget);
-			}
-			nDelta = nAtX - nX;
-			if ((nDelta < 0 ? -nDelta : nDelta) >= 100)
-				return NULL;
-			nDelta = nAtY - nY;
-			if ((nDelta < 0 ? -nDelta : nDelta) >= 100)
-				return NULL;
+			SkillsCalcAheadPosition(ptArgs->hSource, &nToX2, &nToY2);
+			ptTarget = NULL;
 		}
-	}
-	ptMissile = UnitCreateWithClientId(ptCreate->dwMissile, nX, nY, UNIT_MISSILE, 0);
-	if (!ptMissile)
-		return NULL;
-	UnitInitModeAnim(ptMissile);
-	ptMissile->nAnimLength = (DWORD)ptStats->AnimLen << 8;
-	MissileSetAnimRate(ptMissile, ptStats->AnimSpeed << 4);
-	dwFlags = ptCreate->dwFlags;
-	if (dwFlags & 32768)
-	{
-		nRange = ptCreate->nRange;
-	}
-	else
-	{
-		nRange = ptCreate->nLevel * ptStats->LevRange + ptStats->Range;
-		if ((dwFlags & 8) && ptStats->SubLoop)
-			nRange += ((int)ptStats->SubStop - (int)ptStats->SubStart) * ptCreate->nSubLoops;
-		if (nPercent && nPercent != 100)
-			nRange += nRange * 100 / nPercent;
-	}
-	if (dwFlags & 512)
-	{
-		nRange -= ptCreate->nStartFrame;
-		ptMissile->nAnimPos = ptCreate->nStartFrame << 8;
-	}
-	MissileSetRange(ptMissile, nRange);
-	MissileSetRangeLeft(ptMissile, nRange);
-	if (ptCreate->dwFlags & 2048)
-	{ nRange -= ptCreate->nActivate; MissileSetActivateAt(ptMissile, nRange); }
-	else
-	{ nRange -= ptStats->Activate; MissileSetActivateAt(ptMissile, nRange); }
 
-	hPath = ptMissile->ptPath;
-#line 7534
-	D2ASSERT(hPath);
-	PathSetVelocity(hPath, 0);
-	if (ptCreate->hTarget)
-		PathSetTarget(hPath, ptCreate->hTarget);
-	else
-		PathSetTargetCoord(hPath, nTargetX, nTargetY);
-	if (nVel)
-	{
-		PathSetVelocity(hPath, nVel);
-		PathCompute(hPath, ptMissile);
-	}
-	if (ptStats->InitSteps)
-		ptMissile->dwFlags |= 262144;
-	MissileSetLastCollideUnit(ptMissile, ptCreate->hSource);
-	PathSetAccel(hPath, ptStats->Accel);
-	PathSetMaxVelocity(hPath, (DWORD)ptStats->MaxVel << 8);
-	if (ptCreate->dwFlags & 8192)
-	{
-		dwFacing = SeedRand(&ptMissile->tSeed, 64);
-		PathSetFacingImmediate(ptMissile->ptPath, dwFacing);
-	}
-	ParticleCreateOnUnit(ptMissile);
-	ParticleSetResumed(ptMissile);
-	if (ptCreate->dwFlags & 1024)
-	{
-		dwDist = UnitUtilGetDistance(ptMissile, nTargetX, nTargetY);
-		if (!dwDist)
-			dwDist = 1;
-		nXYVel = (DWORD)nVel << 4;
-#line 7565
-		D2ASSERT(nXYVel);
-		dwFrames = (dwDist << 16) / nXYVel;
-		MissileSetRangeLeft(ptMissile, dwFrames);
-		MissileSetRange(ptMissile, dwFrames);
-	}
-	if (ptCreate->dwFlags & 256)
-	{
-		ParticleSetFall(ptMissile, ptCreate->dwFallHeight, MissileGetRange(ptMissile));
-		ParticleUpdate(ptMissile);
-		PathSetFacingImmediate(hPath, (BYTE)((BYTE)nTargetX + (BYTE)nTargetY) & 63);
-		PathSetFacingFree(hPath, 0);
-	}
-	UnitSetLinkedUnit(ptMissile, ptCreate->hSource);
-	MissileSetLevel(ptMissile, ptCreate->nLevel);
-	ptMissile->dwFlags0 &= ~8;
-	MissileRollPierce(ptMissile, ptCreate->hSource);
-	if (sgdwMissileLightSwitch)
-	{
-		if (ptStats->Light || (BYTE)ptCreate->dwField4cNew)
+		int nGoalX = nToX2;
+		int nGoalY = nToY2;
+		if (ptTarget)
 		{
-			UnitDestroyLight(ptMissile);
-			ptMissile->field_84 = (DWORD)DLightMapCreateLight(ptMissile, 1, ptStats->Light, 255, ptStats->Red, ptStats->Green, ptStats->Blue);
+			nGoalX = ClientUnitGetX(ptTarget);
+			nGoalY = ClientUnitGetY(ptTarget);
 		}
-		if (ptCreate->dwFlags & 16384)
-			UnitDestroyLight(ptMissile);
-	}
-	else
-	{
-		UnitDestroyLight(ptMissile);
-	}
-	if (ptCreate->pfnModify)
-		ptCreate->pfnModify(ptMissile, ptCreate->dwModifyArg);
-	dwSound = sgtMissileData.sgatMissileFns[ptCreate->dwMissile].dwSound;
-	if (dwSound)
-	{
-		SoundInstCreateOrReuse(dwSound, ptMissile, 0, 0, 0);
-		if (ptCreate->hSource)
+		if (MissileAbs(nGoalX - nX) >= 100 || MissileAbs(nGoalY - nY) >= 100)
 		{
-			dwSound = UnitSndFindInstanceInGroup(ptCreate->hSource, 314);
-			if (dwSound)
-				SoundInstStopByHandle(dwSound);
-		}
-	}
-	MonUniqueRunModsAtMissile(ptCreate->hSource, ptMissile);
-	return ptMissile;
-}
-
-UNIT * __fastcall MissileSpawnAtPosition(UNIT *ptUnit, DWORD dwMissile, int nX, int nY, DWORD dwLevel)
-{
-	CMISSILEARGS tCreate;
-
-	if (!ptUnit)
-		return NULL;
-	MISSILE_CLEAR(tCreate);
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	tCreate.dwFlags = 1;
-	tCreate.hSource = ptUnit;
-	tCreate.nLevel = (int)dwLevel;
-	tCreate.dwMissile = dwMissile;
-	return MissileSpawnFromArgs(&tCreate);
-}
-
-UNIT * __fastcall MissileSpawnTowardsPosition(UNIT *ptUnit, DWORD dwMissile, int nX, int nY, DWORD dwLevel)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-
-	ptOwner = ptUnit;
-	if (ptUnit && ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
-		ptOwner = UnitFindReferenced(ptUnit);
-	{
-		if (!ptOwner)
 			return NULL;
-		MISSILE_CLEAR(tCreate);
-		tCreate.hSource = ptOwner;
-		tCreate.dwFlags = 32;
-		tCreate.hSpawnLocation = ptUnit;
-		tCreate.nDX = nX;
-		tCreate.nDY = nY;
-		tCreate.nLevel = (int)dwLevel;
-		tCreate.dwMissile = dwMissile;
-		return MissileSpawnFromArgs(&tCreate); }
-}
-
-UNIT * __fastcall MissileSpawnWithParticles(UNIT *ptUnit, DWORD dwMissile, DWORD dwX, DWORD dwY, DWORD dwLevel, DWORD dwFallHeight)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	DWORD dwParticles;
-
-	if (!ptUnit)
-		return NULL;
-	switch (ptUnit->eType)
-	{
-	case UNIT_PLAYER:
-		ptOwner = ptUnit;
-		break;
-	case UNIT_MONSTER:
-		ptOwner = ptUnit;
-		break;
-	default:
-		ptOwner = UnitFindReferenced(ptUnit);
-		break;
+		}
 	}
-	if (!ptOwner)
-		return NULL;
-	dwParticles = dwFallHeight ? dwFallHeight : 30;
-	MISSILE_CLEAR(tCreate);
-	tCreate.hSource = ptOwner;
-	tCreate.dwFlags = 1312;
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.nDX = (int)dwX;
-	tCreate.nDY = (int)dwY;
-	tCreate.dwFallHeight = dwParticles;
-	tCreate.nLevel = (int)dwLevel;
-	tCreate.dwMissile = dwMissile;
-	return MissileSpawnFromArgs(&tCreate);
-}
 
-UNIT * __fastcall MissileSpawnFromOwnerAtTarget(UNIT *ptUnit, DWORD dwMissile, DWORD dwLevel)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptOwner;
-	UNIT *ptTarget;
-	int nX;
-	int nY;
-
-	ptOwner = ptUnit;
-	if (ptUnit && ptUnit->eType != UNIT_PLAYER && ptUnit->eType != UNIT_MONSTER)
-		ptOwner = UnitFindReferenced(ptUnit);
-	if (!ptOwner)
+	UNIT *ptSpawn = UnitCreateWithClientId(ptArgs->dwMissile, nX, nY, UNIT_MISSILE, 0);
+	if (!ptSpawn)
+	{
 		return NULL;
-	ptTarget = UnitFindPathTarget(ptOwner);
+	}
+
+	UnitInitModeAnim(ptSpawn);
+	StatsUnitAllocStats(ptSpawn, 0, NULL, NULL);
+	ptSpawn->nAnimLength = ptRec->AnimLen << 8;
+	MissileSetAnimRate(ptSpawn, ptRec->AnimSpeed << 4);
+
+	int nRange;
+	if (ptArgs->dwFlags & 32768)
+	{
+		nRange = ptArgs->nRange;
+	}
+	else
+	{
+		nRange = ptRec->nRange + ptArgs->nLevel * ptRec->LevRange;
+		if (ptArgs->dwFlags & 8 && ptRec->SubLoop)
+		{
+			nRange += ptArgs->nSubLoops * (ptRec->SubStop - ptRec->SubStart);
+		}
+		if (nPercent && nPercent != 100)
+		{
+			nRange += MissileApplyRatio(nRange, 100, nPercent);
+		}
+	}
+	if (ptArgs->dwFlags & 512)
+	{
+		nRange -= ptArgs->nStartFrame;
+		ptSpawn->nAnimPos = ptArgs->nStartFrame << 8;
+	}
+
+	MissileSetRange(ptSpawn, nRange);
+	MissileSetRangeLeft(ptSpawn, nRange);
+	if (ptArgs->dwFlags & 2048)
+	{
+		MissileSetActivateAt(ptSpawn, nRange - ptArgs->nActivate);
+	}
+	else
+	{
+		MissileSetActivateAt(ptSpawn, nRange - ptRec->Activate);
+	}
+
+	PATH *hPath = ptSpawn->ptPath;
+	if (!hPath)
+	{
+		UnitDestroyClientById(ptSpawn->dwId, ptSpawn->eType);
+		return NULL;
+	}
+
+	PathSetVelocity(hPath, 0, D2_THIS_FILE, 7924);
 	if (ptTarget)
 	{
-		nX = (int)D2CommonUnitGetX(ptTarget);
-		nY = (int)D2CommonUnitGetY(ptTarget);
+		PathSetTarget(hPath, ptTarget);
 	}
 	else
 	{
-		nX = (int)PathGetTargetXRaw((DWORD)ptOwner->ptPath);
-		nY = (int)PathGetTargetYRaw((DWORD)ptOwner->ptPath);
+		PathSetTargetCoord(hPath, nToX2, nToY2);
 	}
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 1056;
-	tCreate.hSource = ptOwner;
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.nDX = nX;
-	tCreate.nDY = nY;
-	tCreate.nLevel = (int)dwLevel;
-	tCreate.dwMissile = dwMissile;
-	return MissileSpawnFromArgs(&tCreate);
+	if (nVelocity)
+	{
+		PathSetVelocity(hPath, nVelocity, D2_THIS_FILE, 7935);
+		PathCompute(hPath, ptSpawn, 0);
+	}
+	if (ptRec->InitSteps)
+	{
+		ptSpawn->dwFlags |= 262144;
+	}
+
+	MissileSetLastCollideUnit(ptSpawn, ptArgs->hSource);
+	PathSetAccel(hPath, (short)ptRec->Accel);
+	PathSetMaxVelocity(hPath, (BYTE)ptRec->MaxVel << 8);
+	if (ptArgs->dwFlags & 8192)
+	{
+		PathSetFacingImmediate(ptSpawn->ptPath, (BYTE)ClientSeedRand(&ptSpawn->tSeed, 64));
+	}
+
+	ParticleCreateOnUnit(ptSpawn);
+	ParticleSetResumed(ptSpawn);
+	if (ptArgs->dwFlags & 1024)
+	{
+		DWORD nDistance = UnitUtilGetDistance(ptSpawn, nToX2, nToY2);
+		if (!nDistance)
+		{
+			nDistance = 1;
+		}
+		DWORD nStride = nVelocity << 4;
+		if (nStride)
+		{
+			int nFrames = (nDistance << 16) / nStride;
+			MissileSetRangeLeft(ptSpawn, nFrames);
+			MissileSetRange(ptSpawn, nFrames);
+		}
+	}
+	if (ptArgs->dwFlags & 256)
+	{
+		ParticleSetFall(ptSpawn, ptArgs->dwFallHeight, (int)MissileGetRange(ptSpawn));
+		ParticleUpdate(ptSpawn);
+		PathSetFacingImmediate(hPath, (BYTE)(nToX2 + nToY2) & 63);
+		PathSetFacingFree(hPath, 0);
+	}
+
+	MissileSetIndexedByte(ptSpawn, ptArgs->nSkill);
+	MissileSetLevel(ptSpawn, ptArgs->nLevel);
+	if (ptArgs->hSource)
+	{
+		UnitSetLinkedUnit(ptSpawn, ptArgs->hSource);
+		MissileRollPierce(ptSpawn, ptArgs->hSource);
+	}
+
+	ptSpawn->dwFlags0 &= ~8;
+	if (sgdwMissileLightSwitch && !(ptArgs->dwFlags & 16384))
+	{
+		if (ptRec->Light || (BYTE)ptArgs->dwField4cNew)
+		{
+			UnitDestroyLight(ptSpawn);
+			ptSpawn->field_84 = (DWORD)DLightMapCreateLight(ptSpawn, 1, ptRec->Light, 255, ptRec->Red, ptRec->Green, ptRec->Blue);
+		}
+	}
+	else
+	{
+		UnitDestroyLight(ptSpawn);
+	}
+
+	if (ptArgs->pfnModify)
+	{
+		ptArgs->pfnModify(ptSpawn, ptArgs->dwModifyArg);
+	}
+
+	if (ptRec->TravelSound)
+	{
+		int nSound = ptRec->TravelSound;
+		if (nSound != 0)
+		{
+			SoundInstCreateOrReuse(nSound, ptSpawn, 0, 0, 0);
+			if (ptArgs->hSource)
+			{
+				int hSound = UnitSndFindInstanceInGroup(ptArgs->hSource, 314);
+				if (hSound)
+				{
+					SoundInstStopByHandle(hSound);
+				}
+			}
+		}
+	}
+	if (ptArgs->hSource)
+	{
+		MonUniqueRunModsAtMissile(ptArgs->hSource, ptSpawn);
+	}
+
+	return ptSpawn;
+}
+
+UNIT * __fastcall MissileSpawnAtPosition(UNIT *ptMissile, int nMissile, int nX, int nY, int nSkill, int nLevel)
+{
+	CMISSILEARGS ptArgs;
+	if (!ptMissile)
+	{
+		return NULL;
+	}
+
+	memset(&ptArgs, 0, sizeof(ptArgs));
+	ptArgs.dwFlags = 1;
+	ptArgs.hSource = ptMissile;
+	ptArgs.nX = nX;
+	ptArgs.nY = nY;
+	ptArgs.nSkill = nSkill;
+	ptArgs.nLevel = nLevel;
+	ptArgs.dwMissile = nMissile;
+	UNIT *ptSpawn = MissileSpawnFromArgs(&ptArgs);
+	return ptSpawn;
+}
+
+UNIT * __fastcall MissileSpawnTowardsPosition(UNIT *ptMissile, int nMissile, int nX, int nY, int nSkill, int nLevel)
+{
+	CMISSILEARGS tArgs;
+	if (!ptMissile)
+	{
+		return NULL;
+	}
+
+	UNIT *ptOwner = ptMissile;
+	if (ptMissile->eType != UNIT_PLAYER)
+	{
+		if (ptMissile->eType != UNIT_MONSTER)
+		{
+			ptOwner = UnitFindReferenced(ptMissile);
+			if (!ptOwner)
+			{
+				return NULL;
+			}
+		}
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 32;
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nDX = nX;
+	tArgs.nDY = nY;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	UNIT *ptSpawn = MissileSpawnFromArgs(&tArgs);
+	return ptSpawn;
+}
+
+UNIT * __fastcall MissileSpawnWithParticles(UNIT *ptMissile, int nMissile, int nDX, int nDY, int nToX2, int nToY2, int nSkill, int nLevel, int nHeight)
+{
+	CMISSILEARGS tArgs;
+	if (!ptMissile)
+	{
+		return NULL;
+	}
+
+	UNIT *ptOwner = ptMissile;
+	if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
+	{
+		ptOwner = UnitFindReferenced(ptMissile);
+		if (!ptOwner)
+		{
+			return NULL;
+		}
+	}
+	if (!nToX2 || !nToY2)
+	{
+		BOOL fFound;
+		fFound = SkillsGetAimPosition(ptMissile, (DWORD *)&nToX2, (DWORD *)&nToY2);
+		if (!fFound)
+		{
+			return NULL;
+		}
+	}
+	if (!(nToX2 && nToY2))
+	{
+		return NULL;
+	}
+
+	if (!nHeight)
+		nHeight = 30;
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1313;
+	tArgs.hSource = ptOwner;
+	int nAt = ClientUnitGetX(ptMissile);
+	tArgs.nX = nAt + nDX;
+	nAt = ClientUnitGetY(ptMissile);
+	tArgs.nY = nAt + nDY;
+	tArgs.nDX = nToX2;
+	tArgs.nDY = nToY2;
+	tArgs.nSkill = nSkill;
+	tArgs.dwFallHeight = nHeight;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	ptOwner = MissileSpawnFromArgs(&tArgs);
+	return ptOwner;
+}
+
+UNIT * __fastcall MissileSpawnFromOwnerAtTarget(UNIT *ptMissile, int nMissile, int nSkill, int nLevel)
+{
+	CMISSILEARGS tArgs;
+	DWORD dwToY2;
+	DWORD dwToX2;
+	if (!ptMissile)
+	{
+		return NULL;
+	}
+
+	UNIT *ptOwner = ptMissile;
+	if (ptMissile->eType != UNIT_PLAYER && ptMissile->eType != UNIT_MONSTER)
+	{
+		ptOwner = UnitFindReferenced(ptMissile);
+		if (!ptOwner)
+		{
+			return NULL;
+		}
+	}
+
+	BOOL fFound = SkillsGetAimPosition(ptOwner, &dwToX2, &dwToY2);
+	if (!fFound)
+	{
+		return NULL;
+	}
+
+	memset(&tArgs, 0, sizeof(tArgs));
+	tArgs.dwFlags = 1056;
+	tArgs.hSource = ptOwner;
+	tArgs.hSpawnLocation = ptMissile;
+	tArgs.nDX = dwToX2;
+	tArgs.nDY = dwToY2;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	ptOwner = MissileSpawnFromArgs(&tArgs);
+	return ptOwner;
 }

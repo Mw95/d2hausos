@@ -9,4 +9,5 @@ int __fastcall A1Q3OperateObject(OBJOPERATE *pObjectParam);
 void __fastcall A1Q3Init(QUEST *pQuest);
 void __fastcall A1Q3ObjInit(QUEST *pQuest, OBJINIT *ptInit);
 
+void __fastcall A1Q4SetDone(QUEST *pQuest, BYTE bTimer, BYTE bNotify);
 #endif

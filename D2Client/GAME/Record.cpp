@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\GAME\\Record.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\Record.cpp"
 #include "../D2Client.h"
 #include "../D2Macros.h"
 
@@ -37,7 +37,7 @@ static inline void RecordAdd(DWORD dwMsg, DWORD dwWParam, DWORD dwLParam)
 		ptHolder = RecordNewHolder();
 	ptRecord = &ptHolder->atRecords[ptHolder->nRecords];
 	ptHolder->nRecords++;
-	ptRecord->nFrame = (int)GameGetFrame();
+	ptRecord->nFrame = GameGetFrame();
 	ptRecord->dwMsg = dwMsg;
 	ptRecord->dwWParam = dwWParam;
 	ptRecord->dwLParam = dwLParam;
@@ -86,7 +86,7 @@ void __fastcall RecordWriteFile(void)
 		ptHolder = ptHolder->ptNext;
 	}
 	tHeader.nRecords = ptHolder->nRecords + tHeader.nHolders * RECORDS_PER_HOLDER - RECORDS_PER_HOLDER;
-	tHeader.nFrames = (int)GameGetFrame();
+	tHeader.nFrames = GameGetFrame();
 	tHeader.dwSeed = DungeonActGetMapSeed(ghAct);
 	dwSize = sizeof(tHeader);
 	WriteFile(hFile, &dwSize, sizeof(dwSize), &dwWritten, NULL);
@@ -120,7 +120,7 @@ void __fastcall RecordDispatchRecord(RECORD *ptRecord)
 	dwResult = 0;
 #line 298
 	D2ASSERT(ptRecord->nFrame == (int)GameGetFrame ());
-	SMsgDispatchMessage(D2GfxWindowGetHandle(), ptRecord->dwMsg, ptRecord->dwWParam, ptRecord->dwLParam, &dwUsed, &dwResult);
+	SMsgDispatchMessage(D2GfxWindowGetHandle(), ptRecord->dwMsg, ptRecord->dwWParam, ptRecord->dwLParam, (int *)&dwUsed, (long *)&dwResult);
 }
 
 void __fastcall RecordReadFileForReplay(void)
@@ -227,7 +227,7 @@ void __fastcall RecordUpdateReplay(void)
 
 	if (!sgfReplay || !sgptHolderCurr)
 		return;
-	nFrame = (int)GameGetFrame();
+	nFrame = GameGetFrame();
 	if (nFrame >= sgtReadFileHeader.nFrames)
 	{
 		sgfReplay = FALSE;

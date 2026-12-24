@@ -3,7 +3,7 @@
 
 #include <windows.h>
 #include <stddef.h>
-#include "StormImports.h"
+#include "Storm.h"
 
 #define STORMLINE_TYPE		(-2)
 #define LIST_UNKNOWNOFFSET	((int)0xCCCCCCCD)
@@ -275,7 +275,7 @@ public:
 	{
 		DWORD i;
 
-		for (i = 0; i < Count(); i++)
+		for (i = 0; i < m_count; i++)
 			Destruct(&(*this)[i]);
 		if (m_data)
 			STORM_FREE(Ptr(), STORM_TYPENAME(T));
@@ -334,7 +334,10 @@ template <class T, class TCD> inline void SReallocData(TSGrowableArray<T, TCD> *
 		ptArray->m_data = (T *)STORM_ALLOC(dwAlloc * sizeof(T), STORM_TYPENAME(T), 0);
 		if (ptOldData)
 		{
-			dwMove = dwAlloc < ptArray->m_count ? dwAlloc : ptArray->m_count;
+			if (dwAlloc < ptArray->m_count)
+				dwMove = dwAlloc;
+			else
+				dwMove = ptArray->m_count;
 			for (i = 0; i < dwMove; i++)
 			{
 				TCD::CopyConstruct(&ptArray->m_data[i], &ptOldData[i]);
@@ -593,7 +596,7 @@ private:
 	}
 	virtual T *InternalNew(TSExplicitList<T, LIST_UNSETOFFSET> *ptList, DWORD dwExtraBytes, DWORD dwFlags)
 	{
-		if (N)
+		if (N)   /* STAND-IN: unreachable code */
 		{
 			m_chunklist.NewNode(LINK_BEFORE, 0, 0);
 			m_reuselist.LinkNode(NULL, LINK_BEFORE, NULL);

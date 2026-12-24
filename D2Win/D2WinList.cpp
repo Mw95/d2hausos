@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinList.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinList.cpp"
 #include "D2Win.h"
 #include "Macros.h"
 
@@ -6,7 +6,6 @@ static const int sganLineHeights[NUM_FONTS] = { 8, 16, 30, 42 };
 
 static HCELFILE sghPentagram = NULL;
 static DWORD sgdwLastClickTick = 0;
-static DWORD sgdwListUnread = 0;
 
 void __fastcall D2WinListAddItemUnicode(void *hChild, const Unicode *pszStr, PFNWINMSG pfnCallback, BYTE bChar, DWORD dwKey, BOOL fFirst, BOOL fSelect);
 BOOL __fastcall D2WinListDraw(D2WINLIST *ptListData);
@@ -306,8 +305,8 @@ static BOOL __stdcall D2WinListMouseDown(_PARAMS *ptMsg)
 	ptListData = (D2WINLIST *)ptMsg->window;
 #line 340
 	D2ASSERT(ptListData->eType == D2WIN_LIST);
-	nMouseX = sgtWindowData.tMouse.x;
-	nMouseY = sgtWindowData.tMouse.y;
+	nMouseX = sgtMouse.x;
+	nMouseY = sgtMouse.y;
 	dwTick = GetTickCount();
 	for (ptItem = ptListData->ptFirst; ptItem; ptItem = ptItem->ptNext)
 	{
@@ -346,7 +345,7 @@ static BOOL __stdcall D2WinListChar(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-static __inline BOOL D2WinListSetSelected(D2WINLIST *ptListData, D2WINLISTITEM *ptItem)
+BOOL D2WinListSetSelected(D2WINLIST *ptListData, D2WINLISTITEM *ptItem)
 {
 	D2WINLISTITEM *ptWalk;
 	int nMore;
@@ -361,15 +360,8 @@ static __inline BOOL D2WinListSetSelected(D2WINLIST *ptListData, D2WINLISTITEM *
 	}
 	else
 	{
-		nMore = ptListData->nSelectedIndex - ptListData->nTopIndex;
-		if (nMore > ptListData->nMaxLineOffset)
-		{
-			nMore -= ptListData->nMaxLineOffset;
-			do
-			{
-				ptListData->nTopIndex++;
-			} while (--nMore);
-		}
+		for (nMore = ptListData->nSelectedIndex - ptListData->nTopIndex; nMore > ptListData->nMaxLineOffset; nMore--)
+			ptListData->nTopIndex++;
 	}
 	D2WinSetKeyFocus(NULL);
 	return TRUE;

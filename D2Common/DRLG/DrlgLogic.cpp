@@ -1,32 +1,27 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\DrlgLogic.cpp"
+/* The statement logic of DrlgRoomSetTileNode follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\DrlgLogic.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 
 void __fastcall DrlgRoomSetTileNode(ROOM *ptRoom, PTDRLGTILE ptTile, int nX, int nY)
 {
 	PTDRLGLOGICINFO ptLogic;
+	PTDRLGLOGICNODE ptNode;
 
 	ptLogic = ptRoom->ptLogic;
-	if (ptLogic->dwFlags & 1)
-	{
-		ptTile->ptLogicNode = NULL;
-		return;
-	}
-	nX -= ptRoom->tCoords.nTileX;
-	nY -= ptRoom->tCoords.nTileY;
-	ptTile->ptLogicNode = (PTDRLGLOGICNODE)DrlgGridGet(&ptLogic->tNodeGrid, nX, nY);
+	ptNode = NULL;
+	if (ptLogic != NULL && !(ptLogic->dwFlags & 1))
+		ptNode = (PTDRLGLOGICNODE)DrlgGridGet(&ptLogic->tNodeGrid, nX - ptRoom->tCoords.nTileX, nY - ptRoom->tCoords.nTileY);
+	ptTile->ptLogicNode = ptNode;
 }
-
 
 void __fastcall DrlgLogicFree(ROOM *ptRoom)
 {
 	PTDRLGLOGICINFO ptLogic;
 	PTDRLGLOGICNODE ptNode;
 	PTDRLGLOGICNODE ptNext;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 
 	ptLogic = ptRoom->ptLogic;
 	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
@@ -40,10 +35,10 @@ void __fastcall DrlgLogicFree(ROOM *ptRoom)
 		for (ptNode = ptLogic->ptNodes; ptNode; ptNode = ptNext)
 		{
 			ptNext = ptNode->ptNext;
-#line 251
+#line 257
 			D2FREEPOOL(pPool, ptNode);
 		}
-#line 256
+#line 262
 		D2FREEPOOL(pPool, ptLogic);
 		ptRoom->ptLogic = NULL;
 	}
@@ -81,30 +76,28 @@ struct DRLGLOGICFILL
 };
 typedef struct DRLGLOGICFILL DRLGLOGICFILL, *PTDRLGLOGICFILL;
 
-static void __fastcall sLogicFill(PTDRLGLOGICFILL ptFill, int nX, int nY, int nFrom);
-static void __fastcall sLogicMergeNear(ROOM *ptRoom);
-static void __fastcall sLogicMergeCell(ROOM *ptRoom, ROOM *ptNear, int nX, int nY);
-static void __fastcall sLogicRenumber(ROOM *ptRoom, int nOld, int nNew, BOOL fFlag);
+void __fastcall sLogicFill(PTDRLGLOGICFILL ptFill, int nX, int nY, int nFrom);
+void __fastcall sLogicMergeNear(ROOM *ptRoom);
+void __fastcall sLogicMergeCell(ROOM *ptRoom, ROOM *ptNear, int nX, int nY);
+void __fastcall sLogicRenumber(ROOM *ptRoom, int nOld, int nNew, BOOL fFlag);
 static BOOL __fastcall sLogicIsWall(PTDRLGTILE ptTile);
-static void __fastcall sLogicSetTileNodes(ROOM *ptRoom);
-static void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int nFirst);
+void __fastcall sLogicSetTileNodes(ROOM *ptRoom);
+void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int nFirst);
 
-static __inline PTDRLGLOGICINFO sLogicNew(ROOM *ptRoom, void *pPool)
+static __inline PTDRLGLOGICINFO sLogicNew(ROOM *ptRoom, struct D2POOLSYSTEM *pPool)
 {
 	PTDRLGLOGICINFO ptLogic;
-	int i;
 
-#line 217
+#line 223
 	ptLogic = (PTDRLGLOGICINFO)D2ALLOCPOOL(pPool, sizeof(DRLGLOGICINFO));
-	for (i = 0; i < (int)(sizeof(DRLGLOGICINFO) / 4); i++)
-		((DWORD *)ptLogic)[i] = 0;
+	memset(ptLogic, 0, sizeof(DRLGLOGICINFO));
 	ptRoom->ptLogic = ptLogic;
 	return ptLogic;
 }
 
-static __inline void sLogicNewHead(PTDRLGLOGICINFO ptLogic, void *pPool, int nCount)
+static __inline void sLogicNewHead(PTDRLGLOGICINFO ptLogic, struct D2POOLSYSTEM *pPool, int nCount)
 {
-#line 227
+#line 233
 	ptLogic->ptNodes = (PTDRLGLOGICNODE)D2ALLOCPOOL(pPool, nCount * sizeof(DRLGLOGICNODE));
 	memset(ptLogic->ptNodes, 0, ptLogic->nNumNodes * sizeof(DRLGLOGICNODE));
 }
@@ -125,7 +118,7 @@ void __fastcall DrlgLogicBuild(ROOM *ptRoom, DRLGGRID *ptOrient, DRLGGRID *ptFlo
 	int anRowOffsets[256];
 	int anCells[1024];
 	DRLGLEVEL *ptLevel;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	PTDRLGLOGICINFO ptLogic;
 	PTDRLGTILEARRAYS ptArrays;
 	PTDRLGTILEARRAYS ptWallArrays;
@@ -285,33 +278,33 @@ void __fastcall sLogicMergeNear(ROOM *ptRoom)
 	}
 }
 
-static void __fastcall sLogicMergeCell(ROOM *ptRoom, ROOM *ptNear, int nX, int nY)
+static __inline PTDRLGLOGICNODE sLogicGetNode(ROOM *ptRoom, int nTileX, int nTileY)
+{
+	PTDRLGLOGICINFO ptLogicalRoomInfo;
+	int nCellX;
+	int nCellY;
+
+	ptLogicalRoomInfo = ptRoom->ptLogic;
+#line 668
+	D2ASSERT(ptLogicalRoomInfo);
+	if (ptLogicalRoomInfo->dwFlags & 1)
+		return ptLogicalRoomInfo->ptNodes;
+	nCellX = nTileX - ptRoom->tCoords.nTileX;
+	nCellY = nTileY - ptRoom->tCoords.nTileY;
+	return (PTDRLGLOGICNODE)DrlgGridGet(&ptLogicalRoomInfo->tNodeGrid, nCellX, nCellY);
+}
+
+void __fastcall sLogicMergeCell(ROOM *ptRoom, ROOM *ptNear, int nX, int nY)
 {
 	PTDRLGLOGICNODE ptNodeNear;
 	PTDRLGLOGICNODE ptNodeRoom;
 	int nIdNear;
 	int nIdRoom;
-	int nCellX;
-	int nCellY;
 
 	if (!DrlgRectContainsInclusive(&ptNear->tCoords, nX, nY))
 		return;
-	if (ptNear->ptLogic->dwFlags & 1)
-		ptNodeNear = ptNear->ptLogic->ptNodes;
-	else
-	{
-		nCellX = nX - ptNear->tCoords.nTileX;
-		nCellY = nY - ptNear->tCoords.nTileY;
-		ptNodeNear = (PTDRLGLOGICNODE)DrlgGridGet(&ptNear->ptLogic->tNodeGrid, nCellX, nCellY);
-	}
-	if (ptRoom->ptLogic->dwFlags & 1)
-		ptNodeRoom = ptRoom->ptLogic->ptNodes;
-	else
-	{
-		nCellX = nX - ptRoom->tCoords.nTileX;
-		nCellY = nY - ptRoom->tCoords.nTileY;
-		ptNodeRoom = (PTDRLGLOGICNODE)DrlgGridGet(&ptRoom->ptLogic->tNodeGrid, nCellX, nCellY);
-	}
+	ptNodeNear = sLogicGetNode(ptNear, nX, nY);
+	ptNodeRoom = sLogicGetNode(ptRoom, nX, nY);
 	nIdNear = ptNodeNear->nLogic;
 	if (!nIdNear)
 		return;
@@ -360,7 +353,7 @@ static BOOL __fastcall sLogicIsWall(PTDRLGTILE ptTile)
 	return sLogicWallMarks(ptTile);
 }
 
-static void __fastcall sLogicSetTileNodes(ROOM *ptRoom)
+void __fastcall sLogicSetTileNodes(ROOM *ptRoom)
 {
 	PTDRLGTILEARRAYS ptArrays;
 	PTDRLGTILE ptTile;
@@ -374,7 +367,9 @@ static void __fastcall sLogicSetTileNodes(ROOM *ptRoom)
 		ptTile = &ptArrays->ptWalls[i];
 		nY = ptTile->nY + ptRoom->tCoords.nTileY;
 		nX = ptTile->nX + ptRoom->tCoords.nTileX;
-		if (ptRoom->ptLogic->dwFlags & 1)
+		if (ptRoom->ptLogic == NULL)
+			ptTile->ptLogicNode = NULL;
+		else if (ptRoom->ptLogic->dwFlags & 1)
 			ptTile->ptLogicNode = NULL;
 		else
 			ptTile->ptLogicNode = (PTDRLGLOGICNODE)DrlgGridGet(&ptRoom->ptLogic->tNodeGrid, nX - ptRoom->tCoords.nTileX, nY - ptRoom->tCoords.nTileY);
@@ -383,7 +378,7 @@ static void __fastcall sLogicSetTileNodes(ROOM *ptRoom)
 
 void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int nFirst)
 {
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	PTDRLGLOGICNODE ptNode;
 	DWORD dwCell;
 	int nId;
@@ -404,10 +399,10 @@ void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int nFirst
 		for (nX = 0; nX < nSizeX; nX++)
 		{
 			dwCell = DrlgGridGet(&ptLogic->tLogicGrid, nX, nY);
-			nId = (dwCell & 268435455);
+			nId = dwCell & 268435455;
 			if (DrlgGridGet(&ptLogic->tNodeGrid, nX, nY))
 				continue;
-#line 507
+#line 513
 			ptNode = (PTDRLGLOGICNODE)D2ALLOCPOOL(pPool, sizeof(DRLGLOGICNODE));
 			memset(ptNode, 0, sizeof(DRLGLOGICNODE));
 			ptNode->nLogic = nId;
@@ -461,7 +456,7 @@ void __fastcall sLogicNewNodes(ROOM *ptRoom, PTDRLGLOGICINFO ptLogic, int nFirst
 void __fastcall DrlgLogicBuildEmpty(ROOM *ptRoom)
 {
 	DRLGLEVEL *ptLevel;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	PTDRLGLOGICINFO ptLogic;
 
 	ptLevel = ptRoom->ptDrlgLevel;
@@ -484,22 +479,25 @@ void __fastcall DrlgLogicBuildEmpty(ROOM *ptRoom)
 
 int __fastcall DrlgRoomGetLogicValue(ROOM *ptRoom, int nX, int nY)
 {
-	PTDRLGLOGICINFO ptLogic;
 	PTDRLGLOGICNODE ptNode;
-	int nCellX;
-	int nCellY;
 
-	ptLogic = ptRoom->ptLogic;
-	if (ptLogic->dwFlags & 1)
-		ptNode = ptLogic->ptNodes;
-	else
-	{
-		nCellX = nX / 5 - ptRoom->tCoords.nTileX;
-		nCellY = nY / 5 - ptRoom->tCoords.nTileY;
-		ptNode = (PTDRLGLOGICNODE)DrlgGridGet(&ptLogic->tNodeGrid, nCellX, nCellY);
-	}
+	ptNode = sLogicGetNode(ptRoom, nX / 5, nY / 5);
 	if (ptNode)
 		return ptNode->nLogic;
 	return -1;
 }
 
+PTDRLGLOGICNODE __fastcall DrlgRoomGetLogicNode(ROOM *ptRoom, int nX, int nY)
+{
+	return sLogicGetNode(ptRoom, nX / 5, nY / 5);
+}
+
+PTDRLGLOGICNODE __fastcall DrlgRoomGetLogicList(ROOM *ptRoom)
+{
+	PTDRLGLOGICINFO ptLogicalRoomInfo;
+
+	ptLogicalRoomInfo = ptRoom->ptLogic;
+#line 717
+	D2ASSERT(ptLogicalRoomInfo);
+	return ptLogicalRoomInfo->ptNodes;
+}

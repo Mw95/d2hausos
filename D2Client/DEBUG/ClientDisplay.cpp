@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\DEBUG\\ClientDisplay.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\DEBUG\\ClientDisplay.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
@@ -16,7 +16,6 @@ BOOL sgfStatsShown = 0;
 BOOL sgf1011ede4 = 0;
 BOOL sgfStatsBrief = 0;
 
-void __fastcall ClientStatsToggle(void);
 DWORD __fastcall ClientGetUnwrittenDword(void);
 
 void __fastcall ClientDisplayTogglePerspective(void)
@@ -24,7 +23,12 @@ void __fastcall ClientDisplayTogglePerspective(void)
 	D2GfxTogglePerspective();
 }
 
-void __fastcall ClientDisplayToggleFlatLighting(void)
+void __fastcall ClientDisplayToggleBlendShadow(void) /* STAND-IN: dead function: external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
+{
+	D2GfxToggleBlendShadow();
+}
+
+void __fastcall ClientDisplayToggleFlatLighting(void) /* STAND-IN: dead function: external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
 {
 	D2GfxToggleFlatLighting();
 }
@@ -126,14 +130,14 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 		return;
 	}
 
-	dwSecond = (DWORD)GameGetSkippedFps();
+	dwSecond = GameGetSkippedFps();
 	D2GfxScaleDrawText(10, 2, "%d FPS  %d Skip", sgdwFramesPerSecond, dwSecond);
 	D2GfxScaleDrawText(160, 2, "Ping: %d", GameGetPing());
 	tMemory.dwLength = sizeof(MEMORYSTATUS);
 	GlobalMemoryStatus(&tMemory);
 	D2GfxScaleDrawText(10, 16, "Phys:%d/%dm", ((tMemory.dwTotalPhys - tMemory.dwAvailPhys) >> 20) + 1, (tMemory.dwTotalPhys >> 20) + 1);
 	D2GfxScaleDrawText(160, 16, "Page:%d/%dm", ((tMemory.dwTotalPageFile - tMemory.dwAvailPageFile) >> 20) + 1, (tMemory.dwTotalPageFile >> 20) + 1);
-	switch ((DWORD)D2GfxGetDisplayType())
+	switch (D2GfxGetDisplayType())
 	{
 	case 1:
 		sprintf(szVideo, "Software");
@@ -164,11 +168,11 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 	if (sgfStatsBrief)
 		return;
 
-	D2GfxScaleDrawText(10, 90, "GFX Memory->%i", GfxGetMemory());
-	D2GfxScaleDrawText(10, 100, "COF Memory->%i of %i", GfxGetCofMemory(), GfxGetCofMemoryMax());
-	D2GfxScaleDrawText(10, 110, "Sprite Cache Memory->%i of %i", D2CMPSpriteCacheGetAllocated(), D2CMPSpriteCacheGetMax());
-	D2GfxScaleDrawText(10, 135, "Async Files->%i", AsyncDataNothing());
-	D2GfxScaleDrawText(10, 150, "CelData Cache Memory->%i of %i", D2CMPSpriteCacheGetCelDataAllocated(), D2CMPSpriteCacheGetCelDataMax());
+	D2GfxScaleDrawText(10, 120, "GFX Memory->%i", GfxGetMemory());
+	D2GfxScaleDrawText(10, 132, "COF Memory->%i of %i", GfxGetCofMemory(), GfxGetCofMemoryMax());
+	D2GfxScaleDrawText(10, 144, "Sprite Cache Memory->%i of %i", D2CMPSpriteCacheGetAllocated(), D2CMPSpriteCacheGetMax());
+	D2GfxScaleDrawText(10, 156, "Async Files->%i", AsyncDataNothing());
+	D2GfxScaleDrawText(10, 168, "CelData Cache Memory->%i of %i", D2CMPSpriteCacheGetCelDataAllocated(), D2CMPSpriteCacheGetCelDataMax());
 	SoundHdrNothing();
 	D2CMPTileCacheGetStats(&dwSize, &nAllocs, &nUses, &dwPercent);
 	if (nUses > 0)
@@ -181,28 +185,28 @@ void __fastcall ClientStatsUpdateAndDraw(void)
 		return;
 	if (ptCounters->dwFloorBytes)
 	{
-		sprintf(szText, "Floor Cache: (%.2fK) Misses: %d\n", (double)((DWORD)ptCounters->dwFloorBytes * 0.0009765625f), ptCounters->dwFloorMisses);
-		D2GfxScaleDrawText(10, 40, szText);
+		sprintf(szText, "Floor Cache: (%.2fK) Misses: %d\n", (double)(ptCounters->dwFloorBytes * 0.0009765625f), ptCounters->dwFloorMisses);
+		D2GfxScaleDrawText(10, 60, szText);
 	}
 	if (ptCounters->dwSubtileBytes)
 	{
-		sprintf(szText, "Subtile Cache: (%.2fK) Misses: %d\n", (double)((DWORD)ptCounters->dwSubtileBytes * 0.0009765625f), ptCounters->dwSubtileMisses);
-		D2GfxScaleDrawText(10, 50, szText);
+		sprintf(szText, "Subtile Cache: (%.2fK) Misses: %d\n", (double)(ptCounters->dwSubtileBytes * 0.0009765625f), ptCounters->dwSubtileMisses);
+		D2GfxScaleDrawText(10, 72, szText);
 	}
 	if (ptCounters->adwSpriteBytes[0])
 	{
-		sprintf(szText, "Sprite Cache 1: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[0] * 0.0009765625f), ptCounters->adwSpriteMisses[0], ptCounters->adwSpriteAccesses[0]);
-		D2GfxScaleDrawText(10, 60, szText);
+		sprintf(szText, "Sprite Cache 1: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)(ptCounters->adwSpriteBytes[0] * 0.0009765625f), ptCounters->adwSpriteMisses[0], ptCounters->adwSpriteAccesses[0]);
+		D2GfxScaleDrawText(10, 84, szText);
 	}
 	if (ptCounters->adwSpriteBytes[1])
 	{
-		sprintf(szText, "Sprite Cache 2: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[1] * 0.0009765625f), ptCounters->adwSpriteMisses[1], ptCounters->adwSpriteAccesses[1]);
-		D2GfxScaleDrawText(10, 70, szText);
+		sprintf(szText, "Sprite Cache 2: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)(ptCounters->adwSpriteBytes[1] * 0.0009765625f), ptCounters->adwSpriteMisses[1], ptCounters->adwSpriteAccesses[1]);
+		D2GfxScaleDrawText(10, 96, szText);
 	}
 	if (ptCounters->adwSpriteBytes[2])
 	{
-		sprintf(szText, "Sprite Cache 3: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)((DWORD)ptCounters->adwSpriteBytes[2] * 0.0009765625f), ptCounters->adwSpriteMisses[2], ptCounters->adwSpriteAccesses[2]);
-		D2GfxScaleDrawText(10, 80, szText);
+		sprintf(szText, "Sprite Cache 3: (%.2fK) Misses: %d, Accesses Per Frame: %d\n", (double)(ptCounters->adwSpriteBytes[2] * 0.0009765625f), ptCounters->adwSpriteMisses[2], ptCounters->adwSpriteAccesses[2]);
+		D2GfxScaleDrawText(10, 108, szText);
 	}
 }
 
@@ -233,11 +237,6 @@ void __fastcall ClientStatsToggle(void)
 		}
 		D2CMPTileCacheResetStats();
 	}
-}
-
-void __fastcall ClientDisplayToggleBlendShadow(void)
-{
-	D2GfxToggleBlendShadow();
 }
 
 void __fastcall ClientStatsToggleBrief(void)

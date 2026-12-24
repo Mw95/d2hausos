@@ -1,28 +1,14 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\GAME\\RosterPets.cpp"
+/* The statement logic of RosterPetsGetOwnerRelation follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\RosterPets.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
+#include "DataTbls.h"
+#include "TblInlines.h"
 
 static ROSTERPET *sgptRosterPets;
 
-void __fastcall RosterPetsFreeAll(void);
-void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass);
-void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass, ROSTERPETARGS *ptArgs);
-void __fastcall RosterPetsRemove(DWORD dwId);
-int __fastcall RosterPetsGetOwnerRelation(DWORD dwId);
-ROSTERPETARGS * __fastcall RosterPetsFindInfo(DWORD dwId);
 BOOL RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther);
-DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind);
-DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind, BOOL fAny);
-ROSTERPET *RosterPetsFindPet(DWORD dwUnitId);
-BOOL __fastcall RosterPetsTestHasPet(UNIT *ptUnit);
-void __fastcall RosterPetsUpdateAllFlags(void);
-void __fastcall RosterPetsSetLifeAndWord(DWORD dwId, DWORD dwLife, WORD wLevelId);
-DWORD __fastcall RosterPetsGetLife(DWORD dwId);
-DWORD __fastcall RosterPetsGetClass(DWORD dwId);
-DWORD __fastcall RosterPetsGetOwnerId(DWORD dwId);
-DWORD __fastcall RosterPetsGetKind(DWORD dwId);
-DWORD __fastcall RosterPetsTestHostileToPlayer(UNIT *ptUnit);
-void __fastcall RosterPetsUpdateFlagsOfLeaver(DWORD dwId);
+static ROSTERPET *RosterPetsFindPet(DWORD dwUnitId);
 
 void __fastcall RosterPetsFreeAll(void)
 {
@@ -43,7 +29,7 @@ void __fastcall RosterPetsFreeAll(void)
 	sgptRosterPets = NULL;
 }
 
-static __inline void RosterPetsFreeOtherHireling(DWORD dwId)
+static void RosterPetsFreeOtherHireling(DWORD dwId)
 {
 	ROSTERPET *ptPet = sgptRosterPets;
 	ROSTERPET *ptPrev = NULL;
@@ -64,7 +50,8 @@ static __inline void RosterPetsFreeOtherHireling(DWORD dwId)
 	}
 }
 
-static __inline void RosterPetsSetRecord(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass)
+/* FIT: __inline, because 1.10 expands it in RosterPetsAddOrUpdateInfo (extern: SCmd.cpp calls the copy) */
+extern __inline void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass)
 {
 	ROSTERPET *ptPet;
 
@@ -76,8 +63,8 @@ static __inline void RosterPetsSetRecord(DWORD dwId, DWORD dwOwner, DWORD dwKind
 	if (ptPet)
 	{
 		ptPet->dwOwnerId = dwOwner;
-		ptPet->nKind = (int)dwKind;
-		ptPet->nClassId = (int)dwClass;
+		ptPet->nKind = dwKind;
+		ptPet->nClassId = dwClass;
 		ptPet->fGone = 0;
 		return;
 	}
@@ -86,16 +73,11 @@ static __inline void RosterPetsSetRecord(DWORD dwId, DWORD dwOwner, DWORD dwKind
 	memset(ptPet, 0, sizeof(ROSTERPET));
 	ptPet->dwUnitId = dwId;
 	ptPet->dwOwnerId = dwOwner;
-	ptPet->nKind = (int)dwKind;
-	ptPet->nClassId = (int)dwClass;
+	ptPet->nKind = dwKind;
+	ptPet->nClassId = dwClass;
 	ptPet->dwLifePercent = 100;
 	ptPet->ptNext = sgptRosterPets;
 	sgptRosterPets = ptPet;
-}
-
-void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass)
-{
-	RosterPetsSetRecord(dwId, dwOwner, dwKind, dwClass);
 }
 
 void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass, ROSTERPETARGS *ptArgs)
@@ -107,13 +89,13 @@ void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKin
 	if (dwKind == 7)
 		RosterPetsFreeOtherHireling(dwId);
 	ptPet = RosterPetsFindPet(dwId);
-	RosterPetsSetRecord(dwId, dwOwner, dwKind, dwClass);
+	RosterPetsAddOrUpdate(dwId, dwOwner, dwKind, dwClass);
 	ptPet = RosterPetsFindPet(dwId);
 #line 149
 	D2ASSERT(ptPet);
 	ptPet->dwUnitId = dwId;
 	ptPet->dwOwnerId = dwOwner;
-	ptPet->nKind = (int)dwKind;
+	ptPet->nKind = dwKind;
 	ptPet->tInfo.field_00 = ptArgs->field_00;
 	ptPet->tInfo.field_04 = ptArgs->field_04;
 	ptPet->tInfo.field_08 = ptArgs->field_08;
@@ -126,6 +108,7 @@ void __fastcall RosterPetsAddOrUpdateInfo(DWORD dwId, DWORD dwOwner, DWORD dwKin
 		{
 			MonsterApplyPetRecord(ptUnit, &tUnique);
 			UnitSetAlive(ptUnit);
+			MonsterCreateLight(ptUnit);
 			UnitSetMode(ptUnit, 1);
 		}
 	}
@@ -140,7 +123,7 @@ void __fastcall RosterPetsRemove(DWORD dwId)
 	{
 		if (ptPet->dwUnitId == dwId)
 		{
-			if (ptPet->nKind == 7 && ptPet->dwOwnerId == UnitGetPlayer()->dwId)
+			if (ptPet->nKind == 7 && ptPet->dwOwnerId == UnitGetId(UnitGetPlayer()))
 			{
 				ptPet->fGone = 1;
 				return;
@@ -149,7 +132,7 @@ void __fastcall RosterPetsRemove(DWORD dwId)
 				ptPrev->ptNext = ptPet->ptNext;
 			else
 				sgptRosterPets = ptPet->ptNext;
-#line 208
+#line 209
 			D2FREE2(ptPet);
 			return;
 		}
@@ -157,7 +140,8 @@ void __fastcall RosterPetsRemove(DWORD dwId)
 	}
 }
 
-int __fastcall RosterPetsGetOwnerRelation(DWORD dwId)
+/* STAND-IN: dead function: 1.14d has it without a caller (00478d10, exact by its compiler); all assert lines round it are 1.10's, 209 to 549 (name ours) */
+int __fastcall RosterPetsTestOwner(DWORD dwId)
 {
 	ROSTERPET *ptPet;
 	DWORD dwPlayerId;
@@ -167,9 +151,34 @@ int __fastcall RosterPetsGetOwnerRelation(DWORD dwId)
 		if (ptPet->dwUnitId == dwId)
 			break;
 	if (ptPet) {
-		if (ptPet->nKind >= 17 && ptPet->nKind <= 18)
+		dwPlayerId = UnitGetId(UnitGetPlayer());
+		if (ptPet->dwOwnerId == dwPlayerId)
+			return 1;
+		wParty = RosterGetSharedParty(RosterFindEntry(dwPlayerId));
+		if (wParty == 65535)
+			return 0;
+		if (wParty == RosterGetSharedParty(RosterFindEntry(ptPet->dwOwnerId)))
+			return 2; }
+	return 0;
+}
+
+int __fastcall RosterPetsGetOwnerRelation(DWORD dwId)
+{
+	ROSTERPET *ptPet;
+	PTPETTYPETXT ptType;
+	DWORD dwPlayerId;
+	WORD wParty;
+
+	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
+		if (ptPet->dwUnitId == dwId)
+			break;
+	if (ptPet) {
+		ptType = DataTblsGetPetType(ptPet->nKind);
+		if (!ptType)
 			return 3;
-		dwPlayerId = UnitGetPlayer()->dwId;
+		if (!(ptType->abFlags[0] & gdwBitMasks[PETTYPETXT_FLAG_automap]))
+			return 3;
+		dwPlayerId = UnitGetId(UnitGetPlayer());
 		if (ptPet->dwOwnerId == dwPlayerId)
 			return 1;
 		wParty = RosterGetSharedParty(RosterFindEntry(dwPlayerId));
@@ -190,7 +199,7 @@ ROSTERPETARGS * __fastcall RosterPetsFindInfo(DWORD dwId)
 	return ptPet ? &ptPet->tInfo : NULL;
 }
 
-ROSTERPET *RosterPetsFindPet(DWORD dwUnitId)
+static ROSTERPET *RosterPetsFindPet(DWORD dwUnitId)
 {
 	ROSTERPET *ptPet;
 
@@ -205,13 +214,13 @@ BOOL RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther)
 	ROSTERPET *ptPet;
 	DWORD dwId;
 
-	ptPet = RosterPetsFindPet(ptOther->dwId);
+	ptPet = RosterPetsFindPet(UnitGetId(ptOther));
 	if (!ptOther || !ptUnit)
 		return TRUE;
-	dwId = ptUnit->dwId;
+	dwId = UnitGetId(ptUnit);
 	if (!ptPet)
 	{
-		if (ptUnit->eType != UNIT_MONSTER || ptOther->eType != UNIT_MONSTER || !StatsUnitsTestSameAlignment(ptUnit, ptOther))
+		if (UnitGetType(ptUnit) != UNIT_MONSTER || UnitGetType(ptOther) != UNIT_MONSTER || !StatsUnitsTestSameAlignment(ptUnit, ptOther))
 			return TRUE;
 		return FALSE;
 	}
@@ -222,45 +231,14 @@ BOOL RosterPetsTestHostile(UNIT *ptUnit, UNIT *ptOther)
 
 DWORD __fastcall RosterPetsCalcKindCount(UNIT *ptUnit, DWORD dwKind)
 {
-	ROSTERPET *ptPet;
+	ROSTERPET *ptPet = sgptRosterPets;
+	DWORD dwOwner = UnitGetId(ptUnit);
 	int nCount = 0;
-	DWORD dwOwner = ptUnit->dwId;
-	DWORD dwSkill;
-	int nLevel;
 
-	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
+	for (; ptPet; ptPet = ptPet->ptNext)
 		if (ptPet->nKind == (int)dwKind && ptPet->dwOwnerId == dwOwner)
 			nCount++;
-	switch (dwKind)
-	{
-	case 4:
-		dwSkill = 70;
-		break;
-	case 5:
-		dwSkill = 80;
-		break;
-	case 6:
-		dwSkill = 95;
-		break;
-	case 10:
-		dwSkill = 221;
-		break;
-	case 11:
-		dwSkill = 227;
-		break;
-	case 12:
-		dwSkill = 237;
-		break;
-	case 15:
-		dwSkill = 247;
-		break;
-	default:
-		return (DWORD)nCount;
-	}
-	nLevel = (int)SkillsCalcNodeLevel(ptUnit, SkillsFindByKeyAnyItem(ptUnit, dwSkill), 1);
-	if (nLevel && nCount > nLevel)
-		nCount = nLevel;
-	return (DWORD)nCount;
+	return nCount;
 }
 
 DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind, BOOL fAny)
@@ -279,10 +257,10 @@ DWORD __fastcall RosterPetsFindFirstOfKind(UNIT *ptUnit, DWORD dwKind, BOOL fAny
 
 BOOL __fastcall RosterPetsTestHasPet(UNIT *ptUnit)
 {
-	ROSTERPET *ptPet;
-	DWORD dwOwner = ptUnit->dwId;
+	ROSTERPET *ptPet = sgptRosterPets;
+	DWORD dwOwner = UnitGetId(ptUnit);
 
-	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
+	for (; ptPet; ptPet = ptPet->ptNext)
 		if (ptPet->dwOwnerId == dwOwner)
 			return TRUE;
 	return FALSE;
@@ -327,7 +305,7 @@ void __fastcall RosterPetsSetLifeAndWord(DWORD dwId, DWORD dwLife, WORD wLevelId
 	{
 		ptUnit = UnitGetFromId(dwId, UNIT_MONSTER);
 		if (ptUnit)
-			StatsUnitSetValue(ptUnit, 6, (int)(StatsUnitCalcMaxHp(ptUnit) * dwLife) / 100);
+			StatsUnitSetValue(ptUnit, 6, (int)(StatsUnitCalcMaxHp(ptUnit) * dwLife) / 100, 0);
 	}
 }
 
@@ -341,6 +319,7 @@ DWORD __fastcall RosterPetsGetLife(DWORD dwId)
 	return 0;
 }
 
+/* STAND-IN: dead functions: in the image until 1.06b, without a caller in 1.14d at the same place (line gap 209 - 549 equal) */
 void __fastcall RosterPetsGetUnsetDwords(DWORD dwId, DWORD *pdwArg2, DWORD *pdwArg3)
 {
 	ROSTERPET *ptPet;
@@ -367,6 +346,7 @@ DWORD __fastcall RosterPetsGetWord(DWORD dwId)
 			break;
 	return ptPet ? ptPet->dwLevelId : 0;
 }
+
 DWORD __fastcall RosterPetsGetClass(DWORD dwId)
 {
 	ROSTERPET *ptPet;
@@ -400,15 +380,17 @@ DWORD __fastcall RosterPetsGetKind(DWORD dwId)
 DWORD __fastcall RosterPetsTestHostileToPlayer(UNIT *ptUnit)
 {
 	ROSTERPET *ptPet;
+	DWORD dwId;
 	DWORD dwOwner;
 	DWORD dwControlId;
 
+	dwId = UnitGetId(ptUnit);
 	for (ptPet = sgptRosterPets; ptPet; ptPet = ptPet->ptNext)
-		if (ptPet->dwUnitId == ptUnit->dwId)
+		if (ptPet->dwUnitId == dwId)
 			break;
 	dwOwner = ptPet ? ptPet->dwOwnerId : 0xFFFFFFFF;
-	dwControlId = UnitGetPlayer()->dwId;
-#line 574
+	dwControlId = UnitGetId(UnitGetPlayer());
+#line 549
 	D2ASSERT(dwControlId != INVALID_PLAYER_ID);
 	if (!(dwOwner == 0xFFFFFFFF)) {
 		return PlayerListGetFlagsMasked(dwOwner, dwControlId, 8); }

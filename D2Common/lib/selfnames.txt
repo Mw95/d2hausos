@@ -1,8 +1,0 @@
-_D2CommonOrdinal10254@8	?INVENTORYGetLocSlot@@YGPAUUNIT@@PAUINVENTORY@@H@Z
-_D2CommonOrdinal10255@4	?INVENTORYFindEquippedMatch@@YGPAUUNIT@@PAUINVENTORY@@@Z
-_D2CommonOrdinal10318@4	?UnitGetSkillThirdCached@@YGPAUSKILL@@PAUUNIT@@@Z
-_D2CommonOrdinal10468@8	?StatsGetState@@YGKPAUUNIT@@K@Z
-_D2CommonOrdinal10497@8	?StatsUnitGetValue@@YGHPAUUNIT@@H@Z
-_D2CommonOrdinal10566@4	?DataTblsGetSkill@@YGPAUSKILLSTXT@@H@Z
-_D2CommonOrdinal11109@4	?UnitIsBarbarian@@YGHPAUUNIT@@@Z
-__imp_@D2LangOrdinal10042@12	__imp_?strncpy@Unicode@@SIPAU1@PAU1@PBU1@H@Z

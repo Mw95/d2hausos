@@ -1,206 +1,217 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\SkillItemEffect.cpp"
+/* The statement logic of all functions follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\SKILLS\\SkillItemEffect.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUnitMsg.h"
-#include "SkillAma.h"
-#include "SkillDruid.h"
 #include "SkillItemEffect.h"
-#include "SkillNec.h"
-#include "SkilPal.h"
 #include "Skills.h"
-#include "../GAME/Clients.h"
-#include "SkillSor.h"
 
-#define MISSILE_NONE 65535
-#define TELEPORT_TRIES 10
-#define TELEPORT_RANGE 20
+#define TELEPORT_TRIES			10
+#define TELEPORT_RANGE			20
 
-struct ITEMEFFECT
-{
-	int nSkillId;
-	PFNSKILLFN pfnStart;
-	int nMissile;
-	PFNSKILLFN pfnDo;
-};
-typedef struct ITEMEFFECT ITEMEFFECT;
+#define ITEMTARGET_SELF			1
+#define ITEMTARGET_RANDOMSPOT	2
+#define ITEMTARGET_CORPSE		3
+#define ITEMTARGET_ATTACKER		4
 
-static const ITEMEFFECT sgtItemEffects[] =
-	{
-		{SKILL_INNER_SIGHT, NULL, MISSILE_NONE, SkillsInnerSight},
-		{SKILL_SLOW_MISSILES, NULL, MISSILE_NONE, SkillsSlowMissiles},
-		{SKILL_SORCERESS_START, NULL, 58, NULL},
-		{SKILL_CHARGED_BOLT, NULL, MISSILE_NONE, SkillsChargedBolt},
-		{SKILL_ICE_BOLT, NULL, 59, NULL},
-		{SKILL_FROZEN_ARMOR, NULL, MISSILE_NONE, SkillsFrozenArmor},
-		{SKILL_STATIC_FIELD, NULL, MISSILE_NONE, SkillsStaticField},
-		{SKILL_FROST_NOVA, NULL, MISSILE_NONE, SkillsFrostNova},
-		{SKILL_ICE_BLAST, NULL, 91, NULL},
-		{SKILL_FIRE_BALL, NULL, 62, NULL},
-		{SKILL_NOVA, NULL, MISSILE_NONE, SkillsSorNova},
-		{SKILL_LIGHTNING, NULL, 98, NULL},
-		{SKILL_FIRE_WALL, NULL, MISSILE_NONE, SkillsFireWall},
-		{SKILL_ENCHANT, SkillsItemEffectSelf, MISSILE_NONE, SkillsEnchant},
-		{SKILL_CHAIN_LIGHTNING, NULL, MISSILE_NONE, SkillsChainLightning},
-		{SKILL_TELEPORT, SkillsItemEffectRandomSpot, MISSILE_NONE, SkillsTeleport},
-		{SKILL_GLACIAL_SPIKE, NULL, 96, NULL},
-		{SKILL_METEOR, NULL, MISSILE_NONE, SkillsMeteor},
-		{SKILL_BLIZZARD, NULL, MISSILE_NONE, SkillsBlizzard},
-		{SKILL_CHILLING_ARMOR, NULL, MISSILE_NONE, SkillsChillingArmor},
-		{SKILL_HYDRA, SkillsHydraStart, MISSILE_NONE, SkillsHydra},
-		{SKILL_FROZEN_ORB, NULL, MISSILE_NONE, SkillsFrozenOrb},
-		{SKILL_BLAZE, NULL, MISSILE_NONE, SkillsBlaze},
-		{SKILL_NECROMANCER_START, NULL, MISSILE_NONE, SkillsAmplifyDamage},
-		{SKILL_TEETH, NULL, MISSILE_NONE, SkillsTeeth},
-		{SKILL_BONE_ARMOR, NULL, MISSILE_NONE, SkillsBoneArmor},
-		{SKILL_DIM_VISION, NULL, MISSILE_NONE, SkillsDimVision},
-		{SKILL_WEAKEN, NULL, MISSILE_NONE, SkillsWeaken},
-		{SKILL_CORPSE_EXPLOSION, SkillsItemEffectCorpse, MISSILE_NONE, SkillsCorpseExplosion},
-		{SKILL_IRON_MAIDEN, NULL, MISSILE_NONE, SkillsIronMaiden},
-		{SKILL_TERROR, NULL, MISSILE_NONE, SkillsTerror},
-		{SKILL_BONE_WALL, NULL, MISSILE_NONE, SkillsBoneWall},
-		{SKILL_CONFUSE, NULL, MISSILE_NONE, SkillsConfuse},
-		{SKILL_LIFE_TAP, NULL, MISSILE_NONE, SkillsLifeTap},
-		{SKILL_POISON_EXPLOSION, SkillsItemEffectCorpse, MISSILE_NONE, SkillsPoisonExplosion},
-		{SKILL_BONE_SPEAR, NULL, 192, NULL},
-		{SKILL_DECREPIFY, NULL, MISSILE_NONE, SkillsDecrepify},
-		{SKILL_BONE_PRISON, SkillsBonePrisonStart, MISSILE_NONE, SkillsBonePrison},
-		{SKILL_LOWER_RESIST, NULL, MISSILE_NONE, SkillsLowerResist},
-		{SKILL_POISON_NOVA, NULL, MISSILE_NONE, SkillsPoisonNova},
-		{SKILL_BONE_SPIRIT, SkillsItemEffectAttacker, MISSILE_NONE, SkillsBoneSpirit},
-		{SKILL_HOLY_BOLT, NULL, 55, NULL},
-		{SKILL_BLESSED_HAMMER, NULL, MISSILE_NONE, SkillsBlessedHammer},
-		{SKILL_FIST_OF_THE_HEAVENS, SkillsItemEffectAttacker, MISSILE_NONE, SkillsFistOfTheHeavens},
-		{SKILL_FIRESTORM, NULL, MISSILE_NONE, SkillsFirestorm},
-		{SKILL_MOLTEN_BOULDER, NULL, 453, NULL},
-		{SKILL_ERUPTION, NULL, MISSILE_NONE, SkillsEruption},
-		{SKILL_TWISTER, NULL, MISSILE_NONE, SkillsTwister},
-		{SKILL_VOLCANO, NULL, MISSILE_NONE, SkillsVolcano},
-		{SKILL_TORNADO, NULL, MISSILE_NONE, SkillsTornado},
-};
-
-BOOL __fastcall SkillsItemEffectSelf(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UnitSetTarget(hUnit, hUnit);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsItemEffectRandomSpot(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsItemEffectRandomSpot(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	GAMEROOM *hRoom;
-	PATH *ptPath;
+	D2SEED *ptSeed;
 	DWORD dwPattern;
 	DWORD dwMask;
+	int nUnitX;
+	int nUnitY;
 	int nX;
 	int nY;
 	int i;
 
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	ptPath = hUnit->ptPath;
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL)
+		return FALSE;
+	nUnitX = UnitReadX(hUnit);
+	nUnitY = UnitReadY(hUnit);
+	ptSeed = &hUnit->tSeed;
+	if (ptSeed == NULL)
+		return FALSE;
 	dwPattern = PathGetCollisionPatternByUnit(hUnit);
-	dwMask = PathGetCollisionMask(ptPath);
+	dwMask = PathGetCollisionMask(hUnit->ptPath);
 	for (i = 0; i < TELEPORT_TRIES; i++)
 	{
-		nX = (int)SeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)UnitGetX(hUnit) - TELEPORT_RANGE;
-		nY = (int)SeedRand(&hUnit->tSeed, TELEPORT_RANGE * 2) + (int)UnitGetY(hUnit) - TELEPORT_RANGE;
+		nX = nUnitX + SeedRoll(ptSeed, TELEPORT_RANGE * 2) - TELEPORT_RANGE;
+		nY = nUnitY + SeedRoll(ptSeed, TELEPORT_RANGE * 2) - TELEPORT_RANGE;
 		if (!CollisnTestPattern(hRoom, nX, nY, dwPattern, dwMask))
-			break;
+		{
+			PathSetTargetCoord(hUnit->ptPath, nX, nY);
+			return TRUE;
+		}
 	}
-	if (i >= TELEPORT_TRIES)
-		return FALSE;
-	PathSetTargetCoord(hUnit->ptPath, nX, nY);
-	return TRUE;
+	return FALSE;
 }
 
-BOOL __fastcall SkillsItemEffectCorpse(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsItemEffectCorpse(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel, DWORD *peType, DWORD *pdwId)
 {
 	UNIT *hTarget;
 	UNIT *hCorpse;
 
 	hTarget = SUnitGetTarget(ptGame, hUnit);
-	hCorpse = SkillsFindCorpseNear(hUnit, hTarget, SKILL_CORPSE_EXPLOSION, nLevel);
-	if (hCorpse)
+	hCorpse = SkillsFindCorpseNear(hUnit, hTarget, nSkill, nLevel);
+	if (hCorpse == NULL)
+		return FALSE;
+	UnitSetTarget(hUnit, hCorpse);
+	if (peType != NULL)
 	{
-		UnitSetTarget(hUnit, hCorpse);
-		return TRUE;
+		*peType = UnitGetType(hCorpse);
+		*pdwId = UnitGetId(hCorpse);
 	}
-	return FALSE;
-}
-
-BOOL __fastcall SkillsItemEffectAttacker(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	if (!SUnitGetTarget(ptGame, hUnit))
-		UnitSetTarget(hUnit, SUnitGetLastAttacker(ptGame, hUnit));
 	return TRUE;
 }
 
-void __fastcall SkillsItemEffectOn(UNIT *hUnit, int nSkillId, int nLevel, UNIT *hTarget)
+BOOL __fastcall SkillsItemEffectAttacker(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel, DWORD *peType, DWORD *pdwId)
 {
-	if (hTarget && (!hUnit || !StatsGetState(hUnit, 54)))
-	{
-		SkillsItemEffectDo(hUnit, nSkillId, nLevel, hTarget, 0, 0);
-		SUnitMsgItemEffectOn(hUnit, nSkillId, nLevel, hTarget->eType, hTarget->dwId);
-	}
-}
+	UNIT *hAttacker;
 
-void __fastcall SkillsItemEffectDo(UNIT *hUnit, int nSkillId, int nLevel, UNIT *hTarget, int nX, int nY)
-{
-	const ITEMEFFECT *ptEffect;
-	SKILLSTXT *ptSkillData;
-	GAME *ptGame;
-	UNIT *hOldTarget;
-	int i;
-	int nOldX;
-	int nOldY;
-
-	if (!hUnit)
-		return;
-	ptSkillData = (SKILLSTXT *)DataTblsGetSkill(nSkillId);
-#line 168
-	D2ASSERT(ptSkillData);
-	if (hUnit->eType == UNIT_PLAYER)
-#line 173
-		ClientGetName(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__));
-	return;
-	ptEffect = NULL;
-	for (i = 0; i < (int)(sizeof(sgtItemEffects) / sizeof(sgtItemEffects[0])); i++)
+	if (SUnitGetTarget(ptGame, hUnit) == NULL)
 	{
-		if (sgtItemEffects[i].nSkillId == nSkillId)
+		hAttacker = SUnitGetLastAttacker(ptGame, hUnit);
+		UnitSetTarget(hUnit, hAttacker);
+		if (peType != NULL)
 		{
-			ptEffect = &sgtItemEffects[i];
-			break;
+			*peType = UnitGetType(hAttacker);
+			*pdwId = UnitGetId(hAttacker);
 		}
 	}
-	if (!ptEffect)
-		return;
-	ptGame = SUnitGetGame(hUnit);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsItemEffectDo(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel, UNIT *hTarget, int nX, int nY, DWORD *peType, DWORD *pdwId, int *pnX, int *pnY, BOOL fItemEffect)
+{
+	SKILLSTXT *ptSkill;
+	UNIT *hOldTarget;
+	int nOldX;
+	int nOldY;
+	BOOL fOldFlag;
+	BOOL fDone;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (nSkill == 0)
+		return FALSE;
+	if (!ptSkill->itemeffect)
+		return FALSE;
 	hOldTarget = SUnitGetTarget(ptGame, hUnit);
-	nOldX = (int)PathGetTargetX(hUnit->ptPath);
-	nOldY = (int)PathGetTargetY(hUnit->ptPath);
-	if (hTarget)
+	nOldX = PathGetTargetX(hUnit->ptPath);
+	nOldY = PathGetTargetY(hUnit->ptPath);
+	fOldFlag = (hUnit->dwFlags0 & UNITFLAG0_SKILLDONE) != 0;
+	if (hTarget != NULL)
 		UnitSetTarget(hUnit, hTarget);
 	else
 		PathSetTargetCoord(hUnit->ptPath, nX, nY);
-	if (!ptEffect->pfnStart || ptEffect->pfnStart(ptGame, hUnit, nLevel))
+	if (peType != NULL)
 	{
-		if (ptEffect->pfnDo)
-			ptEffect->pfnDo(ptGame, hUnit, nLevel);
-		if (ptEffect->nMissile != MISSILE_NONE)
-			SkillsCreateMissile(ptGame, ptEffect->nMissile, hUnit, nLevel, 0, 0, 0, 0, FALSE);
+		*peType = UNIT_NONE;
+		*pdwId = -1;
 	}
-	PathGetTargetX(hUnit->ptPath);
-	PathGetTargetY(hUnit->ptPath);
-	SUnitGetTarget(ptGame, hUnit);
-	if (hOldTarget)
+	if (pnX != NULL)
+	{
+		*pnX = 0;
+		*pnY = 0;
+	}
+	fDone = FALSE;
+	switch (ptSkill->ItemTarget)
+	{
+	case ITEMTARGET_SELF:
+		UnitSetTarget(hUnit, hUnit);
+		if (peType != NULL)
+		{
+			*peType = UnitGetType(hUnit);
+			*pdwId = UnitGetId(hUnit);
+		}
+		break;
+	case ITEMTARGET_RANDOMSPOT:
+		if (!SkillsItemEffectRandomSpot(ptGame, hUnit, nSkill, nLevel))
+			goto restore;
+		if (pnX != NULL)
+			*pnX = PathGetTargetX(hUnit->ptPath);
+		if (pnY != NULL)
+			*pnY = PathGetTargetY(hUnit->ptPath);
+		break;
+	case ITEMTARGET_CORPSE:
+		if (!SkillsItemEffectCorpse(ptGame, hUnit, nSkill, nLevel, peType, pdwId))
+			goto restore;
+		break;
+	case ITEMTARGET_ATTACKER:
+		if (!SkillsItemEffectAttacker(ptGame, hUnit, nSkill, nLevel, peType, pdwId))
+			goto restore;
+		break;
+	}
+	if ((ptSkill->abFlags[4] & gdwBitMasks[1]) && !SkillsStartSkill(ptGame, hUnit, nSkill, nLevel, TRUE))
+		goto restore;
+	fDone = SkillsDispatch(ptGame, hUnit, nSkill, nLevel, FALSE, TRUE, fItemEffect);
+restore:
+	if (hOldTarget != NULL)
 		UnitSetTarget(hUnit, hOldTarget);
 	else
 		PathSetTargetCoord(hUnit->ptPath, nOldX, nOldY);
+	if (fOldFlag)
+		hUnit->dwFlags0 |= UNITFLAG0_SKILLDONE;
+	else
+		hUnit->dwFlags0 &= ~UNITFLAG0_SKILLDONE;
+	return fDone;
 }
 
-void __fastcall SkillsItemEffectAt(UNIT *hUnit, int nSkillId, int nLevel, int nX, int nY)
+BOOL __fastcall SkillsItemEffectOn(UNIT *hUnit, int nSkill, int nLevel, UNIT *hTarget, BOOL fItemEffect)
 {
-	if (hUnit && StatsGetState(hUnit, 54))
-		return;
-	SkillsItemEffectDo(hUnit, nSkillId, nLevel, NULL, nX, nY);
-	SUnitMsgItemEffectAt(hUnit, nSkillId, nLevel, nX, nY);
+	GAME *ptGame;
+	DWORD eType;
+	DWORD dwId;
+	int nX;
+	int nY;
+
+	if (hUnit == NULL || hTarget == NULL)
+		return FALSE;
+	ptGame = SUnitGetGame(hUnit);
+	if (ptGame == NULL)
+		return FALSE;
+	if (StatsGetState(hUnit, STATE_UNINTERRUPTABLE))
+		return FALSE;
+	eType = UNIT_NONE;
+	dwId = -1;
+	if (!SkillsItemEffectDo(ptGame, hUnit, nSkill, nLevel, hTarget, 0, 0, &eType, &dwId, &nX, &nY, fItemEffect))
+		return FALSE;
+	if (eType == UNIT_NONE)
+	{
+		eType = UnitGetType(hTarget);
+		dwId = UnitGetId(hTarget);
+	}
+	SUnitMsgItemEffectOn(hUnit, nSkill, nLevel, eType, dwId, fItemEffect);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsItemEffectAt(UNIT *hUnit, int nSkill, int nLevel, int nX, int nY, BOOL fItemEffect)
+{
+	GAME *ptGame;
+	DWORD eType;
+	DWORD dwId;
+	int nNewX;
+	int nNewY;
+
+	if (hUnit == NULL)
+		return FALSE;
+	ptGame = SUnitGetGame(hUnit);
+	if (ptGame == NULL)
+		return FALSE;
+	if (StatsGetState(hUnit, STATE_UNINTERRUPTABLE))
+		return FALSE;
+	nNewX = 0;
+	nNewY = 0;
+	if (!SkillsItemEffectDo(ptGame, hUnit, nSkill, nLevel, NULL, nX, nY, &eType, &dwId, &nNewX, &nNewY, fItemEffect))
+		return FALSE;
+	if (!nNewX)
+	{
+		nNewX = nX;
+		nNewY = nY;
+	}
+	SUnitMsgItemEffectAt(hUnit, nSkill, nLevel, nNewX, nNewY, fItemEffect);
+	return TRUE;
 }

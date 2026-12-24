@@ -1,0 +1,263 @@
+The statement logic or structure of the functions below follows redivivus (https://github.com/jaenster/redivivus):
+
+  Bnclient/BnAuth.cpp                   BnAuthSendInfo
+  Bnclient/BnConnect.cpp                BnConnectEnterChat
+  Bnclient/BnConnMsg.cpp                BnConnectOnVersionVerdict and BnConnectOnAuthCheck
+  Bnclient/BnNews.cpp                   all functions
+  Bnclient/BnSend.cpp                   BnSendEmail, BnSendResetPassword, BnSendChangeEmail and BnSendCrashReport
+  Bnclient/SRP/SRP.cpp                  SRPSTATE::ServerSessionKey, SRP::GetParams, InitServerLogon, ServerPublic, CheckClientProof and ServerProof
+  Bnclient/SRP/SRP.h                    SRPSERVERLOGON (its layout)
+  Bnclient/SRP/SRPBig.cpp               SrpBigShl, AddUnsigned, SubtractUnsigned, Mul, DivUnsigned, Mod, ModUnsigned, MulMod, PowModUnsigned and IsPrime
+  D2Client/DRAW/dLightMap.cpp           DLightMapCreateLight, DLightMapGetQuality, DLightMapMarkBlocked, DLightMapUpdate, DLightMapUpdateLight, DLightMapSpreadOpen, DLightMapSpreadShadowed and DLightMapFillStaticMap
+  D2Client/Engine.h                     UnitGetShownType, UnitGetShownMode, UnitGetShownClass and UnitGetShownInventory
+  D2Client/ENGINE/Cursor.cpp            CursorDrawAllPictures and CursorAdvancePicture
+  D2Client/ENGINE/Gfx.cpp               the functions that load the COFs and picture sets, the overlay functions and the functions that draw units, their shadows, colours, overlays and sets and GfxUnitLoadSetAhead
+  D2Client/ENGINE/GfxUtil.cpp           the functions that build file names and tokens, the readers of COFs and overlays, sGetCelContextInfo, the draw mode, component and colour getters and GfxUtilPadCodeShort
+  D2Client/ENGINE/Particle.cpp          ParticleGetDown
+  D2Client/GAME/Env.cpp                 EnvSetSnow, EnvSetBlizzard, EnvGetSnowColor, EnvDrawFlash, EnvDrawParticles, EnvAddDrop, EnvToggleNoRain and EnvUpdateSplashes
+  D2Client/GAME/Game.cpp                GameFrame
+  D2Client/GAME/Msg.cpp                 MsgSend
+  D2Client/GAME/PalShift.cpp            all functions that load, find and roll the shifts, PalShiftInit, PalShiftShutdown and PalShiftMakeGreenBlood
+  D2Client/GAME/RosterPets.cpp          RosterPetsGetOwnerRelation
+  D2Client/GAME/SCmd.cpp                SCmdRelinkItemStats, SCmdOnStatChanged, SCmdOnMonsterStat, SCmdOnSkillHit, SCmdOnSkillEnd, SCmdOnItemStat, SCmdOnSkillKey, SCmdOnLoadActCofs, the four unit state handlers, sSCmd_HealthUpdate and sSCmd_NewMonsterEx
+  D2Client/GAME/Select.cpp              SelectSetUnit, SelectFindSkillTarget with its helpers and SelectFindUnitAhead
+  D2Client/GAME/View.cpp                ViewDrawStars
+  D2Client/GAME/Wall2.cpp               the two unit helpers and Wall2AddRoom
+  D2Client/MISC/MiscCmdKeys.cpp         CmdRowAt
+  D2Client/MISC/MiscCritter.cpp         CritterSpawnNear, CritterSpawnInRoom, CritterSpawnRoom and the parts of CritterUpdate
+  D2Client/MISC/MiscHelp.cpp            HelpCalcCenteredX
+  D2Client/SKILLS/Skills.cpp            the functions that 1.10 changed and SkillsSpawnMissileAtPoint
+  D2Client/SKILLS/SkillsAma.cpp         all functions that 1.10 changed
+  D2Client/SKILLS/SkillsAss.cpp         all functions that 1.10 changed
+  D2Client/SKILLS/SkillsBar.cpp         all functions that 1.10 changed
+  D2Client/SKILLS/SkillsDruid.cpp       all functions that 1.10 changed
+  D2Client/SKILLS/SkillsEMon.cpp        all functions but SkillsEMonMissileOnEachDo
+  D2Client/SKILLS/SkillsMon.cpp         all functions that 1.10 changed
+  D2Client/SKILLS/SkillsNec.cpp         all functions
+  D2Client/SKILLS/SkillsPal.cpp         all functions but SkillsPalDrawChargeTrail
+  D2Client/SKILLS/SkillsSor.cpp         all functions but SkillsSorOnMissileMadeSetPath
+  D2Client/SOUND/SoundChan.cpp          SoundChanCreate, SoundChanStopAll and SoundChanStop
+  D2Client/SOUND/SoundHdr.cpp           SoundHdrLoadTables, SoundHdrShutdown, SoundHdrMakeRoom, SoundHdrGetNumSounds and SoundHdrGetNumEnvirons
+  D2Client/UI/automap.cpp               UIAutomapAddRoomUnits, UIAutomapDrawUnit and UIAutomapGetUnitColor
+  D2Client/UI/char.cpp                  UICharCalcWeaponBlock, UICharDrawBeHitHint, UICharCalcChanceToBeHit, UICharCalcChanceToHit, UICharDraw and UICharOnLButtonUp
+  D2Client/UI/chat.cpp                  ChatOnImeNotify, ChatTestIme, ChatOnChar and ChatFindPrefix
+  D2Client/UI/dialog.cpp                UIDialogFindLineAt
+  D2Client/UI/Hireables.cpp             PartyDrawLifeBar, PartyTestOnHirelingIcon, PartyLoadIcons, PartyFreeIcons, PartyGetPetIcon, PartyDrawLabel, PartyDrawUnitName, PartyDrawPetLabel, PartyDrawCount, PartyDrawHireling, PartyDrawPet, PartyDrawPetCount, PartyDrawSinglePet, PartyDrawMembers and PartyDrawIcons
+  D2Client/UI/inv.cpp                   the functions that write an item's name, requirements, damage, defense and spell line, UIInvCalcDamage, UIInvFindOwnedSetItem, UIInvDrawHirelingStats, UIInvSetNPCTradeTabs, UIInvClickGridBox and the left click on the hireling's items
+  D2Client/UI/mods.cpp                  UIModsWriteStatLines, UIModsWriteModLine, UIModsCalcShownValue, UIModsTestGroup, UIModsGetMonType, UIModsWriteRuneMods, UIModsWriteGemMods, UIModsWriteSetBonusLines and UIModsWriteSkillLines
+  D2Client/UI/npcmenu.cpp               UINPCMenuOnTransactionResult
+  D2Client/UI/Party.cpp                 UIPartyTestLevelForHostile and UIPartyDrawHint
+  D2Client/UI/QuestLog.cpp              UIQuestLogResetActSelections
+  D2Client/UI/Restart.cpp               UIRestartSetMiniButtons
+  D2Client/UI/showitems.cpp             the loop that places the texts
+  D2Client/UI/SkillDesc.cpp             all functions but UISkillDescDrawTwoTexts and UISkillDescDrawCountHint
+  D2Client/UI/skillstree.cpp            UISkillstreeDrawWithPoints, UISkillstreeDrawNoPoints and UISkillstreeDrawSkill
+  D2Client/UI/spellsel.cpp              the four functions that count the skills, UISpellselDrawList, UISpellselAddToList, UISpellselDraw with its parts, UISpellselDrawScrollHint, UISpellselTestKey, UISpellselDrawCharges, UISpellselBindFreeKeys, UISpellselBindKey and UISpellselGetClassIconCel
+  D2Client/UI/text.cpp                  UITextDraw
+  D2Client/UI/ui.cpp                    UIDrawProgressStates, UIAppendColorCode and UITestDialogOpen
+  D2Client/UI/useitem.cpp               UIUseItemDrawContents and UIUseItemDrawPanel
+  D2Client/UNIT/CUnit.cpp               UnitListRemove, UnitCreateMonster, UnitTestSelectForSkill, UnitTestSelectForSkills, UnitTestSequenceForClick, UnitTestPlayerModeForClick and UnitSetAlive
+  D2Client/UNIT/Item.cpp                ItemOnStat, ItemSetCharges, ItemOnUsable, ItemTestSkillUsable, the drop sound functions and the functions that put on, take off and recount worn items and ItemOnToBodyLocEx
+  D2Client/UNIT/Missile.cpp             all functions but the six old forms at the end
+  D2Client/UNIT/Monster.cpp             the functions that create, change, update and destroy a monster, those of its missiles, MonsterApplyPetRecord and the functions of its ai word, MonsterSpawnBleedMissiles, MonsterUpdateModeEnd, MonsterModeTestMove and MonsterOnMode
+  D2Client/UNIT/MonUnique.cpp           the functions that roll the name, make the light, apply the mods, update a dying boss and send its missiles, and the text of the mods
+  D2Client/UNIT/Object.cpp              ObjectOnMode and ObjectUpdate
+  D2Client/UNIT/Player.cpp              PlayerOnMode with its helpers, the functions of the mouse and of the kept target, PlayerOnStatChange, PlayerTeleportToPoint, the component getters, PlayerSendCommandToUnit and PlayerInteractWithSelected
+  D2Client/UNIT/PlrSkills.cpp           all functions but the 1.09d ones at the end
+  D2Client/UNIT/UnitGfx.cpp             UnitGfxTestInSight
+  D2Client/UNIT/UnitMode.cpp            the interrupt and distance tests and UnitModeRunKeptCommand with its helpers
+  D2Client/UNIT/UnitSnd.cpp             UnitSndGetMonsterRecord, UnitSndPlayEventById, UnitSndPlayModeSounds, UnitSndPlayDeathHitSounds, UnitSndPlayLevelSong and UnitSndGetFloorKind
+  D2CMP/Archive.cpp                     ArchiveOpenFile and ArchiveAllocBufferAndRead
+  D2CMP/PalShift.cpp                    PalShiftLoadClass
+  D2CMP/SpriteCache.cpp                 sCreateSpriteName, sCreateSpritePath, SpriteCacheLoadAhead, SpriteCacheLoadSynch and SpriteCacheTakeFree
+  D2CMP/Tilecmp.cpp                     TileListSquareUsed
+  D2Common/COLLISN/Collisn.cpp          the tile, cell, rectangle, pattern and size functions, CollisnReplaceTile, CollisnNew, CollisnFree, CollisnTestCross, CollisnTestCrossAny, CollisnTestLine, CollisnFindSpawnPoint, CollisnStampTiles and CollisnTestCell
+  D2Common/COMPOSIT/Composit.cpp        COMPOSITGetCofName, COMPOSITGetWeaponClass, COMPOSITGetUnitWeaponClass and COMPOSITIsRangedAttack
+  D2Common/D2Com.cpp                    the two hook setters and the two functions that call the hooks
+  D2Common/DATATBLS/DataTbls.cpp        the formula functions and their compile callbacks, the loaders and free functions of skills, states and pet types, the unit names and the experience getters
+  D2Common/DATATBLS/FieldTbls.cpp       FieldTblsAllocPair
+  D2Common/DATATBLS/HoradricCube.cpp    the parsers and callbacks, HoradricCubeParseInput and HoradricCubeParseOutput
+  D2Common/DATATBLS/ItemTbls.cpp        the loaders and free functions of item stat costs, unique items, set items and gems, the items' formula callbacks and the item type test
+  D2Common/DATATBLS/LvlTbls.cpp         the loaders of levels and level presets, the portal list, the range tests of the getters, the monster level and LvlTblsGetNumLvlPrests
+  D2Common/DATATBLS/MissileTbls.cpp     the formula callbacks, the range check, the free function and the velocity getter and MissileTblsCheckRange
+  D2Common/DATATBLS/MonsterTbls.cpp     the loaders of monsters, super uniques, hirelings, monster types, presets, sequences and equipment, the treasure class reader, the level statistics, the unique names and the free function and MonsterTblsAddTreasureClass
+  D2Common/DATATBLS/OverlayTbls.cpp     the getters
+  D2Common/DRLG/Activate.cpp            sRoomEnterRing, sRoomHoldNear and sRoomHold
+  D2Common/DRLG/Drlg.cpp                DrlgGenerateLevel (its parts) and DrlgLevelGetRoomBounds
+  D2Common/DRLG/DrlgLogic.cpp           DrlgRoomSetTileNode
+  D2Common/DRLG/DrlgSeed.h              DrlgSeedRand
+  D2Common/DRLG/DrlgWarp.cpp            DrlgWarpGetRoom with its helpers
+  D2Common/DRLG/Maze.cpp                the four room searches
+  D2Common/DRLG/OutEntry.cpp            OutdoorsStepOpen
+  D2Common/DRLG/OutJung.cpp             sPlaceDefRange
+  D2Common/DRLG/OutRoads.cpp            OutdoorsMarkRoomPaths (its two halves)
+  D2Common/DRLG/OutWild.cpp             OutWildGenerate, sPlaceDecoration, sPlaceFills, sMarkConcaveRuns, sIsCorner and sPlaceFeatures
+  D2Common/DRLG/Preset.cpp              PresetReadFile (the unit part), sConvertOldCells, PresetRegionAttachUnits, sPadItemCode and PresetRoomGetPrestAndFile
+  D2Common/DRLG/RoomTile.cpp            sAddWarpTiles
+  D2Common/DRLG/TileSub.cpp             sLvlSubPlaceClusters, sLvlSubPlaceClusterAnywhere and sLvlSubPlaceEverywhere
+  D2Common/DUNGEON/Dungeon.cpp          DungeonRoomFree
+  D2Common/DUNGEON/FindRoomLocal.h      RoomFindAt
+  D2Common/ENVIRONMENT/Env.cpp          EnvGetCycleValue
+  D2Common/INVENTORY/Inventory.cpp      all functions but the graphics code table and the save header
+  D2Common/INVENTORY/InvList.cpp        ITEMSUnpackByTime
+  D2Common/ITEMS/ItemMods.cpp           the functions from ITEMSModsPropAddRolled to ITEMSModsApplyPropertyRow, ITEMSModsSetBaseStats, ITEMSModsApplyChargedSkill, ITEMSModsApplySkill, ITEMSModsApplyElementSkills, ITEMSModsApplyClassSkills, ITEMSModsApply, ITEMSModsApplySetBonuses, ITEMSModsPropSetCharges, ITEMSModsApplyMinMax, ITEMSModsApplyMinMaxLength and ITEMSModsApplyDamagePercents
+  D2Common/ITEMS/Items.cpp              the item type getters and tests, the price, level and charge functions, the colour transforms, the set functions and the pack and unpack functions, ITEMSUnpackFull, ITEMSTestFitsInventorySpace, ITEMSSumSocketedStat, ITEMSUnpackShort, ITEMSPackShort, ITEMSAddSocketedCosts, ITEMSPackFull and ITEMSCalcPrice
+  D2Common/MONSTERS/Hireling.cpp        HirelingNothing
+  D2Common/MONSTERS/MonsterRand.cpp     all functions
+  D2Common/MONSTERS/MONSTERS.cpp        all functions but the lookup tables
+  D2Common/PATH/Path.cpp                PathClearCollisionByType, PathMayEnterTarget, PathGetCollisionPatternOfClass, PathMonsterTestMask, PathCreate and two empty functions
+  D2Common/PATH/PathWF.cpp              PathWFBuildLine (its loop)
+  D2Common/PATH/Step.cpp                StepCalcVector, StepSetRoom, StepFindRoom, StepResetState, StepSetVelocity, StepCheckTarget, StepUnitWalk, StepPlace, StepGetMoving, StepSetCoord, StepTestUnitMoves and StepWalkSquares
+  D2Common/QUESTRECORD/QuestRecord.cpp  the asserts and the loop
+  D2Common/SKILLS/Skills.cpp            all functions that 1.10 changed
+  D2Common/STATS/States.cpp             all functions
+  D2Common/STATS/StatsEx.cpp            this file, StatsListCalcValue and StatsUnitAllocStats
+  D2Common/UNITS/Missile.cpp            the accessors that 1.10 changed, MissileGetElemType, MissileGetELevLen, the damage functions and the missile formulas
+  D2Common/UNITS/MisStream.cpp          MisStreamCreate and MisStreamFree
+  D2Common/UNITS/UnitFinds.cpp          UnitFindsTestUnitNearRoom, UnitFindsFindUnits and UnitFindsTestUnit
+  D2Common/UNITS/UnitPosLocal.h         UnitReadX and UnitReadY
+  D2Common/UNITS/UnitRoom.cpp           UnitRoomAddUnit
+  D2Common/UNITS/Units.cpp              the functions that 1.10 rewrote, the weapon class reader, UnitReadRoom, UnitIsBarbarian and the functions from UnitGetOverlayHeightClass to UnitIsNearObject, UnitGetWeaponNumber, UnitGetTypeFlags, UnitKeepLinkedUnit, UnitSetLinkedUnit, UnitUpdateMonsterSpeed, UnitGetModeSpeedBase, UnitInitModeAnim and UnitTestLineCollision
+  D2Common/UNITS/UnitsLocal.h           the percent helper and the inline record getters
+  D2Common/UNITS/UnitUtil.cpp           UnitUtilIsWithinRange and both searches
+  D2Direct3D/d3dWall.cpp                D3DDrawWallLit (its place as an inner function)
+  D2Game/AI/AiBaal.cpp                  the weights of the choice, AiBaalCommand and AiBaalMakeCopy
+  D2Game/AI/AiGeneral.cpp               AiStepCommand and the functions without a caller
+  D2Game/AI/AiTatics.cpp                AiUseSkillInMode, AiThinkSay, AiMove (its end), AiUseSkillNearby and AiWalkFrom
+  D2Game/AI/AiThink.cpp                 the driver functions of the ai, the ai functions of the monsters with their find functions (without AiMonCircle and AiMonNestStart), those of the shadow and AiThinkCalcFoeScore and the functions without a caller
+  D2Game/AI/AiUtil.cpp                  the search callbacks, AiUtilThreat, AiFind with its walks, AiFindCommandTarget, AiPreferTarget, AiIsHostileTarget, AiFindTarget (the distance part), AiSetMonTeleportFlag, AiThinkSees and the functions without a caller
+  D2Game/D2CommonInline.h               MonStatsGetBaseClass
+  D2Game/GAME/Arena.cpp                 the functions without a caller
+  D2Game/GAME/CCmd.cpp                  CCmdCheckJoin
+  D2Game/GAME/Clients.cpp               ClientUpdateSummary, ClientAddNear, ClientStoreNear, ClientsRemove and the functions without a caller
+  D2Game/GAME/Event.cpp                 all functions
+  D2Game/GAME/Game.cpp                  GameInitSeed, GameInitNewRooms, GamePopulateRoom, GameDescribeMonster, GameDescribeItem, GameEnterAct, GameBroadcastThread and GameStartBroadcast
+  D2Game/GAME/Level.cpp                 the functions without a caller
+  D2Game/GAME/SCmd.cpp                  the two senders of each of the messages 0x67 and 0x68, SCmdSendUnitStatValue, SCmdSendUnitStatDelta, SCmdSendUnitLife, SCmdSendSkill, SCmdSendItemStat, SCmdSendUnitAt, SCmdSendStateOn, SCmdSendStateOff, SCmdSendNewMonster and SCmdTrackLife
+  D2Game/GAME/Targets.cpp               the functions without a caller
+  D2Game/GAME/Task.cpp                  TaskProcessGame, TaskQueueRequeue and the functions without a caller
+  D2Game/inc/Linklist.inl               the assert of LinkListInsertTail and the functions without a caller
+  D2Game/ITEMS/ItemMode.cpp             ITEMSModeStatChanged, the book and weapon skill functions, the carry-one test, the function that gives a corpse's items back, the replenish functions, ITEMSModeStackScroll, ITEMSModeTestCodePair, ITEMSModeGetOtherBodyItem and ITEMSModeClearMarkedItems, ITEMSModeFillCreate, ITEMSModePickupGold, ITEMSModeSwapBodyItem, ITEMSModeScrollToTome, ITEMSModeSameAffixes, ITEMSModeOfferAddEffects, ITEMSModeTestRequired and the functions without a caller
+  D2Game/ITEMS/Items.cpp                the functions that choose, make, drop, find and wear items, the treasure class functions and the functions up to ITEMSRemoveRuneWord, ITEMSApplyQuality, ITEMSDropTreasureClass, ITEMSInitStats, ITEMSTreasurePlayers, ITEMSMakeNormalClassic, ITEMSFindDiminished, ITEMSGetItemTypeRow, ITEMSRollTreasureQuality, ITEMSRemoveExpired and the functions without a caller
+  D2Game/ITEMS/ItemsMagic.cpp           the functions that add skill stats and choose affixes, ITEMSMakeRareClassic and the two set functions and the functions without a caller
+  D2Game/MISSILES/Missiles.cpp          all functions
+  D2Game/MISSILES/MissMode.cpp          all functions
+  D2Game/MONSTER/Monster.cpp            MonsterInitUnit, MonsterSetupStats, MonPropGetRec, MonsterGetScale, MonsterInitComponents, MonsterChangeClass, MonsterAddInitItem and the functions without a caller
+  D2Game/MONSTER/MonsterAI.cpp          the target command functions, MonsterAIThreatTold, MonsterAIClearThreats and MonsterAIHirelingLevelUp (its loop)
+  D2Game/MONSTER/MonsterChoose.cpp      MonsterChooseComponents
+  D2Game/MONSTER/MonsterEval.cpp        MonsterEvalSetDamage and the functions without a caller
+  D2Game/MONSTER/MonsterMode.cpp        the functions that start, update and end the modes, MonsterModeGetBaseClass, MonsterModeFireQuills and MonsterModeTestActionFrame, MonsterModeStartDeath, MonsterModeUpdateAttack, MonsterModeMoves and the functions without a caller
+  D2Game/MONSTER/MonsterMsg.cpp         MonsterSendSkill and MonsterSendMode (its end)
+  D2Game/MONSTER/MonsterPopulate.cpp    the functions that came from MonsterRegion.cpp
+  D2Game/MONSTER/MonsterRegion.cpp      the functions that make, count and free the regions and populate the rooms
+  D2Game/MONSTER/MonsterSpawn.cpp       MonsterSpawnAround, MonsterFindFloorTile, MonsterSpawnParty, MonsterSpawnAddClassMods, MonsterSpawnAttachQuests and MonsterSpawnEquipBoss
+  D2Game/MONSTER/MonsterUnique.cpp      the functions of the mods, those that choose and copy them and those that spawn bosses and their followers, MonsterUniqueModInitResist, MonsterUniqueRollChampionMod, MonsterUniqueModInitStats and the functions without a caller
+  D2Game/OBJECTS/Objects.cpp            the functions that set up shrines and chests, ObjectInitUnit, ObjectSpawnFiltered, ObjectRunTheme, ObjectCountRoom, ObjectInitSpawnGroup, ObjectFreeLinks and the placing steps of the populate functions and the functions without a caller
+  D2Game/OBJECTS/ObjMode.cpp            PlrModeEventChat, the functions of shrines, chests, barrels, portals, waypoints and traps, ObjectModeOperate and ObjectModeOperateInRange, ObjectModeObeliskUse, ObjectModeRollPowerup and the functions without a caller
+  D2Game/OBJECTS/objrgn.cpp             ObjectRgnCreate and the functions without a caller
+  D2Game/PLAYER/PartyScreen.cpp         PartyScreenOnLoot (its class test)
+  D2Game/PLAYER/Player.cpp              the start item functions, those of the corpses, PlayerIsBusy, PlayerNewIntros and the functions without a caller
+  D2Game/PLAYER/PlayerPets.cpp          the functions that add, remove, count, move and warp pets, and the one that sends their life, PlayerPetsUpdateMax and the functions without a caller
+  D2Game/PLAYER/PlrEval.cpp             the functions of the start values, of the level and of the points
+  D2Game/PLAYER/PlrModes.cpp            the functions that start, test, update and end the modes, those of the corpse and those that regenerate life, stamina and mana, PlrModeGetKeptPending and PlrModeUpdateMove
+  D2Game/PLAYER/PlrMsg.cpp              the readers and checks of the messages, PlrMsgInteract, PlrMsgHandleCommand and PlrMsgOnUseObject, PlrMsgWarpToLevel, PlrMsgCheckUnit and the functions without a caller
+  D2Game/PLAYER/PlrSave.cpp             PlrSavePackItem, PlrSaveToDatabase, PlrSaveReadItems, PlrSaveReadHeader, PlrSaveReadQuests, PlrSaveReadItemBuffers and the functions without a caller
+  D2Game/PLAYER/PlrSave2.cpp            PlrSave2WriteStats, the reader of the stat bits, the functions that write and load a character, that of the golem's item and PlrSave2SetSkill
+  D2Game/PLAYER/PlrTrade.cpp            the functions of the cube, PlrTradeRestoreInventory, PlrTradeCanAddItem, PlrTradeCopyName, PlrTradeMoveItems, PlrTradeCommand, PlrTradeCubeCheckInput and the functions without a caller
+  D2Game/QUESTS/a1q4.cpp                A1Q4ForceDone and the functions without a caller
+  D2Game/QUESTS/a1q5.cpp                A1Q5NpcMessage and A1Q5CreditKeptI, A1Q5TowerVisited and the functions without a caller
+  D2Game/QUESTS/a1q6.cpp                A1Q6IsBossKilled
+  D2Game/QUESTS/a2q2.cpp                the functions without a caller
+  D2Game/QUESTS/a2q3.cpp                A2Q3IsObjectOperated and the functions without a caller
+  D2Game/QUESTS/a2q6.cpp                A2Q6IsNotStarted, A2Q6IsAtStart, A2Q6IsTombFound and the functions without a caller
+  D2Game/QUESTS/a2q7.cpp                A2Q7Talk
+  D2Game/QUESTS/a3q1.cpp                the functions without a caller
+  D2Game/QUESTS/a3q2.cpp                A3Q2StatusFilter and the functions without a caller
+  D2Game/QUESTS/a3q3.cpp                the functions without a caller
+  D2Game/QUESTS/a3q4.cpp                A3Q4StatusFilter
+  D2Game/QUESTS/a3q5.cpp                A3Q5IsFlailFree
+  D2Game/QUESTS/a3q6.cpp                A3Q6ObjectOperated and the functions without a caller
+  D2Game/QUESTS/a4q2.cpp                the functions without a caller
+  D2Game/QUESTS/a4q3.cpp                the list of runes by difficulty
+  D2Game/QUESTS/a5q1.cpp                the functions without a caller
+  D2Game/QUESTS/a5q2.cpp                A5Q2Active, A5Q2PortalStep and A5Q2FindPrison
+  D2Game/QUESTS/a5q3.cpp                A5Q3Active, A5Q3StatusFilter, A5Q3Talk, A5Q3GetPortalSpot and the functions without a caller
+  D2Game/QUESTS/a5q5.cpp                the functions without a caller
+  D2Game/QUESTS/QUESTS.cpp              QuestsOfferFigurineMonster, QuestsUnitKilled (its lookup), QuestsRemoveTimer, QuestsIsAndarielKilled and the functions without a caller
+  D2Game/SKILLS/SkillAma.cpp            all functions
+  D2Game/SKILLS/SkillAss.cpp            all functions
+  D2Game/SKILLS/SkillBar.cpp            all functions
+  D2Game/SKILLS/SkillDruid.cpp          all functions that 1.10 changed
+  D2Game/SKILLS/SkillEMonst.cpp         all functions but SkillsFollowOwnerStep and SkillsEMonstFindCorpse
+  D2Game/SKILLS/SkillItem.cpp           all functions
+  D2Game/SKILLS/SkillItemEffect.cpp     all functions
+  D2Game/SKILLS/SkillMonst.cpp          all functions
+  D2Game/SKILLS/SkillNec.cpp            all functions
+  D2Game/SKILLS/Skills.cpp              all functions that 1.10 changed and the functions without a caller
+  D2Game/SKILLS/SkillSor.cpp            all functions that 1.10 changed
+  D2Game/SKILLS/SkilPal.cpp             all functions that 1.10 changed
+  D2Game/UNIT/Party.cpp                 PartyCountMembers and PartyShareGold
+  D2Game/UNIT/PlayerList.cpp            PlayerListJoin
+  D2Game/UNIT/SUnit.cpp                 the functions that schedule, rewind and delay the mode events, SUnitSetModeFrame and SUnitSeedItem, SUnitSetNextInList and the functions without a caller
+  D2Game/UNIT/SUnitDmg.cpp              all functions but those of the held damage
+  D2Game/UNIT/SUnitEvent.cpp            all functions
+  D2Game/UNIT/SUnitInactive.cpp         SUnitInactiveRemoveMonster, SUnitInactiveRestoreRoom, SUnitInactiveSave, SUnitInactiveSaveMonster and SUnitInactiveSaveItem
+  D2Game/UNIT/SUnitMsg.cpp              SUnitMsgSendUnit, SUnitMsgSendAllStates, SUnitMsgSendChangedStates and SUnitMsgUnitStatDelta
+  D2Game/UNIT/SUNITNPC.cpp              SUnitNpcInteract, SUnitNpcSell, SUnitNpcBuyItem, SUnitNpcShowItem, SUnitNpcRefillHealer, SUnitNpcSendStock, SUnitNpcTakeCharges, SUnitNpcRollStockCode, SUnitNpcRunOrder, SUnitNpcFillGamble, SUnitNpcUpgradeGamble, SUnitNpcFillStock and the functions without a caller
+  D2Game/UNIT/sunitproxy.cpp            SUnitProxyRunOrders, SUnitProxyAddOrder and the functions without a caller
+  D2Glide/glWall.cpp                    GlideDrawWallLit (its place as an inner function)
+  D2Lang/Archive.cpp                    ArchiveOpenFile and ArchiveAllocBufferAndRead
+  D2Lang/STRSUP.CPP                     Unicode::strncmp
+  D2Launch/BNet.cpp                     BNetLogin (the mail part)
+  D2Launch/BNetBox.cpp                  the account and mail pages
+  D2Launch/CharSel.cpp                  CharSelDaysLeft, the days and ladder lines of both Fill functions, CharSelRequestFailed, CharSelAdd and CharSelOnOk
+  D2Launch/MainMenus.cpp                MainMenusAskBox, MainMenusKeepAccount, MainMenusNewChar, MainMenusCreateChild and parts of MainMenusOpenClassSelect, MainMenusOnHero, MainMenusCreateOnRealm and MainMenusOpenTerms
+  D2MCPClient/McpConnect.cpp            D2MCPSetLastCharacterData
+  D2Multi/CDKey.cpp                     ChatDlgKeyDecode with its helpers
+  D2Multi/ChatDlg.cpp                   the news list (ChatDlgNews.. functions, ChatDlgAddTextLines), ChatDlgOnEnterChat, ChatDlgEnterLobby, ChatDlgCreateNewsPanel, ChatDlgCreateNewsUnit, ChatDlgGetClassName, ChatDlgHasPassword, ChatDlgHasKey, ChatDlgSendText and parts of ChatDlgMain
+  D2Multi/ComCallback.cpp               ComCallbackTitleRank and parts of ComCallbackLayoutUsers
+  D2Multi/Gate.cpp                      GateLoadLevelRestriction and GateLoadMaxPlayers
+  D2sound/Archive.cpp                   ArchiveOpenFile and ArchiveAllocBufferAndRead
+  D2Win/Archive.cpp                     ArchiveOpenFile and ArchiveAllocBufferAndRead
+  D2Win/D2Comp.cpp                      D2CompPadToken, D2CompGetColorShift, D2CompLoadItems, D2CompLoadItemTypes, D2CompFreeIndexes, D2CompTypeIsA, D2CompGetWeaponClass, D2CompUnitDraw and D2CompUnitDrawInfo
+  D2Win/D2WinFont.cpp                   D2WinFontGetTextWidth
+  D2Win/D2WinImage.cpp                  D2WinFrameImageCreate, sFrameImageDrawPart and D2WinFrameImageDraw
+  D2Win/D2WinMain.cpp                   D2WinLoop and D2WinMainOnActivateApp
+  D2Win/D2WinTextBox.cpp                sTextBoxSetLineGap, D2WinTextBoxAddColorLineUnicode and D2WinTextBoxAddBrokenLine
+  Fog/AsyncData.cpp                     AsyncDataWait
+  Fog/Exceptions.cpp                    ErrorManagerGetCrashes
+  Fog/Formula/Formula.cpp               FogFormulaEval
+  Fog/LogManager.cpp                    LogManagerHeadLine and LogManagerStartLine
+  Fog/Mem/mem.cpp                       MemPoolSystemInit
+  Fog/QServer/QServer.cpp               QServerFindSocket
+  Game/GameRunLoop.cpp                  GameModeRun
+  Storm/SBig.cpp                        SBigCarry, SBigHighBit, SBigBufferPowMod, SBigLowSigned and SBigLow
+  Storm/SCMD.CPP                        the list
+  Storm/SFILE.CPP                       SFileCheckArchive, SFileCheckFile, SFileArchiveRelease, SFileRelease, SFileAudioStreamRelease, SFileChecksumFile and SFileGetFileStamp
+  Storm/SMEM.CPP                        SMemBlockLayout
+  Storm/SSTR.CPP                        SStrHash, SStrHash64, SStrHashBlock and SStrHashPath
+  Storm/SUNI.CPP                        SUniToCodePage
+
+redivivus is distributed under this licence:
+
+MIT License
+
+Copyright (c) 2026 the Redivivus contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

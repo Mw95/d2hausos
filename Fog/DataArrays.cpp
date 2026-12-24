@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\DataArrays.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\DataArrays.cpp"
 #include "FogLocal.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -151,4 +151,3 @@ BYTE * __fastcall DataArraysGetUsed(DATAARRAY *lptDataArray, DWORD dwHandle)
 	}
 	return pbElement;
 }
-

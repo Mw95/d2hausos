@@ -1,12 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Chat\\Chat.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Chat\\Chat.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "D2Lang.h"
 
-extern "C" int __cdecl D2LangOrdinal10007();
-
-PTCHATNODE __stdcall ChatNodeNew(void *pPool, const char *pszInput, DWORD dwFrame)
+PTCHATNODE __stdcall ChatNodeNew(struct D2POOLSYSTEM *pPool, const char *pszInput, DWORD dwFrame)
 {
 	int InputLen;
 	int nClampedLen;
@@ -23,11 +20,11 @@ PTCHATNODE __stdcall ChatNodeNew(void *pPool, const char *pszInput, DWORD dwFram
 	hNode->dwTextBox = 0;
 	strncpy(hNode->szBuf, pszInput, nClampedLen + 1);
 	hNode->szBuf[nClampedLen + 1] = 0;
-	hNode->field_08 = (BYTE)D2LangOrdinal10007();
+	hNode->field_08 = (BYTE)StrGetUseLanguage();
 	return hNode;
 }
 
-void __stdcall ChatNodeFree(void *pPool, PTCHATNODE hNode)
+void __stdcall ChatNodeFree(struct D2POOLSYSTEM *pPool, PTCHATNODE hNode)
 {
 	if (hNode == NULL)
 		return;

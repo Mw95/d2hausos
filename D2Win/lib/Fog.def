@@ -13,7 +13,8 @@ EXPORTS
     ExcelGetRowCount@4 @10210 NONAME
     ExcelOpen@8 @10208 NONAME
     ExcelIndexAddCode@8 @10215 NONAME
-    ExcelIndexCreate@0 @10211 NONAME
+    ExcelIndexCreate@8 @10211 NONAME
+    ExcelIndexFree@4 @10212 NONAME
     ErrorManagerWarn @10025 NONAME
     @FogIsExpansion@0 @10227 NONAME
     @SafesockGetFileOption@0 @10117 NONAME

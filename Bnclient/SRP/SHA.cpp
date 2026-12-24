@@ -1,14 +1,14 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\SRP\\SHA.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\SRP\\SHA.cpp"
 #include "SRP.h"
 
 #define rol(value, bits) _rotl(value, bits)
 
-#define blk0(i) (block->l[i] = (rol(block->l[i],24)&0xFF00FF00)|(rol(block->l[i],8)&16711935))
+#define blk0(i) (block->l[i] = (rol(block->l[i],24)&0xFF00FF00)|(rol(block->l[i],8)&0x00FF00FF))
 #define blk(i) (block->l[i&15] = rol(block->l[(i+13)&15]^block->l[(i+8)&15]^block->l[(i+2)&15]^block->l[i&15],1))
 
-#define R0(v,w,x,y,z,i) z+=((w&(x^y))^y)+blk0(i)+1518500249+rol(v,5);w=rol(w,30);
-#define R1(v,w,x,y,z,i) z+=((w&(x^y))^y)+blk(i)+1518500249+rol(v,5);w=rol(w,30);
-#define R2(v,w,x,y,z,i) z+=(w^x^y)+blk(i)+1859775393+rol(v,5);w=rol(w,30);
+#define R0(v,w,x,y,z,i) z+=((w&(x^y))^y)+blk0(i)+0x5A827999+rol(v,5);w=rol(w,30);
+#define R1(v,w,x,y,z,i) z+=((w&(x^y))^y)+blk(i)+0x5A827999+rol(v,5);w=rol(w,30);
+#define R2(v,w,x,y,z,i) z+=(w^x^y)+blk(i)+0x6ED9EBA1+rol(v,5);w=rol(w,30);
 #define R3(v,w,x,y,z,i) z+=(((w|x)&y)|(w&x))+blk(i)+0x8F1BBCDC+rol(v,5);w=rol(w,30);
 #define R4(v,w,x,y,z,i) z+=(w^x^y)+blk(i)+0xCA62C1D6+rol(v,5);w=rol(w,30);
 
@@ -28,7 +28,7 @@ static void ShaTransform(unsigned long state[5], unsigned char buffer[64])
 	c = state[2];
 	d = state[3];
 	e = state[4];
-	block = (CHAR64LONG16 *)buffer;   /* after the five loads, as in Reid's code: the spill slots follow it */
+	block = (CHAR64LONG16 *)buffer;
 	R0(a,b,c,d,e, 0); R0(e,a,b,c,d, 1); R0(d,e,a,b,c, 2); R0(c,d,e,a,b, 3);
 	R0(b,c,d,e,a, 4); R0(a,b,c,d,e, 5); R0(e,a,b,c,d, 6); R0(d,e,a,b,c, 7);
 	R0(c,d,e,a,b, 8); R0(b,c,d,e,a, 9); R0(a,b,c,d,e,10); R0(e,a,b,c,d,11);
@@ -122,7 +122,7 @@ BYTE * __fastcall ShaInterleave(BYTE *key, const BYTE *sk, DWORD sklen)
 		--sklen;
 	}
 	klen = sklen >> 1;
-#line 201
+#line 200
 	hbuf = (BYTE *)SMemAlloc(klen, D2_THIS_FILE, __LINE__, 0);
 	if (!hbuf)
 		return 0;
@@ -140,7 +140,7 @@ BYTE * __fastcall ShaInterleave(BYTE *key, const BYTE *sk, DWORD sklen)
 	ShaFinal(hout, &ctxt);
 	for (i = 0; i < sizeof(hout); ++i)
 		key[i * 2 + 1] = hout[i];
-#line 240
+#line 239
 	SMemFree(hbuf, D2_THIS_FILE, __LINE__, 0);
 	return key;
 }

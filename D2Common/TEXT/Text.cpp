@@ -1,10 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Text\\Text.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Text\\Text.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
-PTTEXTNODE __stdcall TextListNew(void *pPool)
+PTTEXTNODE __stdcall TextListNew(struct D2POOLSYSTEM *pPool)
 {
 	PTTEXTNODE ptList;
 

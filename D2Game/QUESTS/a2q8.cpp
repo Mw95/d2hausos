@@ -1,15 +1,16 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q8.cpp"
+#define D2_THIS_FILE "..\\D2Game/Quests/a2q8.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
-#include "../PLAYER/PlrIntro.h"
 #include "QUESTS.h"
 #include "a2q8.h"
-#include "a3q0.h"
+
+BYTE __fastcall A2Q6IsBegun(GAME *ptGame);
+BYTE __fastcall A2Q3IsDone(GAME *ptGame);
 
 static QUESTNPCTABLE sgtA2Q8Npcs[2] =
 {
 	{ { { 378, 303, { 0, 0 }, 1 } }, 1 },
-	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { -1, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 void __fastcall A2Q8NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
@@ -18,13 +19,13 @@ BYTE __fastcall A2Q8Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pP
 
 BYTE __fastcall A2Q7Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	GAME *ptGame;
 
-	if (nNpcClass != 377)
+	if (nNpcClass != MONSTER_ACT2GUARD4)
 		return FALSE;
 	ptGame = pQuest->ptGame;
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hPlayer);
 	if (!StepTestGridBit(pRecord, 30, 0) && !StepTestGridBit(pRecord, 30, 13))
 		return TRUE;
 	if (StepTestGridBit(pRecord, 9, 13) == 1 && !StepTestGridBit(pRecord, 30, 0))
@@ -47,7 +48,7 @@ void __fastcall A2Q8Init(QUEST *pQuest  )
 	pQuest->bCallbacksEnabled = 1;
 #line 150
 	pRecord = (A2Q8RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q8RECORD));
-	pQuest->pQuestRecord = (QUESTBITARRAY *)pRecord;
+	pQuest->pQuestRecord = pRecord;
 	pRecord->field_00 = 0;
 	pRecord->field_01 = 0;
 	pQuest->eFilter = 31;
@@ -59,42 +60,35 @@ void __fastcall A2Q8NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
-	QUESTBITARRAY *pRecord;
-	if ((WORD)pqParam->field_14 != 378 || (WORD)pqParam->field_18 != 303)
+	void *pRecord;
+	if ((WORD)pqParam->dwNpcClass != 378 || (WORD)pqParam->dwMessage != 303)
 		return;
 	ptGame = pqParam->ptGame;
 	hPlayer = pqParam->hPlayer;
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hPlayer);
 	QuestRecordSetBit(pRecord, 31, 0);
 }
 
 void __fastcall A2Q8Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
-	GAME *ptGame;
-	UNIT *hPlayer;
 	int nNpcClass;
-	QUESTBITARRAY *pRecord;
-	QUEST *pQuest13;
-	QUEST *pQuest10;
+	void *pRecord;
+	GAME *ptGame;
 
-	nNpcClass = pqParam->hEventUnit->dwClassId;
-	hPlayer = pqParam->hPlayer;
+	nNpcClass = UnitGetClass(pqParam->hEventUnit);
 	ptGame = pQuest->ptGame;
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))
-		->apQuestRecords[ptGame->bDifficultyLevel];
-	if (nNpcClass != 378)
+	pRecord = (UnitGetPlrInfo(pqParam->hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	if (nNpcClass != MONSTER_ACT2GUARD5)
 		return;
-	pQuest13 = QuestsFind(pQuest->ptGame, 13);
-	if (!pQuest13 || !pQuest13->bActive || pQuest13->bState >= 2)
+	if (A2Q6IsBegun(pQuest->ptGame))
 		return;
-	pQuest10 = QuestsFind(pQuest->ptGame, 10);
-	if (pQuest10 && pQuest10->bActive && pQuest10->bState < 4)
+	if (!A2Q3IsDone(pQuest->ptGame))
 		return;
 	if (StepTestGridBit(pRecord, 14, 1))
 		return;
 	if (StepTestGridBit(pRecord, 14, 0))
 		return;
-	QuestsNpcTable(pQuest, (void *)pqParam->field_14, 378, 0);
+	QuestsNpcTable(pQuest, pqParam->pTextList, 378, 0);
 }
 
 BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
@@ -104,16 +98,14 @@ BYTE __fastcall A2Q8StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameReco
 
 BYTE __fastcall A2Q8Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
-	QUESTBITARRAY *pRecord;
-	QUEST *pQuest13;
+	void *pRecord;
 	GAME *ptGame;
 
-	if (nNpcClass != 378)
+	if (nNpcClass != MONSTER_ACT2GUARD5)
 		return FALSE;
 	ptGame = pQuest->ptGame;
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	pQuest13 = QuestsFind(pQuest->ptGame, 13);
-	if (!pQuest13 || !pQuest13->bActive || pQuest13->bState >= 2)
+	pRecord = PlayerReadQuestRecord(ptGame, hPlayer);
+	if (A2Q6IsBegun(pQuest->ptGame))
 		return FALSE;
 	if (!QuestsGetRecordBit(pQuest->ptGame, 11, 13))
 		return FALSE;

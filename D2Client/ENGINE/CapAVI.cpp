@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\ENGINE\\CapAVI.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\ENGINE\\CapAVI.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include <vfw.h>
@@ -28,7 +28,7 @@ PAVISTREAM sgpCapAviCompressed = {0};
 BYTE *sgpbCapFrame = 0;
 HWAVEIN sghCapWaveIn = {0};
 HMMIO sghCapMmio = {0};
-DWORD sgdwCapUnused10163468 = 0;
+DWORD sgdwCapUnused10163468 = 0; /* STAND-IN: dead data */
 BYTE sgbCapUnused1016346c = 0;
 
 static void __stdcall CapAviWaveData(_PARAMS *ptMsg);

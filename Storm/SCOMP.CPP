@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SCOMP.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SCOMP.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -102,7 +102,6 @@ static const BYTE sgabHuffWeight[9][258] =
 {
 #include "HuffWeight.inc"
 };
-#line 305
 
 HUFFINSTREAM *HUFFINSTREAM::SCompHuffInStreamInit(const BYTE *pbBuffer)
 {
@@ -235,15 +234,13 @@ void HUFFTREE::SCompHuffTreeAddSymbol(DWORD dwSymbol)
 {
 	HUFFNODE *ptLight;
 	HUFFNODE *ptNode;
-	DWORD dwLightSymbol;
 
 	ptLight = this->tSortedNodes.Head();
 	ptNode = this->SCompHuffNewNode(LINK_AFTER);
-	dwLightSymbol = ptLight->dwSymbol;
-	ptNode->dwSymbol = dwLightSymbol;
+	ptNode->dwSymbol = ptLight->dwSymbol;
 	ptNode->dwWeight = ptLight->dwWeight;
 	ptNode->ptParent = ptLight;
-	this->aptLeaves[dwLightSymbol] = ptNode;
+	this->aptLeaves[ptNode->dwSymbol] = ptNode;
 	ptNode = this->SCompHuffNewNode(LINK_AFTER);
 	ptNode->dwSymbol = dwSymbol;
 	ptNode->dwWeight = 0;
@@ -786,9 +783,9 @@ void __fastcall SCompWaveDecompMono(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSo
 
 static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, const BYTE *pbSource, DWORD dwSize, DWORD dwChannels)
 {
-	BYTE *pbOut;
+	BYTE *pbStart;
 	const BYTE *pbHead;
-	DWORD dwEnd;
+	const BYTE *pbEnd;
 	int anStep[2];
 	int anPredicted[2];
 	DWORD dwChannel;
@@ -799,8 +796,8 @@ static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, cons
 	DWORD i;
 	BOOL fSameChannel;
 
-	pbOut = pbDest;
-	dwEnd = (DWORD)(pbSource + dwSize);
+	pbStart = pbDest;
+	pbEnd = pbSource + dwSize;
 	pbHead = pbSource;
 	pbSource += 2;
 	anStep[0] = 44;
@@ -810,13 +807,13 @@ static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, cons
 		anPredicted[i] = *(const short *)pbSource;
 		pbSource += 2;
 		if (dwDestSize < 2)
-			return (DWORD)(pbOut - pbDest);
-		*(short *)pbOut = (short)anPredicted[i];
-		pbOut += 2;
+			return (DWORD)(pbDest - pbStart);
+		*(short *)pbDest = (short)anPredicted[i];
+		pbDest += 2;
 		dwDestSize -= 2;
 	}
 	dwChannel = dwChannels - 1;
-	while ((DWORD)pbSource < dwEnd)
+	while (pbSource < pbEnd)
 	{
 		if (dwChannels == 2)
 			dwChannel = dwChannel == 0;
@@ -830,9 +827,9 @@ static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, cons
 				if (anStep[dwChannel])
 					anStep[dwChannel]--;
 				if (dwDestSize < 2)
-					return (DWORD)(pbOut - pbDest);
-				*(short *)pbOut = (short)anPredicted[dwChannel];
-				pbOut += 2;
+					return (DWORD)(pbDest - pbStart);
+				*(short *)pbDest = (short)anPredicted[dwChannel];
+				pbDest += 2;
 				dwDestSize -= 2;
 				break;
 			case 1:
@@ -881,9 +878,9 @@ static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, cons
 		}
 		anPredicted[dwChannel] = nValue;
 		if (dwDestSize < 2)
-			return (DWORD)(pbOut - pbDest);
-		*(short *)pbOut = (short)nValue;
-		pbOut += 2;
+			return (DWORD)(pbDest - pbStart);
+		*(short *)pbDest = (short)nValue;
+		pbDest += 2;
 		dwDestSize -= 2;
 		anStep[dwChannel] += sganWaveIndex[bCode & 31];
 		if (anStep[dwChannel] < 0)
@@ -891,7 +888,7 @@ static DWORD __fastcall SCompWaveDecompress(BYTE *pbDest, DWORD dwDestSize, cons
 		else if (anStep[dwChannel] > 88)
 			anStep[dwChannel] = 88;
 	}
-	return (DWORD)(pbOut - pbDest);
+	return (DWORD)(pbDest - pbStart);
 }
 
 void __fastcall SCompWaveStereo(BYTE *pbDest, DWORD *pdwDestSize, BYTE *pbSource, DWORD dwSize, int *pnType, int nLevel)

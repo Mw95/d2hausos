@@ -65,9 +65,11 @@ struct INIT_PARAMS
 	BYTE bNoSave;
 	DWORD dwSeed;
 	BYTE bCheats;
+	BYTE bTeen;
 	BYTE bNoSound;
 	BYTE bQuests;
 	BYTE field_1f9;
+	BYTE bBuild;
 	DWORD dwComInt;
 	BYTE abGameToken[4];
 	char szRealm[24];
@@ -79,6 +81,13 @@ struct INIT_PARAMS
 	BYTE field_335;
 	BYTE abChannel[32];
 	BYTE abFirstChannel[32];
+	BYTE abCharGfx[16];
+	BYTE abCharColors[16];
+	BYTE bCharLevel;
+	BYTE bCharLadder;
+	DWORD dwPasswordHash;
+	DWORD dwPasswordLength;
+	WORD wCharSaveFlags;
 };
 #pragma pack(pop)
 
@@ -88,36 +97,5 @@ enum
 	OPTION_INT = 1,
 	OPTION_STRING = 2,
 };
-
-struct OPTIONROW
-{
-	char szSection[16];
-	char szKey[16];
-	char szAlias[16];
-	BYTE nType;
-	DWORD dwOffset;
-	DWORD dwDefault;
-};
-
-struct _STDINT
-{
-	int(__fastcall *pfnRun)(INIT_PARAMS *pOptions);
-};
-
-typedef _STDINT *(__cdecl *PFNQUERYINTERFACE)(void);
-typedef void(__stdcall *PFNKEYHOOK)(DWORD dwArg);
-typedef void(__stdcall *PFNKEYUNHOOK)(void);
-typedef void(__cdecl *PFNCOMINT)(void);
-
-void __fastcall GameOptionsParse(INIT_PARAMS *pOptions, const char *pszCmdLine);
-void __fastcall GameOptionLowercase(char *pszText);
-int __fastcall GameOptionFindAlias(const char *pszAlias);
-void __fastcall GameOptionTrimValue(char *pszValue);
-int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode);
-void __fastcall GameSvcCmdLineSync(const char **ppszCmdLine);
-BOOL __cdecl GameAlwaysTrue(void);
-int __fastcall GameMain(int nArgc, const char *const *ppszArgv);
-void WINAPI GameServiceMain(DWORD dwArgc, LPSTR *ppszArgv);
-void WINAPI GameServiceCtrlHandler(DWORD dwControl);
 
 #endif

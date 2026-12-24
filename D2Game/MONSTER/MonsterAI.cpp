@@ -1,14 +1,14 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterAI.cpp"
+/* The statement logic of the target command functions, MonsterAIThreatTold, MonsterAIClearThreats and MonsterAIHirelingLevelUp (its loop) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterAI.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "MinMax.h"
 #include "../GAME/Clients.h"
 #include "../GAME/SCmd.h"
 #include "../GAME/Targets.h"
-#include "Monster.h"
-#include "MonsterMode.h"
 #include "MonsterUnique.h"
 #include "MonsterAI.h"
+#include "MonsterRead.h"
 #include "../PLAYER/Player.h"
 #include "../PLAYER/PlayerPets.h"
 #include "../QUESTS/QUESTS.h"
@@ -17,14 +17,11 @@
 #include "../UNIT/SUNITNPC.h"
 #include "../UNIT/sunitproxy.h"
 #include "../AI/AiGeneral.h"
-#include "../AI/AiThink.h"
 #include "../AI/AiTatics.h"
 #include "../SKILLS/Skills.h"
+#include "../UNIT/SUnitMsg.h"
 
-#define UNIT_MONSTER 1
 #define NUM_MONSTERTARGETS 5
-#define PETTYPE_HIRELING 7
-#define NUM_SKILLS 319
 #define NUM_MONSTERMODES 16
 
 struct HIREOFFER
@@ -47,146 +44,8 @@ struct HIREOFFER
 };
 typedef struct HIREOFFER HIREOFFER;
 
-struct HIRELINGTXT
-{
-	int id;
-	int Class;
-	int act;
-	int difficulty;
-	int seller;
-	int gold;
-	int level;
-	int exp_lvl;
-	int hp;
-	int hp_lvl;
-	int defense;
-	int def_lvl;
-	int str;
-	int str_lvl;
-	int dex;
-	int dex_lvl;
-	int ar;
-	int ar_lvl;
-	int share;
-	int dmg_min;
-	int dmg_max;
-	int dmg_lvl;
-	int resist;
-	int resist_lvl;
-	int defaultchance;
-	int head;
-	int torso;
-	int weapon;
-	int shield;
-	int nSkill[6];
-	int chance[6];
-	int chanceperlvl[6];
-	BYTE bSkillMode[6];
-	BYTE skilllevel[6];
-	BYTE lvlperlvl[6];
-};
-typedef struct HIRELINGTXT HIRELINGTXT;
-
-void __fastcall SCmdSendHirelingHeld(CLIENT *ptClient, WORD wHireId, DWORD dwCost);
-void __fastcall SUnitMsgUnitStat(UNIT *hUnit, WORD wStat, DWORD dwValue);
 void __fastcall MonsterAIHirelingSendStats(GAME *ptGame, UNIT *hPlayer, DWORD dwUnused);
 void __fastcall MonsterAIHirelingLevelUp(GAME *ptGame, UNIT *hPlayer, UNIT *hHireling, int nLevel);
-
-#pragma pack(push, 1)
-struct MONTHREATMSG
-{
-	BYTE bCmd;
-	BYTE bUnitType;
-	DWORD dwUnitId;
-	BYTE abText[34];
-};
-#pragma pack(pop)
-typedef struct MONTHREATMSG MONTHREATMSG;
-
-static inline MONSTERDATA *MonsterAIAlloc(GAME *ptGame)
-{
-	MONSTERDATA *ptMonster;
-	int i;
-
-#line 54
-	ptMonster = (MONSTERDATA *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(MONSTERDATA));
-	for (i = 0; i < (int)(sizeof(MONSTERDATA) / sizeof(DWORD)); i++)
-		((DWORD *)ptMonster)[i] = 0;
-	return ptMonster;
-}
-
-void MonsterAIFree(GAME *ptGame, MONSTERDATA *ptMonster)
-{
-#line 78
-	D2FREEPOOL(ptGame->pMemPool, ptMonster);
-}
-
-THREATNODE **MonsterAIThreatListNew(GAME *ptGame)
-{
-	THREATNODE **pptThreats;
-
-#line 524
-	pptThreats = (THREATNODE **)D2ALLOCPOOL(ptGame->pMemPool, sizeof(THREATNODE *));
-	*pptThreats = NULL;
-	return pptThreats;
-}
-
-void MonsterAIThreatListFree(GAME *ptGame, THREATNODE **pptThreats)
-{
-	THREATNODE *ptNode;
-	THREATNODE *ptNext;
-
-	for (ptNode = *pptThreats; ptNode; ptNode = ptNext)
-	{
-		ptNext = ptNode->ptNext;
-#line 537
-		D2FREEPOOL(ptGame->pMemPool, ptNode);
-	}
-#line 540
-	D2FREEPOOL(ptGame->pMemPool, pptThreats);
-}
-
-static inline THREATNODE *MonsterAIThreatNodeNew(GAME *ptGame, UNIT *hUnit)
-{
-	THREATNODE *ptNode;
-
-#line 601
-	ptNode = (THREATNODE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(THREATNODE));
-	ptNode->hUnit = hUnit;
-	return ptNode;
-}
-
-MONSTERDATA *__fastcall MonsterAICreate(GAME *ptGame)
-{
-	MONSTERDATA *ptMonster;
-
-	ptMonster = MonsterAIAlloc(ptGame);
-	ptMonster->ptAi = AiGeneralNew(ptGame);
-	ptMonster->ptModeData = MonsterModeCreate(ptGame);
-	ptMonster->ptUnique = MonsterUniqueAlloc(ptGame);
-	ptMonster->pRegionRef = MonsterAllocRegionRef(ptGame);
-	ptMonster->pptThreats = MonsterAIThreatListNew(ptGame);
-	return (MONSTERDATA *)ptMonster;
-}
-
-void __fastcall MonsterAIDestroy(GAME *ptGame, MONSTERDATA *ptMonsterData)
-{
-	MONSTERDATA *ptMonster = ptMonsterData;
-
-	AiGeneralFree(ptGame, ptMonster->ptAi);
-	MonsterModeFree(ptGame, ptMonster->ptModeData);
-	MonsterUniqueFree(ptGame, ptMonster->ptUnique);
-	MonsterFreeRegionRef(ptGame, (MONSTERREGIONREF *)ptMonster->pRegionRef);
-	MonsterAIThreatListFree(ptGame, ptMonster->pptThreats);
-	MonsterAIFree(ptGame, ptMonster);
-}
-
-HPTRACK *__fastcall MonsterGetHpTrack(MONSTERDATA *ptMonsterData)
-{
-	if (ptMonsterData)
-		return &ptMonsterData->tHpTrack;
-	return NULL;
-}
 
 void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, WORD wHireId, MONPETDESC *ptDesc, BOOL bKeepTargets)
 {
@@ -197,70 +56,70 @@ void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, WORD w
 	int nDifficulty;
 	int nLevel;
 
-	if (!hPlayer || !hPet || !ptDesc || UnitGetType(hPlayer) != UNIT_PLAYER)
+	if (hPlayer == NULL || hPet == NULL || ptDesc == NULL || UnitGetType(hPlayer) != UNIT_PLAYER)
 		return;
 	hPet->dwFlags0 |= 67240448;
-	SUnitSetAlignment(hPet, 0, FALSE);
+	SUnitSetAlignment(hPet, 2, FALSE);
 	if (!bKeepTargets)
 		TargetsAddToList(ptGame, hPet, 0, hPlayer->nTargetListNo);
-	hOld = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING, 1);
+	hOld = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIREABLE, 1);
 	if (hOld)
 	{
-#line 237
+#line 80
 		SCmdSendHirelingHeld(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), 65535, 0);
-		AiSetOwner(ptGame, hOld, (DWORD)-1, 1, 0, 0);
-		PlayerPetsRemove(ptGame, hPlayer, hOld->dwId, 0);
-		DungeonRoomAddNode((GAMEROOM *)UnitGetPathRoom(hOld), 1, hOld->dwId);
+		AiSetOwner(ptGame, hOld, -1, 1, 0, 0);
+		PlayerPetsRemove(ptGame, hPlayer, UnitGetId(hOld), 0);
+		DungeonRoomAddNode(UnitGetPathRoom(hOld), 1, UnitGetId(hOld));
 		SUnitFree(ptGame, hOld);
 	}
 	tData.dwSeed = ptDesc->dwSeed;
 	tData.dwHireId = ptDesc->wHireId;
-	nAct = MonsterKillsLogClassify(0, ptDesc->wHireId);
+	nAct = MonsterKillsLogClassify(ptGame->fExpansion, 0, ptDesc->wHireId);
 	nDifficulty = ptGame->bDifficultyLevel;
-	if (!MonsterKillsLogRollHireling(hPlayer, ptDesc->dwSeed, nAct, nDifficulty, &tOffer))
+	if (!MonsterKillsLogRollHireling(ptGame->fExpansion, hPlayer, ptDesc->dwSeed, nAct, nDifficulty, &tOffer))
 		return;
 	tData.dwField08New = tOffer.nId;
-	PlayerPetsAddData(ptGame, hPlayer, hPet, PETTYPE_HIRELING, &tData);
+	PlayerPetsAddData(ptGame, hPlayer, hPet, PETTYPE_HIREABLE, &tData);
 	hPet->dwFlags0 |= 0x80000000;
-	AiSetOwner(ptGame, hPet, hPlayer->dwId, hPlayer->eType, 0, 0);
-	if (wHireId == 65535)
+	AiSetOwner(ptGame, hPet, UnitGetId(hPlayer), UnitGetType(hPlayer), 0, 0);
+	if (wHireId == 0xFFFF)
 	{
 		nLevel = tOffer.nLevel;
-		if (!MonsterTblsGetHireling((WORD)tOffer.nId, nLevel))
+		if (!MonsterTblsGetHireling(ptGame->fExpansion, (WORD)tOffer.nId, nLevel))
 			return;
-		StatsUnitSetValue(hPet, 13, tOffer.nExperience);
+		StatsUnitSetValue(hPet, STATS_EXPERIENCE, tOffer.nExperience, 0);
 		MonsterAIHirelingLevelUp(ptGame, hPlayer, hPet, nLevel);
 		MonsterAIHirelingSendStats(ptGame, hPlayer, 1);
 	}
 	MonsterUniqueAddMod(ptGame, hPet, 19, 0);
-	hPet->abComponentVariations[0] = 0;
-	hPet->abComponentVariations[5] = 0;
-	hPet->abComponentVariations[6] = 0;
-	hPet->abComponentVariations[7] = 0;
-	hPet->abComponentVariations[1] = 0;
+	MonsterSetComponent(hPet, 0, 0);
+	MonsterSetComponent(hPet, 5, 0);
+	MonsterSetComponent(hPet, 6, 0);
+	MonsterSetComponent(hPet, 7, 0);
+	MonsterSetComponent(hPet, 1, 0);
 }
 
 void __fastcall MonsterAIHirelingSendStats(GAME *ptGame, UNIT *hPlayer, DWORD dwUnused)
 {
 	UNIT *hPet;
 
-	hPet = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING, 0);
-	if (!hPet)
+	hPet = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIREABLE, 0);
+	if (hPet == NULL)
 		return;
-	SUnitMsgUnitStat(hPet, 12, StatsUnitGetValue(hPet, 12));
-	SUnitMsgUnitStat(hPet, 0, StatsUnitGetBaseValue(hPet, 0));
-	SUnitMsgUnitStat(hPet, 2, StatsUnitGetBaseValue(hPet, 2));
-	SUnitMsgUnitStat(hPet, 7, StatsUnitGetBaseValue(hPet, 7));
-	SUnitMsgUnitStat(hPet, 6, StatsUnitGetValue(hPet, 6));
-	SUnitMsgUnitStat(hPet, 31, StatsUnitGetBaseValue(hPet, 31));
-	SUnitMsgUnitStat(hPet, 13, StatsUnitGetValue(hPet, 13));
-	SUnitMsgUnitStat(hPet, 30, StatsUnitGetValue(hPet, 30));
-	SUnitMsgUnitStat(hPet, 21, StatsUnitGetBaseValue(hPet, 21) + StatsUnitGetBaseValue(hPet, 23));
-	SUnitMsgUnitStat(hPet, 22, StatsUnitGetBaseValue(hPet, 22) + StatsUnitGetBaseValue(hPet, 24));
-	SUnitMsgUnitStat(hPet, 39, StatsUnitGetBaseValue(hPet, 39));
-	SUnitMsgUnitStat(hPet, 41, StatsUnitGetBaseValue(hPet, 41));
-	SUnitMsgUnitStat(hPet, 43, StatsUnitGetBaseValue(hPet, 43));
-	SUnitMsgUnitStat(hPet, 45, StatsUnitGetBaseValue(hPet, 45));
+	SUnitMsgUnitStat(hPet, STATS_LEVEL, StatsUnitGetValue(hPet, STATS_LEVEL, 0));
+	SUnitMsgUnitStat(hPet, 0, StatsUnitGetBaseValue(hPet, 0, 0));
+	SUnitMsgUnitStat(hPet, STATS_DEXTERITY, StatsUnitGetBaseValue(hPet, STATS_DEXTERITY, 0));
+	SUnitMsgUnitStat(hPet, STATS_MAXHP, StatsUnitGetBaseValue(hPet, STATS_MAXHP, 0));
+	SUnitMsgUnitStat(hPet, STATS_HITPOINTS, StatsUnitGetValue(hPet, STATS_HITPOINTS, 0));
+	SUnitMsgUnitStat(hPet, STATS_ARMORCLASS, StatsUnitGetBaseValue(hPet, STATS_ARMORCLASS, 0));
+	SUnitMsgUnitStat(hPet, STATS_EXPERIENCE, StatsUnitGetValue(hPet, STATS_EXPERIENCE, 0));
+	SUnitMsgUnitStat(hPet, STATS_NEXTEXP, StatsUnitGetValue(hPet, STATS_NEXTEXP, 0));
+	SUnitMsgUnitStat(hPet, STATS_MINDAMAGE, StatsUnitGetBaseValue(hPet, STATS_MINDAMAGE, 0) + StatsUnitGetBaseValue(hPet, STATS_SECONDARY_MINDAMAGE, 0));
+	SUnitMsgUnitStat(hPet, STATS_MAXDAMAGE, StatsUnitGetBaseValue(hPet, STATS_MAXDAMAGE, 0) + StatsUnitGetBaseValue(hPet, STATS_SECONDARY_MAXDAMAGE, 0));
+	SUnitMsgUnitStat(hPet, STATS_FIRERESIST, StatsUnitGetBaseValue(hPet, STATS_FIRERESIST, 0));
+	SUnitMsgUnitStat(hPet, STATS_LIGHTRESIST, StatsUnitGetBaseValue(hPet, STATS_LIGHTRESIST, 0));
+	SUnitMsgUnitStat(hPet, STATS_COLDRESIST, StatsUnitGetBaseValue(hPet, STATS_COLDRESIST, 0));
+	SUnitMsgUnitStat(hPet, STATS_POISONRESIST, StatsUnitGetBaseValue(hPet, STATS_POISONRESIST, 0));
 }
 
 void __fastcall MonsterAIHirelingLevelUp(GAME *ptGame, UNIT *hPlayer, UNIT *hHireling, int nLevel)
@@ -273,94 +132,117 @@ void __fastcall MonsterAIHirelingLevelUp(GAME *ptGame, UNIT *hPlayer, UNIT *hHir
 	int nLife;
 	int nResist;
 	int nSkillLevel;
+	SKILLSTXT *ptSkill;
 	int nExp;
 	int nValue;
 	int nSkill;
 	int i;
 
-#line 377
+#line 222
 	D2ASSERT(ptGame);
-#line 378
+#line 223
 	D2ASSERT(hPlayer);
-#line 379
+#line 224
 	D2ASSERT(UnitGetType(hPlayer) == UNIT_PLAYER);
-	if (!hHireling)
+	if (hHireling == NULL)
 	{
-		hHireling = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIRELING, 0);
-		if (!hHireling)
+		hHireling = PlayerPetsFind(ptGame, hPlayer, PETTYPE_HIREABLE, 0);
+		if (hHireling == NULL)
 			return;
 	}
-	nPlayerLevel = StatsUnitGetValue(hPlayer, 12);
-	nPetLevel = StatsUnitGetValue(hHireling, 12);
+	nPlayerLevel = StatsUnitGetValue(hPlayer, STATS_LEVEL, 0);
+	nPetLevel = StatsUnitGetValue(hHireling, STATS_LEVEL, 0);
 	if (!nLevel)
 		nLevel = nPetLevel + 1;
 	AiThinkSay(ptGame, hHireling, hPlayer, 3452, TRUE);
-	StatsUnitSetValue(hHireling, 12, nLevel);
+	StatsUnitSetValue(hHireling, STATS_LEVEL, nLevel, 0);
 	ptData = PlayerPetsGetData(hPlayer, hHireling->dwId);
-	ptMercStats = (HIRELINGTXT *)MonsterTblsGetHireling(ptData->dwField08New, nLevel);
-	if (!ptMercStats)
+	ptMercStats = MonsterTblsGetHireling(ptGame->fExpansion, ptData->dwField08New, nLevel);
+	if (ptMercStats == NULL)
 		return;
 	nLevels = nLevel - ptMercStats->level;
-	StatsUnitSetValue(hHireling, 30, nLevel >= DataTblsGetMaxLevel(0) - 1 ? 0 : MonsterKillsLogCalcExperience(nLevel + 1, ptMercStats->exp_lvl));
+	StatsUnitSetValue(hHireling, STATS_NEXTEXP, nLevel >= DataTblsGetMaxLevel(0) - 1 ? 0 : MonsterKillsLogCalcExperience(nLevel + 1, ptMercStats->exp_lvl), 0);
 	nExp = MonsterKillsLogCalcExperience(nLevel, ptMercStats->exp_lvl);
-	if (StatsUnitGetValue(hHireling, 13) < nExp)
-		StatsUnitSetValue(hHireling, 13, nExp);
+	if (StatsUnitGetValue(hHireling, STATS_EXPERIENCE, 0) < nExp)
+		StatsUnitSetValue(hHireling, STATS_EXPERIENCE, nExp, 0);
 	nValue = ptMercStats->str + ptMercStats->str_lvl * nLevels / 8;
 	if (nValue < 10)
 		nValue = 10;
-	StatsUnitSetValue(hHireling, 0, nValue);
+	StatsUnitSetValue(hHireling, 0, nValue, 0);
 	nValue = ptMercStats->dex + ptMercStats->dex_lvl * nLevels / 8;
 	if (nValue < 10)
 		nValue = 10;
-	StatsUnitSetValue(hHireling, 2, nValue);
+	StatsUnitSetValue(hHireling, STATS_DEXTERITY, nValue, 0);
 	nLife = (ptMercStats->hp << 8) + (ptMercStats->hp_lvl << 8) * nLevels;
 	if (nLife < 10240)
 		nLife = 10240;
-	StatsUnitSetValue(hHireling, 7, nLife);
-	StatsUnitSetValue(hHireling, 6, nLife);
+	StatsUnitSetValue(hHireling, STATS_MAXHP, nLife, 0);
+	StatsUnitSetValue(hHireling, STATS_HITPOINTS, nLife, 0);
 	nValue = ptMercStats->defense + ptMercStats->def_lvl * nLevels;
 	if (nValue < 0)
 		nValue = 0;
-	StatsUnitSetValue(hHireling, 31, nValue);
+	StatsUnitSetValue(hHireling, STATS_ARMORCLASS, nValue, 0);
 	nValue = ptMercStats->dmg_min + ptMercStats->dmg_lvl * nLevels / 8;
 	if (nValue < 0)
 		nValue = 0;
-	StatsUnitSetValue(hHireling, 23, nValue);
+	StatsUnitSetValue(hHireling, STATS_SECONDARY_MINDAMAGE, nValue, 0);
 	nValue = ptMercStats->dmg_max + ptMercStats->dmg_lvl * nLevels / 8;
 	if (nValue < 1)
 		nValue = 1;
-	StatsUnitSetValue(hHireling, 24, nValue);
+	StatsUnitSetValue(hHireling, STATS_SECONDARY_MAXDAMAGE, nValue, 0);
 	nValue = ptMercStats->ar + ptMercStats->ar_lvl * nLevels;
 	if (nValue < 0)
 		nValue = 0;
-	StatsUnitSetValue(hHireling, 19, nValue);
+	StatsUnitSetValue(hHireling, STATS_TOHIT, nValue, 0);
 	nResist = ptMercStats->resist + ptMercStats->resist_lvl * nLevels / 4;
 	if (nResist < 0)
 		nResist = 0;
-	StatsUnitSetValue(hHireling, 39, nResist);
-	StatsUnitSetValue(hHireling, 41, nResist);
-	StatsUnitSetValue(hHireling, 43, nResist);
-	StatsUnitSetValue(hHireling, 45, nResist);
-	nValue = StatsUnitGetBaseValue(hHireling, 7) / 2000;
+	StatsUnitSetValue(hHireling, STATS_FIRERESIST, nResist, 0);
+	StatsUnitSetValue(hHireling, STATS_LIGHTRESIST, nResist, 0);
+	StatsUnitSetValue(hHireling, STATS_COLDRESIST, nResist, 0);
+	StatsUnitSetValue(hHireling, STATS_POISONRESIST, nResist, 0);
+	nValue = StatsUnitGetBaseValue(hHireling, STATS_MAXHP, 0) / 2000;
 	if (nValue < 0)
 		nValue = 0;
-	StatsUnitSetValue(hHireling, 74, nValue);
+	StatsUnitSetValue(hHireling, STATS_HPREGEN, nValue, 0);
 	for (i = 0; i < 6; i++)
 	{
-		nSkill = ptMercStats->nSkill[i];
-		if (nSkill <= 0)
+		if (ptMercStats->skill[i] <= 0 || ptMercStats->skill[i] >= sgptDataTables->nNumSkills || (char)ptMercStats->mode[i] >= NUM_MONSTERMODES)
 			break;
-#line 481
-		D2ASSERT(ptMercStats->nSkill[i] < NUM_SKILLS);
-#line 482
-		D2ASSERT(ptMercStats->bSkillMode[i] < NUM_MONSTERMODES);
-		if (nLevel >= ((SKILLSTXT *)DataTblsGetSkill(nSkill))->bReqLevel)
+		nSkill = ptMercStats->skill[i];
+		ptSkill = SkillsGetRec(nSkill);
+		if (ptSkill != NULL && nLevel >= ptSkill->reqlevel)
 		{
-			nSkillLevel = D2Min(D2Max(ptMercStats->skilllevel[i] + (ptMercStats->lvlperlvl[i] * nLevels >> 5), 0), 32);
+			nSkillLevel = D2Min(D2Max((char)ptMercStats->skilllevel[i] + ((char)ptMercStats->lvlperlvl[i] * nLevels >> 5), 0), 32);
 			if (nSkillLevel > 0)
 				SkillsSetLevel(hHireling, nSkill, nSkillLevel, 0);
 		}
 	}
+}
+
+THREATNODE **__fastcall MonsterAIThreatListNew(GAME *ptGame)
+{
+	THREATNODE **pptThreats;
+
+#line 377
+	pptThreats = (THREATNODE **)D2ALLOCPOOL(ptGame->pMemPool, sizeof(THREATNODE *));
+	*pptThreats = NULL;
+	return pptThreats;
+}
+
+void __fastcall MonsterAIThreatListFree(GAME *ptGame, THREATNODE **pptThreats)
+{
+	THREATNODE *ptNode;
+	THREATNODE *ptNext;
+
+	for (ptNode = *pptThreats; ptNode; ptNode = ptNext)
+	{
+		ptNext = ptNode->ptNext;
+#line 390
+		D2FREEPOOL(ptGame->pMemPool, ptNode);
+	}
+#line 393
+	D2FREEPOOL(ptGame->pMemPool, pptThreats);
 }
 
 int __fastcall MonsterAICountThreats(THREATNODE **pptThreats)
@@ -417,7 +299,7 @@ void __fastcall MonsterAIRemoveThreat(GAME *ptGame, UNIT *hUnit, THREATNODE **pp
 				*pptThreats = ptNode->ptNext;
 			else
 				ptPrev->ptNext = ptNode->ptNext;
-#line 699
+#line 551
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			return;
 		}
@@ -446,7 +328,7 @@ void __fastcall MonsterAIAckThreat(UNIT *hMonster, UNIT *hUnit)
 {
 	THREATNODE *ptNode;
 
-	for (ptNode = *((MONSTERDATA *)(hMonster->uTypeData))->pptThreats; ptNode; ptNode = ptNode->ptNext)
+	for (ptNode = *MonsterReadThreats(hMonster); ptNode; ptNode = ptNode->ptNext)
 	{
 		if (ptNode->hUnit == hUnit)
 		{
@@ -461,7 +343,7 @@ BOOL __fastcall MonsterAIThreatAcked(UNIT *hMonster, UNIT *hUnit)
 {
 	THREATNODE *ptNode;
 
-	for (ptNode = *((MONSTERDATA *)(hMonster->uTypeData))->pptThreats; ptNode; ptNode = ptNode->ptNext)
+	for (ptNode = *MonsterReadThreats(hMonster); ptNode; ptNode = ptNode->ptNext)
 	{
 		if (ptNode->hUnit == hUnit)
 			return ptNode->nState == 2;
@@ -490,12 +372,12 @@ void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, T
 			continue;
 		if (ptNode->nState >= 1)
 		{
-			if (!ptPrev)
+			if (ptPrev == NULL)
 				*pptThreats = ptNode->ptNext;
 			else
 				ptPrev->ptNext = ptNode->ptNext;
 			MonsterAIResetMonsterInteract(hUnit);
-#line 797
+#line 649
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			if (!*pptThreats)
 				SUnitProxyRemovePlayerInv(ptGame, hMonster, hUnit);
@@ -503,12 +385,12 @@ void __fastcall MonsterAIDropThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, T
 		}
 		if (ptNode->nState == 0)
 		{
-			if (!ptPrev)
+			if (ptPrev == NULL)
 				*pptThreats = ptNode->ptNext;
 			else
 				ptPrev->ptNext = ptNode->ptNext;
 			MonsterAIResetMonsterInteract(hUnit);
-#line 832
+#line 684
 			D2FREEPOOL(ptGame->pMemPool, ptNode);
 			return;
 		}
@@ -521,29 +403,31 @@ void __fastcall MonsterAIAddThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, TH
 	THREATNODE *ptHead;
 	CLIENT *ptClient;
 	BOOL bFirst;
-	DWORD dwText;
-	QUESTBITARRAY *pRecord;
-	MONTHREATMSG tMsg;
+	TEXTNODE *hText;
+	void *pRecord;
+	SCMDNPCTEXT tMsg;
 
 	ptNode = *pptThreats;
 	if (SUnitGetInteractUnit(ptGame, hUnit))
 		return;
-	if (!hMonster->dwMode || hMonster->dwMode == 12)
+	if (hMonster == NULL || !UnitGetMode(hMonster) || UnitGetMode(hMonster) == MONMODE_DEAD)
 		return;
 	if (PlayerIsBusy(hUnit) == 1)
 		return;
-	if (!((MONSTATSTXT *)((MONSTATS *)MonsterTblsGetStats(hMonster->dwClassId)))->bInteract)
+	if (!MonStatsReadFlag(UnitGetClass(hMonster), MONSTATS_FLAG_interact))
 		return;
-	if (hMonster->dwClassId == 146 && A1Q4TestCainActivated(ptGame))
+	if (UnitGetClass(hMonster) == MONSTER_DECKARDCAIN && A1Q4TestCainActivated(ptGame))
 		return;
 	for (; ptNode; ptNode = ptNode->ptNext)
 	{
 		if (ptNode->hUnit == hUnit)
 			return;
 	}
-#line 598
+#line 450
 	ptClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
-	ptNode = MonsterAIThreatNodeNew(ptGame, hUnit);
+#line 453
+	ptNode = (THREATNODE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(THREATNODE));
+	ptNode->hUnit = hUnit;
 	ptHead = *pptThreats;
 	if (ptHead == NULL)
 	{
@@ -557,36 +441,41 @@ void __fastcall MonsterAIAddThreat(GAME *ptGame, UNIT *hUnit, UNIT *hMonster, TH
 	}
 	*pptThreats = ptNode;
 	SUnitNpcSendHires(ClientGetGame(ptClient), ptClient, hMonster, bFirst);
-	SUnitSetInteract(hUnit, 1, hMonster->dwId);
+	SUnitSetInteract(hUnit, 1, UnitGetId(hMonster));
 	ptNode->nState = 0;
-	dwText = (DWORD)(TEXTNODE *)TextListNew(ptGame->pMemPool);
-	QuestsNpcMessage(ptClient, hUnit, hMonster, dwText);
+	hText = TextListNew(ptGame->pMemPool);
+	QuestsNpcMessage(ptClient, hUnit, hMonster, hText);
 	tMsg.bCmd = 39;
-	tMsg.dwUnitId = hMonster->dwId;
-	tMsg.bUnitType = (BYTE)hMonster->eType;
-	TextListPack((TEXTNODE *)dwText, (TEXTLISTMSG *)tMsg.abText);
-	SCmdSendUnitMessage(ptClient, (const SCMDSYSTEMMSG *)&tMsg);
-	TextListFree((TEXTNODE *)dwText);
+	tMsg.dwUnitId = UnitGetId(hMonster);
+	tMsg.bUnitType = (BYTE)UnitGetType(hMonster);
+	TextListPack(hText, &tMsg.tText);
+	SCmdSendUnitMessage(ptClient, &tMsg);
+	TextListFree(hText);
 	QuestsSendRecord(ptGame, ptClient);
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	SCmdSendQuests(ptClient, S2C_NPC_DIALOG, 1, hMonster->dwId, pRecord, (BYTE)dwArg);
+	pRecord = PlayerReadQuestRecord(ptGame, hUnit);
+	SCmdSendQuests(ptClient, S2C_NPC_DIALOG, 1, UnitGetId(hMonster), pRecord, (BYTE)dwArg);
+}
+
+__inline BOOL MonsterReadSwitchAi(UNIT *hMonster)
+{
+	if (UnitGetType(hMonster) != UNIT_MONSTER)
+		return FALSE;
+	if (MonStatsReadFlag(UnitGetClass(hMonster), MONSTATS_FLAG_switchai))
+		return TRUE;
+	return FALSE;
 }
 
 BOOL __fastcall MonsterAISetTargetCmd(UNIT *hMonster, int eTargetCmd, DWORD dwArg)
 {
 	MONSTERDATA *ptMonster;
 
-#line 864
-	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
-	if (!((MONSTATSTXT *)((MONSTATS *)MonsterTblsGetStats(hMonster->dwClassId)))->bSwitch)
+	if (UnitGetType(hMonster) != UNIT_MONSTER || eTargetCmd >= NUM_MONSTERTARGETS)
 		return FALSE;
-#line 872
-	D2ASSERT(hMonster);
-	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 874
-	D2ASSERT(ptMonster);
-#line 875
-	D2ASSERT(eTargetCmd < NUM_MONSTERTARGETS);
+	if (!MonsterReadSwitchAi(hMonster))
+		return FALSE;
+	ptMonster = UnitReadMonsterData(hMonster);
+	if (ptMonster == NULL)
+		return FALSE;
 	ptMonster->eTargetCmd = eTargetCmd;
 	ptMonster->dwTargetCmdArg = dwArg;
 	return TRUE;
@@ -596,138 +485,82 @@ int __fastcall MonsterAIGetTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 892
-	D2ASSERT(hMonster);
-	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 894
-	D2ASSERT(ptMonster);
-	return ptMonster->eTargetCmd;
+	if (UnitGetType(hMonster) == UNIT_MONSTER)
+	{
+		ptMonster = UnitReadMonsterData(hMonster);
+		if (ptMonster != NULL)
+			return ptMonster->eTargetCmd;
+	}
+	return 0;
 }
 
 DWORD __fastcall MonsterAIGetTargetCmdArg(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 907
-	D2ASSERT(hMonster);
-	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 909
-	D2ASSERT(ptMonster);
-	return ptMonster->dwTargetCmdArg;
+	if (UnitGetType(hMonster) == UNIT_MONSTER)
+	{
+		ptMonster = UnitReadMonsterData(hMonster);
+		if (ptMonster != NULL)
+			return ptMonster->dwTargetCmdArg;
+	}
+	return 0;
 }
 
 void __fastcall MonsterAIClearTargetCmd(UNIT *hMonster)
 {
 	MONSTERDATA *ptMonster;
 
-#line 918
-	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
-#line 924
-	D2ASSERT(hMonster);
-	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 926
-	D2ASSERT(ptMonster);
+	if (UnitGetType(hMonster) != UNIT_MONSTER)
+		return;
+	ptMonster = UnitReadMonsterData(hMonster);
+	if (ptMonster == NULL)
+		return;
 	ptMonster->eTargetCmd = 0;
 	ptMonster->dwTargetCmdArg = 0;
 }
 
 BOOL __fastcall MonsterAIThreatTold(UNIT *hMonster, UNIT *hUnit)
 {
-	MONSTERDATA *ptMonster;
+	THREATNODE **pptThreats;
 	THREATNODE *ptNode;
 
-#line 943
-	D2ASSERT(hMonster);
-	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 945
-	D2ASSERT(ptMonster);
-	for (ptNode = *ptMonster->pptThreats; ptNode; ptNode = ptNode->ptNext)
+	if (hMonster == NULL)
+		return FALSE;
+	pptThreats = NULL;
+	if (UnitGetType(hMonster) == UNIT_MONSTER && hMonster->uTypeData.ptMonsterData != NULL)
+		pptThreats = hMonster->uTypeData.ptMonsterData->pptThreats;
+	if (pptThreats == NULL)
+		return FALSE;
+	for (ptNode = *pptThreats; ptNode; ptNode = ptNode->ptNext)
 	{
 		if (ptNode->hUnit == hUnit)
 			return ptNode->nState >= 1;
 	}
-#line 966
-	D2WARN("something really weird happened in MonsterRecivedClientAck");
 	return TRUE;
 }
 
 void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster, PFNTHREATCALLBACK pfnCallback)
 {
-	MONSTERDATA *ptMonster;
 	THREATNODE **pptThreats;
 	THREATNODE *ptNode;
 	THREATNODE *ptNext;
 
-	ptMonster = ((MONSTERDATA *)(hMonster->uTypeData));
-#line 975
-	D2ASSERT(ptMonster);
-	pptThreats = ptMonster->pptThreats;
+	if (UnitGetType(hMonster) != UNIT_MONSTER || hMonster->uTypeData.ptMonsterData == NULL)
+		return;
+	pptThreats = hMonster->uTypeData.ptMonsterData->pptThreats;
+	if (pptThreats == NULL)
+		return;
 	for (ptNode = *pptThreats; ptNode; ptNode = ptNext)
 	{
 		ptNext = ptNode->ptNext;
-#line 983
-		SCmdSendInteractionStop(SUnitGetClient(ptNode->hUnit, D2_THIS_FILE, __LINE__), 98, 1, hMonster->dwId, 0);
+#line 858
+		SCmdSendInteractionStop(SUnitGetClient(ptNode->hUnit, D2_THIS_FILE, __LINE__), 98, 1, UnitGetId(hMonster), 0);
 		SUnitResetInteract(ptNode->hUnit);
 		if (pfnCallback)
 			pfnCallback(ptNode->hUnit);
-#line 990
+#line 865
 		D2FREEPOOL(ptGame->pMemPool, ptNode);
 	}
 	*pptThreats = NULL;
-}
-
-int __fastcall MonsterRegionPickClass(MONREGION *ptRegion, GAMEROOM *hRoom, MONSTATSTXT **pptStats, DWORD nPercent, BOOL bUnique)
-{
-	D2SEED *ptSeed;
-	MISSLEVELDATA *ptLevel;
-	MONPOPSLOT *ptSlot;
-	int nIndex;
-	int nClass;
-	int nRoll;
-	int i;
-	DWORD nRarity;
-	DWORD nTotal;
-
-	if (hRoom)
-		ptSeed = &ROOM5(hRoom)->tSeed;
-	else
-		ptSeed = NULL;
-	if (bUnique)
-	{
-		ptLevel = (MISSLEVELDATA *)LvlTblsGetLevelData(ptRegion->nLevelId);
-		if (ptLevel->Utot)
-		{
-			nTotal = ptLevel->Utot;
-			if (nTotal)
-				nIndex = (int)SeedRand(ptSeed, nTotal);
-			else
-				nIndex = 0;
-			nClass = ptLevel->U[nIndex];
-			*pptStats = (MONSTATSTXT *)MonsterTblsGetStats(nClass);
-			return nClass;
-		}
-		*pptStats = NULL;
-		return 0;
-	}
-	if (!ptRegion->bNumLevelSlots)
-	{
-		*pptStats = NULL;
-		return 0;
-	}
-	nRarity = ptRegion->bRarity;
-	nRoll = (nRarity ? (int)SeedRand(ptSeed, nRarity) : 0) + 1;
-	ptSlot = ptRegion->atSlots;
-	for (i = 0; i < ptRegion->bNumLevelSlots; i++)
-	{
-		nRoll -= ptSlot->bRarity;
-		if (nRoll <= 0)
-			break;
-		ptSlot++;
-	}
-	if (ptSlot->dwWeight && SeedRand(ptSeed, 100) <= (BYTE)nPercent)
-		nClass = ptSlot->dwWeight;
-	else
-		nClass = ptSlot->nClass;
-	*pptStats = (MONSTATSTXT *)MonsterTblsGetStats(nClass);
-	return nClass;
 }

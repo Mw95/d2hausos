@@ -1,6 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinButton.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinButton.cpp"
 #include "D2Win.h"
-#include "D2sound.h"
 #include "Macros.h"
 
 BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData);
@@ -227,7 +226,7 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 			}
 			else
 			{
-				ptBtnData->fMouseInside = D2WinButtonHitTest(ptBtnData, sgtWindowData.tMouse.x, sgtWindowData.tMouse.y);
+				ptBtnData->fMouseInside = D2WinButtonHitTest(ptBtnData, sgtMouse.x, sgtMouse.y);
 			}
 		}
 		if ((ptBtnData->fPressed && ptBtnData->fMouseInside) || ptBtnData->nClickFrames)
@@ -330,7 +329,7 @@ BOOL __fastcall D2WinButtonDraw(D2WINBUTTON *ptBtnData)
 		}
 		else
 		{
-			ptBtnData->fLastHover = D2WinButtonHitTest(ptBtnData, sgtWindowData.tMouse.x, sgtWindowData.tMouse.y);
+			ptBtnData->fLastHover = D2WinButtonHitTest(ptBtnData, sgtMouse.x, sgtMouse.y);
 		}
 		tMsg.window = ptBtnData;
 		tMsg.dwLParam = ptBtnData->fLastHover;

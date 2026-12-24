@@ -5,7 +5,7 @@
 
 NPCPROXY *__fastcall SUnitProxyFindNpc(GAME *ptGame, DWORD mc, int *pnIndex);
 NPCPROXY *__fastcall SUnitProxyFindNpcOf(GAME *ptGame, UNIT *hNpc, int *pnIndex);
-void __fastcall SUnitProxyGiveItem(UNIT *hNpc, GAME *ptGame, UNIT *hItem, DWORD dwArg);
+void __fastcall SUnitProxyGiveItem(UNIT *hNpc, GAME *ptGame, UNIT *hItem, DWORD dwNew);
 void __fastcall SUnitProxyAlloc(GAME *ptGame);
 void __fastcall SUnitProxyFree(GAME *ptGame);
 void __fastcall SUnitProxyChangeLevel(GAME *ptGame, UNIT *hUnit, DWORD dwLevelOld, DWORD dwLevelNew);

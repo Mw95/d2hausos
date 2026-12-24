@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\AsyncData.cpp"
+/* The statement logic of AsyncDataWait follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\AsyncData.cpp"
 #include "FogLocal.h"
 #include <time.h>
 #include "FogLocalAsync.h"
@@ -43,7 +44,7 @@ static BOOL sgfAsyncDataEnabled = 0;
 static DWORD sgdwAsyncEvents = 0;
 static ASYNCEVENT *sgptAsyncEventArray = 0;
 
-void __fastcall AsyncDataInit(BOOL fEnable)
+void __fastcall AsyncDataInit(BOOL fEnable, int nUnused)
 {
 	int i;
 	ASYNCEVENT *ptEvent;
@@ -170,15 +171,15 @@ ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsyn
 	ptAsyncData->dwFlags = ASYNC_DATA_FLAGS_DEBUG_TAG;
 	if (!SafesockOpenStormFile(pszFile, &ptAsyncData->hStormFile))
 	{
-#line 311
-		FogErrorManagerError(3, pszFile, D2_THIS_FILE, __LINE__);
-		exit(-1);
+#line 314
+		D2FREEPOOL(pPool, ptAsyncData);
+		return NULL;
 	}
 	ptAsyncData->dwMemPool = (DWORD)(INT_PTR)pPool;
 	ptAsyncData->nPriority = nPriority;
 	if (dwOffset && SafesockSetStormFilePointer(ptAsyncData->hStormFile, dwOffset, 0, 0) == (DWORD)-1)
 	{
-#line 325
+#line 327
 		FogErrorManagerError(3, pszFile, D2_THIS_FILE, __LINE__);
 		exit(-1);
 	}
@@ -214,10 +215,10 @@ ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsyn
 			}
 			if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_OWNS_BUFFER))
 			{
-#line 391
+#line 393
 				D2FREEPOOL(pPool, ptAsyncData->ptBuffer);
 			}
-#line 393
+#line 395
 			D2FREEPOOL(pPool, ptAsyncData);
 			return NULL;
 		}
@@ -236,8 +237,9 @@ ASYNCDATA *__fastcall AsyncDataLoad(void *pPool, const char *pszFile, BOOL fAsyn
 
 BOOL __fastcall AsyncDataIsLoaded(ASYNCDATA *ptAsyncData)
 {
-#line 449
-	D2ASSERT(ptAsyncData);
+	if (!ptAsyncData)
+		return FALSE;
+#line 457
 	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
 	if (!TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED) && WaitForSingleObject(ptAsyncData->ptEvent->hEvent, 0) == WAIT_OBJECT_0)
 		AsyncDataComplete(ptAsyncData);
@@ -246,7 +248,7 @@ BOOL __fastcall AsyncDataIsLoaded(ASYNCDATA *ptAsyncData)
 
 void __fastcall AsyncDataSetPriority(ASYNCDATA *ptAsyncData, int nPriority)
 {
-#line 472
+#line 479
 	D2ASSERT(ptAsyncData);
 	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
 	D2ASSERT(nPriority <= ASYNC_DATA_PRIORITY_NORMAL);
@@ -288,7 +290,7 @@ void __fastcall AsyncDataPostponePriorityChanges(BOOL fPostpone)
 		sgnPostponedPriorityChanges++;
 		return;
 	}
-#line 527
+#line 534
 	D2ASSERT(sgnPostponedPriorityChanges > 0);
 	if (--sgnPostponedPriorityChanges)
 		return;
@@ -304,39 +306,44 @@ void __fastcall AsyncDataPostponePriorityChanges(BOOL fPostpone)
 	sgptPostponedAsyncData = NULL;
 }
 
+/* FIT by form (inline size): the two locals and the nesting keep the function above the size that AsyncDataGetBuffer
+   still expands (the original calls it) */
 void __fastcall AsyncDataWait(ASYNCDATA *ptAsyncData)
 {
 	DWORD dwRet;
+	BOOL fLoaded;
+	BYTE *pbBuffer;
 
-#line 560
+#line 567
 	D2ASSERT(ptAsyncData);
 	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
-	if (!TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED) && WaitForSingleObject(ptAsyncData->ptEvent->hEvent, 0) == WAIT_OBJECT_0)
+	fLoaded = AsyncDataIsLoaded(ptAsyncData);
+	if (fLoaded == FALSE)
+	{
+		pbBuffer = ptAsyncData->ptBuffer;
+		SFilePrioritizeRequest(pbBuffer, 1);
+		dwRet = WaitForSingleObject(ptAsyncData->ptEvent->hEvent, INFINITE);
+#line 589
+		D2ASSERT(dwRet == WAIT_OBJECT_0);
 		AsyncDataComplete(ptAsyncData);
-	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED))
-		return;
-	SFilePrioritizeRequest(ptAsyncData->ptBuffer, 1);
-	dwRet = WaitForSingleObject(ptAsyncData->ptEvent->hEvent, INFINITE);
-#line 582
-	D2ASSERT(dwRet == WAIT_OBJECT_0);
-	AsyncDataComplete(ptAsyncData);
+	}
 }
 
 BYTE *__fastcall AsyncDataGetBuffer(ASYNCDATA *ptAsyncData)
 {
-#line 605
+#line 612
 	D2ASSERT(ptAsyncData);
 	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
 	if (!TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED))
 		AsyncDataWait(ptAsyncData);
-#line 612
+#line 619
 	D2ASSERT(TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED));
 	return ptAsyncData->ptBuffer;
 }
 
 DWORD __fastcall AsyncDataGetSize(ASYNCDATA *ptAsyncData)
 {
-#line 623
+#line 630
 	D2ASSERT(ptAsyncData);
 	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
 	return ptAsyncData->dwSize;
@@ -344,12 +351,12 @@ DWORD __fastcall AsyncDataGetSize(ASYNCDATA *ptAsyncData)
 
 void __fastcall AsyncDataSetBuffer(ASYNCDATA *ptAsyncData, int nUnused, BYTE *pbBuffer, DWORD dwSize)
 {
-#line 636
+#line 643
 	D2ASSERT(ptAsyncData);
 	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
-#line 639
+#line 646
 	D2ASSERT(TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_LOADED));
-#line 642
+#line 649
 	D2FREEPOOL(ptAsyncData->dwMemPool, ptAsyncData->ptBuffer);
 	ptAsyncData->ptBuffer = pbBuffer;
 	ptAsyncData->dwSize = dwSize;
@@ -359,7 +366,7 @@ void __fastcall AsyncDataFree(ASYNCDATA *ptAsyncData)
 {
 	ASYNCDATA **pptLink;
 
-#line 654
+#line 661
 	D2ASSERT(ptAsyncData);
 	D2ASSERT((ptAsyncData->dwFlags & ASYNC_DATA_FLAGS_DEBUG_TAG_MASK) == ASYNC_DATA_FLAGS_DEBUG_TAG);
 	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_POSTPONED))
@@ -381,14 +388,14 @@ void __fastcall AsyncDataFree(ASYNCDATA *ptAsyncData)
 	}
 	if (TEST_FLAG(ptAsyncData->dwFlags, ASYNC_DATA_FLAGS_OWNS_BUFFER))
 	{
-#line 705
+#line 712
 		D2ASSERT(ptAsyncData->ptBuffer);
-#line 708
+#line 715
 		D2FREEPOOL(ptAsyncData->dwMemPool, ptAsyncData->ptBuffer);
 		ptAsyncData->ptBuffer = NULL;
 		ptAsyncData->dwFlags &= ~ASYNC_DATA_FLAGS_DEBUG_TAG_MASK;
 	}
-#line 715
+#line 722
 	D2FREEPOOL(ptAsyncData->dwMemPool, ptAsyncData);
 }
 

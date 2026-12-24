@@ -1,10 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Drlg\\DrlgAnim.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Drlg\\DrlgAnim.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "D2CMP.h"
 #include "Drlg.h"
-#include "FogImports.h"
 
 void __fastcall DrlgRoomAnimateNear(ROOM *ptRoom)
 {
@@ -44,8 +42,8 @@ void __fastcall DrlgAnimTiles(ROOM *ptRoom, int nStep, DRLGGRID *ptWalls, int nP
 
 static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles, int nCount, DRLGGRID *ptGrids, int nGrids)
 {
-	void *pPool;
-	void *ahTiles[40];
+	struct D2POOLSYSTEM *pPool;
+	struct D2TILE *ahTiles[40];
 	PTDRLGTILE ptTile;
 	PTDRLGTILE ptFrame;
 	PTDRLGTILEANIM ptAnim;
@@ -70,10 +68,9 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 		ptTile = &ptTiles[n];
 		if (!ptTile->pTile || !(D2CMPTileGetFlags(ptTile->pTile) & 256))
 			continue;
-		nGrid = (int)((ptTile->dwFlags >> 14) & 7);
+		nGrid = ((ptTile->dwFlags >> 14) & 7);
 		nGrid--;
-		nX = ptTile->nX;
-		dwCell = (DWORD)DrlgGridGet(&ptGrids[nGrid], nX, ptTile->nY);
+		dwCell = DrlgGridGet(&ptGrids[nGrid], ptTile->nX, ptTile->nY);
 		if (dwCell)
 		{
 			bCode = (BYTE)((dwCell >> 20) & 63);
@@ -89,7 +86,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 		ptAnim = (PTDRLGTILEANIM)D2ALLOCPOOL(pPool, sizeof(DRLGTILEANIM));
 		memset(ptAnim, 0, sizeof(DRLGTILEANIM));
 		ptAnim->nAnimPos = 0;
-		ptAnim->nNumFrames = (int)dwFound;
+		ptAnim->nNumFrames = dwFound;
 #line 161
 		ptAnim->pptFrames = (PTDRLGTILE *)D2ALLOCPOOL(pPool, dwFound * sizeof(PTDRLGTILE));
 		memset(ptAnim->pptFrames, 0, dwFound * sizeof(PTDRLGTILE));
@@ -107,7 +104,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 			if (i >= dwFound)
 			{
 #line 181
-				D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Animating tiles missing Rarity 0 Tile - Style %d Seq %d", bCode, bSub));
+				D2WARNMSG(DataArraysSprintf(szMessage, "Animating tiles missing Rarity 0 Tile - Style %d Seq %d", bCode, bSub));
 				i = 0;
 			}
 			ptTile->pTile = ahTiles[i];
@@ -124,7 +121,7 @@ static void __fastcall sAnimateTiles(ROOM *ptRoom, int nStep, PTDRLGTILE ptTiles
 				if (i >= dwFound)
 				{
 #line 202
-					D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Animating tiles missing Rarity %d Tile - Style %d Seq %d", dwFrame, bCode, bSub));
+					D2WARNMSG(DataArraysSprintf(szMessage, "Animating tiles missing Rarity %d Tile - Style %d Seq %d", dwFrame, bCode, bSub));
 				}
 				if (i >= dwFound)
 					i = 0;

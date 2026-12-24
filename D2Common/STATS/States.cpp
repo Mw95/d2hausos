@@ -1,114 +1,127 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Stats\\States.cpp"
+/* The statement logic of this file follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Stats\\States.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
-#include "FogImports.h"
+#include "Macros.h"
+#include "../UNITS/UnitRead.h"
+#include "../DATATBLS/DataTbls.h"
+
+static __inline BOOL StatesTestNumber(int nState)
+{
+	return nState >= 0 && nState < sgptDataTables->nNumStates;
+}
+
+static __inline DWORD StatesTestFlag(int nState, int nFlag)
+{
+	if (nState >= 0 && nState < sgptDataTables->nNumStates)
+		return sgptDataTables->apdwStateFlags[nFlag][nState >> 5] & gdwBitMasks[nState & 31];
+	return 0;
+}
+
+int StatesGetRowSize(void);
+
+static __inline BOOL StatesTestUnitRow(HUNIT hUnit, DWORD *pdwRow)
+{
+	DWORD *pdwStates;
+	int i;
+
+	pdwStates = StatsUnitGetStateRow(hUnit);
+	if (pdwStates == NULL)
+		return FALSE;
+	for (i = 0; i < StatesGetRowSize(); i++)
+	{
+		if (pdwRow[i] & pdwStates[i])
+			return TRUE;
+	}
+	return FALSE;
+}
+
+static __inline void StatesClearUnitRow(HUNIT hUnit, DWORD *pdwRow)
+{
+	DWORD *pdwChanged;
+	DWORD *pdwStates;
+	int i;
+
+	pdwChanged = StatsUnitGetChangedStateRow(hUnit);
+	pdwStates = StatsUnitGetStateRow(hUnit);
+	if (pdwChanged == NULL || pdwStates == NULL)
+		return;
+	for (i = 0; i < StatesGetRowSize(); i++)
+	{
+		pdwChanged[i] |= pdwRow[i] & pdwStates[i];
+		pdwStates[i] &= ~pdwRow[i];
+	}
+	UnitRoomAddToChangedList(hUnit);
+}
 
 void __stdcall StatsUnitSetActiveStateBit(HUNIT hUnit, int nShift, BOOL fSet)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
+	if (!StatesTestNumber(nShift))
 		return;
-
-#line 1100
-	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
-
-	(&ptStats->dwChangedStates0)[nShift >> 5] |= FoggdwBitMasks[nShift & 31];
-
-	if (fSet)
-		(&ptStats->dwStates0)[nShift >> 5] |= FoggdwBitMasks[nShift & 31];
-	else
-		(&ptStats->dwStates0)[nShift >> 5] &= FoggdwInvBitMasks[nShift & 31];
-
+	StatsUnitSetStateBit(hUnit, nShift, fSet);
 	UnitRoomAddToChangedList(hUnit);
 }
 
 DWORD __stdcall StatsGetState(HUNIT hUnit, DWORD dwShift)
 {
-	STATS_STRUCT *ptStats;
-	DWORD *pdwPending;
-	int nShift = (int)dwShift;
+	int eType;
 
-	if (!((int)hUnit->eType < 0)) {
-		if ((int)hUnit->eType > 1 && hUnit->eType != UNIT_MISSILE)
-			return 0;
-
-		ptStats = hUnit->ptStats;
-#line 1135
-		D2ASSERT(ptStats);
-
-#line 1136
-		D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
-
-		pdwPending = &ptStats->dwStates0 + (nShift >> 5);
-		return *pdwPending & FoggdwBitMasks[nShift & 31]; }
+	if (hUnit != NULL)
+	{
+		eType = UnitGetType(hUnit);
+		if (eType >= 0 && (eType <= 1 || eType == UNIT_MISSILE) && StatesTestNumber(dwShift))
+			return StatsUnitTestStateBit(hUnit, dwShift);
+	}
 	return 0;
 }
 
 void __stdcall StatsUnitSetActiveStateValue(HUNIT hUnit, int nShift, BOOL fSet)
 {
-	STATS_STRUCT *ptStats;
-	DWORD *pdwActive;
+	DWORD *pdwChanged;
 
-#line 1156
-	D2ASSERT((STATS_STRUCT *)UnitGetStats (hUnit));
-	ptStats = hUnit->ptStats;
-
-#line 1157
-	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
-
+	pdwChanged = StatsUnitGetChangedStateRow(hUnit);
+	if (pdwChanged == NULL || !StatesTestNumber(nShift))
+		return;
 	if (fSet)
-	{ pdwActive = &ptStats->dwChangedStates0 + (nShift >> 5); *pdwActive |= FoggdwBitMasks[nShift & 31]; }
+		pdwChanged[nShift >> 5] |= gdwBitMasks[nShift & 31];
 	else
-	{ pdwActive = &ptStats->dwChangedStates0 + (nShift >> 5); *pdwActive &= FoggdwInvBitMasks[nShift & 31]; }
-
+		pdwChanged[nShift >> 5] &= gdwInvBitMasks[nShift & 31];
 	UnitRoomAddToChangedList(hUnit);
 }
 
 DWORD __stdcall StatsUnitTestActiveStateBit(HUNIT hUnit, int nShift)
 {
-	STATS_STRUCT *ptStats;
-	DWORD *pdwActive;
+	DWORD *pdwChanged;
 
-#line 1174
-	D2ASSERT(UnitGetStats(hUnit));
-	ptStats = hUnit->ptStats;
-
-#line 1175
-	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
-
-	pdwActive = &ptStats->dwChangedStates0 + (nShift >> 5);
-	return *pdwActive & FoggdwBitMasks[nShift & 31];
+	if (nShift >= 0 && nShift < sgptDataTables->nNumStates)
+	{
+		pdwChanged = StatsUnitGetChangedStateRow(hUnit);
+		if (pdwChanged != NULL)
+			return pdwChanged[nShift >> 5] & gdwBitMasks[nShift & 31];
+	}
+	return 0;
 }
 
 void __stdcall StatsUnitClearActiveStates(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
+	DWORD *pdwChanged;
 
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
+	pdwChanged = StatsUnitGetChangedStateRow(hUnit);
+	if (pdwChanged == NULL)
 		return;
-	memset(&ptStats->dwChangedStates0, 0, UNIT_STATE_BLOCKS * sizeof(DWORD));
+	memset(pdwChanged, 0, StatesGetRowSize() * sizeof(DWORD));
 }
 
 BOOL __stdcall StatsUnitTestAnyActiveState(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-	DWORD *pdwActive;
+	DWORD *pdwChanged;
 	int i;
 
-	ptStats = hUnit->ptStats;
-#line 1204
-	D2ASSERT(ptStats);
-
-	i = 0;
-	pdwActive = &ptStats->dwChangedStates0;
-	for (; i < UNIT_STATE_BLOCKS; i++)
+	pdwChanged = StatsUnitGetChangedStateRow(hUnit);
+	if (pdwChanged == NULL)
+		return FALSE;
+	for (i = 0; i < StatesGetRowSize(); i++)
 	{
-		if (pdwActive[i] != 0)
+		if (pdwChanged[i] != 0)
 			return TRUE;
 	}
 	return FALSE;
@@ -116,554 +129,290 @@ BOOL __stdcall StatsUnitTestAnyActiveState(HUNIT hUnit)
 
 DWORD *__stdcall StatsUnitGetChangedFlags(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-#line 1221
+#line 153
 	D2ASSERT(hUnit);
-	ptStats = hUnit->ptStats;
-#line 1223
-	D2ASSERT(ptStats);
-	return &ptStats->dwChangedStates0;
+	return StatsUnitGetChangedStateRow(hUnit);
 }
 
 void __stdcall StatsUnitCommitPendingFlags(HUNIT hUnit, DWORD dwBoss)
 {
-	STATS_STRUCT *ptStats;
+	DWORD *pdwChanged;
+	DWORD *pdwStates;
+	int nRowSize;
+	int i;
 
-	ptStats = hUnit->ptStats;
-#line 1239
-	D2ASSERT(ptStats);
-
-	if (dwBoss != 0)
+	pdwChanged = StatsUnitGetChangedStateRow(hUnit);
+	pdwStates = StatsUnitGetStateRow(hUnit);
+	if (pdwChanged == NULL || pdwStates == NULL)
+		return;
+	nRowSize = StatesGetRowSize();
+	if (dwBoss)
 	{
-		ptStats->dwChangedStates0 |= ptStats->dwStates0;
-		ptStats->dwChangedStates1 |= ptStats->dwStates1 & 2147483647;
-		ptStats->dwChangedStates2 |= ptStats->dwStates2;
-		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFBFFCF2;
-		ptStats->dwChangedStates4 |= ptStats->dwStates4 & 0xFBFFFFFF;
-
-		ptStats->dwStates0 = 0;
-		ptStats->dwStates1 &= 0x80000000;
-		ptStats->dwStates2 = 0;
-		ptStats->dwStates3 &= 4195085;
-		ptStats->dwStates4 &= 67108864;
+		for (i = 0; i < nRowSize; i++)
+		{
+			pdwChanged[i] |= pdwStates[i] & ~sgptDataTables->apdwStateFlags[STATEFLAG_BOSSSTAYDEATH][i];
+			pdwStates[i] &= sgptDataTables->apdwStateFlags[STATEFLAG_BOSSSTAYDEATH][i];
+		}
 	}
-	else if (hUnit->eType == UNIT_PLAYER)
+	else if (UnitGetType(hUnit) == UNIT_PLAYER)
 	{
-		ptStats->dwChangedStates0 |= ptStats->dwStates0;
-		ptStats->dwChangedStates1 |= ptStats->dwStates1;
-		ptStats->dwChangedStates2 |= ptStats->dwStates2;
-		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFBFEDFD;
-		ptStats->dwChangedStates4 |= ptStats->dwStates4;
-		ptStats->dwStates0 = 0;
-		ptStats->dwStates1 = 0;
-		ptStats->dwStates2 = 0;
-		ptStats->dwStates3 &= 4198914;
-		ptStats->dwStates4 = 0;
+		for (i = 0; i < nRowSize; i++)
+		{
+			pdwChanged[i] |= pdwStates[i] & ~sgptDataTables->apdwStateFlags[STATEFLAG_PLRSTAYDEATH][i];
+			pdwStates[i] &= sgptDataTables->apdwStateFlags[STATEFLAG_PLRSTAYDEATH][i];
+		}
 	}
 	else
 	{
-		ptStats->dwChangedStates0 |= ptStats->dwStates0 & 0xFFFFFFFD;
-		ptStats->dwChangedStates1 |= ptStats->dwStates1 & 2147483647;
-		ptStats->dwChangedStates2 |= ptStats->dwStates2;
-		ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFFBFF4F2;
-		ptStats->dwChangedStates4 |= ptStats->dwStates4 & 0xFBFF7FFF;
-
-		ptStats->dwStates0 &= 2;
-		ptStats->dwStates1 &= 0x80000000;
-		ptStats->dwStates2 = 0;
-		ptStats->dwStates3 &= 4197133;
-		ptStats->dwStates4 &= 67141632;
+		for (i = 0; i < nRowSize; i++)
+		{
+			pdwChanged[i] |= pdwStates[i] & ~sgptDataTables->apdwStateFlags[STATEFLAG_MONSTAYDEATH][i];
+			pdwStates[i] &= sgptDataTables->apdwStateFlags[STATEFLAG_MONSTAYDEATH][i];
+		}
 	}
-
 	UnitRoomAddToChangedList(hUnit);
 }
 
 DWORD *__stdcall StatsUnitGetPendingFlags(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-#line 1329
-	D2ASSERT(ptStats);
-
-	return &ptStats->dwStates0;
+	return StatsUnitGetStateRow(hUnit);
 }
 
 DWORD __fastcall StatsGetFive(void)
 {
-	return 5;
+	return StatesGetRowSize();
+}
+
+int StatesGetRowSize(void) /* FIT: external or static: no witness */
+{
+	return (sgptDataTables->nNumStates + 31) / 32;
 }
 
 BOOL __stdcall StatsTestStateInOverlayGroup(int nShift)
 {
-	return StatsTestStateInSet(nShift, 872415544, 1048383, 0, 0, 540540928);
-}
-
-#pragma auto_inline(off)
-static BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD dwFlagBlock1, DWORD dwFlagBlock2, DWORD dwFlagBlock3, DWORD dwFlagBlock4)
-{
-	DWORD dwFlags;
-	int nFlagBlock;
-	DWORD dwMask;
-
-	dwMask = 1;
-	dwFlags = 0;
-#line 1356
-	D2ASSERT(nShift < UNIT_STATE_NUM_STATES);
-
-	nFlagBlock = nShift / 32;
-	dwMask <<= nShift % 32;
-#line 1361
-	D2ASSERT(nFlagBlock < UNIT_STATE_BLOCKS);
-
-	switch (nFlagBlock)
-	{
-	case 0:
-		dwFlags = dwFlagBlock0;
-		break;
-	case 1:
-		dwFlags = dwFlagBlock1;
-		break;
-	case 2:
-		dwFlags = dwFlagBlock2;
-		break;
-	case 3:
-		dwFlags = dwFlagBlock3;
-		break;
-	case 4:
-		dwFlags = dwFlagBlock4;
-		break;
-	}
-
-	return (dwFlags & dwMask) != 0;
-}
-#pragma auto_inline(on)
-
-BOOL __stdcall StatsTestStateSharedList(int nShift)
-{
-	return StatsTestStateInSet(nShift, 143131136, 1065353216, 33554432, 393216, 268444671);
-}
-
-BOOL __stdcall StatsTestStateSharedListBase(int nShift)
-{
-	return StatsTestStateInSet(nShift, 143131136, 1065353216, 0, 393216, 0);
-}
-
-BOOL __stdcall StatsUnitTestHasAction(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates1 & 1073774592)
-		return TRUE;
-	if (ptStats->dwStates2 & 17825792)
-		return TRUE;
-	return (ptStats->dwStates4 & 4423680) != 0;
+	return StatesTestFlag(nShift, STATEFLAG_AURA);
 }
 
 BOOL __stdcall StatsUnitTestOverlayGroup(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 872415544)
-		return TRUE;
-	if (ptStats->dwStates1 & 1048383)
-		return TRUE;
-	return (ptStats->dwStates4 & 540540928) != 0;
-}
-
-BOOL __stdcall StatsTestStatePassesOn(int nShift)
-{
-	return StatsTestStateInSet(nShift, 312, 1247010, 0, 0, 0);
-}
-
-BOOL __stdcall StatsTestStateStoresStat(int nShift)
-{
-	return StatsTestStateInSet(nShift, 0xE71B4F38, 1955845939, 0xC3840000, 19006114, 0xB0B825FF);
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_AURA]);
 }
 
 BOOL __stdcall StatsTestStateLastSix(int nShift)
 {
-	return StatsTestStateInSet(nShift, 0, 0, 0, 0xFC000000, 0);
+	return StatesTestFlag(nShift, STATEFLAG_PGSV);
 }
 
 BOOL __stdcall StatsUnitTestLastSix(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	return (ptStats->dwStates3 & 0xFC000000) != 0;
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_PGSV]);
 }
 
 void __stdcall StatsUnitClearLastSix(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return;
-	ptStats->dwChangedStates3 |= ptStats->dwStates3 & 0xFC000000;
-	ptStats->dwStates3 &= 67108863;
-	UnitRoomAddToChangedList(hUnit);
-}
-
-BOOL __stdcall StatsTestStateSendsValue(int nShift)
-{
-	return StatsTestStateInSet(nShift, 0xA54BAD38, 805328163, 0xC1840000, 131746, 0x922021FD);
-}
-
-BOOL __stdcall StatsTestStateSendsTwoValues(int nShift)
-{
-	return StatsTestStateInSet(nShift, 1064960, 164352, 33554432, 0xFD200004, 546314242);
-}
-
-BOOL __stdcall StatsTestStateSetAll(int nShift)
-{
-	return StatsTestStateInSet(nShift, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
-}
-
-BOOL __stdcall StatsTestStateSetNoneA(int nShift)
-{
-	return StatsTestStateInSet(nShift, 0, 0, 0, 0, 0);
-}
-
-BOOL __stdcall StatsTestStateSetNoneB(int nShift)
-{
-	return StatsTestStateInSet(nShift, 0, 0, 0, 0, 0);
-}
-
-DWORD __stdcall StatsUnitGetZero(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-#line 1611
-	D2ASSERT(ptStats);
-
-	return 0;
-}
-
-BOOL __fastcall StatsUnitTestFormState(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	return (ptStats->dwStates4 & 6144) != 0;
-}
-
-BOOL __stdcall StatsUnitTestMatchState(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates1 & 0x80000000)
-		return TRUE;
-	if (ptStats->dwStates2 & 536870912)
-		return TRUE;
-	if (ptStats->dwStates3 & 8388608)
-		return TRUE;
-	return (ptStats->dwStates4 & 6144) != 0;
-}
-
-BOOL __stdcall StatsUnitTestLightColor(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 2050)
-		return TRUE;
-	if (ptStats->dwStates1 & 4096)
-		return TRUE;
-	return (ptStats->dwStates2 >> 26) & 1;
-}
-
-BOOL __stdcall StatsUnitTestToHitRaised(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 134217728)
-		return TRUE;
-	if (ptStats->dwStates1 & 131328)
-		return TRUE;
-	return (ptStats->dwStates4 & 1048578) != 0;
-}
-
-BOOL __stdcall StatsUnitTestDamageRaised(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 134217728)
-		return TRUE;
-	if (ptStats->dwStates1 & 148482)
-		return TRUE;
-	if (ptStats->dwStates2 & 33554432)
-		return TRUE;
-	if (ptStats->dwStates3 & 2097152)
-		return TRUE;
-	return (ptStats->dwStates4 & 1048578) != 0;
-}
-
-BOOL __stdcall StatsUnitTestArmorClassRaised(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 68191232)
-		return TRUE;
-	if (ptStats->dwStates1 & 32)
-		return TRUE;
-	if (ptStats->dwStates2 & 0x83000000)
-		return TRUE;
-	return (ptStats->dwStates4 & 4097) != 0;
-}
-
-BOOL __stdcall StatsUnitTestFireResistRaised(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 264)
-		return TRUE;
-	return (ptStats->dwStates4 & 0x80000008) != 0;
-}
-
-BOOL __stdcall StatsUnitTestColdResistRaised(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 272)
-		return TRUE;
-	return (ptStats->dwStates4 & 0x80000010) != 0;
-}
-
-BOOL __stdcall StatsUnitTestLightResistRaised(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 288)
-		return TRUE;
-	return (ptStats->dwStates4 & 0x80000004) != 0;
-}
-
-BOOL __stdcall StatsUnitTestPoisonResistRaised(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	return (ptStats->dwStates4 & 0x80000020) != 0;
-}
-
-BOOL __stdcall StatsUnitTestToHitLowered(HUNIT hUnit)
-{
-	return FALSE;
-}
-
-BOOL __stdcall StatsUnitTestDamageLowered(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 589824)
-		return TRUE;
-	return (ptStats->dwStates2 >> 25) & 1;
-}
-
-BOOL __stdcall StatsUnitTestArmorClassLowered(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (ptStats == NULL)
-		return FALSE;
-	if (ptStats->dwStates0 & 537001984)
-		return TRUE;
-	if (ptStats->dwStates2 & 33554432)
-		return TRUE;
-	if (ptStats->dwStates3 & 131072)
-		return TRUE;
-	return (ptStats->dwStates4 >> 28) & 1;
-}
-
-BOOL __stdcall StatsUnitTestFireResistLowered(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	if (ptStats->dwStates0 & 536870912)
-		return TRUE;
-	return (ptStats->dwStates1 >> 29) & 1;
-}
-
-BOOL __stdcall StatsUnitTestColdResistLowered(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	if (ptStats->dwStates0 & 536870912)
-		return TRUE;
-	return (ptStats->dwStates1 >> 29) & 1;
-}
-
-BOOL __stdcall StatsUnitTestLightResistLowered(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	if (ptStats->dwStates0 & 536870912)
-		return TRUE;
-	return (ptStats->dwStates1 >> 29) & 1;
-}
-
-BOOL __stdcall StatsUnitTestPoisonResistLowered(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	return (ptStats->dwStates1 >> 29) & 1;
-}
-
-BOOL __stdcall StatsUnitTestOwnedState(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	return (ptStats->dwStates1 & 169869312) != 0;
-}
-
-BOOL __stdcall StatsTestStateOwned(int nShift)
-{
-	return StatsTestStateInSet(nShift, 0, 169869312, 0, 0, 0);
-}
-
-BOOL __stdcall StatsUnitTestStateKept(HUNIT hUnit, int nShift)
-{
-	if (hUnit->eType == UNIT_MONSTER)
-		return StatsTestStateInSet(nShift, 2, 0x80000000, 0, 4197133, 67141632);
-	return StatsTestStateInSet(nShift, 0, 0, 0, 4198914, 0);
-}
-
-BOOL __stdcall StatsTestStateGroupA(int nShift)
-{
-	return StatsTestStateInSet(nShift, 2, 0, 0, 2048, 0);
-}
-
-BOOL __stdcall StatsUnitTestStateGroupA(HUNIT hUnit)
-{
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	if ((BYTE)ptStats->dwStates0 & 2)
-		return TRUE;
-	return (ptStats->dwStates3 >> 11) & 1;
+	StatesClearUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_PGSV]);
 }
 
 BOOL __stdcall StatsTestStateGroupB(int nShift)
 {
-	return StatsTestStateInSet(nShift, 2, 0x80000000, 0, 8390920, 67108864);
+	return sgptDataTables->apdwStateFlags[STATEFLAG_HIDE][nShift >> 5] & gdwBitMasks[nShift & 31];
 }
 
 BOOL __stdcall StatsUnitTestStateGroupB(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_HIDE]);
+}
 
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
+BOOL __stdcall StatsUnitTestHasAction(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_ACTIVE]);
+}
+
+BOOL __stdcall StatsUnitTestRemovedByHit(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_REMHIT]);
+}
+
+BOOL __stdcall StatsUnitTestDamageRaised(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_DAMBLUE]);
+}
+
+BOOL __stdcall StatsUnitTestDamageLowered(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_DAMRED]);
+}
+
+BOOL __stdcall StatsUnitTestToHitRaised(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_ATTBLUE]);
+}
+
+BOOL __stdcall StatsUnitTestToHitLowered(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_ATTRED]);
+}
+
+BOOL __fastcall StatsUnitTestFalse(HUNIT hUnit) /* FIT: uncalled, linked out; chosen for the fold order, no witness in 1.10; text of 1.03 - 1.06b */
+{
+	return FALSE;
+}
+
+BOOL __stdcall StatsUnitTestMatchState(HUNIT hUnit)
+{
+	if (hUnit == NULL)
 		return FALSE;
-	if ((BYTE)ptStats->dwStates0 & 2)
-		return TRUE;
-	if (ptStats->dwStates1 & 0x80000000)
-		return TRUE;
-	if (ptStats->dwStates3 & 8390920)
-		return TRUE;
-	return (ptStats->dwStates4 & 67108864) != 0;
+	return (hUnit->dwFlags >> 3) & 1;
+}
+
+BOOL __stdcall StatsTestStateSharedList(int nShift)
+{
+	return StatesTestFlag(nShift, STATEFLAG_CURSE);
+}
+
+BOOL __stdcall StatsTestStateSharedListBase(int nShift)
+{
+	return StatesTestFlag(nShift, STATEFLAG_CURABLE);
+}
+
+BOOL __stdcall StatsUnitTestStateKept(HUNIT hUnit, int nShift)
+{
+	if (nShift < 0 || nShift >= sgptDataTables->nNumStates)
+		return FALSE;
+	if (UnitGetType(hUnit) == UNIT_MONSTER)
+		return sgptDataTables->apdwStateFlags[STATEFLAG_MONSTAYDEATH][nShift >> 5] & gdwBitMasks[nShift & 31];
+	else
+		return sgptDataTables->apdwStateFlags[STATEFLAG_PLRSTAYDEATH][nShift >> 5] & gdwBitMasks[nShift & 31];
+}
+
+BOOL __fastcall StatsUnitTestFormState(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RESTRICT]);
+}
+
+BOOL __stdcall StatsUnitTestLightColor(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_BLUE]);
+}
+
+BOOL __stdcall StatsUnitTestArmorClassRaised(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_ARMBLUE]);
+}
+
+BOOL __stdcall StatsUnitTestFireResistRaised(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RFBLUE]);
+}
+
+BOOL __stdcall StatsUnitTestColdResistRaised(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RCBLUE]);
+}
+
+BOOL __stdcall StatsUnitTestLightResistRaised(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RLBLUE]);
+}
+
+BOOL __stdcall StatsUnitTestPoisonResistRaised(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RPBLUE]);
+}
+
+BOOL __stdcall StatsUnitTestArmorClassLowered(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_ARMRED]);
+}
+
+BOOL __stdcall StatsUnitTestFireResistLowered(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RFRED]);
+}
+
+BOOL __stdcall StatsUnitTestColdResistLowered(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RCRED]);
+}
+
+BOOL __stdcall StatsUnitTestLightResistLowered(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RLRED]);
+}
+
+BOOL __stdcall StatsUnitTestPoisonResistLowered(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_RPRED]);
+}
+
+BOOL __stdcall StatsUnitTestOwnedState(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_EXP]);
+}
+
+BOOL __stdcall StatsTestStateOwned(int nShift)
+{
+	return StatesTestFlag(nShift, STATEFLAG_EXP);
+}
+
+BOOL __stdcall StatsUnitTestStateGroupA(HUNIT hUnit)
+{
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_SHATTER]);
+}
+
+BOOL __stdcall StatsTestStateGroupA(int nShift)
+{
+	return StatesTestFlag(nShift, STATEFLAG_SHATTER);
 }
 
 BOOL __stdcall StatsUnitTestRegenBaseOnly(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	if (ptStats->dwStates0 & 4)
-		return TRUE;
-	if (ptStats->dwStates1 & 1074790400)
-		return TRUE;
-	if (ptStats->dwStates3 & 2)
-		return TRUE;
-	return FALSE;
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_LIFE]);
 }
 
 BOOL __stdcall StatsUnitTestStateGroupC(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
-
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
-		return FALSE;
-	if ((BYTE)ptStats->dwStates0 & 2)
-		return TRUE;
-	if (ptStats->dwStates1 & 0x80000000)
-		return TRUE;
-	if (ptStats->dwStates3 & 12585225)
-		return TRUE;
-	return (ptStats->dwStates4 & 67141632) != 0;
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_UDEAD]);
 }
 
 BOOL __stdcall StatsUnitTestNoColors(HUNIT hUnit)
 {
-	STATS_STRUCT *ptStats;
+	return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[STATEFLAG_GREEN]);
+}
 
-	ptStats = hUnit->ptStats;
-	if (!ptStats)
+BOOL __stdcall StatsUnitTestStateFlag(HUNIT hUnit, int nFlag)
+{
+	if (hUnit != NULL && nFlag >= 0 && nFlag < NUM_STATE_FLAGS)
+		return StatesTestUnitRow(hUnit, sgptDataTables->apdwStateFlags[nFlag]);
+	return FALSE;
+}
+
+BOOL __stdcall StatsUnitsTestSameAlignment(HUNIT hUnitA, HUNIT hUnitB)
+{
+	DWORD dwAlignmentA, dwAlignmentB;
+
+	if (hUnitA == NULL || hUnitB == NULL)
 		return FALSE;
-	if (ptStats->dwStates0 & 4)
+	if (hUnitA == hUnitB)
 		return TRUE;
-	return (ptStats->dwStates1 >> 30) & 1;
+	dwAlignmentA = StatsUnitGetAlignment(hUnitA);
+	dwAlignmentB = StatsUnitGetAlignment(hUnitB);
+	switch (dwAlignmentA)
+	{
+	case 0:
+		if (dwAlignmentB == 2)
+			return FALSE;
+		if (dwAlignmentB == 1)
+			return FALSE;
+		if (dwAlignmentB == 0)
+			return TRUE;
+		break;
+	case 1:
+		return FALSE;
+	case 2:
+		if (dwAlignmentB == 2)
+			return TRUE;
+		break;
+	}
+	return FALSE;
 }

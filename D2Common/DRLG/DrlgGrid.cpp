@@ -1,8 +1,6 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\DrlgGrid.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\DrlgGrid.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 
 static void __fastcall DrlgGridOpSet(int *pnCell, int nValue)
@@ -306,7 +304,7 @@ void __fastcall DrlgGridCopy(DRLGGRID *ptDest, DRLGGRID *ptSource)
 	memcpy(ptDest->pnCells, ptSource->pnCells, ptSource->nHeight * ptSource->nWidth * sizeof(int));
 }
 
-void __fastcall DrlgGridAlloc(void *pPool, DRLGGRID *ptGrid, int nX, int nY)
+void __fastcall DrlgGridAlloc(struct D2POOLSYSTEM *pPool, DRLGGRID *ptGrid, int nX, int nY)
 {
 	int i;
 	int nOffset;
@@ -315,7 +313,7 @@ void __fastcall DrlgGridAlloc(void *pPool, DRLGGRID *ptGrid, int nX, int nY)
 	ptGrid->nWidth = nX;
 	nSize = (nX + 1) * nY * sizeof(int);
 	ptGrid->nHeight = nY;
-#line 406
+#line 407
 	ptGrid->pnRowStarts = (int *)D2ALLOCPOOL(pPool, nSize);
 	memset(ptGrid->pnRowStarts, 0, nSize);
 	ptGrid->pnCells = &ptGrid->pnRowStarts[nY];
@@ -347,7 +345,7 @@ void __fastcall DrlgGridInit(DRLGGRID *ptGrid, int nX, int nY, int *pnCells, int
 	ptGrid->dwIsView = 0;
 }
 
-void __fastcall DrlgGridAllocRows(void *pPool, DRLGGRID *ptGrid, int *pnCells, int nX, int nY)
+void __fastcall DrlgGridAllocRows(struct D2POOLSYSTEM *pPool, DRLGGRID *ptGrid, int *pnCells, int nX, int nY)
 {
 	int nOffset;
 	int i;
@@ -355,7 +353,7 @@ void __fastcall DrlgGridAllocRows(void *pPool, DRLGGRID *ptGrid, int *pnCells, i
 	ptGrid->nWidth = nX;
 	ptGrid->nHeight = nY;
 	ptGrid->pnCells = pnCells;
-#line 463
+#line 464
 	ptGrid->pnRowStarts = (int *)D2ALLOCPOOL(pPool, nY * sizeof(int));
 	nOffset = 0;
 	for (i = 0; i < nY; i++)
@@ -366,7 +364,7 @@ void __fastcall DrlgGridAllocRows(void *pPool, DRLGGRID *ptGrid, int *pnCells, i
 	ptGrid->dwIsView = 1;
 }
 
-void __fastcall DrlgGridAllocView(void *pPool, DRLGGRID *ptGrid, int *pnCells, DRLGCOORDS *ptCoords, int nStride)
+void __fastcall DrlgGridAllocView(struct D2POOLSYSTEM *pPool, DRLGGRID *ptGrid, int *pnCells, DRLGCOORDS *ptCoords, int nStride)
 {
 	int i;
 	int nOffset;
@@ -374,7 +372,7 @@ void __fastcall DrlgGridAllocView(void *pPool, DRLGGRID *ptGrid, int *pnCells, D
 	ptGrid->nWidth = ptCoords->nSizeTileX;
 	ptGrid->nHeight = ptCoords->nSizeTileY;
 	ptGrid->pnCells = &pnCells[ptCoords->nTileY * nStride + ptCoords->nTileX];
-#line 491
+#line 492
 	ptGrid->pnRowStarts = (int *)D2ALLOCPOOL(pPool, ptCoords->nSizeTileY * sizeof(int));
 	nOffset = 0;
 	for (i = 0; i < ptCoords->nSizeTileY; i++)
@@ -403,11 +401,11 @@ void __fastcall DrlgGridInitView(DRLGGRID *ptGrid, int *pnCells, DRLGCOORDS *ptC
 	ptGrid->dwIsView = 1;
 }
 
-void __fastcall DrlgGridFree(void *pPool, DRLGGRID *ptGrid)
+void __fastcall DrlgGridFree(struct D2POOLSYSTEM *pPool, DRLGGRID *ptGrid)
 {
 	if (ptGrid->pnRowStarts)
 	{
-#line 535
+#line 536
 		D2FREEPOOL(pPool, ptGrid->pnRowStarts);
 	}
 	ptGrid->pnCells = NULL;

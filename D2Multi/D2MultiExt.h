@@ -64,9 +64,11 @@ struct INIT_PARAMS
 	BYTE bNoSave;
 	DWORD dwSeed;
 	BYTE bCheats;
+	BYTE bTeen;
 	BYTE bNoSound;
 	BYTE bQuests;
 	BYTE field_1f9;
+	BYTE bBuild;
 	DWORD dwComInt;
 	BYTE abGameToken[4];
 	char szRealm[24];
@@ -78,6 +80,13 @@ struct INIT_PARAMS
 	BYTE field_335;
 	char szChannel[32];
 	char szFirstChannel[32];
+	BYTE abCharGfx[16];
+	BYTE abCharColors[16];
+	BYTE bCharLevel;
+	BYTE bCharLadder;
+	DWORD dwPasswordHash;
+	DWORD dwPasswordLength;
+	WORD wCharSaveFlags;
 };
 #pragma pack(pop)
 
@@ -117,7 +126,7 @@ struct BNCLIENTINTERFACE
 	BOOL(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwGameFlags);
 	BYTE *(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond, DWORD dwFlagsMask, DWORD dwFlags);
 	BOOL(__fastcall *pfnSend22)(const char *pszFirst, const char *pszSecond);
-	BYTE *(__fastcall *pfnRequestRealmList)(const char *pszText);
+	BYTE *(__fastcall *pfnRequestRealmList)(void);
 	BNREPLY35 *(__fastcall *pfnRequest35)(const char *pszRealm, const char *pszSecond);
 	BOOL(__fastcall *pfnApplyPatch)(int *pnStatus);
 	DWORD(__fastcall *pfnGetProgress)(void);
@@ -127,9 +136,6 @@ struct BNCLIENTINTERFACE
 	int(__fastcall *pfnZero)(void);
 	BOOL(__fastcall *pfnCreateAccount)(const char *pszFirst, const char *pszSecond);
 	BOOL(__fastcall *pfnCreateAccountResult)(DWORD *pdwResult);
-	BYTE *(__fastcall *pfnRequest37)(DWORD dwFirst);
-	void(__fastcall *pfnSend38)(const char *pszFirst, const char *pszSecond);
-	void(__fastcall *pfnSend39)(const char *pszText);
 	BOOL(__fastcall *pfnIsConnected)(void);
 	BOOL(__fastcall *pfnSend16)(DWORD dwFirst, BOOL fSecond);
 	void(__fastcall *pfnCancelDownload)(void);
@@ -146,6 +152,14 @@ struct BNCLIENTINTERFACE
 	BOOL(__fastcall *pfnChangePassword)(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
 	BOOL(__fastcall *pfnChangePasswordResult)(DWORD *pdwResult);
 	BYTE *(__fastcall *pfnQueryAdUrl)(DWORD dwId);
+	BOOL(__fastcall *pfnNewsStart)(BOOL(__fastcall *pfnItem)(DWORD dwTime, const char *lpData), BOOL(__fastcall *pfnReset)(void));
+	BOOL(__fastcall *pfnNewsStop)(void);
+	char(__fastcall *pfnGetVersionChar)(void);
+	BOOL(__fastcall *pfnGetEmailWanted)(void);
+	BOOL(__fastcall *pfnSend59)(const char *pszEmail);
+	BOOL(__fastcall *pfnSend5A)(const char *pszAccount, const char *pszEmail);
+	BOOL(__fastcall *pfnSend5B)(const char *pszAccount, const char *pszOldEmail, const char *pszNewEmail);
+	BOOL(__fastcall *pfnSend1F)(void);
 };
 
 struct BNAD

@@ -1,21 +1,21 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\PLAYER\\PartyScreen.cpp"
+/* The statement logic of PartyScreenOnLoot (its class test) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\PLAYER\\PartyScreen.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/SCmd.h"
-#include "../OBJECTS/objrgn.h"
 #include "PartyScreen.h"
 #include "Player.h"
 #include "../UNIT/Party.h"
 #include "../UNIT/Friendly.h"
 #include "../UNIT/PlayerList.h"
 #include "../UNIT/SUnit.h"
+#include "../GAME/Clients.h"
+#include "PlrTrade.h"
 
 #define PARTY_MSG_CMD			90
 #define PARTY_MSG_EVENT			7
 #define PARTY_NONE				65535
 #define PARTY_MIN_LEVEL			9
-#define STAT_LEVEL				12
-#define UNIT_PLAYER				0
 
 typedef void (__fastcall *PFNGAMEUNITCALLBACK)(GAME *ptGame, UNIT *hUnit, void *pArg);
 
@@ -23,9 +23,6 @@ void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg);
 static void __fastcall PartyScreenInviteEach(GAME *ptGame, UNIT *hPlayer, void *pArg);
 void __fastcall PartyScreenResetEach(GAME *ptGame, UNIT *hPlayer, void *pArg);
 void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind);
-DWORD __fastcall PlayerListGetHostileTick(UNIT *hPlayer, UNIT *hUnit);
-void __fastcall PlayerListSetHostileTick(UNIT *hPlayer, UNIT *hUnit, DWORD dwTick);
-void __fastcall PlrSaveSendEventMsg(UNIT *hUnit, BYTE bEvent, char *szName);
 
 struct PARTYJOINARG
 {
@@ -45,7 +42,6 @@ struct PARTYCOMMAND
 };
 typedef struct PARTYCOMMAND PARTYCOMMAND;
 
-DWORD __fastcall ClientTestFlags(CLIENT *ptClient, WORD wMask);
 void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind);
 
 void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
@@ -63,11 +59,11 @@ void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWOR
 		PlayerListSetFlag(ptGame, hUnit, hTarget, 1, dwArg);
 	SCmdSendPlayerInfo(hUnit, hTarget);
 	SCmdSendPlayerInfo(hTarget, hUnit);
-	switch (hUnit->dwClassId)
+	switch ((DWORD)UnitGetClass(hUnit))
 	{
-	case 0:
-	case 1:
-	case 6:
+	case PLRCLASS_AMAZON:
+	case PLRCLASS_SORCERESS:
+	case PLRCLASS_ASSASSIN:
 		nKind = dwArg ? 2 : 11;
 		break;
 	default:
@@ -75,13 +71,12 @@ void __fastcall PartyScreenOnLoot(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWOR
 		break;
 	}
 #line 101
-	PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), hUnit->dwId, nKind);
+	PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), UnitGetId(hUnit), nKind);
 }
 
 void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind)
 {
 	GAMEPLAYERMSG tMsg;
-	int i;
 
 	memset(&tMsg, 0, sizeof(tMsg));
 	tMsg.bCmd = PARTY_MSG_CMD;
@@ -125,7 +120,7 @@ void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind)
 		tMsg.bColor = 9;
 		break;
 	}
-	SCmdSendSystemMsg(ptClient, (SCMDSYSTEMMSG *)&tMsg);
+	SCmdSendSystemMsg(ptClient, &tMsg);
 }
 
 void __fastcall PartyScreenOnHear(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
@@ -161,7 +156,7 @@ static void __fastcall PartyScreenJoinEach(GAME *ptGame, UNIT *hPlayer, void *pA
 	PlayerListAdd(ptGame, hPlayer, ptArg->hUnit);
 	PlayerListAdd(ptGame, ptArg->hUnit, hPlayer);
 	hOther = ptArg->hTarget;
-	if (hPlayer->dwId != hOther->dwId)
+	if (UnitGetId(hPlayer) != UnitGetId(hOther))
 	{
 		if (SUnitGetParty(hPlayer) == PARTY_NONE)
 		{
@@ -182,7 +177,7 @@ static void __fastcall PartyScreenJoinEach(GAME *ptGame, UNIT *hPlayer, void *pA
 		}
 	}
 	hOther = ptArg->hUnit;
-	if (hPlayer->dwId != hOther->dwId)
+	if (UnitGetId(hPlayer) != UnitGetId(hOther))
 	{
 		if (SUnitGetParty(hPlayer) == PARTY_NONE)
 		{
@@ -205,7 +200,7 @@ static void __fastcall PartyScreenJoinEach(GAME *ptGame, UNIT *hPlayer, void *pA
 	if (wParty == ptArg->wParty && wParty != PARTY_NONE && hPlayer != ptArg->hUnit)
 	{
 #line 183
-		PartyScreenSendMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), ptArg->hUnit->dwId, 7);
+		PartyScreenSendMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), UnitGetId(ptArg->hUnit), 7);
 	}
 	PlayerListSendState(hPlayer, ptArg->hTarget);
 	PlayerListSendState(hPlayer, ptArg->hUnit);
@@ -216,7 +211,6 @@ void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 {
 	PARTYJOINARG tArg;
 	WORD wParty;
-	int i;
 
 	wParty = SUnitGetParty(hTarget);
 	PlayerListAdd(ptGame, hUnit, hTarget);
@@ -233,14 +227,15 @@ void __fastcall PartyScreenOnAccept(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 		PartyAddPlayer(ptGame, wParty, hTarget);
 		PartyAddPlayer(ptGame, wParty, hUnit);
 		PlayerListRefresh(ptGame, hTarget);
+		PlayerListRefresh(ptGame, hUnit);
 	}
 	else
 	{
 		PartyAddPlayer(ptGame, wParty, hUnit);
+		PlayerListRefresh(ptGame, hUnit);
 	}
-	PlayerListRefresh(ptGame, hUnit);
 #line 233
-	PartyScreenSendMsg(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), hTarget->dwId, 8);
+	PartyScreenSendMsg(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), UnitGetId(hTarget), 8);
 	memset(&tArg, 0, sizeof(tArg));
 	tArg.hTarget = hTarget;
 	tArg.hUnit = hUnit;
@@ -252,19 +247,22 @@ void __fastcall PartyScreenOnCancel(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 {
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
-	if (PlayerListGetState(hUnit, hTarget) == 4)
+	if (PlayerListGetState(hUnit, hTarget) != 4)
 	{
-		if (SUnitGetParty(hTarget) == PARTY_NONE)
-			PlayerListSetState(hUnit, hTarget, 0);
-		else
-			PlayerListSetState(hUnit, hTarget, 1);
-		if (SUnitGetParty(hUnit) == PARTY_NONE)
-			PlayerListSetState(hTarget, hUnit, 0);
-		else
-			PlayerListSetState(hTarget, hUnit, 1);
-#line 274
-		PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), hUnit->dwId, 6);
+		PlayerListSendState(hUnit, hTarget);
+		PlayerListSendState(hTarget, hUnit);
+		return;
 	}
+	if (SUnitGetParty(hTarget) == PARTY_NONE)
+		PlayerListSetState(hUnit, hTarget, 0);
+	else
+		PlayerListSetState(hUnit, hTarget, 1);
+	if (SUnitGetParty(hUnit) == PARTY_NONE)
+		PlayerListSetState(hTarget, hUnit, 0);
+	else
+		PlayerListSetState(hTarget, hUnit, 1);
+#line 274
+	PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), UnitGetId(hUnit), 6);
 	PlayerListSendState(hUnit, hTarget);
 	PlayerListSendState(hTarget, hUnit);
 }
@@ -273,21 +271,24 @@ void __fastcall PartyScreenOnInvite(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DW
 {
 	PlayerListAdd(ptGame, hUnit, hTarget);
 	PlayerListAdd(ptGame, hTarget, hUnit);
-	if (!PlayerListGetState(hUnit, hTarget))
+	if (PlayerListGetState(hUnit, hTarget))
 	{
-		PlayerListSetState(hUnit, hTarget, 4);
-		PlayerListSetState(hTarget, hUnit, 2);
-#line 306
-		PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), hUnit->dwId, 5);
+		PlayerListSendState(hUnit, hTarget);
+		PlayerListSendState(hTarget, hUnit);
+		return;
 	}
+	PlayerListSetState(hUnit, hTarget, 4);
+	PlayerListSetState(hTarget, hUnit, 2);
+#line 306
+	PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), UnitGetId(hUnit), 5);
 	PlayerListSendState(hUnit, hTarget);
 	PlayerListSendState(hTarget, hUnit);
 }
 
 void __fastcall PartyScreenOnLeave(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
-	WORD t79 = SUnitGetParty(hUnit);
-	PartyForEach(ptGame, t79, PartyScreenTellLeft, hUnit);
+	WORD wParty = SUnitGetParty(hUnit);
+	PartyForEach(ptGame, wParty, PartyScreenTellLeft, hUnit);
 	PartyRemovePlayer(ptGame, hUnit);
 }
 
@@ -299,7 +300,7 @@ void __fastcall PartyScreenTellLeft(GAME *ptGame, UNIT *hPlayer, void *pArg)
 	if (hPlayer == hLeaver)
 		return;
 #line 323
-	PartyScreenSendMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), hLeaver->dwId, 9);
+	PartyScreenSendMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), UnitGetId(hLeaver), 9);
 }
 
 static void __fastcall PartyScreenInviteEach(GAME *ptGame, UNIT *hPlayer, void *pArg)
@@ -309,22 +310,22 @@ static void __fastcall PartyScreenInviteEach(GAME *ptGame, UNIT *hPlayer, void *
 	hUnit = (UNIT *)pArg;
 	if (hUnit == hPlayer)
 		return;
-	if (StatsUnitGetBaseValue(hPlayer, STAT_LEVEL) < PARTY_MIN_LEVEL)
+	if (StatsUnitGetBaseValue(hPlayer, STATS_LEVEL, 0) < PARTY_MIN_LEVEL)
 		return;
 	FriendlySetHostile(ptGame, hUnit, hPlayer);
 	FriendlySetHostile(ptGame, hPlayer, hUnit);
 #line 391
-	PartyScreenSendMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), hUnit->dwId, 3);
+	PartyScreenSendMsg(SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__), UnitGetId(hUnit), 3);
 }
 
 void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, int *pnResult)
 {
 	WORD wParty;
 	BOOL fDeclared;
-	DUNGEONROOM *dwRoom;
+	GAMEROOM *hRoom;
 
-	dwRoom = (DUNGEONROOM *)UnitGetPathRoom(hUnit);
-	if (!dwRoom || !DungeonRoomIsTown(dwRoom) || StatsUnitGetBaseValue(hUnit, STAT_LEVEL) < PARTY_MIN_LEVEL || StatsUnitGetBaseValue(hTarget, STAT_LEVEL) < PARTY_MIN_LEVEL)
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL || !DungeonRoomIsTown(hRoom) || StatsUnitGetBaseValue(hUnit, STATS_LEVEL, 0) < PARTY_MIN_LEVEL || StatsUnitGetBaseValue(hTarget, STATS_LEVEL, 0) < PARTY_MIN_LEVEL)
 	{
 		*pnResult = 1;
 		return;
@@ -337,14 +338,14 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 		PlayerListSendFlags(ptGame, hTarget, hUnit);
 		return;
 	}
-	if (!PlayerListTestFlag(hUnit, hTarget, 8) && StatsUnitGetValue(hTarget, STAT_LEVEL) < PARTY_MIN_LEVEL)
+	if (!PlayerListTestFlag(hUnit, hTarget, 8) && StatsUnitGetValue(hTarget, STATS_LEVEL, 0) < PARTY_MIN_LEVEL)
 		return;
 	fDeclared = FALSE;
 	if (dwArg)
 	{
 		if (PlayerListGetHostileTick(hUnit, hTarget) > GetTickCount())
 		{
-			SUnitSetEvent(hUnit, 18, hUnit);
+			SUnitSetEvent(hUnit, 19, hUnit);
 			PlrSaveSendEventMsg(hUnit, 16, NULL);
 			PlayerListSendFlags(ptGame, hUnit, hTarget);
 			PlayerListSendFlags(ptGame, hTarget, hUnit);
@@ -357,9 +358,9 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 			FriendlySetHostile(ptGame, hUnit, hTarget);
 			FriendlySetHostile(ptGame, hTarget, hUnit);
 #line 412
-			PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), hUnit->dwId, 3);
+			PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), UnitGetId(hUnit), 3);
 		}
-		else if (StatsUnitGetBaseValue(hUnit, STAT_LEVEL) >= PARTY_MIN_LEVEL)
+		else if (StatsUnitGetBaseValue(hUnit, STATS_LEVEL, 0) >= PARTY_MIN_LEVEL)
 		{
 			PartyForEach(ptGame, wParty, PartyScreenInviteEach, hUnit);
 		}
@@ -369,8 +370,8 @@ void __fastcall PartyScreenOnHostile(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, D
 	else
 	{
 		FriendlyClearHostile(ptGame, hUnit, hTarget);
-#line 493
-		PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), hUnit->dwId, 4);
+#line 491
+		PartyScreenSendMsg(SUnitGetClient(hTarget, D2_THIS_FILE, __LINE__), UnitGetId(hUnit), 4);
 	}
 	if (fDeclared)
 	{
@@ -432,9 +433,8 @@ int __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWO
 	hTarget = SUnitFind(ptGame, UNIT_PLAYER, dwUnitId);
 	if (hTarget && sgcptPartyCommands[eCommand].pfnProcess)
 	{
-#line 562
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgcptPartyCommands[eCommand].pfnProcess),
-			"sgcptPartyCommands[eCommand].pfnProcess");
+#line 561
+		D2ASSERTCODE(sgcptPartyCommands[eCommand].pfnProcess);
 		sgcptPartyCommands[eCommand].pfnProcess(ptGame, hUnit, hTarget, dwArg, &nResult);
 		if (nResult)
 			return 3;

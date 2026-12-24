@@ -7,28 +7,28 @@
 struct DRLGCHAINROW;
 struct DRLGCHAINSTATE
 {
-	D2SEED tSeed;
-	DRLGCOORDS atCoords[15];
-	const struct DRLGCHAINROW *ptTable;
-	int anSides[15];
-	int anFirstSides[15];
-	int anAligns[15];
-	int anFirstAligns[15];
-	int nRow;
-	int nLevelId;
+ 	D2SEED		tSeed;
+ 	DRLGCOORDS	atCoords[15];
+ 	const struct DRLGCHAINROW	*ptTable;
+ 	int			anSides[15];
+ 	int			anFirstSides[15];
+ 	int			anAligns[15];
+ 	int			anFirstAligns[15];
+ 	int			nRow;
+ 	int			nLevelId;
 };
 typedef struct DRLGCHAINSTATE DRLGCHAINSTATE, *PTDRLGCHAINSTATE;
 
-typedef BOOL(__fastcall *PFNCHAINPLACE)(DRLGCHAINSTATE *ptState);
-typedef BOOL(__fastcall *PFNCHAINCHECK)(DRLGCHAINSTATE *ptState, int nIndex);
-typedef void(__fastcall *PFNCHAINDONE)(DRLGLEVEL *ptLevel, int nIndex, int *pnSides);
+typedef BOOL (__fastcall *PFNCHAINPLACE)(DRLGCHAINSTATE *ptState);
+typedef BOOL (__fastcall *PFNCHAINCHECK)(DRLGCHAINSTATE *ptState, int nIndex);
+typedef void (__fastcall *PFNCHAINDONE)(DRLGLEVEL *ptLevel, int nIndex, int *pnSides);
 
 struct DRLGCHAINROW
 {
-	PFNCHAINPLACE pfnPlace;
-	int nLevelId;
-	int nParentRow;
-	int nLinkRow;
+ 	PFNCHAINPLACE	pfnPlace;
+ 	int			nLevelId;
+ 	int			nParentRow;
+ 	int			nLinkRow;
 };
 typedef struct DRLGCHAINROW DRLGCHAINROW;
 

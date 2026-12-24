@@ -1,366 +1,664 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\SKILLS\\SkillEMonst.cpp"
+/* The statement logic of all functions but SkillsFollowOwnerStep and SkillsEMonstFindCorpse follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\SKILLS\\SkillEMonst.cpp"
+
 #include "../D2game.h"
 #include "D2Macros.h"
-#include "../GAME/Event.h"
-#include "../GAME/SCmd.h"
-#include "../MISSILES/Missiles.h"
-#include "../UNIT/SUnit.h"
-#include "../UNIT/SUnitDmg.h"
-#include "Skills.h"
-#include "SkillEMonst.h"
-#include "SkillAma.h"
-#include "SkillMonst.h"
-#include "../GAME/Targets.h"
+#include "MinMax.h"
+#include "../UnitRead.h"
 #include "../AI/AiGeneral.h"
-#include "../MONSTER/MonsterSpawn.h"
-#include "SkillNec.h"
-#include "SkillSor.h"
-#include "SkilPal.h"
-#include "SkillDruid.h"
 #include "../AI/AiThink.h"
 #include "../AI/AiTatics.h"
+#include "../GAME/Event.h"
+#include "../MISSILES/Missiles.h"
 #include "../MONSTER/Monster.h"
 #include "../MONSTER/MonsterMode.h"
+#include "../MONSTER/MonsterSpawn.h"
 #include "../MONSTER/MonsterUnique.h"
-#include "../MISSILES/MissMode.h"
+#include "../UNIT/SUnit.h"
+#include "../UNIT/SUnitDmg.h"
+#include "SkillAss.h"
+#include "SkillDruid.h"
+#include "SkillEMonst.h"
+#include "SkillMonst.h"
+#include "SkillNec.h"
+#include "SkillSor.h"
+#include "Skills.h"
+#include "../UNIT/SUnitMsg.h"
 
-#define SKILL_EXPANSION_MONSTER_START	281
-#define NUM_EXPANSION_MONSTER_SKILLS	38
+#define NUM_MONSTER_MODES		16
+#define NUM_UNIQUEMODS			43
 
-void __fastcall SUnitMsgSkillEvent(UNIT *hUnit, UNIT *hTarget, WORD wSkill, WORD wLevel, DWORD dwSeed, DWORD dwArg4, BYTE bCharges);
+static const int ganBoltX[4] = { 0, 0, 1, -1 };
+static const int ganBoltY[4] = { 1, -1, 0, 0 };
 
-BOOL __fastcall SkillsEMonst281Start(GAME *ptGame, UNIT *hUnit, int nLevel)
+static __inline int MonStatsCheckClass(int nClass)
+{
+	return nClass >= 0 && nClass < sgptDataTables->nMonsterStats ? nClass : -1;
+}
+
+static __inline int SkillsEMonstGetBase(UNIT *hUnit)
+{
+	int nClass;
+
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
+		return -1;
+	nClass = MonStatsGetBaseClass(UnitGetClass(hUnit));
+	return MonStatsCheckClass(nClass);
+}
+
+BOOL __fastcall SkillsEMonstCatapult(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	MISSILECREATE tCreate;
-	UNIT *hTarget;
+	SKILLSTXT *ptSkill;
 	UNIT *hMissile;
-	int i;
+	int nMissile;
+	int nX;
+	int nY;
 
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
 		return FALSE;
+	nMissile = SkillsAssGetMissile(hUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
+		return FALSE;
+	SkillsSetDone(hUnit);
 	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 2;
-	tCreate.eMissile = 517;
+	tCreate.eMissile = nMissile;
 	tCreate.hSource = hUnit;
 	tCreate.hSpawnLocation = hUnit;
+	tCreate.nSkill = nSkill;
 	tCreate.nLevel = nLevel;
-	tCreate.nDX = UnitGetX(hTarget) - UnitGetX(hUnit);
-	tCreate.nDY = UnitGetY(hTarget) - UnitGetY(hUnit);
+	tCreate.nDX = nX - UnitReadX(hUnit);
+	tCreate.nDY = nY - UnitReadY(hUnit);
 	hMissile = MissilesCreate(ptGame, &tCreate);
 	if (hMissile)
 	{
 		MissileSetScratchFirst(hMissile, -tCreate.nDY);
 		MissileSetScratchSecond(hMissile, tCreate.nDX);
+		return TRUE;
 	}
-	return TRUE;
+	return FALSE;
 }
 
-BOOL __fastcall SkillsEMonst282Start(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstInfernoStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	SKILL *hSkill;
-	int nDelay;
+	SKILLSTXT *ptSkill;
+	void *hSkill;
+	int nFrames;
 
-	hSkill = (SKILL *)UnitGetSkillThirdCached(hUnit);
-	nDelay = SeedRand(&hUnit->tSeed, 100) + 20;
-	SkillsSetNodeScratchC(hSkill, ptGame->nFrame + nDelay);
-	if (!StatsGetState(hUnit, 12))
-		StatsUnitSetActiveStateBit(hUnit, 12, 1);
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	hSkill = UnitGetSkillThirdCached(hUnit);
+	if (hSkill == NULL)
+		return FALSE;
+	nFrames = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	if (nFrames < 1)
+		nFrames = 1;
+	SkillsSetNodeScratchC(hSkill, ptGame->nFrame + nFrames);
+	if (!StatsGetState(hUnit, STATE_INFERNO))
+		StatsUnitSetActiveStateBit(hUnit, STATE_INFERNO, 1);
 	return TRUE;
 }
 
-BOOL __fastcall SkillsEMonst282Use(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstInferno(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	MISSILECREATE tCreate;
-	MISSILESTXT *ptMissilesTxt;
+	SKILLSTXT *ptSkill;
+	MISSILESTXT *ptMissile;
+	void *hSkill;
+	void *hPath;
 	UNIT *hTarget;
 	UNIT *hMissile;
-	PATH *hPath;
-	int nRange;
-	int i;
+	int nMissile;
+	int nFrames;
 
-	ptMissilesTxt = (MISSILESTXT *)MissileTblsGetMissile(398);
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile <= 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	ptMissile = sgptDataTables->ptMissilesTxt + nMissile;
+	if (ptMissile == NULL)
+		return FALSE;
+	hSkill = UnitGetSkillThirdCached(hUnit);
+	if (hSkill == NULL)
+		return FALSE;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 37;
-	tCreate.hSource = hUnit;
-	tCreate.nX = UnitGetX(hUnit);
-	tCreate.nY = UnitGetY(hUnit);
-	tCreate.eMissile = 398;
-	tCreate.nLevel = nLevel;
-	tCreate.nVelocity = ptMissilesTxt->Vel;
 	if (hTarget)
 	{
 		hPath = hUnit->ptPath;
-#line 177
-		D2ASSERT(hPath);
-		PathSetTargetCoord(hPath, UnitGetX(hTarget), UnitGetY(hTarget));
-		UnitSetTarget(hUnit, hTarget);
+		if (hPath)
+		{
+			PathSetTargetCoord(hPath, UnitReadX(hTarget), UnitReadY(hTarget));
+			UnitSetTarget(hUnit, hTarget);
+		}
 	}
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.dwFlags = 37;
+	tCreate.hSource = hUnit;
+	tCreate.nX = UnitReadX(hUnit);
+	tCreate.nY = UnitReadY(hUnit);
+	tCreate.nSkill = nSkill;
+	tCreate.nLevel = nLevel;
+	tCreate.eMissile = nMissile;
+	tCreate.nVelocity = ptMissile->VelLev * nLevel / 8 + ptMissile->Vel;
 	tCreate.nDX = PathGetTargetX(hUnit->ptPath);
 	tCreate.nDY = PathGetTargetY(hUnit->ptPath);
 	hMissile = MissilesCreate(ptGame, &tCreate);
 	if (hMissile)
 	{
-		hPath = hMissile->ptPath;
-#line 189
-		D2ASSERT(hPath);
-		nRange = ptMissilesTxt->Param2 + nLevel - 1;
-		PathSetDistMax(hPath, nRange);
-		MissileSetRange(hMissile, nRange);
-		MissileSetRangeLeft(hMissile, nRange);
+		nFrames = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[1], nSkill, nLevel) + ptMissile->Param[1];
+		PathSetDistMax(hMissile->ptPath, nFrames);
+		MissileSetRange(hMissile, nFrames);
+		MissileSetRangeLeft(hMissile, nFrames);
 	}
-	hUnit->nAnimPos = 1536;
-	if (ptGame->nFrame < (int)SkillsGetNodeScratchC((SKILL *)UnitGetSkillThirdCached(hUnit)) && StatsGetState(hUnit, 12))
+	SkillsMonstInfernoAnim(ptSkill, hUnit);
+	if (ptGame->nFrame < SkillsGetNodeScratchC(hSkill) && StatsGetState(hUnit, STATE_INFERNO))
 	{
-		EventRemoveByType(ptGame, hUnit, 1);
-		EventAdd(ptGame, hUnit, 0, ptGame->nFrame + 2);
+		EventRemoveByType(ptGame, hUnit, EVENT_MODEEND, 0);
+		EventAdd(ptGame, hUnit, EVENT_MODEFRAME, ptGame->nFrame + 3, 0, 0);
 	}
 	else
 	{
-		EventRemoveByType(ptGame, hUnit, 0);
-		EventAdd(ptGame, hUnit, 2, ptGame->nFrame + 13);
+		EventRemoveByType(ptGame, hUnit, EVENT_MODEFRAME, 0);
+		EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 13, 0, 0);
 	}
 	return TRUE;
 }
 
-BOOL __fastcall SkillsEMonst283Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsThrowMissile(ptGame, 404, hUnit, nLevel, FALSE);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst284Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, 546, 0, 0);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst299Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	int nRunCount;
-	int nRunIndex;
-
-	hUnit->dwFlags0 |= 64;
-	MonsterTblsGetRun(hUnit->dwClassId, &nRunCount, &nRunIndex);
-	SkillsCreateMissile(ptGame, nRunIndex + 592, hUnit, nLevel, 0, 0, 0, 0, FALSE);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonstValidTarget(void *pUnused, UNIT *hUnit)
-{
-	if (hUnit->eType != UNIT_MONSTER)
-		return FALSE;
-	switch (MonsterUnitGetTypeLocalIndex(hUnit))
-	{
-	case 546:
-	case 551:
-		return FALSE;
-	}
-	if (SUnitIsDead(hUnit) || StatsGetState(hUnit, 110))
-		return FALSE;
-	return StatsUnitGetAlignment(hUnit) != 0;
-}
-
-void __fastcall SkillsEMonstStateEnd(UNIT *hUnit, DWORD dwState);
-
-static __inline BOOL SkillsEMonstCanTake(UNIT *hUnit)
-{
-	if (hUnit->eType != UNIT_MONSTER)
-		return FALSE;
-	switch (MonsterUnitGetTypeLocalIndex(hUnit))
-	{
-	case 546:
-	case 551:
-		return FALSE;
-	}
-	if (SUnitIsDead(hUnit) || StatsGetState(hUnit, 110))
-		return FALSE;
-	if (!StatsUnitGetAlignment(hUnit))
-		return FALSE;
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst300Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSTATE tState;
-	UNIT *hTarget;
-	int i;
-
-	hUnit->dwFlags0 |= 64;
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
-		return FALSE;
-	if (!SkillsEMonstCanTake(hTarget))
-		return FALSE;
-	memset(&tState, 0, sizeof(tState));
-	tState.hSource = hUnit;
-	tState.hTarget = hTarget;
-	tState.nSkill = 300;
-	tState.nLevel = nLevel;
-	tState.dwStatId = 0xFFFFFFFF;
-	tState.dwState = 110;
-	tState.pfnRemove = (DWORD)SkillsEMonstStateEnd;
-	SkillsSetState(&tState);
-	return TRUE;
-}
-
-void __fastcall SkillsEMonstStateEnd(UNIT *hUnit, DWORD dwState)
-{
-	StatsUnitSetActiveStateBit(hUnit, dwState, 0);
-	if (SUnitIsDead(hUnit))
-		MonsterSpawnFromPopulation(SUnitGetGame(hUnit), hUnit, 551, 1, 1, 0);
-}
-
-void __fastcall SkillsEMonst285Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
-
-BOOL __fastcall SkillsEMonst285Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLEFFECT tEffect;
-	int i;
-
-	memset(&tEffect, 0, sizeof(tEffect));
-	tEffect.dwFlags = 12290;
-	tEffect.nX = UnitGetX(hUnit);
-	tEffect.nY = UnitGetY(hUnit);
-	tEffect.hUnit = hUnit;
-	tEffect.nSkill = 285;
-	tEffect.nLevel = nLevel;
-	tEffect.pfnAreaAffect = SkillsEMonst285Affect;
-	tEffect.nRange = SkillsCalcParamFiveByLevel(285, nLevel);
-	SkillsAreaEffect(ptGame, &tEffect);
-	return TRUE;
-}
-
-void __fastcall SkillsEMonst285Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg)
-{
-	UnitSetTarget(hUnit, hTarget);
-	SkillsExplodeCorpse(ptGame, hUnit, hTarget, 285, nLevel);
-}
-
-BOOL __fastcall SkillsEMonst286Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsThrowMissile(ptGame, 550, hUnit, nLevel, FALSE);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst287Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, 407, 0, 0);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst288Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, 411, 0, 0);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst303Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, 416, 0, 0);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst304Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, 419, 0, 0);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst305Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsCreateMissileAt(ptGame, hUnit, nLevel, 422, 0, 0);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst289Start(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstSuckBloodStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	DAMAGE tDamage;
+	SKILLSTXT *ptSkill;
 	UNIT *hTarget;
-	int i;
+	int nLifeDrain;
+	int nManaDrain;
+	int nPercent;
 
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
+	if (hTarget == NULL)
 		return FALSE;
 	memset(&tDamage, 0, sizeof(tDamage));
-	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, 0);
+	SkillsRollHit(ptGame, hUnit, hTarget, ptSkill, nSkill, nLevel, &tDamage, 0);
 	if (tDamage.wFlags & 1)
 	{
-		tDamage.nPhysicalDamage = SUnitDmgRollDamage(hUnit, FALSE, SkillsCalcValueA(289, hUnit, nLevel) << 8, SkillsCalcValueB(289, hUnit, nLevel) << 8, 0, 0);
-		tDamage.dwFlags0 = 1;
+		tDamage.dwFlags0 |= 2;
+		tDamage.dwFlags0 |= ptSkill->HitFlags;
+		if (ptSkill->HitClass)
+			tDamage.dwHitClass = ptSkill->HitClass;
+		SUnitDmgSkillDamage(ptGame, hUnit, hTarget, nSkill, nLevel, &tDamage);
+		nPercent = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+		tDamage.nPhysicalDamage += UnitCalcPercent(tDamage.nPhysicalDamage, nPercent, 100);
+		nLifeDrain = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[1], nSkill, nLevel);
+		nManaDrain = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[2], nSkill, nLevel);
+		tDamage.nLifeDrain += nLifeDrain;
+		tDamage.nManaDrain += nManaDrain;
+		SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage, 128);
 	}
-	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
 	return TRUE;
 }
 
-BOOL __fastcall SkillsEMonst289Use(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstSuckBlood(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
+	SKILLSTXT *ptSkill;
 	UNIT *hTarget;
 	UNIT *hOwner;
-	DAMAGE *ptHeld;
+	DAMAGE *ptDamage;
 	int nLife;
 	int nMaxLife;
-	int nDamage;
-	int nHeal;
+	int nTaken;
 
-	hUnit->dwFlags0 |= 64;
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
 	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
+	if (hTarget == NULL)
 		return FALSE;
-	hOwner = AiGetOwner(hUnit);
-	if (!hOwner)
+	SkillsSetDone(hUnit);
+	ptDamage = SUnitDmgFindHeld(hUnit, hTarget);
+	if (ptDamage == NULL)
 		return FALSE;
-	ptHeld = SUnitDmgFindHeld(hUnit, hTarget);
-	if (!ptHeld)
-		return FALSE;
-	if (ptHeld->wFlags & 1)
+	if (ptDamage->wFlags & 1)
 	{
-		nLife = StatsUnitGetValue(hOwner, 6);
+		hOwner = NULL;
+		if (UnitGetType(hUnit) == UNIT_MONSTER)
+		{
+			hOwner = AiGetOwner(hUnit);
+			if (hOwner == NULL)
+				hOwner = hUnit;
+		}
+		nLife = StatsUnitGetValue(hOwner, STATS_HITPOINTS, 0);
 		nMaxLife = StatsUnitCalcMaxHp(hOwner);
-		nDamage = min(ptHeld->nPhysicalDamage, (int)StatsUnitGetValue(hTarget, 6));
-		nHeal = SkillsGetTypeParamOne(289) * (nDamage / 100);
-
-		if (nLife + nHeal > nMaxLife)
-			StatsUnitSetValue(hOwner, 6, nMaxLife);
-		else
-			StatsUnitAddValue(hOwner, 6, nHeal);
+		nTaken = D2Min(ptDamage->nPhysicalDamage, StatsUnitGetValue(hTarget, STATS_HITPOINTS, 0));
+		nLife += UnitCalcPercent(nTaken, SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel), 100);
+		nLife = D2Min(D2Max(1, nLife), nMaxLife);
+		StatsUnitSetValue(hOwner, STATS_HITPOINTS, nLife, 0);
 	}
 	SUnitDmgDeliver(ptGame, hUnit, hTarget, 0);
 	return TRUE;
 }
 
-#define UnitGetType(hUnit)		((hUnit)->eType)
-
-BOOL __fastcall SkillsEMonst290Use(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstCryHelp(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	AICOMMAND tCommand;
+	SKILLSTXT *ptSkill;
 	UNIT *hTarget;
+	int nFrames;
 
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
 		return FALSE;
-#line 428
-	D2ASSERT(UnitGetType (hUnit) == UNIT_MONSTER);
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget == NULL)
+		return FALSE;
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
+		return FALSE;
 	tCommand.nCommand = 1;
-	tCommand.dwArg1 = hTarget->eType;
-	tCommand.dwArg2 = hTarget->dwId;
-	tCommand.dwArg3 = SkillsCalcParamOneByLevel(290, nLevel) + ptGame->nFrame;
+	tCommand.nArg1 = UnitGetType(hTarget);
+	tCommand.nArg2 = UnitGetId(hTarget);
+	nFrames = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	if (nFrames < 1)
+		nFrames = 1;
+	tCommand.nArg3 = ptGame->nFrame + nFrames;
 	AiCommandMinions(ptGame, hUnit, &tCommand);
-	UnitAddAnimOverlay(hTarget, 133, 0);
+	if (ptSkill->srvoverlay > 0 && ptSkill->srvoverlay < sgptDataTables->nNumOverlays)
+		UnitAddAnimOverlay(hTarget, ptSkill->srvoverlay, 0);
 	return TRUE;
 }
 
-BOOL __fastcall SkillsEMonst302Start(GAME *ptGame, UNIT *hUnit, int nLevel)
+void __fastcall SkillsEMonstImpMount(GAME *ptGame, UNIT *hUnit, UNIT *hTower, int nSkill, int nLevel)
 {
-	SKILL *hSkill;
-	int nClass;
+	if (hUnit == NULL || hTower == NULL)
+		return;
+	if (SkillsEMonstGetBase(hUnit) != MONSTER_IMP1)
+		return;
+	switch (SkillsEMonstGetBase(hTower))
+	{
+	case MONSTER_BARRICADETOWER:
+	case MONSTER_SIEGEBEAST1:
+		StatsUnitSetActiveStateBit(hUnit, STATE_ATTACHED, 1);
+		UnitSetLinkedUnit(hUnit, hTower);
+		UnitSetLinkedUnit(hTower, hUnit);
+		EventRemoveByType(ptGame, hUnit, EVENT_ACTIVESTATE, nSkill);
+		EventAddPersistent(ptGame, hUnit, EVENT_ACTIVESTATE, nSkill, nLevel);
+		hUnit->dwFlags0 &= ~4;
+		hUnit->dwFlags0 &= ~8;
+		hUnit->dwFlags0 &= ~2;
+		AiThinkSet(ptGame, hUnit, MonsterReadAi(hUnit), 16);
+		break;
+	}
+}
+
+void __fastcall SkillsEMonstImpDismount(GAME *ptGame, UNIT *hUnit, UNIT *hTower, int nSkill, int nLevel)
+{
+	if (hUnit == NULL || hTower == NULL)
+		return;
+	if (SkillsEMonstGetBase(hUnit) != MONSTER_IMP1)
+		return;
+	switch (SkillsEMonstGetBase(hTower))
+	{
+	case MONSTER_BARRICADETOWER:
+	case MONSTER_SIEGEBEAST1:
+		StatsUnitSetActiveStateBit(hUnit, STATE_ATTACHED, 0);
+		UnitSetLinkedUnit(hUnit, NULL);
+		UnitSetLinkedUnit(hTower, NULL);
+		if (UnitCalcLifePercent(hUnit) < 10)
+		{
+			SUnitDmgKill(ptGame, hUnit, NULL, TRUE);
+			return;
+		}
+		hUnit->dwFlags0 |= 4;
+		hUnit->dwFlags0 |= 8;
+		hUnit->dwFlags0 |= 2;
+		EventRemoveByType(ptGame, hUnit, EVENT_ACTIVESTATE, nSkill);
+		AiThinkSet(ptGame, hUnit, MonsterReadAi(hUnit), 0);
+		break;
+	}
+}
+
+BOOL __fastcall SkillsEMonstImpTeleport(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	UNIT *hTower;
+	UNIT *hTarget;
 	int nX;
 	int nY;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (ptSkill->aurastate < 0 || ptSkill->aurastate >= sgptDataTables->nNumStates)
+		return FALSE;
+	hTower = SUnitGetOwner(ptGame, hUnit);
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTower)
+	{
+		SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY);
+		SUnitMoveToRoom(ptGame, hUnit, NULL, nX, nY, FALSE, FALSE);
+		SkillsEMonstImpDismount(ptGame, hUnit, hTower, nSkill, nLevel);
+		return TRUE;
+	}
+	if (hTarget == NULL)
+		return SkillsMonTeleport(ptGame, hUnit, nSkill, nLevel);
+	if (SUnitGetOwner(ptGame, hTarget))
+		return FALSE;
+	if (SUnitIsDead(hTarget))
+		return FALSE;
+	if (SUnitMoveToRoom(ptGame, hUnit, UnitGetPathRoom(hTarget), UnitReadX(hTarget), UnitReadY(hTarget), TRUE, FALSE))
+	{
+		SkillsEMonstImpMount(ptGame, hUnit, hTarget, nSkill, nLevel);
+		return TRUE;
+	}
+	return FALSE;
+}
+
+BOOL __fastcall SkillsEMonstSelfResurrectStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
+		return FALSE;
+	SkillsMonstRevive(ptGame, hUnit);
+	hUnit->dwFlags0 &= ~14;
+	PathSetCollisionMask(hUnit->ptPath, 256);
+	return TRUE;
+}
+
+static __inline BOOL SkillsEMonstBolts(GAME *ptGame, UNIT *hUnit, int nMissile, int nMissiles, int nSkill, int nLevel)
+{
+	MISSILECREATE tCreate;
+	int i;
+
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.nLevel = nLevel;
+	tCreate.dwFlags = 3;
+	tCreate.hSource = hUnit;
+	tCreate.nSkill = nSkill;
+	tCreate.eMissile = nMissile;
+	tCreate.pfnModify = SkillsChargedBoltModify;
+	if (!SkillsGetTargetSpot(ptGame, hUnit, &tCreate.nX, &tCreate.nY))
+		return FALSE;
+	for (i = 0; i < nMissiles; i++)
+	{
+		tCreate.nDX = ganBoltX[i % 4];
+		tCreate.nDY = ganBoltY[i % 4];
+		tCreate.dwModifyArg = i;
+		MissilesCreate(ptGame, &tCreate);
+	}
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonstBolt(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	int nMissile;
+	int nMissiles;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile <= 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	nMissiles = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	if (nMissiles <= 0)
+		return FALSE;
+	SkillsEMonstBolts(ptGame, hUnit, nMissile, nMissiles, nSkill, nLevel);
+	return TRUE;
+}
+
+static __inline void SkillsEMonstSetState(UNIT *hUnit, UNIT *hTarget, int nSkill, int nLevel)
+{
+	SKILLSTATE tState;
+	SKILLSTXT *ptSkill;
+	void *ptList;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return;
+	memset(&tState, 0, sizeof(tState));
+	tState.hSource = hUnit;
+	tState.hTarget = hTarget;
+	tState.nSkill = nSkill;
+	tState.nLevel = nLevel;
+	tState.nDuration = SkillsCalcSkillsFormula(hUnit, ptSkill->auralencalc, nSkill, nLevel);
+	tState.dwStatId = -1;
+	tState.dwState = ptSkill->auratargetstate;
+	ptList = SkillsSetState(&tState);
+	if (ptList)
+		SkillsSetAuraStats(hUnit, ptList, ptSkill, nSkill, nLevel);
+}
+
+static __inline void SkillsEMonstTransform(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nSkill, int nLevel)
+{
+	MONMODECHANGE tReq;
+	SKILLSTXT *ptSkill;
+	void *hList;
+	int nClass;
+	int nMode;
+	int nRunIndex;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return;
+	nClass = SkillsGetSummonClass(hUnit, 0, nSkill, nLevel, &nMode, NULL, NULL);
+	if (nClass < 0 || UnitGetType(hTarget) != UNIT_MONSTER)
+		return;
+	MonsterTblsGetRun(UnitGetClass(hTarget), NULL, &nRunIndex);
+	nClass = SkillsEMonstGetUpgrade(nClass, nRunIndex);
+	MonsterChangeClass(ptGame, hTarget, nClass, nMode);
+	AiThinkSet(ptGame, hTarget, MonsterReadAi(hTarget), 15);
+	MonsterModeInit(hTarget, nMode, &tReq);
+	MonsterModeSet(ptGame, &tReq, TRUE);
+	StatsUnitSetActiveStateBit(hTarget, STATE_CHANGECLASS, 1);
+	hList = StatsAllocList(ptGame->pMemPool, 0, 0, UnitGetType(hUnit), UnitGetId(hUnit));
+	if (hList)
+	{
+		StatsUnitLinkList(hTarget, hList, 1);
+		StatsSetListState(hList, STATE_CHANGECLASS);
+		StatsListSetValueB(hList, STATS_SHORTPARAM1, nClass, 0);
+	}
+	if ((short)ptSkill->sumumod > 0 && (short)ptSkill->sumumod < NUM_UNIQUEMODS)
+		MonsterUniqueAddMod(ptGame, hTarget, (short)ptSkill->sumumod, FALSE);
+}
+
+static __inline BOOL SkillsEMonstTestWhip(UNIT *hUnit, UNIT *hTarget, SKILLSTXT *ptSkill, int nSkill, int nLevel)
+{
+	int nChance;
+	BOOL fState;
+
+	fState = TRUE;
+	if (SkillsEMonstGetBase(hTarget) == MONSTER_MINION1)
+	{
+		nChance = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+		fState = SeedRoll(&hUnit->tSeed, 100) < nChance;
+	}
+	if (fState)
+		return TRUE;
+	if (StatsGetState(hTarget, ptSkill->auratargetstate))
+		return TRUE;
+	return FALSE;
+}
+
+BOOL __fastcall SkillsEMonstWhip(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	UNIT *hTarget;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (ptSkill->auratargetstate < 0 || ptSkill->auratargetstate >= sgptDataTables->nNumStates)
+		return FALSE;
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget && !SUnitIsDead(hTarget))
+	{
+		if (SkillsEMonstTestWhip(hUnit, hTarget, ptSkill, nSkill, nLevel))
+			SkillsEMonstSetState(hUnit, hTarget, nSkill, nLevel);
+		else
+			SkillsEMonstTransform(ptGame, hUnit, hTarget, nSkill, nLevel);
+		return TRUE;
+	}
+	return FALSE;
+}
+
+int __fastcall SkillsEMonstGetUpgrade(int nClass, int nIndex)
+{
+	MONSTATS *ptRec;
+	int i;
+
+	ptRec = MonStatsGetRec(nClass);
+	if (ptRec == NULL)
+		return -1;
+	nClass = ptRec->nBaseId;
+	for (i = 0; i < nIndex; i++)
+	{
+		nClass = ptRec->NextInClass;
+		ptRec = MonStatsGetRec(nClass);
+		if (ptRec == NULL)
+			return nClass;
+	}
+	return nClass;
+}
+
+BOOL __fastcall SkillsEMonstShoot(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	int nMissile;
+	int nRunIndex;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile > 0 && nMissile < sgptDataTables->nNumMissiles)
+	{
+		SkillsSetDone(hUnit);
+		MonsterTblsGetRun(UnitGetClass(hUnit), NULL, &nRunIndex);
+		SkillsCreateMissile(ptGame, nMissile + nRunIndex, hUnit, nSkill, nLevel, 0, 0, 0, 0, FALSE);
+		return TRUE;
+	}
+	return FALSE;
+}
+
+BOOL __fastcall SkillsEMonstValidTarget(void *pUnused, UNIT *hUnit)
+{
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
+		return FALSE;
+	if (SUnitIsDead(hUnit))
+		return FALSE;
+	switch (SkillsEMonstGetBase(hUnit))
+	{
+	case MONSTER_PUTRIDDEFILER1:
+	case MONSTER_PAINWORM1:
+		return FALSE;
+	}
+	if (StatsGetState(hUnit, STATE_PREGNANT))
+		return FALSE;
+	if (StatsUnitGetAlignment(hUnit) == 2)
+		return FALSE;
+	return TRUE;
+}
+
+static void __fastcall SkillsEMonstBroodEnd(UNIT *hUnit, DWORD dwState, STATLIST *ptList)
+{
+	SKILLSTXT *ptSkill;
+	int nClass;
 	int nMode;
 
-	hSkill = (SKILL *)UnitGetSkillThirdCached(hUnit);
-	MonsterGetSpecialPosition(hUnit, &nClass, &nX, &nY, &nMode, 0, AiGetField3C);
+	StatsUnitSetActiveStateBit(hUnit, dwState, 0);
+	nClass = MONSTER_PAINWORM1;
+	nMode = 1;
+	if (ptList)
+	{
+		ptSkill = SkillsGetRec(StatsGetListSkill(ptList));
+		if (ptSkill)
+		{
+			if (ptSkill->summon > 0 && ptSkill->summon < sgptDataTables->nMonsterStats)
+				nClass = ptSkill->summon;
+			if (ptSkill->summode >= 0 && ptSkill->summode < NUM_MONSTER_MODES)
+				nMode = ptSkill->summode;
+		}
+	}
+	if (SUnitIsDead(hUnit))
+		MonsterSpawnFromPopulation(SUnitGetGame(hUnit), hUnit, nClass, nMode, 1, 0);
+}
+
+BOOL __fastcall SkillsEMonstImpregnate(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTATE tState;
+	SKILLSTXT *ptSkill;
+	UNIT *hTarget;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget == NULL)
+		return FALSE;
+	if (!SkillsEMonstValidTarget(hUnit, hTarget))
+		return FALSE;
+	memset(&tState, 0, sizeof(tState));
+	tState.hSource = hUnit;
+	tState.hTarget = hTarget;
+	tState.nSkill = nSkill;
+	tState.nLevel = nLevel;
+	tState.dwStatId = -1;
+	tState.dwState = STATE_PREGNANT;
+	tState.pfnRemove = SkillsEMonstBroodEnd;
+	SkillsSetState(&tState);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonstBlast(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	int nRange;
+	DAMAGE tDamage;
+	SKILLSTXT *ptSkill;
+	int nMissile;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile > 0 && nMissile < sgptDataTables->nNumMissiles)
+	{
+		SkillsSetDone(hUnit);
+		memset(&tDamage, 0, sizeof(tDamage));
+		tDamage.dwFlags0 |= 1;
+		tDamage.wFlags |= ptSkill->ResultFlags;
+		tDamage.dwFlags0 |= ptSkill->HitFlags;
+		if (ptSkill->HitClass)
+			tDamage.dwHitClass = ptSkill->HitClass;
+		SkillsPhysDamage(hUnit, &tDamage, nSkill, nLevel);
+		SkillsElemDamage(hUnit, &tDamage, nSkill, nLevel);
+		nRange = SkillsCalcSkillsFormula(hUnit, ptSkill->aurarangecalc, nSkill, nLevel);
+		SkillsAreaDamage(ptGame, hUnit, 0, 0, nRange, &tDamage, 0);
+		return TRUE;
+	}
+	return FALSE;
+}
+
+BOOL __fastcall SkillsEMonstSpawnerStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	void *hSkill;
+	int nClass;
+	int nMode;
+	int nX;
+	int nY;
+
+	hSkill = UnitGetSkillThirdCached(hUnit);
+	if (hSkill == NULL)
+		return FALSE;
+	nClass = SkillsGetSummonClass(hUnit, 1, nSkill, nLevel, &nMode, &nX, &nY);
 	SkillsSetNodeScratchC(hSkill, nClass);
 	SkillsSetNodeScratchD(hSkill, nX);
 	SkillsSetNodeScratchE(hSkill, nY);
@@ -368,163 +666,347 @@ BOOL __fastcall SkillsEMonst302Start(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-BOOL __fastcall SkillsEMonst301Use(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstSpawner(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	MISSILECREATE tCreate;
-	DAMAGE tDamage;
-	UNIT *hMissile;
-	int nMin;
-	int nMax;
-	int nRadius;
-	int i;
-
-	memset(&tDamage, 0, sizeof(tDamage));
-	nMin = SkillsCalcValueA(301, hUnit, nLevel);
-	nMax = SkillsCalcValueB(301, hUnit, nLevel);
-	nRadius = SkillsGetTypeParamFive(301);
-	tDamage.nPhysicalDamage = (SeedRand(&hUnit->tSeed, nMax - nMin) + nMin) << 8;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tDamage.wFlags = 1;
-	tCreate.hSource = hUnit;
-	tCreate.hSpawnLocation = hUnit;
-	tCreate.nLevel = 1;
-	tCreate.eMissile = 536;
-	hMissile = MissilesCreate(ptGame, &tCreate);
-	if (hMissile)
-	{
-		SUnitDmgSplash(ptGame, hMissile, UnitGetX(hUnit), UnitGetY(hUnit), nRadius, &tDamage, FALSE, FALSE, NULL, 0);
-		MissModeCollide(ptGame, hMissile, NULL, FALSE);
-	}
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst302Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILL *hSkill;
+	SKILLSTXT *ptSkill;
+	void *hSkill;
 	GAMEROOM *hRoom;
-	UNIT *hSpawn;
+	UNIT *hPet;
 	int nClass;
 	int nX;
 	int nY;
 	int nMode;
 
-	hSkill = (SKILL *)UnitGetSkillThirdCached(hUnit);
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	hSkill = UnitGetSkillThirdCached(hUnit);
+	if (hSkill == NULL)
+		return FALSE;
 	nClass = SkillsGetNodeScratchC(hSkill);
 	nX = SkillsGetNodeScratchD(hSkill);
 	nY = SkillsGetNodeScratchE(hSkill);
 	nMode = SkillsGetNodeScratchF(hSkill);
-	hRoom = (GAMEROOM *)DungeonFindRoomGame((GAMEROOM *)UnitGetPathRoom(hUnit), nX, nY);
-	if (hRoom)
+	hRoom = RoomFindAt(UnitGetPathRoom(hUnit), nX, nY);
+	if (hRoom == NULL)
+		return FALSE;
+	hPet = MonsterSpawn(ptGame, hRoom, nX, nY, nClass, nMode, -1, 0);
+	if (hPet == NULL)
 	{
-		hSpawn = MonsterSpawn(ptGame, (GAMEROOM *)hRoom, nX, nY, nClass, nMode, -1, 0);
-		if (!hSpawn)
-			hSpawn = MonsterSpawn(ptGame, (GAMEROOM *)hRoom, nX, nY, nClass, nMode, 4, 0);
-		if (hSpawn)
-		{
-			hSpawn->dwFlags0 |= 67239936;
-			UnitAddAnimOverlay(hSpawn, 202, 0);
-			if (MonsterUnitGetTypeLocalIndex(hUnit) == 537)
-				UnitSetLinkedUnit(hSpawn, (DWORD *)hUnit);
-		}
+		hPet = MonsterSpawn(ptGame, hRoom, nX, nY, nClass, nMode, 4, 0);
+		if (hPet == NULL)
+			return FALSE;
 	}
+	hPet->dwFlags0 |= UNITFLAG0_NOEXP | UNITFLAG0_NOTREASURE;
+	UnitSetLinkedUnit(hPet, hUnit);
+	if (ptSkill->sumoverlay >= 0 && ptSkill->sumoverlay < sgptDataTables->nNumOverlays)
+		UnitAddAnimOverlay(hPet, ptSkill->sumoverlay, 0);
 	return TRUE;
 }
 
-#define D2ASSERTEXPR(expr)	((expr) ? (void)0 : (FogAssert(#expr, D2_THIS_FILE, __LINE__), exit(-1)))
-
-BOOL __fastcall SkillsEMonst306Use(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstMauler(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	MISSILECREATE tCreateMissile;
-	int nCount;
-	int i;
+	SKILLSTXT *ptSkill;
+	UNIT *hMissile;
+	int nMissile;
+	int nX;
+	int nY;
+	int nRate;
+	int nRange;
+	int nDistance;
 
-	hUnit->dwFlags0 |= 64;
-	nCount = SkillsCalcParamThreeByLevel(261, nLevel);
-	memset(&tCreateMissile, 0, sizeof(tCreateMissile));
-	tCreateMissile.dwFlags = 33;
-	tCreateMissile.hSource = hUnit;
-	tCreateMissile.nX = UnitGetX(hUnit);
-	tCreateMissile.nY = UnitGetY(hUnit);
-	tCreateMissile.nLevel = nLevel;
-	tCreateMissile.eMissile = 495;
-	tCreateMissile.pfnModify = SkillsChargedBoltModify;
-	for (i = 0; i < nCount; i++)
-	{
-		tCreateMissile.dwModifyArg = i;
-		if (SkillsGetTargetSpot(ptGame, hUnit, &tCreateMissile.nDX, &tCreateMissile.nDY))
-		{
-#line 559
-			D2ASSERTEXPR(tCreateMissile.nDX && tCreateMissile.nDY);
-			MissilesCreate(ptGame, &tCreateMissile);
-		}
-	}
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile <= 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
+		return FALSE;
+	SkillsSetDone(hUnit);
+	hMissile = SkillsCreateMissileAt(ptGame, hUnit, nSkill, nLevel, nMissile, 0, 0);
+	if (hMissile == NULL)
+		return FALSE;
+	nRate = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	if (nRate > 0)
+		UnitSetMissileAnimRate(hMissile, nRate);
+	nRange = MissileGetRange(hMissile);
+	nDistance = UnitUtilGetDistance(hUnit, nX, nY);
+	if (nDistance < 1)
+		nDistance = 1;
+	if (nDistance >= 10)
+		nRange = nDistance * nRange / 12;
+	else
+		nRange = nDistance * nRange / 24 + nRange / 2;
+	MissileSetRange(hMissile, nRange);
+	MissileSetRangeLeft(hMissile, nRange);
 	return TRUE;
 }
 
-BOOL __fastcall SkillsEMonst293Start(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstEatBody(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
-	SkillsMonstRevive(ptGame, hUnit);
-	hUnit->dwFlags0 &= ~14;
-	PathSetCollisionMask(hUnit->ptPath, 256);
+	SKILLSTXT *ptSkill;
+	UNIT *hTarget;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	if (ptSkill->aurastate < 0 || ptSkill->aurastate >= sgptDataTables->nNumStates)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget == NULL || !SkillsUnitTestGuardD(hTarget))
+		return FALSE;
+	StatsUnitSetActiveStateBit(hTarget, STATE_CORPSE_NODRAW, 1);
+	UnitRoomAddToChangedList(hTarget);
+	SkillsAddAuraList(ptGame, hUnit, hUnit, ptSkill->aurastate, nSkill, nLevel);
 	return TRUE;
 }
 
-extern const int PLACEHOLDER_UnreferencedData_6fd2da98 = 2;   static const int sganBoltDirX[4] = { 0, 0, 1, -1 };
-static const int sganBoltDirY[4] = { 1, -1, 0, 0 };
-
-BOOL __fastcall SkillsEMonst294Start(GAME *ptGame, UNIT *hUnit, int nLevel)
+BOOL __fastcall SkillsEMonstRow(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	MISSILECREATE tCreate;
-	int nSkill;
+	SKILLSTXT *ptSkill;
 	int nMissile;
-	int nCount;
+	int nMissiles;
+	int nRange;
+	int nX;
+	int nY;
+	int nStepX;
+	int nStepY;
 	int i;
 
-	if (hUnit->dwClassId != 425)
-	{
-		nSkill = 241;
-		nMissile = 471;
-	}
-	else
-	{
-		nSkill = 222;
-		nMissile = 474;
-	}
-	nCount = SkillsCalcParamOneByLevel(nSkill, nLevel);
-	hUnit->dwFlags0 |= 64;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.nLevel = nLevel;
-	tCreate.dwFlags = 3;
-	tCreate.hSource = hUnit;
-	tCreate.eMissile = nMissile;
-	tCreate.pfnModify = SkillsChargedBoltModify;
-	if (!SkillsGetTargetSpot(ptGame, hUnit, &tCreate.nX, &tCreate.nY))
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile <= 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
 		return TRUE;
-	for (i = 0; i < nCount; i++)
+	nStepX = nX - UnitReadX(hUnit);
+	nStepY = nY - UnitReadY(hUnit);
+	SkillsStepLengthen(&nStepX, &nStepY);
+	SkillsStepTurn(&nStepX, &nStepY);
+	nMissiles = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[0], nSkill, nLevel);
+	nX -= nMissiles * nStepX / 2;
+	nY -= nMissiles * nStepY / 2;
+	nRange = SkillsCalcSkillsFormula(hUnit, ptSkill->calc[1], nSkill, nLevel);
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.dwFlags = 32;
+	tCreate.hSource = hUnit;
+	tCreate.hSpawnLocation = hUnit;
+	tCreate.nSkill = nSkill;
+	tCreate.nLevel = nLevel;
+	tCreate.eMissile = nMissile;
+	tCreate.nRange = nRange;
+	for (i = 0; i < nMissiles; i++)
 	{
-		tCreate.nDX = sganBoltDirX[i % 4];
-		tCreate.dwModifyArg = i;
-		tCreate.nDY = sganBoltDirY[i % 4];
+		tCreate.nDX = nX;
+		tCreate.nDY = nY;
 		MissilesCreate(ptGame, &tCreate);
+		nX += nStepX;
+		nY += nStepY;
+	}
+	if (StatsGetState(hUnit, STATE_INFERNO))
+	{
+		UnitSetAnimSequencePos(hUnit, 8);
+		hUnit->nAnimLength = 6 << 8;
 	}
 	return TRUE;
 }
 
-UNIT *__fastcall SkillsEMonstFindCorpse(GAME *ptGame, UNIT *hUnit, int nUnused)
+BOOL __fastcall SkillsEMonstWave(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLSTXT *ptSkill;
+	UNIT *hMissile;
+	int nMissile;
+	int nX;
+	int nY;
+	int nDX;
+	int nDY;
+
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile <= 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	SkillsSetDone(hUnit);
+	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
+		return FALSE;
+	nDX = nX - UnitReadX(hUnit);
+	nDY = nY - UnitReadY(hUnit);
+	hMissile = SkillsCreateMissile(ptGame, nMissile, hUnit, nSkill, nLevel, 0, 0, 0, 0, FALSE);
+	if (hMissile == NULL)
+		return FALSE;
+	MissileSetScratchFirst(hMissile, -nDY);
+	MissileSetScratchSecond(hMissile, nDX);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonstCorpseCyclerStart(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	MISSILECREATE tCreate;
+	SKILLSTXT *ptSkill;
+	UNIT *hOwner;
+	UNIT *hTarget;
+	int nMissile;
+
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
+		return FALSE;
+	ptSkill = SkillsGetRec(nSkill);
+	if (ptSkill == NULL)
+		return FALSE;
+	nMissile = ptSkill->srvmissilea;
+	if (nMissile <= 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	hOwner = AiGetOwner(hUnit);
+	if (hOwner == NULL)
+		return FALSE;
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	if (hTarget == NULL)
+		return FALSE;
+	if (StatsGetState(hTarget, STATE_CORPSE_NOSELECT))
+		return FALSE;
+	StatsUnitSetActiveStateBit(hTarget, STATE_CORPSE_NOSELECT, 1);
+	UnitRoomAddToChangedList(hTarget);
+	memset(&tCreate, 0, sizeof(tCreate));
+	tCreate.eMissile = nMissile;
+	tCreate.hSource = hOwner;
+	tCreate.hSpawnLocation = hTarget;
+	tCreate.nSkill = nSkill;
+	tCreate.nLevel = nLevel;
+	MissilesCreate(ptGame, &tCreate);
+	SUnitMsgSkillEvent(hUnit, hTarget, (WORD)nSkill, 1, 0, 0, 0);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsFollowOwnerStep(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	UNIT *hOwner;
+
+	hOwner = SUnitGetOwner(ptGame, hUnit);
+	if (hOwner)
+		StepRideHorse(hUnit, hOwner);
+	return TRUE;
+}
+
+static void SkillsEMonstEndLifeForMana(UNIT *hUnit)
+{
+	void *hList;
+
+	hList = StatsFindListByState(hUnit, STATE_BLOOD_MANA);
+	if (hList)
+	{
+		StatsUnitUnlinkList(hUnit, hList);
+		StatsListFree(hList);
+	}
+}
+
+BOOL __fastcall SkillsSpendLife(UNIT *hUnit, int nLife)
+{
+	SKILLSTXT *ptSkill;
+	int nSkill;
+
+	nSkill = StatsGetListSkill(StatsFindListByState(hUnit, STATE_BLOOD_MANA));
+	if (StatsUnitGetValue(hUnit, STATS_HITPOINTS, 0) >= nLife)
+	{
+		StatsUnitAddValue(hUnit, STATS_HITPOINTS, -nLife, 0);
+		ptSkill = SkillsGetRec(nSkill);
+		if (StatsUnitGetValue(hUnit, STATS_HITPOINTS, 0) < ptSkill->Param[4] << 8)
+			SkillsEMonstEndLifeForMana(hUnit);
+		return TRUE;
+	}
+	SkillsEMonstEndLifeForMana(hUnit);
+	StatsUnitSetValue(hUnit, STATS_HITPOINTS, 256, 0);
+	return FALSE;
+}
+
+static __inline int SkillsEMonstRoll(UNIT *hUnit, int nLow, int nRange)
+{
+	nLow += SeedRoll(&hUnit->tSeed, nRange);
+	return nLow;
+}
+
+BOOL __fastcall SkillsEMonstTentacles(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	GAMEROOM *hRoom;
+	UNIT *hTarget;
+	UNIT *hPet;
+	int nPets;
+	int nClass;
+	int nMode;
+	int nX;
+	int nY;
+	int nCentreX;
+	int nCentreY;
+	int i;
+
+	if (hUnit == NULL)
+		return FALSE;
+	nPets = SeedRoll(&hUnit->tSeed, 3) + ptGame->bDifficultyLevel + 2;
+	MonsterGetSpecialPosition(hUnit, &nClass, &nX, &nY, &nMode, ptGame->bDifficultyLevel, NULL);
+	hTarget = SUnitGetTarget(ptGame, hUnit);
+	nCentreX = hTarget ? UnitReadX(hTarget) : UnitReadX(hUnit);
+	nCentreY = hTarget ? UnitReadY(hTarget) : UnitReadY(hUnit);
+	for (i = 0; i < nPets; i++)
+	{
+		nX = SkillsEMonstRoll(hUnit, nCentreX - 9, 18);
+		nY = SkillsEMonstRoll(hUnit, nCentreY - 9, 18);
+		hRoom = RoomFindAt(UnitGetPathRoom(hUnit), nX, nY);
+		if (hRoom)
+		{
+			RoomFindAt(UnitGetPathRoom(hUnit), nX, nY);
+			hPet = MonsterSpawn(ptGame, hRoom, nX, nY, nClass, nMode, -1, 0);
+			if (hPet)
+			{
+				MonsterSetUnitFlags(hPet, UNITFLAG0_NOEXP, TRUE);
+				MonsterSetUnitFlags(hPet, UNITFLAG0_NOTREASURE, TRUE);
+				AiThinkIn(ptGame, hPet, 15);
+				UnitSetLinkedUnit(hPet, hUnit);
+			}
+		}
+	}
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonstBlastBodies(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
+{
+	SKILLEFFECT tEffect;
+
+	memset(&tEffect, 0, sizeof(tEffect));
+	tEffect.dwFlags = 0x3002;
+	tEffect.nX = UnitReadX(hUnit);
+	tEffect.nY = UnitReadY(hUnit);
+	tEffect.hUnit = hUnit;
+	tEffect.nSkill = SKILL_BAAL_CORPSE_EXPLODE;
+	tEffect.nLevel = nLevel;
+	tEffect.pfnAreaAffect = SkillsEMonstBlastBody;
+	tEffect.nRange = SkillsReadParamFiveByLevel(nSkill, nLevel);
+	SkillsAreaEffect(ptGame, &tEffect);
+	return TRUE;
+}
+
+void __fastcall SkillsEMonstBlastBody(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg)
+{
+	UnitSetTarget(hUnit, hTarget);
+	SkillsCorpseExplosionJump(ptGame, hUnit, SKILL_BAAL_CORPSE_EXPLODE, nLevel);
+}
+
+UNIT *__fastcall SkillsEMonstFindCorpse(GAME *ptGame, UNIT *hUnit, UNIT *hUnused, int nRange)
 {
 	UNITFINDARGS tArgs;
 	UNITFINDDATA tFind;
 	UNIT *hCorpse;
-	GAMEROOM *hRoom;
-	int nRange;
+	void *hRoom;
 	int nX;
 	int nY;
 	int i;
 
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	nRange = SkillsGetTypeParamOne(231);
-	nX = UnitGetX(hUnit);
-	nY = UnitGetY(hUnit);
+	hRoom = UnitGetPathRoom(hUnit);
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
 	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.dwFlags = 4098;
 	tArgs.hExcluded = hUnit;
@@ -538,583 +1020,10 @@ UNIT *__fastcall SkillsEMonstFindCorpse(GAME *ptGame, UNIT *hUnit, int nUnused)
 		hCorpse = tFind.phUnitsArray[i];
 		if (UnitTestCorpseUsable(hCorpse) && SUnitIsHostile(ptGame, hUnit, hCorpse))
 		{
-			UnitFindsFreeArray((UNITFINDSRECORD *)&tFind);
+			UnitFindsFreeArray(&tFind);
 			return hCorpse;
 		}
 	}
-	UnitFindsFreeArray((UNITFINDSRECORD *)&tFind);
+	UnitFindsFreeArray(&tFind);
 	return NULL;
-}
-
-BOOL __fastcall SkillsEMonst307Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	MISSILECREATE tCreate;
-	UNIT *hOwner;
-	UNIT *hTarget;
-	int nMissile;
-	int i;
-
-	hOwner = AiGetOwner(hUnit);
-	if (!hOwner)
-		return FALSE;
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
-		return FALSE;
-	UnitSetTarget(hUnit, hTarget);
-	nMissile = hUnit->dwClassId == 426 ? 498 : 540;
-	StatsUnitSetActiveStateBit(hTarget, 154, 1);
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.eMissile = nMissile;
-	tCreate.hSource = hOwner;
-	tCreate.nLevel = nLevel;
-	tCreate.hSpawnLocation = hTarget;
-	MissilesCreate(ptGame, &tCreate);
-	SUnitMsgSkillEvent(hUnit, hTarget, 307, 1, 0, 0, 0);
-	return TRUE;
-}
-
-#define MONSTERCLASS_MINION	453
-
-BOOL __fastcall SkillsEMonst295Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSTXT *ptSkill;
-	UNIT *hTarget;
-	BOOL bRoll;
-	BOOL bState;
-	int eBaseClass;
-
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
-		return FALSE;
-	if (SUnitIsDead(hTarget))
-		return FALSE;
-	ptSkill = (SKILLSTXT *)DataTblsGetSkill(295);
-	bRoll = (int)SeedRand(&hUnit->tSeed, 100) < ptSkill->Param[0];
-	bState = hTarget->eType != UNIT_MONSTER || MonsterUnitGetTypeLocalIndex(hTarget) != MONSTERCLASS_MINION || bRoll || StatsGetState(hTarget, 141);
-	if (bState)
-	{
-		SKILLSTATE tState;
-		STATLIST *hList;
-		int i;
-
-		ptSkill = (SKILLSTXT *)DataTblsGetSkill(295);
-		memset(&tState, 0, sizeof(tState));
-		tState.hSource = hUnit;
-		tState.hTarget = hTarget;
-		tState.nSkill = 295;
-		tState.nLevel = nLevel;
-		tState.nDuration = ptSkill->Param[1];
-		tState.dwStatId = 67;
-		tState.nStatValue = ptSkill->Param[2];
-		tState.dwState = 141;
-		hList = (STATLIST *)SkillsSetState(&tState);
-		if (hList)
-		{
-			StatsListSetValueB(hList, 68, ptSkill->Param[3]);
-			StatsListSetValueB(hList, 69, ptSkill->Param[3]);
-			StatsListSetValueB(hList, 171, ptSkill->Param[4]);
-			StatsListSetValueB(hList, 25, ptSkill->Param[5]);
-		}
-		return TRUE;
-	}
-	{
-		MONMODECHANGE tMode;
-
-		MonsterModeInit(hTarget, 8, &tMode);
-		eBaseClass = MonsterUnitGetTypeLocalIndex(hTarget);
-#line 740
-		D2ASSERT(eBaseClass == MONSTERCLASS_MINION);
-		MonsterChangeClass(ptGame, hTarget, hTarget->dwClassId + 8, 8);
-		AiThinkSet(ptGame, hTarget, ((MONSTERDATA *)hTarget->uTypeData)->ptAi, 15);
-		MonsterModeSet(ptGame, &tMode, TRUE);
-		StatsUnitSetActiveStateBit(hTarget, 142, 1);
-		MonsterUniqueAddMod(ptGame, hTarget, 33, FALSE);
-		return TRUE;
-	}
-}
-
-void __fastcall SkillsEMonst296Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
-
-BOOL __fastcall SkillsEMonst296Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsAreaEffectAt(ptGame, 8195, UnitGetX(hUnit), UnitGetY(hUnit), hUnit, 296, nLevel, SkillsEMonst296Affect);
-	if (SUnitIsAlly(ptGame, hUnit, hUnit))
-		SkillsAuraSetState(hUnit, hUnit, 246, nLevel, 131, nLevel << 16, 147, 0);
-	return TRUE;
-}
-
-void __fastcall SkillsEMonst296Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg)
-{
-	if (SUnitIsAlly(ptGame, hUnit, hTarget))
-		SkillsAuraSetState(hUnit, hTarget, 246, nLevel, 131, nLevel << 16, 147, 0);
-}
-
-void __fastcall SkillsEMonst297Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
-
-BOOL __fastcall SkillsEMonst297Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	STATLIST *hList;
-
-	SkillsAreaEffectAt(ptGame, 8195, UnitGetX(hUnit), UnitGetY(hUnit), hUnit, 236, nLevel, SkillsEMonst297Affect);
-	if (SUnitIsAlly(ptGame, hUnit, hUnit))
-	{
-		hList = (STATLIST *)SkillsAuraSetState(hUnit, hUnit, 297, nLevel, 119, SkillsCalcParamThreeByLevel(236, nLevel), 148, 0);
-		if (hList)
-			StatsListSetValueA(hList, 25, SkillsCalcParamFiveByLevel(236, nLevel));
-	}
-	return TRUE;
-}
-
-void __fastcall SkillsEMonst297Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg)
-{
-	STATLIST *hList;
-
-	if (SUnitIsAlly(ptGame, hUnit, hTarget))
-	{
-		hList = (STATLIST *)SkillsAuraSetState(hUnit, hTarget, 297, nLevel, 119, SkillsCalcParamThreeByLevel(236, nLevel), 148, 0);
-		if (hList)
-			StatsListSetValueA(hList, 25, SkillsCalcParamFiveByLevel(236, nLevel));
-	}
-}
-
-void __fastcall SkillsEMonst298Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
-
-BOOL __fastcall SkillsEMonst298Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsAreaEffectAt(ptGame, 8195, UnitGetX(hUnit), UnitGetY(hUnit), hUnit, 226, nLevel, SkillsEMonst298Affect);
-	if (SUnitIsAlly(ptGame, hUnit, hUnit))
-		SkillsDruidOakSageAffect(ptGame, hUnit, nLevel);
-	return TRUE;
-}
-
-void __fastcall SkillsEMonst298Affect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg)
-{
-	if (SUnitIsAlly(ptGame, hUnit, hTarget))
-		SkillsDruidOakSageAffect(ptGame, hTarget, nLevel);
-}
-
-#define MonsterGetClassBase(hUnit)		MonsterUnitGetTypeLocalIndex(hUnit)
-#define MONSTERCLASS_IMP1				492
-#define MONSTERCLASS_BARRICADE_TOWER	435
-#define MONSTERCLASS_SIEGE_BEAST		441
-
-void __fastcall SkillsEMonstImpMount(GAME *ptGame, UNIT *hImp, UNIT *hTower)
-{
-#line 910
-	D2ASSERT(hImp);
-#line 911
-	D2ASSERT(hTower);
-#line 912
-	D2ASSERT(MonsterGetClassBase (hImp) == MONSTERCLASS_IMP1);
-	if (MonsterGetClassBase(hTower) == MONSTERCLASS_BARRICADE_TOWER || MonsterGetClassBase(hTower) == MONSTERCLASS_SIEGE_BEAST)
-	{
-		StatsUnitSetActiveStateBit(hImp, 143, 1);
-		UnitSetLinkedUnit(hImp, (DWORD *)hTower);
-		UnitSetLinkedUnit(hTower, (DWORD *)hImp);
-		EventAddPersistent(ptGame, hImp, 5);
-		hImp->dwFlags0 &= ~14;
-		AiThinkSet(ptGame, hImp, ((MONSTERDATA *)hImp->uTypeData)->ptAi, 16);
-	}
-}
-
-void __fastcall SkillsEMonstImpDismount(GAME *ptGame, UNIT *hImp, UNIT *hTower)
-{
-#line 940
-	D2ASSERT(hImp);
-#line 941
-	D2ASSERT(hTower);
-#line 942
-	D2ASSERT(MonsterGetClassBase (hImp) == MONSTERCLASS_IMP1);
-#line 944
-	D2ASSERT(MonsterGetClassBase (hTower) == MONSTERCLASS_BARRICADE_TOWER || MonsterGetClassBase (hTower) == MONSTERCLASS_SIEGE_BEAST);
-	StatsUnitSetActiveStateBit(hImp, 143, 0);
-	UnitSetLinkedUnit(hImp, NULL);
-	UnitSetLinkedUnit(hTower, NULL);
-	if (UnitCalcLifePercent(hImp) < 10)
-	{
-		SUnitDmgKill(ptGame, hImp, NULL, TRUE);
-		return;
-	}
-	hImp->dwFlags0 |= 14;
-	EventRemoveByType(ptGame, hImp, 5);
-	AiThinkSet(ptGame, hImp, ((MONSTERDATA *)hImp->uTypeData)->ptAi, 0);
-}
-
-BOOL __fastcall SkillsEMonst292Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UNIT *hTarget;
-	UNIT *hTower;
-	BOOL fRet;
-
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (MonsterGetClassBase(hUnit) != MONSTERCLASS_IMP1)
-		return SkillsMonTeleport(ptGame, hUnit, nLevel);
-	hTower = SUnitGetOwner(ptGame, hUnit);
-	if (hTower)
-	{
-		int nX;
-		int nY;
-
-		SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY);
-		SUnitMoveToRoom(ptGame, hUnit, NULL, nX, nY, FALSE, FALSE);
-		SkillsEMonstImpDismount(ptGame, hUnit, hTower);
-		return TRUE;
-	}
-	if (!hTarget)
-		return SkillsMonTeleport(ptGame, hUnit, nLevel);
-	if (SUnitGetOwner(ptGame, hTarget) || SUnitIsDead(hTarget))
-		return FALSE;
-	fRet = SUnitMoveToRoom(ptGame, hUnit, (GAMEROOM *)UnitGetPathRoom(hTarget), UnitGetX(hTarget), UnitGetY(hTarget), TRUE, FALSE);
-#line 999
-	D2ASSERT(fRet);
-	SkillsEMonstImpMount(ptGame, hUnit, hTarget);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst308Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UNIT *hMissile;
-
-	hMissile = SkillsCreateMissileAt(ptGame, hUnit, 1, 502, 0, 0);
-	if (hMissile)
-		UnitSetMissileAnimRate(hMissile, 96);
-	return TRUE;
-}
-
-void __fastcall SkillsDefenseCurse(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
-{
-	SKILLSTATE tState;
-	int nValue;
-	int i;
-
-	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
-		return;
-	nValue = SkillsCalcCurveParamFive(nLevel, 309);
-	memset(&tState, 0, sizeof(tState));
-	tState.hSource = hUnit;
-	tState.hTarget = hTarget;
-	tState.nSkill = 309;
-	tState.nLevel = nLevel;
-	tState.nDuration = SkillsCalcParamThreeByLevel(309, nLevel);
-	tState.dwStatId = 171;
-	tState.nStatValue = nValue;
-	tState.dwState = 113;
-	tState.pfnRemove = 0;
-	SkillsSetState(&tState);
-}
-
-void __fastcall SkillsLifeForManaCurse(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel)
-{
-	SKILLSTATE tState;
-	int i;
-
-	if (!SkillsMonstValidTarget(ptGame, hUnit, hTarget))
-		return;
-	memset(&tState, 0, sizeof(tState));
-	tState.hSource = hUnit;
-	tState.hTarget = hTarget;
-	tState.nSkill = 310;
-	tState.nLevel = nLevel;
-	tState.nDuration = SkillsCalcParamThreeByLevel(310, nLevel);
-	tState.dwStatId = 0xFFFFFFFF;
-	tState.dwState = 114;
-	tState.pfnRemove = 0;
-	SkillsSetState(&tState);
-}
-
-static __inline void SkillsEMonstRemoveState114(UNIT *hUnit)
-{
-	STATLIST *hList;
-
-	hList = (STATLIST *)StatsFindListByState(hUnit, 114);
-	if (hList)
-	{
-		StatsUnitUnlinkList(hUnit, hList);
-		StatsListFree(hList);
-	}
-}
-
-BOOL __fastcall SkillsSpendLife(UNIT *hUnit, int nLife)
-{
-	SKILLSTXT *ptSkill;
-
-	if ((int)StatsUnitGetValue(hUnit, 6) >= nLife)
-	{
-		StatsUnitAddValue(hUnit, 6, -nLife);
-		ptSkill = (SKILLSTXT *)DataTblsGetSkill(310);
-		if ((int)StatsUnitGetValue(hUnit, 6) < ptSkill->Param[4] << 8)
-			SkillsEMonstRemoveState114(hUnit);
-		return TRUE;
-	}
-	SkillsEMonstRemoveState114(hUnit);
-	StatsUnitSetValue(hUnit, 6, 256);
-	return FALSE;
-}
-
-BOOL __fastcall SkillsEMonst312Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UNIT *hTarget;
-
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	return SkillsExplodeCorpse(ptGame, hUnit, hTarget, 312, nLevel);
-}
-
-BOOL __fastcall SkillsEMonst313Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	int nMissile;
-
-	nMissile = 526;
-	if (hUnit->dwClassId == 416)
-		nMissile = 641;
-	SkillsCreateMissile(ptGame, nMissile, hUnit, nLevel, 0, 0, 0, 0, FALSE);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst314Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SKILLSTATE tState;
-	UNIT *hTarget;
-	int i;
-
-	if (!AiGetOwner(hUnit))
-		return FALSE;
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
-		return FALSE;
-	if (!SkillsUnitTestGuardD(hTarget))
-		return FALSE;
-	StatsUnitSetActiveStateBit(hTarget, 104, 1);
-	memset(&tState, 0, sizeof(tState));
-	tState.hSource = hUnit;
-	tState.hTarget = hUnit;
-	tState.nSkill = 314;
-	tState.nLevel = nLevel;
-	tState.nDuration = SkillsGetTypeParamFour(237);
-	tState.dwStatId = 25;
-	tState.nStatValue = SkillsGetTypeParamFive(237);
-	tState.dwState = 138;
-	tState.pfnRemove = 0;
-	SkillsSetState(&tState);
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst316Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	SkillsNova(ptGame, hUnit, hUnit, 555, nLevel, MissileTblsGetVel(555));
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst315Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UNIT *hTarget;
-	UNIT *hSpawn;
-	GAMEROOM *hRoom;
-	D2SEED *ptSeed;
-	int nDifficulty;
-	int nCount;
-	int nClass;
-	int nMode;
-	int nX;
-	int nY;
-	int nBaseX;
-	int nBaseY;
-	int i;
-
-	if (!hUnit)
-		return FALSE;
-	nDifficulty = ptGame->bDifficultyLevel;
-	ptSeed = &hUnit->tSeed;
-	nCount = SeedRand(ptSeed, 3) + nDifficulty + 2;
-	MonsterGetSpecialPosition(hUnit, &nClass, &nX, &nY, &nMode, nDifficulty, NULL);
-	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (hTarget)
-	{
-		nBaseX = UnitGetX(hTarget);
-		nBaseY = UnitGetY(hTarget);
-	}
-	else
-	{
-		nBaseX = UnitGetX(hUnit);
-		nBaseY = UnitGetY(hUnit);
-	}
-	for (i = 0; i < nCount; i++)
-	{
-		nX = SeedRand(ptSeed, 18) + nBaseX - 9;
-		nY = SeedRand(ptSeed, 18) + nBaseY - 9;
-		hRoom = (GAMEROOM *)DungeonFindRoomGame((GAMEROOM *)UnitGetPathRoom(hUnit), nX, nY);
-		if (hRoom)
-		{
-			DungeonFindRoomGame((GAMEROOM *)UnitGetPathRoom(hUnit), nX, nY);
-			hSpawn = MonsterSpawn(ptGame, (GAMEROOM *)hRoom, nX, nY, nClass, nMode, -1, 0);
-			if (hSpawn)
-			{
-				hSpawn->dwFlags0 |= 67239936;
-				AiThinkIn(ptGame, hSpawn, 15);
-				UnitSetLinkedUnit(hSpawn, (DWORD *)hUnit);
-			}
-		}
-	}
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst317Start(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	return SkillsSorInfernoStart(ptGame, hUnit, 317, nLevel, 554);
-}
-
-BOOL __fastcall SkillsEMonst317Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	MISSILECREATE tCreate;
-	int nCount;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-	int nRange;
-	int i;
-
-	nCount = SkillsGetTypeParamThree(317);
-	if (!SkillsGetTargetSpot(ptGame, hUnit, &nX, &nY))
-		return TRUE;
-	nDX = nX - UnitGetX(hUnit);
-	nDY = nY - UnitGetY(hUnit);
-	SkillsStepLengthen(&nDX, &nDY);
-	SkillsStepTurn(&nDX, &nDY);
-	nX -= nDX * nCount / 2;
-	nY -= nDY * nCount / 2;
-	nRange = SkillsCalcParamOneByLevel(317, nLevel) >> 1;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 32;
-	tCreate.hSource = hUnit;
-	tCreate.hSpawnLocation = hUnit;
-	tCreate.nLevel = nLevel;
-	tCreate.eMissile = 554;
-	tCreate.nRange = nRange;
-	for (i = nCount; i > 0; i--)
-	{
-		tCreate.nDX = nX;
-		tCreate.nDY = nY;
-		MissilesCreate(ptGame, &tCreate);
-		nX += nDX;
-		nY += nDY;
-	}
-	if (StatsGetState(hUnit, 12))
-	{
-		UnitSetAnimSequencePos(hUnit, 8);
-		hUnit->nAnimLength = 1536;
-	}
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonst318Use(GAME *ptGame, UNIT *hUnit, int nLevel)
-{
-	UNIT *hMissile;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-
-	hMissile = SkillsCreateMissile(SUnitGetGame(hUnit), 589, hUnit, nLevel, 0, 0, 0, 0, FALSE);
-	if (hMissile && SkillsGetTargetSpot(SUnitGetGame(hUnit), hUnit, &nX, &nY))
-	{
-		nDX = nX - UnitGetX(hUnit);
-		nDY = nY - UnitGetY(hUnit);
-		MissileSetScratchFirst(hMissile, -nDY);
-		MissileSetScratchSecond(hMissile, nDX);
-		return TRUE;
-	}
-	return TRUE;
-}
-
-static SKILLCHART sgptSkillChart[NUM_EXPANSION_MONSTER_SKILLS] =
-{
-	{ SkillsEMonst281Start, NULL, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst282Start, SkillsEMonst282Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst283Use, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst284Start, NULL, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst285Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst286Use, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst287Start, NULL, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst288Start, NULL, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst289Start, SkillsEMonst289Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst290Use, SKILLCHART_NOMISSILE },
-	{ NULL, NULL, 425 },
-	{ NULL, SkillsEMonst292Use, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst293Start, NULL, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst294Start, NULL, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst295Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst296Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst297Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst298Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst299Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst300Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst301Use, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst302Start, SkillsEMonst302Use, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst303Start, NULL, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst304Start, NULL, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst305Start, NULL, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst306Use, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst307Start, NULL, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst308Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsMonCurseCast, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsMonCurseCast, SKILLCHART_NOMISSILE },
-	{ SkillsFetishInfernoStart, SkillsFetishInferno, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst312Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst313Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst314Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst315Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst316Use, SKILLCHART_NOMISSILE },
-	{ SkillsEMonst317Start, SkillsEMonst317Use, SKILLCHART_NOMISSILE },
-	{ NULL, SkillsEMonst318Use, SKILLCHART_NOMISSILE },
-};
-
-BOOL __fastcall SkillsEMonstStart(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
-{
-#line 1379
-	D2ASSERT(nSkillId >= SKILL_EXPANSION_MONSTER_START);
-#line 1380
-	D2ASSERT(nSkillId - SKILL_EXPANSION_MONSTER_START < NUM_EXPANSION_MONSTER_SKILLS);
-	if (!SkillsHasMana(hUnit))
-		return FALSE;
-	if (sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].pfnStart)
-	{
-		if (sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].pfnStart(ptGame, hUnit, nLevel))
-			SkillsUseMana(ptGame, hUnit);
-		else
-			return FALSE;
-	}
-	return TRUE;
-}
-
-BOOL __fastcall SkillsEMonstUse(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel)
-{
-#line 1398
-	D2ASSERT(nSkillId >= SKILL_EXPANSION_MONSTER_START);
-#line 1399
-	D2ASSERT(nSkillId - SKILL_EXPANSION_MONSTER_START < NUM_EXPANSION_MONSTER_SKILLS);
-	if (sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].pfnUse)
-	{
-		if (sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].pfnUse(ptGame, hUnit, nLevel))
-		{
-			if (!sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].pfnStart)
-				SkillsUseMana(ptGame, hUnit);
-		}
-		else
-			return FALSE;
-	}
-	if (sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].nMissile != SKILLCHART_NOMISSILE)
-	{
-		hUnit->dwFlags0 |= 64;
-		SkillsCreateMissile(ptGame, sgptSkillChart[nSkillId - SKILL_EXPANSION_MONSTER_START].nMissile, hUnit, nLevel, 0, 0, 0, 0, FALSE);
-	}
-	return TRUE;
-}
-
-void __fastcall SkillsFollowOwnerStep(GAME *ptGame, UNIT *hUnit)
-{
-	UNIT *hOwner;
-
-	hOwner = SUnitGetOwner(ptGame, hUnit);
-	if (hOwner)
-		StepRideHorse(hUnit, hOwner);
 }

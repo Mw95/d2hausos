@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q7.cpp"
+/* The statement logic of A2Q7Talk follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "..\\D2Game/Quests/a2q7.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "QUESTS.h"
-#include "a2q2.h"
 #include "a2q7.h"
 #include "a2q8.h"
 
@@ -13,14 +13,15 @@ static QUESTNPCTABLE sgtA2Q7Npcs[6] =
 	{ { { 377, 61, { 0, 0 }, 1 } }, 1 },
 	{ { { 377, 62, { 0, 0 }, 1 } }, 1 },
 	{ { { 377, 63, { 0, 0 }, 1 } }, 1 },
-	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { -1, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 void __fastcall A2Q7NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q7NpcActivated(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q7Talk(QUEST *pQuest, QUESTPARAM *pqParam);
-
 static void __fastcall A2Q7UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam);
+
+BYTE __fastcall A2Q7StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
 void __fastcall A2Q7Init(QUEST *pQuest  )
 {
@@ -38,27 +39,26 @@ void __fastcall A2Q7Init(QUEST *pQuest  )
 	pQuest->bCallbacksEnabled = 1;
 #line 194
 	pQuestRecord = (A2Q7RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A2Q7RECORD));
-	pQuest->pQuestRecord = (QUESTBITARRAY *)pQuestRecord;
+	pQuest->pQuestRecord = pQuestRecord;
 	pQuestRecord->field_00 = 0;
 	pQuest->eFilter = 30;
-	pQuest->pStatusFilter = A2Q8StatusFilter;   /* FIT: names A2Q8StatusFilter, the right function is A2Q7StatusFilter */
+	pQuest->pStatusFilter = A2Q7StatusFilter;
 	pQuest->pActiveFilter = A2Q7Active;
 }
 
 void __fastcall A2Q7NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	WORD wMessage;
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	UNIT *hPlayer;
 	GAME *ptGame;
 
-	if ((WORD)pqParam->field_14 != 377)
+	if ((WORD)pqParam->dwNpcClass != 377)
 		return;
 	hPlayer = pqParam->hPlayer;
-	wMessage = (WORD)pqParam->field_18;
+	wMessage = (WORD)pqParam->dwMessage;
 	ptGame = pqParam->ptGame;
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))
-		->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hPlayer);
 	if (wMessage != 59 && wMessage != 60)
 	{
 		QuestRecordSetBit(pRecord, 30, 0);
@@ -72,7 +72,7 @@ void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A2Q7RECORD *pQuestRecord;
 
-	if ((WORD)pqParam->hEventUnit->dwClassId != 377)
+	if ((WORD)UnitGetClass(pqParam->hEventUnit) != MONSTER_ACT2GUARD4)
 		return;
 	pQuestRecord = (A2Q7RECORD *)pQuest->pQuestRecord;
 	if (pQuestRecord->field_00 != 1)
@@ -83,33 +83,43 @@ void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 
 void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	QUEST *pQuest8;
-	GAME *ptGame;
 	DWORD nClass;
-	UNIT *hPlayer;
 
-	nClass = pqParam->hEventUnit->dwClassId;
+	nClass = UnitGetClass(pqParam->hEventUnit);
 	if (nClass != 377)
 		return;
 	if (nClass != 377)
 		return;
-	ptGame = pqParam->ptGame;
-	hPlayer = pqParam->hPlayer;
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (!StepTestGridBit(pRecord, 30, 0) && !StepTestGridBit(pRecord, 9, 0) && !StepTestGridBit(pRecord, 9, 13) && !StepTestGridBit(pRecord, 9, 1) && !QuestsGetRecordBit(pqParam->ptGame, 9, 13))
+	pRecord = PlayerReadQuestRecord(pqParam->ptGame, pqParam->hPlayer);
+	if (!StepTestGridBit(pRecord, 30, 0))
 	{
-		pQuest8 = QuestsFind(pQuest->ptGame, 8);
-		if ((!pQuest8 || pQuest8->bActive) && !StepTestGridBit(pRecord, 30, 13))
+		if (StepTestGridBit(pRecord, 9, 0) || StepTestGridBit(pRecord, 9, 13) || StepTestGridBit(pRecord, 9, 1) || QuestsGetRecordBit(pqParam->ptGame, 9, 13))
 		{
-			QuestsNpcTable(pQuest, (void *)pqParam->field_14, 377, (int)SeedRand(&pqParam->hPlayer->tSeed, 2));
+			QuestsNpcTable(pQuest, pqParam->pTextList, 377, SeedRoll(&pqParam->hPlayer->tSeed, 3) + 2);
+			return;
+		}
+		pQuest8 = QuestsFind(pQuest->ptGame, 8);
+		if (pQuest8 && !pQuest8->bActive)
+		{
+			QuestsNpcTable(pQuest, pqParam->pTextList, 377, SeedRoll(&pqParam->hPlayer->tSeed, 3) + 2);
+			return;
+		}
+		if (!StepTestGridBit(pRecord, 30, 13))
+		{
+			QuestsNpcTable(pQuest, pqParam->pTextList, 377, SeedRoll(&pqParam->hPlayer->tSeed, 2));
 			return;
 		}
 	}
-	QuestsNpcTable(pQuest, (void *)pqParam->field_14, 377, (int)SeedRand(&pqParam->hPlayer->tSeed, 3) + 2);
+	QuestsNpcTable(pQuest, pqParam->pTextList, 377, SeedRoll(&pqParam->hPlayer->tSeed, 3) + 2);
 }
 
 static void __fastcall A2Q7UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 }
 
+BYTE __fastcall A2Q7StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	return FALSE;
+}

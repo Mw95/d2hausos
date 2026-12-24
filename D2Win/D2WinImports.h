@@ -2,14 +2,12 @@
 #define MATCH_D2WIN_IMPORTS_H
 
 #include <windows.h>
-#ifndef FOGTEXT
-#define FOGTEXT const char /* FIT: the inline sizes of this module need the texts as const (Fog.h) */
-#endif
 #include "Fog.h"
 #include "Storm.h"
+#include "D2CMP.h"
 #include "D2gfx.h"
+#include "D2sound.h"
 
-/* Intel's JPEG library 1.1 */
 extern "C" __declspec(dllimport) int __stdcall ijlInit(struct D2WINJPEG *ptJpeg);
 extern "C" __declspec(dllimport) int __stdcall ijlFree(struct D2WINJPEG *ptJpeg);
 extern "C" __declspec(dllimport) int __stdcall ijlWrite(struct D2WINJPEG *ptJpeg, int eType);

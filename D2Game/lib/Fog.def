@@ -1,33 +1,35 @@
 LIBRARY Fog
 EXPORTS
-    ?ErrorManagerPoolFree@@YIHPAX0PADHH@Z @10046 NONAME
-    ?ErrorManagerAssert@@YAXPAD0H@Z @10023 NONAME
-    ?FogEnterCriticalSection@@YIXPAXH@Z @10050 NONAME
-    ?ErrorManagerLogTo@@YAXPBD0ZZ @10030 NONAME
-    ?StringPackHash@@YGGPBD@Z @10137 NONAME
-    ?ErrorManagerPoolAlloc@@YIPAXPAXHPADHH@Z @10045 NONAME
-    ?D2QSSocketWriteSevenBitPair@@YGXPAEG@Z @10086 NONAME
-    ?ErrorManagerWarn@@YAXPAD0H@Z @10025 NONAME
-    ?ErrorManagerHalt@@YAXPAD0H@Z @10024 NONAME
-    ?ErrorManagerLog@@YAXPADZZ @10029 NONAME
-    ?AsyncDataGetTime@@YAKXZ @10055 NONAME
-    ?MemPoolSystemInit@@YAKPAPAUD2POOLSYSTEM@@PBDHH@Z @10142 NONAME
-    ?MemPoolSystemDestroy@@YAXPAX@Z @10143 NONAME
-    ?MemPoolSystemGetSize@@YAKPAX@Z @10147 NONAME
-    ?ErrorManagerAlloc@@YIPAXHPADHH@Z @10042 NONAME
-    ?BitManipGetBytesUsed@@YGHPAX@Z @10127 NONAME
-    ?BitManipWrite@@YGXPAXHH@Z @10128 NONAME
-    ?BitManipInitBuffer@@YGXPAXPAEH@Z @10126 NONAME
-    ?BitManipReadSigned@@YGHPAXH@Z @10129 NONAME
-    ?BitManipReadUnsigned@@YGKPAXH@Z @10130 NONAME
+    @ErrorManagerPoolFree@20 @10046 NONAME
+    ErrorManagerAssert @10023 NONAME
+    @FogEnterCriticalSection@8 @10050 NONAME
+    ErrorManagerLogTo @10030 NONAME
+    StringPackHash@4 @10137 NONAME
+    @ErrorManagerPoolAlloc@20 @10045 NONAME
+    D2QSSocketWriteSevenBitPair@8 @10086 NONAME
+    ErrorManagerWarn @10025 NONAME
+    ErrorManagerHalt @10024 NONAME
+    ErrorManagerLog @10029 NONAME
+    AsyncDataGetTime @10055 NONAME
+    MemPoolSystemInit @10142 NONAME
+    MemPoolSystemDestroy @10143 NONAME
+    MemPoolSystemGetSize @10147 NONAME
+    @ErrorManagerAlloc@16 @10042 NONAME
+    BitManipGetBytesUsed@4 @10127 NONAME
+    BitManipWrite@12 @10128 NONAME
+    BitManipInitBuffer@12 @10126 NONAME
+    BitManipReadSigned@8 @10129 NONAME
+    BitManipReadUnsigned@8 @10130 NONAME
     gdwBitMasks DATA
-    ?BitManipSetBit@@YGXPAEH@Z @10118 NONAME
-    ?BitManipTestBit@@YGKPBEH@Z @10119 NONAME
-    ?BitManipClearBit@@YGXPAEH@Z @10120 NONAME
-    ?SafesockGetSavePath@@YIHPADK@Z @10115 NONAME
-    ?DataArraysSprintf@@YAPADPADPBDZZ @10018 NONAME
-    ?BitManipChecksum@@YGHPBEH@Z @10229 NONAME
-    ?BitManipCountBits@@YGHPBEH@Z @10230 NONAME
+    BitManipSetBit@8 @10118 NONAME
+    BitManipTestBit@8 @10119 NONAME
+    BitManipClearBit@8 @10120 NONAME
+    @SafesockGetSavePath@8 @10115 NONAME
+    DataArraysSprintf @10018 NONAME
+    ExcelIndexGetIndexFromCode@12 @10213 NONAME
+    BitManipFindFirstBit@4 @10252 NONAME
+    BitManipChecksum@8 @10229 NONAME
+    BitManipCountBits@8 @10230 NONAME
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA

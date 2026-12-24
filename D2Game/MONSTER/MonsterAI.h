@@ -2,6 +2,7 @@
 #define D2RE_D2GAME_MONSTERAI_H
 
 #include "../D2game.h"
+#include "MonsterChoose.h"
 
 struct MONPETDESC;
 
@@ -28,11 +29,14 @@ typedef struct MONKILLSRECORD MONKILLSRECORD;
 
 typedef void(__fastcall *PFNTHREATCALLBACK)(UNIT *hUnit);
 
-MONSTERDATA *__fastcall MonsterAICreate(GAME *ptGame);
-void __fastcall MonsterAIDestroy(GAME *ptGame, MONSTERDATA *ptMonsterData);
-HPTRACK *__fastcall MonsterGetHpTrack(MONSTERDATA *ptMonsterData);
+THREATNODE **__fastcall MonsterAIThreatListNew(GAME *ptGame);
+void __fastcall MonsterAIThreatListFree(GAME *ptGame, THREATNODE **pptThreats);
+__inline HPTRACK *MonsterGetHpTrack(MONSTERDATA *ptMonsterData)
+{
+	return ptMonsterData != NULL ? &ptMonsterData->tHpTrack : NULL;
+}
+
 void __fastcall MonsterAIPetInit(GAME *ptGame, UNIT *hPlayer, UNIT *hPet, WORD wHireId, struct MONPETDESC *ptDesc, BOOL bKeepTargets);
-void __fastcall MonsterAIPetLevelUp(GAME *ptGame, UNIT *hPlayer);
 int __fastcall MonsterAICountThreats(THREATNODE **pptThreats);
 BOOL __fastcall MonsterAIHasThreats(THREATNODE **pptThreats);
 BOOL __fastcall MonsterAIIsThreat(THREATNODE **pptThreats, UNIT *hUnit);
@@ -48,6 +52,8 @@ DWORD __fastcall MonsterAIGetTargetCmdArg(UNIT *hMonster);
 void __fastcall MonsterAIClearTargetCmd(UNIT *hMonster);
 BOOL __fastcall MonsterAIThreatTold(UNIT *hMonster, UNIT *hUnit);
 void __fastcall MonsterAIClearThreats(GAME *ptGame, UNIT *hMonster, PFNTHREATCALLBACK pfnCallback);
-int __fastcall MonsterRegionPickClass(MONREGION *ptRegion, GAMEROOM *hRoom, MONSTATSTXT **pptStats, DWORD nPercent, BOOL bUnique);
+
+void __fastcall MonsterAIHirelingSendStats(GAME *ptGame, UNIT *hPlayer, DWORD dwUnused);
+void __fastcall MonsterAIHirelingLevelUp(GAME *ptGame, UNIT *hPlayer, UNIT *hHireling, int nLevel);
 
 #endif

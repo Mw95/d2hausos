@@ -1,50 +1,50 @@
 LIBRARY Fog
 EXPORTS
-    @FogOrdinal10045@20 @10045 NONAME
-    @FogOrdinal10046@20 @10046 NONAME
-    FogOrdinal10023 @10023 NONAME
-    FogOrdinal10209@4 @10209 NONAME
-    FogOrdinal10207@20 @10207 NONAME
-    FogOrdinal10210@4 @10210 NONAME
-    FogOrdinal10208@8 @10208 NONAME
-    FogOrdinal10212@4 @10212 NONAME
-    FogOrdinal10211@0 @10211 NONAME
-    FogOrdinal10215@8 @10215 NONAME
-    FogOrdinal10213@12 @10213 NONAME
-    FogOrdinal10216@8 @10216 NONAME
-    FogOrdinal10217@12 @10217 NONAME
-    FogOrdinal10214@12 @10214 NONAME
-    FogOrdinal10024 @10024 NONAME
-    @FogOrdinal10042@16 @10042 NONAME
-    @FogOrdinal10043@16 @10043 NONAME
-    FogOrdinal10025 @10025 NONAME
-    FogOrdinal10029 @10029 NONAME
-    FogOrdinal10018 @10018 NONAME
-    @FogOrdinal10050@8 @10050 NONAME
-    @FogOrdinal10047@24 @10047 NONAME
-    FogOrdinal10084@4 @10084 NONAME
-    FogOrdinal10083@4 @10083 NONAME
-    FogOrdinal10119@8 @10119 NONAME
-    FogOrdinal10118@8 @10118 NONAME
-    FogOrdinal10120@8 @10120 NONAME
-    FogOrdinal10126@12 @10126 NONAME
+    @ErrorManagerPoolAlloc@20 @10045 NONAME
+    @ErrorManagerPoolFree@20 @10046 NONAME
+    ErrorManagerAssert @10023 NONAME
+    ExcelClose@4 @10209 NONAME
+    ExcelReadRecords@20 @10207 NONAME
+    ExcelGetRowCount@4 @10210 NONAME
+    ExcelOpen@8 @10208 NONAME
+    ExcelIndexFree@4 @10212 NONAME
+    ExcelIndexCreate@8 @10211 NONAME
+    ExcelIndexAddCode@8 @10215 NONAME
+    ExcelIndexGetIndexFromCode@12 @10213 NONAME
+    ExcelIndexAddStr@8 @10216 NONAME
+    ExcelIndexGetIndexFromStr@12 @10217 NONAME
+    ExcelIndexGetCodeFromIndex@12 @10214 NONAME
+    ErrorManagerHalt @10024 NONAME
+    @ErrorManagerAlloc@16 @10042 NONAME
+    @ErrorManagerFree@16 @10043 NONAME
+    ErrorManagerWarn @10025 NONAME
+    ErrorManagerLog @10029 NONAME
+    DataArraysSprintf @10018 NONAME
+    @FogEnterCriticalSection@8 @10050 NONAME
+    @ErrorManagerPoolRealloc@24 @10047 NONAME
+    D2QSSocketSine@4 @10084 NONAME
+    D2QSSocketCosine@4 @10083 NONAME
+    BitManipTestBit@8 @10119 NONAME
+    BitManipSetBit@8 @10118 NONAME
+    BitManipClearBit@8 @10120 NONAME
+    BitManipInitBuffer@12 @10126 NONAME
     gdwInvBitMasks DATA
     gdwBitMasks DATA
     FogOrdinal10135@20 @10135 NONAME
     FogOrdinal10134@12 @10134 NONAME
     FogOrdinal10136@20 @10136 NONAME
-    @FogOrdinal10227@0 @10227 NONAME
-    FogOrdinal10127@4 @10127 NONAME
-    FogOrdinal10128@12 @10128 NONAME
-    FogOrdinal10129@8 @10129 NONAME
-    FogOrdinal10130@8 @10130 NONAME
-    FogOrdinal10131@4 @10131 NONAME
-    FogOrdinal10026 @10026 NONAME
-    @FogOrdinal10102@8 @10102 NONAME
-    @FogOrdinal10103@4 @10103 NONAME
-    @FogOrdinal10105@8 @10105 NONAME
-    @FogOrdinal10106@16 @10106 NONAME
-    @FogOrdinal10104@28 @10104 NONAME
+    @FogIsExpansion@0 @10227 NONAME
+    BitManipGetBytesUsed@4 @10127 NONAME
+    BitManipWrite@12 @10128 NONAME
+    BitManipReadSigned@8 @10129 NONAME
+    BitManipReadUnsigned@8 @10130 NONAME
+    BitBufferByteAlign@4 @10131 NONAME
+    ErrorManagerError @10026 NONAME
+    @SafesockOpenStormFile@8 @10102 NONAME
+    @SafesockCloseStormFile@4 @10103 NONAME
+    @SafesockGetStormFileSize@8 @10105 NONAME
+    @SafesockSetStormFilePointer@16 @10106 NONAME
+    @SafesockReadStormFile@28 @10104 NONAME
     PERFORMANCE_ACCUMULATOR DATA
     PERFORMANCE_ACCUMULATOR_INDEX DATA
     PERFORMANCE_FREQUENCY_TICKS_PER_MICROSEC DATA
@@ -52,3 +52,6 @@ EXPORTS
     gcsCriticalSectionTimer DATA
     gfTimeCriticalSections DATA
     gqwCriticalSectionTimer DATA
+    FogFormulaEval@24 @10253 NONAME
+    FogFormulaCompile@24 @10254 NONAME
+    ExcelIndexGetStrFromIndex@12 @10255 NONAME

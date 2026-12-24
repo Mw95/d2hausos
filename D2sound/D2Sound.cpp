@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Sound\\Src\\D2Sound.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Sound\\Src\\D2Sound.cpp"
 #include <string.h>
 #include "D2Sound.h"
 #include "Macros.h"
@@ -148,7 +148,7 @@ static void __fastcall D2SoundCreateDevice(void)
 		D2SoundShutdown();
 		return;
 	}
-	hResult = sglpDirectSound->SetCooperativeLevel(D2GfxWindowGetHandle(), DSSCL_PRIORITY);
+	hResult = sglpDirectSound->SetCooperativeLevel((HWND)D2GfxWindowGetHandle(), DSSCL_PRIORITY);
 	if (FAILED(hResult))
 	{
 		ErrorManagerLog("DirectSound error: %s returned on SetCooperativeLevel", D2SoundErrorString(hResult));
@@ -372,7 +372,7 @@ void __fastcall D2SoundSetEnvironment(D2SOUNDENVIRONMENT *ptEnvironment)
 	{
 		if (sgeEax == SOUNDEAX_1)
 		{
-			float fGain = D2SoundUtilMillibelsToGain((float)ptEnvironment->lRoomVol);
+			float fGain = (float)D2SoundUtilMillibelsToGain((float)ptEnvironment->lRoomVol);
 			sglpPropertySet->Set(gtGuidEax1, 1, NULL, 0, &ptEnvironment->dwEnviron, 4);
 			sglpPropertySet->Set(gtGuidEax1, 2, NULL, 0, &fGain, 4);
 			sglpPropertySet->Set(gtGuidEax1, 3, NULL, 0, &ptEnvironment->dwDecayTime, 4);

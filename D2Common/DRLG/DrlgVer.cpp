@@ -1,16 +1,14 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\DrlgVer.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\DrlgVer.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 
-DRLGVERTEX *__fastcall DrlgVerNew(void *pPool, BYTE bFlag)
+DRLGVERTEX *__fastcall DrlgVerNew(struct D2POOLSYSTEM *pPool, BYTE bFlag)
 {
 	DRLGVERTEX *ptVertex;
 	DWORD i;
 
-#line 18
+#line 19
 	ptVertex = (DRLGVERTEX *)D2ALLOCPOOL(pPool, sizeof(DRLGVERTEX));
 	for (i = 0; i < sizeof(DRLGVERTEX) / sizeof(DWORD); i++)
 		((DWORD *)ptVertex)[i] = 0;
@@ -18,7 +16,7 @@ DRLGVERTEX *__fastcall DrlgVerNew(void *pPool, BYTE bFlag)
 	return ptVertex;
 }
 
-static inline void DrlgVerSplitEdges(void *pPool, DRLGVERTEX *ptBottomLeft, DRLGCOORDS *ptCoords, BYTE bFlag, DRLGLEVELLINK *ptLink)
+static inline void DrlgVerSplitEdges(struct D2POOLSYSTEM *pPool, DRLGVERTEX *ptBottomLeft, DRLGCOORDS *ptCoords, BYTE bFlag, DRLGLEVELLINK *ptLink)
 {
 	DRLGCOORDS *ptRect;
 	DRLGVERTEX *ptTopLeft;
@@ -84,7 +82,7 @@ static inline void DrlgVerSplitEdges(void *pPool, DRLGVERTEX *ptBottomLeft, DRLG
 			nEnd = ptRect->nTileX;
 			break;
 		default:
-#line 108
+#line 109
 			D2WARN(FALSE);
 			break;
 		}
@@ -144,7 +142,7 @@ static inline void DrlgVerSplitEdges(void *pPool, DRLGVERTEX *ptBottomLeft, DRLG
 	}
 }
 
-void __fastcall DrlgVerBuildOutline(void *pPool, DRLGVERTEX **pptRing, DRLGCOORDS *ptCoords, BYTE bFlag, DRLGLEVELLINK *ptLinks)
+void __fastcall DrlgVerBuildOutline(struct D2POOLSYSTEM *pPool, DRLGVERTEX **pptRing, DRLGCOORDS *ptCoords, BYTE bFlag, DRLGLEVELLINK *ptLinks)
 {
 	DRLGLEVELLINK *ptLink;
 	DRLGVERTEX *ptBottomLeft;
@@ -195,7 +193,7 @@ void __fastcall DrlgVerBuildOutline(void *pPool, DRLGVERTEX **pptRing, DRLGCOORD
 	}
 }
 
-void __fastcall DrlgVerFreeRing(void *pPool, DRLGVERTEX **pptRing)
+void __fastcall DrlgVerFreeRing(struct D2POOLSYSTEM *pPool, DRLGVERTEX **pptRing)
 {
 	DRLGVERTEX *ptVertex;
 	DRLGVERTEX *ptFree;
@@ -209,11 +207,11 @@ void __fastcall DrlgVerFreeRing(void *pPool, DRLGVERTEX **pptRing)
 		{
 			ptFree = ptVertex;
 			ptVertex = ptVertex->ptNext;
-#line 275
+#line 276
 			D2FREEPOOL(pPool, ptFree);
 			if (ptVertex == *pptRing)
 			{
-#line 278
+#line 279
 				D2FREEPOOL(pPool, ptVertex);
 				break;
 			}
@@ -221,7 +219,7 @@ void __fastcall DrlgVerFreeRing(void *pPool, DRLGVERTEX **pptRing)
 	}
 	if (ptVertex == NULL)
 	{
-#line 286
+#line 287
 		D2FREEPOOL(pPool, *pptRing);
 	}
 	*pptRing = NULL;
@@ -257,7 +255,7 @@ void __fastcall DrlgVerGetStep(DRLGVERTEX *ptVertex, int *pnDX, int *pnDY)
 		*pnDY = 1;
 }
 
-DUNGEONROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, int nWarp, int *pnWarp, PTLVLWARPTXT *pptWarpDef)
+GAMEROOM *__fastcall DrlgRoomGetWarpDest(ROOM *ptRoom, int nWarp, int *pnWarp, PTLVLWARPTXT *pptWarpDef)
 {
 	PTDRLGROOMWARP ptWarp;
 	ROOM *ptDest;

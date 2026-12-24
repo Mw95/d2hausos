@@ -1,4 +1,5 @@
 #include "../D2Common.h"
+#include "Fog.h"
 
 void __stdcall DungeonCalcSubtileToScreen(int *pnA, int *pnB)
 {

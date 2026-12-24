@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2DDraw\\Src\\ddCore.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2DDraw\\Src\\ddCore.cpp"
 #include "ddCore.h"
 #include "Storm.h"
 #include "D2DDrawImports.h"
@@ -33,9 +33,9 @@ static IUnknown *sglpUnknown = NULL;
 LPDIRECTDRAWSURFACE glpddsPrimary = NULL;
 static LPDIRECTDRAWSURFACE sglpddsBack = NULL;
 LPDIRECTDRAWSURFACE sglpddsRender = NULL;
-static LPDIRECTDRAWSURFACE PLACEHOLDER_UnreferencedData_10019510 = NULL;
-static LPDIRECTDRAWSURFACE PLACEHOLDER_UnreferencedData_10019514 = NULL;
-static LPDIRECTDRAWCLIPPER PLACEHOLDER_UnreferencedData_10019518 = NULL;
+static LPDIRECTDRAWSURFACE sglpddsUnread1 = NULL;
+static LPDIRECTDRAWSURFACE sglpddsUnread2 = NULL;
+static LPDIRECTDRAWCLIPPER sglpClipperUnread = NULL;
 static LPDIRECTDRAWPALETTE sglpPalette = NULL;
 static int sgnBackBuffers = 0;
 DWORD gfSuspended = FALSE;
@@ -53,10 +53,10 @@ BOOL WINAPI DdDetectBoards(void)
 	ERRORMANAGERSYSINFO *tSystemInfo;
 	DWORD dwSize;
 
-	tSystemInfo = ErrorManagerGetSysInfo();
+	tSystemInfo = (ERRORMANAGERSYSINFO *)ErrorManagerGetSysInfo();
 #line 108
 	D2ASSERT(tSystemInfo);
-	if (tSystemInfo->dwOsType == 4 && !(tSystemInfo->flVersion >= 5.0f))
+	if (tSystemInfo->dwOsType == 4)
 		sgfDirectX3 = TRUE;
 	if (sgfDirectX3)
 		ErrorManagerLog("Restricted to DirectX 3 support.");
@@ -104,7 +104,7 @@ BOOL __fastcall DdSetup(DDDRAWCTX *ptDrawCtx, DDBLITTABLE *ptBlitTable)
 	atexit(DdShutdown);
 	sgfInitialized = TRUE;
 	ErrorManagerLog("\n----------------------------------------------\n");
-#line 234
+#line 233
 	pcsPause = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(pcsPause);
 	return TRUE;
@@ -122,7 +122,7 @@ static void __cdecl DdShutdown(void)
 	if (pcsPause)
 	{
 		DeleteCriticalSection(pcsPause);
-#line 277
+#line 276
 		D2FREE2(pcsPause);
 		pcsPause = NULL;
 	}
@@ -169,7 +169,7 @@ static BOOL __fastcall DdOpenWindow(int nResolution)
 	int nWidth;
 	int nHeight;
 
-#line 306
+#line 305
 	D2ASSERT(!sgfWindowOpen);
 	if (!nResolution)
 	{
@@ -195,95 +195,95 @@ static BOOL __fastcall DdOpenWindow(int nResolution)
 		DdLogError("SetCooperativeLevel failed!", hResult);
 		return FALSE;
 	}
-#line 452
+#line 451
 	D2ASSERT(sglpDD);
 	hResult = sglpDD->SetDisplayMode(sgnModeWidth, sgnModeHeight, 8);
 	if (hResult)
+	{
 		DdLogError("SetDisplayMode failed!", hResult);
-	else
+		goto FAIL;
+	}
+	memset(&tDesc, 0, sizeof(tDesc));
+	tDesc.dwSize = sizeof(tDesc);
+	tDesc.dwFlags = 33;
+	tDesc.ddsCaps.dwCaps = 16920;
+	tDesc.dwBackBufferCount = 2;
+	sgnBackBuffers = 2;
+	hResult = sglpDD->CreateSurface(&tDesc, &glpddsPrimary, NULL);
+	if (hResult)
 	{
 		memset(&tDesc, 0, sizeof(tDesc));
 		tDesc.dwSize = sizeof(tDesc);
 		tDesc.dwFlags = 33;
 		tDesc.ddsCaps.dwCaps = 16920;
-		tDesc.dwBackBufferCount = 2;
-		sgnBackBuffers = 2;
+		tDesc.dwBackBufferCount = 1;
+		sgnBackBuffers = 1;
 		hResult = sglpDD->CreateSurface(&tDesc, &glpddsPrimary, NULL);
 		if (hResult)
 		{
 			memset(&tDesc, 0, sizeof(tDesc));
+			sgnBackBuffers = 0;
 			tDesc.dwSize = sizeof(tDesc);
-			tDesc.dwFlags = 33;
-			tDesc.ddsCaps.dwCaps = 16920;
-			tDesc.dwBackBufferCount = 1;
-			sgnBackBuffers = 1;
+			tDesc.dwFlags = 1;
+			tDesc.ddsCaps.dwCaps = 16896;
 			hResult = sglpDD->CreateSurface(&tDesc, &glpddsPrimary, NULL);
-			if (hResult)
-			{
-				memset(&tDesc, 0, sizeof(tDesc));
-				sgnBackBuffers = 0;
-				tDesc.dwSize = sizeof(tDesc);
-				tDesc.dwFlags = 1;
-				tDesc.ddsCaps.dwCaps = 16896;
-				hResult = sglpDD->CreateSurface(&tDesc, &glpddsPrimary, NULL);
-			}
-		}
-		if (hResult)
-			DdLogError("CreateSurface (primary single buffered) failed!", hResult);
-		else
-		{
-			if (sgnBackBuffers)
-			{
-				tCaps.dwCaps = 4;
-				hResult = glpddsPrimary->GetAttachedSurface(&tCaps, &sglpddsBack);
-			}
-			if (hResult)
-				DdLogError("GetAttachedSurface (backbuffer) failed!", hResult);
-			else
-			{
-				memset(&tDesc, 0, sizeof(tDesc));
-				tDesc.dwSize = sizeof(tDesc);
-				hResult = glpddsPrimary->GetSurfaceDesc(&tDesc);
-				if (hResult)
-					DdLogError("GetSurfaceDesc (primary) failed!", hResult);
-				else
-				{
-					tDesc.dwFlags = 7;
-					tDesc.ddsCaps.dwCaps = 2112;
-					hResult = sglpDD->CreateSurface(&tDesc, &sglpddsRender, NULL);
-					if (hResult)
-						DdLogError("CreateSurface (render) failed!", hResult);
-					else
-					{
-						hResult = glpddsPrimary->SetPalette(sglpPalette);
-						if (hResult)
-							DdLogError("SetPalette failed!", hResult);
-						else
-						{
-							sgfWindowOpen = TRUE;
-							sgfWindowState = FALSE;
-							switch (sgnBackBuffers)
-							{
-							case 0:
-								ErrorManagerLog("Opening DirectDraw window succeeded. (Single buffering)");
-								return TRUE;
-
-							case 1:
-								ErrorManagerLog("Opening DirectDraw window succeeded. (Double buffering)");
-								return TRUE;
-
-							case 2:
-								ErrorManagerLog("Opening DirectDraw window succeeded. (Triple buffering)");
-								return TRUE;
-							}
-							ErrorManagerLog("Opening DirectDraw window succeeded (somehow).");
-							return TRUE;
-						}
-					}
-				}
-			}
 		}
 	}
+	if (hResult)
+	{
+		DdLogError("CreateSurface (primary single buffered) failed!", hResult);
+		goto FAIL;
+	}
+	if (sgnBackBuffers)
+	{
+		tCaps.dwCaps = 4;
+		hResult = glpddsPrimary->GetAttachedSurface(&tCaps, &sglpddsBack);
+		if (hResult)
+		{
+			DdLogError("GetAttachedSurface (backbuffer) failed!", hResult);
+			goto FAIL;
+		}
+	}
+	memset(&tDesc, 0, sizeof(tDesc));
+	tDesc.dwSize = sizeof(tDesc);
+	hResult = glpddsPrimary->GetSurfaceDesc(&tDesc);
+	if (hResult)
+	{
+		DdLogError("GetSurfaceDesc (primary) failed!", hResult);
+		goto FAIL;
+	}
+	tDesc.dwFlags = 7;
+	tDesc.ddsCaps.dwCaps = 2112;
+	hResult = sglpDD->CreateSurface(&tDesc, &sglpddsRender, NULL);
+	if (hResult)
+	{
+		DdLogError("CreateSurface (render) failed!", hResult);
+		goto FAIL;
+	}
+	hResult = glpddsPrimary->SetPalette(sglpPalette);
+	if (hResult)
+	{
+		DdLogError("SetPalette failed!", hResult);
+		goto FAIL;
+	}
+	sgfWindowOpen = TRUE;
+	sgfWindowState = FALSE;
+	switch (sgnBackBuffers)
+	{
+	case 0:
+		ErrorManagerLog("Opening DirectDraw window succeeded. (Single buffering)");
+		return TRUE;
+	case 1:
+		ErrorManagerLog("Opening DirectDraw window succeeded. (Double buffering)");
+		return TRUE;
+	case 2:
+		ErrorManagerLog("Opening DirectDraw window succeeded. (Triple buffering)");
+		return TRUE;
+	}
+	ErrorManagerLog("Opening DirectDraw window succeeded (somehow).");
+	return TRUE;
+
+FAIL:
 	ErrorManagerLog("Opening DirectDraw window failed!");
 	return FALSE;
 }
@@ -292,7 +292,7 @@ void __fastcall DdSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend)
 {
 	HRESULT hResult;
 
-#line 727
+#line 726
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fSuspend)
@@ -386,7 +386,7 @@ BOOL WINAPI DdOpenCutscene(void)
 	if (gfSuspended)
 		return FALSE;
 	DdCloseWindow();
-#line 590
+#line 589
 	D2ASSERT(!sgfWindowOpen);
 	return DdOpenCutsceneWindow();
 }
@@ -402,7 +402,7 @@ void __fastcall DdPlayCutscene(const char *pszFileName, int nMode, void (__stdca
 	memset(&tFx.dwDDFX, 0, sizeof(tFx) - sizeof(DWORD));
 	sgfCutscene = TRUE;
 	tFx.dwFillColor = 0;
-#line 867
+#line 866
 	D2ASSERT(glpddsPrimary);
 	hResult = glpddsPrimary->Blt(NULL, NULL, NULL, 1024, &tFx);
 	if (hResult)
@@ -434,7 +434,7 @@ BOOL __fastcall DdLockRender(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue)
 
 	if (gfSuspended)
 		return FALSE;
-#line 923
+#line 922
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	DdClearRender(TRUE);
@@ -465,7 +465,7 @@ BOOL WINAPI DdUnlockRender(void)
 	}
 	gpbSurface = NULL;
 	gptBlitTable->pfnSetSurface(NULL, 0, 0, 0);
-#line 1000
+#line 999
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;

@@ -1,19 +1,16 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UNIT\\Friendly.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\Friendly.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
-WORD __fastcall FriendlyGetUnitParty(UNIT *ptUnit);
-void __fastcall FriendlyNothing(void);
 void __fastcall FriendlyNothingSecond(void);
 void __stdcall FriendlyNothingThird(DWORD dwUnused1);
-void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget);
 BOOL __fastcall FriendlyAddNeutralPair(UNIT *hPlayer, UNIT *ptUnit);
 void __fastcall FriendlyAddHostilePair(UNIT *hPlayer, UNIT *ptUnit);
 BOOL __fastcall FriendlyTestUnitsFriendly(UNIT *ptUnit, UNIT *ptOther);
 
 WORD __fastcall FriendlyGetUnitParty(UNIT *ptUnit)
 {
-	if (ptUnit && ptUnit->eType == UNIT_PLAYER)
+	if (UnitGetType(ptUnit) == UNIT_PLAYER)
 		return RosterGetUnitParty(ptUnit);
 	return 65535;
 }
@@ -34,7 +31,7 @@ void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget)
 {
 }
 
-BOOL __fastcall FriendlyAddNeutralPair(UNIT *hPlayer, UNIT *ptUnit)
+BOOL __fastcall FriendlyAddNeutralPair(UNIT *hPlayer, UNIT *ptUnit)	/* FIT: that this and the next two still exist: only 1.06b's image has them */
 {
 	DWORD dwId;
 	DWORD dwUnitId;

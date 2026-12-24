@@ -28,44 +28,18 @@ struct ERRASSERT
 };
 
 typedef char ERRSTRING[256];
-typedef char ERREMPTY[4];
 
-static LONG sglErrCritInit = -1;
-
-struct ERRBLOCK
-{
-	CRITICAL_SECTION	tErrCrit;
-	TSList<HANDLER, TSGetLink<HANDLER> >	tErrHandlers;
-	BYTE		field_24[4];
-	ERRASSERT	tErrAssert;
-	BOOL		fErrDisplaying;
-	ERRSTRING	szErrString;
-	ERRSOURCE	*ptErrSources;
-	BOOL		fErrSourcesInit;
-	BOOL		fErrFatal;
-	DWORD		dwErrLast;
-	BOOL		fErrDebugMemRead;
-	DWORD		dwErrDebugMem;
-	ERREMPTY	szErrNoExpr;
-	ERREMPTY	szErrNoText;
-	ERREMPTY	szErrNoHandlerText;
-	BYTE		field_15C[4];
-};
-static ERRBLOCK sgtErrBlock;
-#define sgErrCrit	(sgtErrBlock.tErrCrit)
-#define sgtErrHandlers	(sgtErrBlock.tErrHandlers)
-#define sgtErrAssert	(sgtErrBlock.tErrAssert)
-#define sgfErrDisplaying	(sgtErrBlock.fErrDisplaying)
-#define sgszErrString	(sgtErrBlock.szErrString)
-#define sgptErrSources	(sgtErrBlock.ptErrSources)
-#define sgfErrSourcesInit	(sgtErrBlock.fErrSourcesInit)
-#define sgfErrFatal	(sgtErrBlock.fErrFatal)
-#define sgdwErrLast	(sgtErrBlock.dwErrLast)
-#define sgfErrDebugMemRead	(sgtErrBlock.fErrDebugMemRead)
-#define sgdwErrDebugMem	(sgtErrBlock.dwErrDebugMem)
-#define sgszErrNoExpr	(sgtErrBlock.szErrNoExpr)
-#define sgszErrNoText	(sgtErrBlock.szErrNoText)
-#define sgszErrNoHandlerText	(sgtErrBlock.szErrNoHandlerText)
+static CRITICAL_SECTION s_critsect;
+static TSList<HANDLER, TSGetLink<HANDLER> > s_handlerlist;
+static ERRASSERT sgtErrAssert = { 0 };
+static BOOL sgfErrDisplaying = FALSE;
+static ERRSTRING sgszErrString = { 0 };
+static ERRSOURCE *sgptErrSources = NULL;
+static BOOL sgfErrSourcesInit = FALSE;
+static BOOL sgfErrFatal = FALSE;
+static DWORD sgdwErrLast = 0;
+static BOOL sgfErrDebugMemRead = FALSE;
+static DWORD sgdwErrDebugMem = 0;
 
 static const char *const sgapszErrStrings[12] =
 {
@@ -83,13 +57,15 @@ static const char *const sgapszErrStrings[12] =
 	"File:\t%s\n",
 };
 
+static LONG sglErrCritInit = -1;
+
 BOOL __fastcall SErrDestroy(void)
 {
 	HANDLER *ptHandler;
 	ERRSOURCE *ptNext;
 
-	while ((ptHandler = sgtErrHandlers.Head()) != NULL)
-		sgtErrHandlers.DeleteElement(ptHandler);
+	while ((ptHandler = s_handlerlist.Head()) != NULL)
+		s_handlerlist.DeleteElement(ptHandler);
 	sgfErrSourcesInit = FALSE;
 	while (sgptErrSources)
 	{
@@ -99,7 +75,7 @@ BOOL __fastcall SErrDestroy(void)
 	}
 	if (sglErrCritInit != -1)
 	{
-		DeleteCriticalSection(&sgErrCrit);
+		DeleteCriticalSection(&s_critsect);
 		sglErrCritInit = -1;
 	}
 	return TRUE;
@@ -132,15 +108,15 @@ void __cdecl SErrFatalFmt(const char *pszFormat, ...)
 static void __fastcall SErrLock(void)
 {
 	if (!InterlockedIncrement(&sglErrCritInit))
-		InitializeCriticalSection(&sgErrCrit);
+		InitializeCriticalSection(&s_critsect);
 	else
 		InterlockedDecrement(&sglErrCritInit);
-	EnterCriticalSection(&sgErrCrit);
+	EnterCriticalSection(&s_critsect);
 }
 
 static void __fastcall SErrUnlock(void)
 {
-	LeaveCriticalSection(&sgErrCrit);
+	LeaveCriticalSection(&s_critsect);
 }
 
 BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine, const char *pszText, BOOL fAllowContinue, DWORD dwExitCode)
@@ -156,7 +132,6 @@ BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine,
 	UINT uType;
 	int nResult;
 	HWND hWnd;
-	DWORD dwProcessCode;
 	const char *pszLocalName;
 
 	if (sgfErrFatal || sgfErrDisplaying)
@@ -222,9 +197,9 @@ BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine,
 		pszWrite += SStrLen(pszWrite);
 	}
 	if (dwErrCode == 0x85100000)
-		wsprintfA(pszWrite, SErrGetString(7), pszText ? pszText : sgszErrNoExpr);
+		wsprintfA(pszWrite, SErrGetString(7), pszText ? pszText : "");
 	else
-		wsprintfA(pszWrite, SErrGetString(8), pszText ? pszText : sgszErrNoText);
+		wsprintfA(pszWrite, SErrGetString(8), pszText ? pszText : "");
 	pszWrite += SStrLen(pszWrite);
 	if (fAllowContinue)
 		SStrCopy(pszWrite, SErrGetString(10), 2147483647);
@@ -234,9 +209,9 @@ BOOL __stdcall SErrDisplayError(DWORD dwErrCode, const char *pszName, int nLine,
 		| MB_ICONHAND;
 
 	nResult = IDNO;
-	STORM_ITERATE(HANDLER, sgtErrHandlers, ptHandler)
+	STORM_ITERATE(HANDLER, s_handlerlist, ptHandler)
 	{
-		if (!ptHandler->pfnHandler(dwErrCode, szError, pszLocalName, nLine, pszText ? pszText : sgszErrNoHandlerText))
+		if (!ptHandler->pfnHandler(dwErrCode, szError, pszLocalName, nLine, pszText ? pszText : ""))
 			goto answered;
 	}
 	hWnd = SDrawGetWindow();
@@ -253,8 +228,12 @@ answered:
 	if (nResult == IDCANCEL)
 		SErrBreak();
 	SErrSetFatalGuard(TRUE);
-	if (!(GetVersion() & 0x80000000) || !GetExitCodeProcess(GetCurrentProcess(), &dwProcessCode) || dwProcessCode == STILL_ACTIVE)
-		TerminateProcess(GetCurrentProcess(), dwExitCode);
+	{
+		DWORD dwProcessCode;
+
+		if (!(GetVersion() & 0x80000000) || !GetExitCodeProcess(GetCurrentProcess(), &dwProcessCode) || dwProcessCode == STILL_ACTIVE)
+			TerminateProcess(GetCurrentProcess(), dwExitCode);
+	}
 	sgfErrDisplaying = FALSE;
 	return FALSE;
 }
@@ -374,7 +353,7 @@ void __stdcall SErrSetAssertLocation(const char *pszFile, int nLine)
 void __stdcall SErrRegisterHandler(PFNERRHANDLER pfnHandler)
 {
 	SErrLock();
-	sgtErrHandlers.NewNode(LINK_AFTER, 0, 134217728)->pfnHandler = pfnHandler;
+	s_handlerlist.NewNode(LINK_AFTER, 0, 134217728)->pfnHandler = pfnHandler;
 	SErrUnlock();
 }
 
@@ -436,7 +415,7 @@ void __stdcall SErrSetFatalGuard(BOOL fGuard)
 void __stdcall SErrUnregisterHandler(PFNERRHANDLER pfnHandler)
 {
 	SErrLock();
-	STORM_ITERATE(HANDLER, sgtErrHandlers, ptHandler)
+	STORM_ITERATE(HANDLER, s_handlerlist, ptHandler)
 	{
 		if (ptHandler->pfnHandler == pfnHandler)
 			STORM_ITERATE_DELETE;

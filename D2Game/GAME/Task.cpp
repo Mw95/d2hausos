@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Task.cpp"
+/* The statement logic of TaskProcessGame, TaskQueueRequeue and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Task.cpp"
 #define LINKLIST_BODIES_AT_END
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -7,7 +8,6 @@
 #include "Game.h"
 #include "SCmd.h"
 #include "Task.h"
-#include "Event.h"
 
 #define TASKQSLOTS		32
 #define TASK_INTERVAL		40
@@ -44,7 +44,7 @@ static TASKLOCK sgtTasksLock;
 static TASKLOCK sgatQueueCritSect[TASKQSLOTS];
 static TASKQUEUES sgaptQueue = { 0 };
 
-static inline DWORD TaskGetTime(void)
+DWORD TaskGetTime(void)
 {
 	LARGE_INTEGER tCount;
 
@@ -58,7 +58,7 @@ static inline DWORD TaskGetTime(void)
 
 static inline void TaskQueueUnlock(TASKQUEUE *ptTaskQ)
 {
-#line 83
+#line 143
 	D2ASSERT(ptTaskQ->dwTaskQ < TASKQSLOTS);
 	sgatQueueCritSect[ptTaskQ->dwTaskQ].Leave();
 }
@@ -88,14 +88,14 @@ static inline void TaskQueueDropTask(DWORD nQueue)
 	if (ptQueue)
 	{
 		ptTaskQTailLink = LinkListGetTail(&sgtQueues);
-#line 365
+#line 622
 		D2ASSERT(ptTaskQTailLink);
 		ptTailQueue = TASKQUEUEOF(ptTaskQTailLink);
 		if (ptTailQueue->nTasks == ptQueue->nTasks + 1)
 		{
 			sgatQueueCritSect[ptTailQueue->dwTaskQ].Enter();
 			ptTaskBalanceLink = LinkListGetTail(&ptTailQueue->tTasks);
-#line 374
+#line 631
 			D2ASSERT(ptTaskBalanceLink);
 			LinkListUnlink(ptTaskBalanceLink);
 			sgatQueueCritSect[ptTailQueue->dwTaskQ].Leave();
@@ -133,7 +133,7 @@ void __cdecl TaskFreeQueues(void)
 		if (sgaptQueue[i])
 		{
 			LinkListUnlink(&sgaptQueue[i]->tLink);
-#line 428
+#line 689
 			D2FREEPOOL(NULL, sgaptQueue[i]);
 			sgaptQueue[i] = NULL;
 		}
@@ -144,8 +144,18 @@ void __cdecl TaskFreeQueues(void)
 	sgtTasksLock.Leave();
 }
 
-extern void TaskQueueTakeShare(TASKQUEUE *ptNew);
-__inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00564940, 00564950) */
+void __fastcall TaskNothing(void *pUnused)
+{
+}
+
+void __fastcall TaskClearValue(void *pUnused, DWORD *pdwValue)
+{
+	*pdwValue = 0;
+}
+
+static __inline void TaskQueueTakeShare(TASKQUEUE *ptNew);
+static __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 {
 	TASKQUEUE *ptQueue;
 	LINK *ptList;
@@ -194,7 +204,7 @@ __inline void TaskQueueTakeShare(TASKQUEUE *ptNew)
 			}
 			ptNextMove = ptMove->ptNext;
 			LinkListInsertAfter(ptPrev, ptMove);
-			if (!ptNextMove)
+			if (ptNextMove == NULL)
 				break;
 			ptPrev = ptMove;
 			ptMove = ptNextMove;
@@ -211,14 +221,14 @@ int __cdecl TaskCreateQueue(void)
 	TASKQUEUE *ptNew;
 
 	sgtTasksLock.Enter();
-	if (!sgtQueues.ptPrev)
+	if (sgtQueues.ptPrev == NULL)
 		LinkListInit(&sgtQueues);
 	nIndex = sgdwQueues & (TASKQSLOTS - 1);
 	sgdwQueues++;
 	sgatQueueCritSect[nIndex].Enter();
 	if (!sgaptQueue[nIndex])
 	{
-#line 457
+#line 887
 		ptNew = (TASKQUEUE *)D2ALLOCPOOL(NULL, sizeof(TASKQUEUE));
 		ptNew->dwTaskQ = nIndex;
 		ptNew->nTasks = 0;
@@ -242,7 +252,7 @@ BOOL __fastcall TaskQueueGame(TASK *ptTask, DWORD eType, DWORD dwGameId)
 	ptTask->eType = eType;
 	ptTask->dwGameId = dwGameId;
 	sgtTasksLock.Enter();
-	if (!sgtQueues.ptPrev)
+	if (sgtQueues.ptPrev == NULL)
 		LinkListInit(&sgtQueues);
 	else
 	{
@@ -277,7 +287,7 @@ int __fastcall TaskGetDue(DWORD nQueueRaw, TASK **pptTask)
 	*pptTask = NULL;
 	sgatQueueCritSect[nQueue].Enter();
 	ptQueue = sgaptQueue[nQueue];
-	if (!ptQueue)
+	if (ptQueue == NULL)
 		sgatQueueCritSect[nQueue].Leave();
 	else
 	{
@@ -308,7 +318,7 @@ int __fastcall TaskGetWait(DWORD nQueueRaw)
 	nWait = 100;
 	sgatQueueCritSect[nQueue].Enter();
 	ptQueue = sgaptQueue[nQueue];
-	if (!ptQueue)
+	if (ptQueue == NULL)
 		sgatQueueCritSect[nQueue].Leave();
 	else
 	{
@@ -320,8 +330,8 @@ int __fastcall TaskGetWait(DWORD nQueueRaw)
 	return nWait;
 }
 
-extern BOOL TaskGameIsExpired(GAME *ptGame);
-__inline BOOL TaskGameIsExpired(GAME *ptGame)
+static __inline BOOL TaskGameIsExpired(GAME *ptGame);
+static __inline BOOL TaskGameIsExpired(GAME *ptGame)
 {
 	BOOL fExpired;
 	DWORD dwNow;
@@ -340,27 +350,19 @@ __inline BOOL TaskGameIsExpired(GAME *ptGame)
 	return fExpired;
 }
 
-extern TASKQUEUE *TaskQueueLock(DWORD nQueue);
-__inline TASKQUEUE *TaskQueueLock(DWORD nQueue)
+__inline void TaskQueueRequeue(DWORD nQueue, TASK *ptTask, int nDelay)
 {
-	DWORD nIndex;
 	TASKQUEUE *ptQueue;
+	DWORD nIndex;
 
 	nIndex = nQueue & (TASKQSLOTS - 1);
 	sgatQueueCritSect[nIndex].Enter();
 	ptQueue = sgaptQueue[nIndex];
-	if (!ptQueue)
+	if (ptQueue == NULL)
+	{
 		sgatQueueCritSect[nIndex].Leave();
-	return ptQueue;
-}
-
-__inline void TaskQueueRequeue(DWORD nQueue, TASK *ptTask, int nDelay)
-{
-	TASKQUEUE *ptQueue;
-
-	ptQueue = TaskQueueLock(nQueue);
-	if (!ptQueue)
 		return;
+	}
 	TaskQueueInsertTask(ptQueue, ptTask, nDelay);
 	TaskQueueUnlock(ptQueue);
 }
@@ -369,7 +371,7 @@ static inline BOOL TaskGameCloseExpired(GAME *ptGame, DWORD dwGameId)
 {
 	if (TaskGameIsExpired(ptGame))
 	{
-		GameLog(5, "[SERVER]  Deleting game from sSrvTaskProcessGame(), empty game");
+		GameLog(6, "[SERVER]  Deleting game from sSrvTaskProcessGame(), empty game");
 		GameUnlock(ptGame);
 		GameClose(dwGameId);
 		return TRUE;
@@ -388,13 +390,16 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 
 	dwGameId = ptTask->dwGameId;
 	ptGame = GameLockByHandle(dwGameId);
-	if (!ptGame)
+	if (ptGame == NULL)
 		return;
 	GameUpdate(ptGame);
 	GameSendAllClientUpdates(ptGame, 0);
 	dwNow = AsyncDataGetTime();
+	if (ptGame->dwMessageTick == 1)
+		goto timeout;
 	if (dwNow - ptGame->dwMessageTick > TASK_MESSAGETIMEOUT)
 	{
+timeout:
 		for (ptClient = ptGame->ptClientList; ptClient; ptClient = ptNext)
 		{
 			ptNext = ptClient->ptNextInGame;
@@ -402,7 +407,7 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 			SCmdSendPumpEndNow(ptClient->dwClientId);
 			ClientsRemove(ptGame, ptClient->dwClientId, FALSE);
 		}
-		GameLog(5, "[SERVER]  Deleting game from sSrvTaskProcessGame(), I/O timeout");
+		GameLog(6, "[SERVER]  Deleting game from sSrvTaskProcessGame(), I/O timeout");
 		GameUnlock(ptGame);
 		GameClose(dwGameId);
 	}
@@ -414,16 +419,16 @@ static inline void TaskRunGameFrame(DWORD nQueue, TASK *ptTask)
 	TaskQueueDropTask(nQueue);
 }
 
-void __fastcall TaskProcessGame(DWORD nQueue, TASK *ptTask)
-{
-#line 561
-	D2ASSERT(ptTask->eType == TASK_PROCESSGAME);
-	TaskRunGameFrame(nQueue, ptTask);
-}
-
 TASKLOCK::TASKLOCK()
 {
 	InitializeCriticalSection(this);
+}
+
+void __fastcall TaskProcessGame(DWORD nQueue, TASK *ptTask)
+{
+#line 991
+	D2ASSERT(ptTask->eType == TASK_PROCESSGAME);
+	TaskRunGameFrame(nQueue, ptTask);
 }
 
 TASKLOCK::~TASKLOCK()
@@ -431,5 +436,4 @@ TASKLOCK::~TASKLOCK()
 	DeleteCriticalSection(this);
 }
 
-#undef LINKLIST_BODIES_AT_END
-#include "Linklist.h"
+#include "Linklist.inl"

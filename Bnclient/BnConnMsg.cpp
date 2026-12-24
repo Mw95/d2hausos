@@ -1,3 +1,4 @@
+/* The statement logic of BnConnectOnVersionVerdict and BnConnectOnAuthCheck follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Bnclient.h"
 #include "Fog.h"
 #include "Storm.h"
@@ -13,102 +14,6 @@ BNMESSAGEDWORDS sgafHandled = { 0 };
 BNNAME sgszCDKeyText = { 0 };
 BOOL sgfCancelled = 0;
 DWORD gdwLastAdId = 0;
-
-int __fastcall BnConnectDeframe(BYTE *pbBuffer, int nLength)
-{
-	BYTE *pbCur;
-	WORD wSize;
-	int nLeft;
-
-	pbCur = pbBuffer;
-	for (;;)
-	{
-		while (*pbCur != 255 && pbCur - pbBuffer < nLength)
-			pbCur++;
-		wSize = ((BNHEADER *)pbCur)->wLength;
-		nLeft = pbBuffer - pbCur + nLength;
-		if ((DWORD)nLeft < sizeof(BNHEADER) || nLeft < (int)wSize)
-			break;
-		BnConnectDispatch(((BNHEADER *)pbCur)->bMessage, pbCur + sizeof(BNHEADER), wSize - sizeof(BNHEADER));
-		pbCur += wSize;
-	}
-	nLeft = pbBuffer - pbCur + nLength;
-	memcpy(pbBuffer, pbCur, nLeft);
-	return nLeft;
-}
-
-DWORD WINAPI BnConnectPump(LPVOID pArg)
-{
-	BYTE abBuffer[8196];
-	DWORD dwResult;
-	DWORD dwLast;
-	DWORD dwNow;
-	int nFill;
-	int nRead;
-	BOOL fReadable;
-
-	dwResult = 1;
-	if (sglPumps)
-		return dwResult;
-	InterlockedIncrement(&sglPumps);
-	while (!sgfAbort && !sgfConnected)
-		Sleep(10);
-	dwLast = GetTickCount();
-	nFill = 0;
-	while (1)
-	{
-		if (!sgptConnection || sgfAbort || sgptConnection->fClosing)
-			break;
-		fReadable = SafesockCanRead(sgptConnection);
-		if (!sgptConnection || sgfAbort || sgptConnection->fClosing)
-			break;
-		if (fReadable)
-		{
-			nRead = SafesockRecv(sgptConnection, (char *)abBuffer + nFill, 8192 - nFill);
-			if (nRead <= 0)
-			{
-				BnConnectSetCancelled();
-				dwResult = 0;
-				break;
-			}
-			nFill = BnConnectDeframe(abBuffer, nRead + nFill);
-		}
-		dwNow = GetTickCount();
-		if (dwNow - dwLast >= 180000)
-		{
-			BnConnectSendMessage(0, NULL, 0);
-			dwLast = dwNow;
-		}
-	}
-	InterlockedDecrement(&sglPumps);
-	return dwResult;
-}
-
-BOOL __fastcall BnConnectGetPeerName(SOCKADDR *ptAddress, int *pnLength)
-{
-	if (sgptConnection)
-		return SafesockGetPeerName(sgptConnection, ptAddress, pnLength);
-	return FALSE;
-}
-
-int __fastcall BnConnectZero(void)
-{
-	return BN_VERSION;
-}
-
-BOOL __fastcall BnConnectIsConnected(void)
-{
-	BNERRINFO tReason;
-
-	BnMessQueuePeekReason(&tReason);
-	if (!BnConnectIsCancelled() && !tReason.dwReason && sgptConnection)
-		return TRUE;
-	return FALSE;
-}
-
-void __cdecl BnConnectDebugPrint(const char *pszFormat, ...)
-{
-}
 
 BOOL __fastcall BnConnectSetCancelled(void)
 {
@@ -309,6 +214,14 @@ BOOL __fastcall BnConnectOnVersionVerdict(BYTE *pbData, DWORD dwLength)
 	BYTE *pbList;
 	DWORD dwList;
 
+	switch (dwResult)
+	{
+	case 1:
+	case 2:
+	case 3:
+		BnSendCrashReport();
+		break;
+	}
 	SRegSaveData("Patch", "Patches", 130, "", 1);
 	if (dwResult == 1)
 	{
@@ -321,24 +234,24 @@ BOOL __fastcall BnConnectOnVersionVerdict(BYTE *pbData, DWORD dwLength)
 		BnDownloadFile(BNDL_PATCH, 2, 0, 0, &tNone, (const char *)pbList, NULL);
 		sgadwResult[7] = FALSE;
 		BnclientLogPrintf("downloading upgrade");
-		return TRUE;
 	}
-	if (dwResult == 2)
+	else if (dwResult == 2)
 	{
 		sgadwResult[7] = TRUE;
 		BnclientLogPrintf("user has latest version");
-		return TRUE;
 	}
-	if (dwResult == 3)
+	else if (dwResult == 3)
 	{
 		BnMessQueueSetReason(1);
 		sgadwResult[7] = FALSE;
 		BnclientLogPrintf("User must reinstall and patch");
-		return TRUE;
 	}
-	BnMessQueueSetReason(1);
-	sgadwResult[7] = FALSE;
-	BnclientLogPrintf("user has unknown version");
+	else
+	{
+		BnMessQueueSetReason(1);
+		sgadwResult[7] = FALSE;
+		BnclientLogPrintf("user has unknown version");
+	}
 	return TRUE;
 }
 
@@ -411,6 +324,20 @@ BOOL __fastcall BnConnectOnNothingSecond(BYTE *pbData, DWORD dwLength)
 	return TRUE;
 }
 
+BOOL __fastcall BnConnectOnWorkFile(BYTE *pbData, DWORD dwLength)
+{
+	if (pbData && *pbData && dwLength && dwLength != -1)
+		BnDownloadRequestFile((const char *)pbData, BNDL_EXTRAWORK);
+	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnWorkFileAlways(BYTE *pbData, DWORD dwLength)
+{
+	if (pbData && *pbData && dwLength && dwLength != -1)
+		BnDownloadRequestFile((const char *)pbData, BNDL_EXTRAWORKALWAYS);
+	return TRUE;
+}
+
 BOOL __fastcall BnConnectOnEnterChatReply(BYTE *pbData, DWORD dwLength)
 {
 	BnMessQueueAddText(2, (const char *)pbData);
@@ -470,16 +397,15 @@ BOOL __fastcall BnConnectOnRealmLogonReply(BYTE *pbData, DWORD dwLength)
 	return TRUE;
 }
 
-BOOL __fastcall BnConnectOnCharacterList(BYTE *pbData, DWORD dwLength)
-{
-	BnSendStoreCharacterList(pbData, dwLength);
-	return TRUE;
-}
-
 BOOL __fastcall BnConnectOnUserData(BYTE *pbData, DWORD dwLength)
 {
 	BnSendStoreUserData(pbData, dwLength);
 	return TRUE;
+}
+
+BOOL __fastcall BnConnectOnNews(BYTE *pbData, DWORD dwLength)
+{
+	return BnNewsReceive((const char *)pbData, dwLength);
 }
 
 struct BNAUTHINFO
@@ -543,6 +469,7 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 	FILETIME tNone;
 	char szList[256];
 	DWORD dwResult;
+	DWORD dwStatus;
 	char *pszInfo;
 	DWORD dwList;
 
@@ -553,12 +480,21 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 	}
 	dwResult = *(DWORD *)pbData;
 	pszInfo = (char *)pbData + sizeof(DWORD);
+	dwStatus = dwResult & 0xFF0F;
+	switch (dwStatus)
+	{
+	case 0x000:
+	case 0x100:
+	case 0x102:
+		BnSendCrashReport();
+		break;
+	}
 	sgszCDKeyText[0] = 0;
 	sgadwResult[66] = FALSE;
 	SRegSaveData("Patch", "Patches", 130, "", 1);
-	switch (dwResult & 65295)
+	switch (dwStatus)
 	{
-	case 0:
+	case 0x000:
 		sgadwResult[66] = TRUE;
 		sgadwResult[81] = TRUE;
 		BnConnectDebugPrint("User has latest version and a valid cdkey");
@@ -574,33 +510,33 @@ BOOL __fastcall BnConnectOnAuthCheck(BYTE *pbData, DWORD dwLength)
 		sgadwResult[81] = FALSE;
 		BnConnectDebugPrint("Downloading Upgrade");
 		break;
-	case 257:
+	case 0x101:
 		BnMessQueueSetReason(1);
 		sgadwResult[81] = FALSE;
 		BnConnectDebugPrint("User has unknown version");
 		break;
-	case 258:
+	case 0x102:
 		BnMessQueueSetReason(1);
 		sgadwResult[81] = FALSE;
 		BnConnectDebugPrint("User must revert to an older version");
 		break;
-	case 512:
-		BnMessQueueForceReason((dwResult & 240) ? 7 : 3);
-		BnConnectDebugPrint("User has an invalid cdkey (%d)", dwResult >> 4 & 15);
+	case 0x200:
+		BnMessQueueForceReason((dwResult >> 4 & 0xF) ? 7 : 3);
+		BnConnectDebugPrint("User has an invalid cdkey (%d)", dwResult >> 4 & 0xF);
 		break;
 	case 0x201:
 		BnMessQueueForceReason((dwResult >> 4 & 0xF) ? 10 : 6);
 		SStrCopy(sgszCDKeyText, pszInfo, sizeof(sgszCDKeyText));
 		BnMessQueueSetInfo(sgszCDKeyText);
-		BnConnectDebugPrint("CD Key is in use by %s (%d)", sgszCDKeyText, dwResult >> 4 & 15);
+		BnConnectDebugPrint("CD Key is in use by %s (%d)", sgszCDKeyText, dwResult >> 4 & 0xF);
 		break;
-	case 514:
-		BnMessQueueForceReason((dwResult & 240) ? 8 : 4);
-		BnConnectDebugPrint("CD Key is disabled (%d)", dwResult >> 4 & 15);
+	case 0x202:
+		BnMessQueueForceReason((dwResult >> 4 & 0xF) ? 8 : 4);
+		BnConnectDebugPrint("CD Key is disabled (%d)", dwResult >> 4 & 0xF);
 		break;
-	case 515:
-		BnMessQueueForceReason((dwResult & 240) ? 9 : 5);
-		BnConnectDebugPrint("CD Key is for another product (%d)", dwResult >> 4 & 15);
+	case 0x203:
+		BnMessQueueForceReason((dwResult >> 4 & 0xF) ? 9 : 5);
+		BnConnectDebugPrint("CD Key is for another product (%d)", dwResult >> 4 & 0xF);
 		break;
 	}
 	return TRUE;
@@ -844,6 +780,12 @@ BOOL __fastcall BnConnectOnAuthAccountUpgradeProof(BYTE *pbData, DWORD dwLength)
 	}
 }
 
+BOOL __fastcall BnConnectOnEmailWanted(BYTE *pbData, DWORD dwLength)
+{
+	BnConnectSetEmailWanted(TRUE);
+	return TRUE;
+}
+
 BOOL __fastcall BnConnectOnExtraWork(BYTE *pbData, DWORD dwLength)
 {
 	if (pbData && *pbData && dwLength)
@@ -858,7 +800,7 @@ BOOL __fastcall BnConnectOnExtraWorkAlways(BYTE *pbData, DWORD dwLength)
 	return TRUE;
 }
 
-static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
+static PFNBNRECV sgapfnRecv[] =
 {
 	 	BnConnectOnKeepalive, NULL, NULL, NULL,
 	 	BnConnectOnServerList, BDClientId, BnConnectOnVersionFile, BnConnectOnVersionVerdict,
@@ -873,16 +815,17 @@ static PFNBNRECV sgapfnRecv[NUM_BNMESSAGES] =
 	 	BnConnectOnKeepNonce, BnConnectOnKeepZeroFlag, BnConnectOnKeepResult, NULL,
 	 	NULL, NULL, NULL, NULL,
 	 	NULL, BnConnectOnChangePasswordReply, NULL, BnConnectOnFileReply,
-	 	BnConnectOnRealmList, NULL, NULL, BnConnectOnCharacterList,
+	 	NULL, NULL, NULL, NULL,
 	 	NULL, NULL, BnConnectOnLoginReply, NULL,
 	 	NULL, BnConnectOnCreateAccountReply, BnConnectOnRealmLogonReply, NULL,
-	 	NULL, BnConnectOnAdUrl, BnConnectOnCDKeyReply, NULL,
-	 	NULL, NULL, NULL, NULL,
+	 	BnConnectOnRealmList, BnConnectOnAdUrl, BnConnectOnCDKeyReply, NULL,
+	 	NULL, NULL, BnConnectOnNews, NULL,
 	 	NULL, NULL, BnConnectOnExtraWork, NULL,
 	 	BnConnectOnExtraWorkAlways, NULL, NULL, NULL,
 	 	BnConnectOnAuthInfo, BnConnectOnAuthCheck, BnConnectOnAuthAccountCreate, BnConnectOnAuthAccountLogon,
 	 	BnConnectOnAuthAccountLogonProof, BnConnectOnAuthAccountChange, BnConnectOnAuthAccountChangeProof, BnConnectOnAuthAccountUpgrade,
-	 	BnConnectOnAuthAccountUpgradeProof
+	 	BnConnectOnAuthAccountUpgradeProof, BnConnectOnEmailWanted, NULL, NULL,
+	 	NULL, NULL, BnConnectOnWorkFileAlways, BnConnectOnWorkFile
 };
 
 BOOL __fastcall BnConnectDispatch(BYTE bMessage, BYTE *pbData, DWORD dwLength)

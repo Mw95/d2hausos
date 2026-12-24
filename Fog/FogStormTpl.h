@@ -320,7 +320,10 @@ public:
 		m_data = (T *)STORM_ALLOC(dwAlloc * sizeof(T), STORM_TYPENAME(T), 0);
 		if (!ptOldData)
 			return;
-		dwMove = dwAlloc < Count() ? dwAlloc : Count();
+		if (dwAlloc < Count())
+			dwMove = dwAlloc;
+		else
+			dwMove = Count();
 		for (i = 0; i < dwMove; i++)
 		{
 			TCD::CopyConstruct(&m_data[i], &ptOldData[i]);
@@ -423,6 +426,8 @@ public:
 			dwValue += dwChunk - dwRest;
 		return dwValue;
 	}
+	/* 1.09d: its copy stays out of line here, so it is over the size limit of a function not declared inline: SetAlloc's
+	   body is written out in it. STAND-IN: Storm's own text calls SetAlloc; with it Insert expands GrowBy, six COMDATs more, another image */
 	void GrowBy(DWORD dwCount, BOOL bRound);
 };
 
@@ -453,7 +458,10 @@ template <class T, class TCD> void TSGrowableArray<T, TCD>::GrowBy(DWORD dwCount
 	m_data = (T *)STORM_ALLOC(dwCount * sizeof(T), STORM_TYPENAME(T), 0);
 	if (!ptOldData)
 		return;
-	dwMove = dwCount < Count() ? dwCount : Count();
+	if (dwCount < Count())
+		dwMove = dwCount;
+	else
+		dwMove = Count();
 	for (i = 0; i < dwMove; i++)
 	{
 		TCD::CopyConstruct(&m_data[i], &ptOldData[i]);

@@ -1,5 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2BNClient\\grid.cpp"
-#include <time.h>
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2BNClient\\grid.cpp"
 #include "Bnclient.h"
 #include "Macros.h"
 #include "Storm.h"
@@ -23,7 +22,7 @@ static char *sgpExpansionCDKey = 0;
 static char *sgpCDKey = 0;
 static DWORD sgdwCDKeyBytes = 0;
 static char *sgpOwner = 0;
-static DWORD sgdwGridUnused = 0;
+static DWORD sgdwGridUnused = 0; /* STAND-IN: unread data of the original */
 
 static void __fastcall GridInitKeys(BOOL fEncrypt, const char *pszPassword);
 static char *__fastcall GridLoadText(const char *pszFile, DWORD *pdwBytes);
@@ -55,7 +54,7 @@ static void __fastcall GridInitKeys(BOOL fEncrypt, const char *pszPassword)
 	int i;
 	int j;
 
-#line 77
+#line 78
 	D2ASSERT(pszPassword);
 	srand(20391);
 	pb = abSeed;
@@ -91,9 +90,9 @@ DWORD __fastcall GridDecrypt(BYTE *pbSrcDst, DWORD dwBytes, const char *pszPassw
 	BOOL fValid;
 	int i;
 
-#line 144
-	D2ASSERT(pbSrcDst);
 #line 145
+	D2ASSERT(pbSrcDst);
+#line 146
 	D2ASSERT(pszPassword);
 	GridInitKeys(FALSE, pszPassword);
 	if (dwBytes <= sizeof(GRIDTRAILER))
@@ -144,7 +143,7 @@ DWORD __fastcall GridDecrypt(BYTE *pbSrcDst, DWORD dwBytes, const char *pszPassw
 
 DWORD __fastcall GridCalcDstBytes(DWORD dwSrcBytes)
 {
-#line 241
+#line 242
 	D2ASSERT(dwSrcBytes);
 	if (dwSrcBytes & (GRID_BLOCK - 1))
 		dwSrcBytes += GRID_BLOCK - (dwSrcBytes & (GRID_BLOCK - 1));
@@ -162,16 +161,13 @@ void __fastcall GridEncrypt(BYTE *pbSrcDst, DWORD dwSrcBytes, DWORD dwDstBytes, 
 	DWORD nBlock;
 	int i;
 
-#line 260
-	D2ASSERT(pbSrcDst);
-	VALIDATEBEGIN;
-	VALIDATE(pszPassword);
 #line 261
+	D2ASSERT(pbSrcDst);
+#line 262
 	D2ASSERT(pszPassword);
 	calcDstBytes = GridCalcDstBytes(dwSrcBytes);
-#line 263
+#line 264
 	D2ASSERT(dwDstBytes == calcDstBytes);
-	VALIDATEENDVOID;
 	GridInitKeys(TRUE, pszPassword);
 	nBlock = 0;
 	do
@@ -245,7 +241,7 @@ void __fastcall GridLoadCDKey(void)
 	char szFile[MAX_PATH];
 	int i;
 
-#line 530
+#line 531
 	D2ASSERT(!sgpCDKey && !sgpOwner);
 	sprintf(szFile, "%s\\%s.gid", sgszFont, sgszFont);
 	sgpCDKey = GridLoadText(szFile, &sgdwCDKeyBytes);
@@ -311,25 +307,25 @@ static void __fastcall GridCopyCDKey(char **ppszKey, char **ppszOwner)
 {
 	if (ppszKey)
 	{
-#line 407
+#line 408
 		*ppszKey = (char *)SMemAlloc(sgdwCDKeyBytes, D2_THIS_FILE, __LINE__, 0);
 		memcpy(*ppszKey, sgpCDKey, sgdwCDKeyBytes);
 	}
 	if (ppszOwner)
 	{
-#line 412
+#line 413
 		*ppszOwner = (char *)SMemAlloc(sgdwOwnerBytes, D2_THIS_FILE, __LINE__, 0);
 		memcpy(*ppszOwner, sgpOwner, sgdwOwnerBytes);
 	}
 	if (ppszKey && !GridDecryptText(*ppszKey, sgdwCDKeyBytes))
 	{
-#line 420
+#line 421
 		SMemFree(*ppszKey, D2_THIS_FILE, __LINE__, 0);
 		*ppszKey = NULL;
 	}
 	if (ppszOwner && !GridDecryptText(*ppszOwner, sgdwOwnerBytes))
 	{
-#line 424
+#line 425
 		SMemFree(*ppszOwner, D2_THIS_FILE, __LINE__, 0);
 		*ppszOwner = NULL;
 	}
@@ -340,13 +336,13 @@ static void __fastcall GridFreeCopies(char *pszKey, char *pszOwner)
 	if (pszKey)
 	{
 		memset(pszKey, 0, SStrLen(pszKey));
-#line 438
+#line 439
 		SMemFree(pszKey, D2_THIS_FILE, __LINE__, 0);
 	}
 	if (pszOwner)
 	{
 		memset(pszOwner, 0, SStrLen(pszOwner));
-#line 444
+#line 445
 		SMemFree(pszOwner, D2_THIS_FILE, __LINE__, 0);
 	}
 }

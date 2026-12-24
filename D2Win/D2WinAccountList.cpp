@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinAccountList.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinAccountList.cpp"
 #include "D2Win.h"
 #include "Macros.h"
 
@@ -174,8 +174,8 @@ static BOOL __stdcall D2WinAccountListMouseDown(_PARAMS *ptMsg)
 	D2ASSERT(ptListData->eType == D2WIN_ACCOUNTLIST);
 	if (!(ptListData->dwFlags & gdwBitMasks[2]) || !(ptListData->dwFlags & gdwBitMasks[0]) || !ptListData->ptFirst)
 		return FALSE;
-	nIndex = (ptListData->nHeight - ptListData->nY + sgtWindowData.tMouse.y + 4) / 20 * 6
-		+ (sgtWindowData.tMouse.x - ptListData->nX) / 120;
+	nIndex = (ptListData->nHeight - ptListData->nY + sgtMouse.y + 4) / 20 * 6
+		+ (sgtMouse.x - ptListData->nX) / 120;
 	i = 0;
 	for (ptAccount = ptListData->ptFirst; ptAccount; ptAccount = ptAccount->ptNext)
 	{

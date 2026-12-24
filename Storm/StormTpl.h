@@ -39,7 +39,7 @@ inline void *__cdecl operator new(size_t nBytes)
 	return SMemAlloc(nBytes, "new", -1, 0);
 }
 
-#define STORM_ITERATE(T, tList, ptElement) \
+#define STORM_ITERATE(T, tList, ptElement)     \
 	for (T *ptElement = (tList).Head(), *ptIterateDelete = NULL; (INT_PTR)ptElement > 0; \
 		ptIterateDelete \
 			? (ptElement = (tList).DeleteElement(ptElement), \
@@ -399,7 +399,10 @@ public:
 		m_data = (T *)STORM_ALLOC(dwAlloc * sizeof(T), STORM_TYPENAME(T), 0);
 		if (!ptOldData)
 			return;
-		dwMove = dwAlloc < Count() ? dwAlloc : Count();
+		if (dwAlloc < Count())
+			dwMove = dwAlloc;
+		else
+			dwMove = Count();
 		for (i = 0; i < dwMove; i++)
 		{
 			TCD::CopyConstruct(&m_data[i], &ptOldData[i]);
@@ -459,6 +462,10 @@ public:
 	void RemoveAll()
 	{
 		SetCount(0);
+	}
+	T *NewElement()
+	{
+		return AddEmpty();
 	}
 	T *AddEmpty()
 	{

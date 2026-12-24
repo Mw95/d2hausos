@@ -10,10 +10,11 @@ EXPORTS
     ?sprintf@Unicode@@SAXHPAU1@PBU1@ZZ
     ?StrGetStringByIndex@@YIPAUUnicode@@G@Z @10004 NONAME
     ?strncpy@Unicode@@SIPAU1@PAU1@PBU1@H@Z
-    ?StrGetStringByKey@@YIPAUUnicode@@PBD@Z @10003 NONAME
     ?StrGetUseLanguage@@YI?AW4ELANGUAGE@@XZ @10007 NONAME
     ?strnicmp@Unicode@@SIHPBU1@0I@Z
     ?isLineBreak@Unicode@@SIHPBU1@I@Z
+    ?strncmp@Unicode@@SIHPBU1@0I@Z DATA
+    ?utf8ToUnicode@Unicode@@SIPAU1@PAU1@PBDH@Z DATA
     ??0Unicode@@QAE@G@Z DATA
     ??4Unicode@@QAEAAU0@ABU0@@Z DATA
     ??BUnicode@@QBEGXZ DATA

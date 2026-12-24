@@ -8,33 +8,49 @@
 #ifndef WM_XBUTTONDOWN
 #define WM_XBUTTONDOWN	523
 #endif
-#include "D2ThisCall.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "FogImports.h"
-#include "D2CommonFog.h"
-extern "C" DWORD __fastcall FogOrdinal10227(void);
-#define FogIsExpansion() \
-	((BOOL)FogOrdinal10227())
-#include "StormAllImports.h"
+#include "Fog.h"
+#include "Storm.h"
+#include "D2Lang.h"
 #include "D2Common.h"
+typedef DWORD (__stdcall *PFNROOMCALLBACK)(GAMEROOM *ptRoom, void *pContext);
+DWORD __stdcall DungeonRoomForEachNear(GAMEROOM *ptRoom, PFNROOMCALLBACK pfnRoomCallback, void *pContext);
 #include "D2WinTypes.h"
 #include "Game.h"
 #include "Archive.h"
-#include "D2WinImports.h"
-#include "D2gfxImports.h"
-#include "D2soundImports.h"
-#include "D2LangImports.h"
-#include "D2MCPClientImports.h"
-#include "D2NetImports.h"
-#include "D2CMPImports.h"
-#include "D2CommonImports.h"
-#include "D2gameImports.h"
+#include "D2Win.h"
+#include "D2gfx.h"
+#include "D2sound.h"
+#include "D2MCPClient.h"
+#include "D2Net.h"
+#include "D2CMP.h"
+#define ITEMSDataTestFlags(hItem, dwMask) ITEMSDataTestFlagsDebug(hItem, dwMask, __LINE__, D2_THIS_FILE)
+#include "ENGINE/Particle.h"
+#include "D2Game.h"
+#include "ClientSeed.h"
+#include "ClientInlines.h"
 
-#define GFXUTILDoesUnitUseComponent GfxUtil100d2e70_ex
-#define GFXUTILGetOverlayAnimLength GfxUtil100d5060_9rm
+/* FIT: a text by way of WCHAR: one unit more per call for the inliner than StrGetStringByIndex alone. For the functions in which 1.10 expands or keeps
+   calls that need this size; it looks as if D2Client had the texts as WCHAR and cast them */
+#define STRW(wStringId)	((const Unicode *)(WCHAR *)StrGetStringByIndex(wStringId))
+
+/* FIT (names ours): three calls of D2Lang's class by way of an inline function. The inliner divides its budget by the number of inline calls that follow, and in
+   two functions (UIUpdateUnitHoverText, UIModsWriteStatLines) 1.10 has about as many of them as these calls make */
+static __inline Unicode *UITextCopy(Unicode *pwszDst, const Unicode *pwszSrc)
+{
+	return Unicode::strcpy(pwszDst, pwszSrc);
+}
+static __inline Unicode *UITextAppend(Unicode *pwszDst, const Unicode *pwszSrc)
+{
+	return Unicode::strcat(pwszDst, pwszSrc);
+}
+static __inline Unicode *UITextCopyN(Unicode *pwszDst, const Unicode *pwszSrc, int nCount)
+{
+	return Unicode::strncpy(pwszDst, pwszSrc, nCount);
+}
 
 #define APPMODE_CONTINUE	0
 #define APPMODE_LAST		12
@@ -66,7 +82,7 @@ struct CLIENTCMDARG
 
 typedef BOOL (__stdcall *PFNCLIENTCMDOPTION)(CLIENTCMDARG *ptArg, DWORD dwArg);
 
-struct CLIENTCMDOPTION
+struct CMDARG
 {
  	DWORD		dwFlags;
  	int			nId;
@@ -111,7 +127,7 @@ struct CLIENTGAMEDATA
 {
  	int			nDrawMode;
  	PFNGAMEDRAW	pfnDraw;
- 	DWORD		dwMemPool;
+ 	struct D2POOLSYSTEM	*ptMemPool;
  	DWORD		dwTickNow;
  	DWORD		dwTickFrame;
  	DWORD		dwDrawCount;
@@ -132,6 +148,8 @@ struct CLIENTGAMEDATA
  	DWORD		dwPingMean;
  	DWORD		adwPingReply[8];
  	BOOL		fExpansion;
+ 	BOOL		fLadder;
+ 	DWORD		dwSkillWaitFrame;
 };
 
 struct GAME1012EE00
@@ -142,7 +160,7 @@ struct GAME1012EE00
 typedef void (__stdcall *PFNHELLFATAL)(DWORD dwFile, DWORD dwLine, DWORD dwExpression);
 struct TEXTLINE
 {
- 	const WCHAR	*pwszText;
+ 	Unicode		*pwszText;
  	TEXTLINE	*ptNext;
 };
 
@@ -152,31 +170,11 @@ struct CHATCOMMAND
  	const char	*pszName;
  	WORD		wKind;
  	DWORD		dwNameFollows;
+ 	DWORD		fSinglePlayer;
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct GUILDEMBLEMICON
-{
- 	int			nX;
- 	int			nY;
- 	BYTE		bColor1;
- 	BYTE		bColor2;
- 	DWORD		dwIcon;
- 	DWORD		dwChosen;
- 	DWORD		field_12;
- 	HCELFILE	hCelFile;
-};
-
-struct GUILDEMBLEMSWATCH
-{
- 	int			nX;
- 	int			nY;
- 	BYTE		bColor;
- 	DWORD		dwChosenColor1;
- 	DWORD		dwChosenColor2;
- 	DWORD		dwIndex;
-};
 #pragma pack(pop)
 
 #define NUM_CMDS			57
@@ -200,14 +198,15 @@ struct CLIENTGAMEDATATBL
 	~CLIENTGAMEDATATBL();
  	BYTE		unobserved_00[104];
 };
+#pragma pack(push, 1)
 struct GAMESLIDE
 {
  	DWORD		dwTick;
  	HCELFILE	hCelFile;
  	BYTE		bAct;
- 	BYTE		unobserved_09[3];
  	const char	*pszFile;
 };
+#pragma pack(pop)
 
 struct BNCHATEVENT
 {
@@ -223,8 +222,28 @@ struct CLIENTCOMINT
  	BOOL		(__fastcall *field_10)(const char *pszText);
  	DWORD		unobserved_14[3];
  	DWORD		(__fastcall *field_20)(DWORD *pdwFlag, BNCHATEVENT *ptEvent);
- 	DWORD		unobserved_24[29];
+ 	DWORD		unobserved_24[26];
  	DWORD		(__cdecl *field_98)(void);
+ 	DWORD		unobserved_94[12];
+ 	void		(__cdecl *field_c4)(void);
+};
+
+struct MONSTERLEVELSTATS
+{
+	int			nMinHP;
+	int			nMaxHP;
+	int			nAC;
+	int			nTH;
+	int			nExp;
+	int			nA1MinD;
+	int			nA1MaxD;
+	int			nA2MinD;
+	int			nA2MaxD;
+	int			nS1MinD;
+	int			nS1MaxD;
+	int			nElMinD;
+	int			nElMaxD;
+	int			nElDur;
 };
 
 struct GAMEINT1012EDC4
@@ -234,12 +253,8 @@ struct GAMEINT1012EDC4
  	void		(__fastcall *field_30)(const char *pszGameName, BYTE *pbArg1, BYTE *pbArg2, DWORD dwFlags);
  	DWORD		unobserved_34[9];
  	DWORD		(__cdecl *field_58)(void);
-};
-
-#define SPOTTIMING_MAX		22500
-struct SPOTTIMING
-{
- 	int			anTime[9];
+ 	DWORD		unobserved_5c[20];
+ 	char		(__cdecl *pfnGetBuild)(void);
 };
 
 #define RECORDS_PER_HOLDER	500
@@ -265,7 +280,7 @@ struct RECORDFILEHEADER
  	int			nFrames;
  	DWORD		dwSeed;
 };
-#define NUM_SCMDS		167
+#define NUM_SCMDS		174
 
 typedef void (__fastcall *PFNSCMD)(BYTE *pbCmd);
 typedef void (__fastcall *PFNSCMDUNIT)(UNIT *ptUnit, BYTE *pbCmd);
@@ -277,10 +292,6 @@ struct SCMDSTRUCT
 };
 
 #pragma pack(push, 1)
-struct SPktHdr
-{
- 	WORD		wSize;
-};
 #pragma pack(pop)
 
 struct UNITPACKETS
@@ -313,15 +324,7 @@ struct PLAYERMOUSE
  	DWORD		dwY;
  	DWORD		dwMoveCmd;
  	DWORD		dwUnitCmd;
- 	DWORD		dwSkill;
-};
-
-struct PLAYERHEADER
-{
- 	BYTE		unobserved_00[38];
- 	BYTE		abComponentGfx[16];
- 	BYTE		abComponentColors[16];
- 	BYTE		unobserved_46[66];
+ 	SKILL		*hSkill;
 };
 
 struct CUNITNEWARGS
@@ -350,6 +353,7 @@ struct CMISSILEARGS
  	int			nDY;
  	DWORD		dwFallHeight;
  	int			nVelocity;
+ 	int			nSkill;
  	int			nLevel;
  	int			nSubLoops;
  	DWORD		field_34;
@@ -361,18 +365,6 @@ struct CMISSILEARGS
  	DWORD		dwField4cNew;
  	PFNMISSILEMADE	pfnModify;
  	DWORD		dwModifyArg;
-};
-
-struct SKILLFINDTARGET
-{
- 	DWORD		dwFlags;
- 	UNIT		*hUnit;
- 	DWORD		dwUnitId;
- 	DWORD		field_0c;
- 	DWORD		dwCollisionMask;
- 	int			nRange;
- 	int			nX;
- 	int			nY;
 };
 
 struct UNITFINDARGS
@@ -489,32 +481,6 @@ struct AUTOMAPDRAW
  	int			nFadeOffsetY;
 };
 
-typedef BOOL (__fastcall *PFNSKILLSTART)(UNIT *ptUnit, int nLevel);
-typedef void (__fastcall *PFNSKILLDO)(UNIT *ptUnit, int nLevel);
-typedef void (__fastcall *PFNSKILLPASSON)(UNIT *ptUnit, int nSkillId, int nLevel);
-typedef void (__fastcall *PFNSKILLSTATE)(UNIT *ptUnit);
-
-struct SKILLCHART
-{
- 	PFNSKILLSTART	pfnStart;
- 	PFNSKILLDO	pfnDo;
-};
-
-struct SKILLRANGE
-{
- 	int			nFirst;
- 	int			nCount;
-};
-
-struct SKILLCLASS
-{
- 	DWORD		dwStartSound;
- 	int			nOverlay;
- 	PFNSKILLSTART	pfnStart;
- 	DWORD		dwMissile;
- 	PFNSKILLDO	pfnDo;
-};
-
 struct SKILLLEAPSTEP
 {
  	int			nLimit;
@@ -522,21 +488,9 @@ struct SKILLLEAPSTEP
  	int			nBase;
 };
 
-struct PATHPOINT
-{
- 	WORD		wX;
- 	WORD		wY;
-};
-
-struct SKILLSTATEDO
-{
- 	int			nState;
- 	PFNSKILLSTATE	pfnDo;
-};
-
 struct BITBUFFER
 {
- 	BYTE		unobserved_00[16];
+ 	BYTE		unobserved_00[20];
 };
 
 #pragma pack(push, 1)
@@ -545,6 +499,8 @@ struct SCMD_01
  	BYTE		bCmd;
  	BYTE		bDifficulty;
  	DWORD		dwArenaFlags;
+ 	BYTE		bExpansion;
+ 	BYTE		bLadder;
 };
 
 struct SCMD_03
@@ -636,42 +592,6 @@ struct SCMD_10
  	DWORD		field_08;
  	WORD		wX;
  	WORD		wY;
-};
-
-struct SCMD_11
-{
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bOverlay;
- 	BYTE		bFrames;
-};
-
-struct SCMD_12
-{
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		abStates[20];
-};
-
-struct SCMD_13
-{
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	DWORD		dwState;
- 	DWORD		field_0a;
-};
-
-struct SCMD_14
-{
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	DWORD		dwState;
- 	DWORD		field_0a;
- 	DWORD		field_0e;
 };
 
 struct SCMD_15
@@ -850,68 +770,6 @@ struct SCMD_25
  	WORD		wEvent;
 };
 
-struct SCMD_ITEM
-{
- 	BYTE		bCmd;
- 	BYTE		field_01;
- 	BYTE		bBodyLoc;
- 	BYTE		bPage;
- 	BYTE		bModType;
- 	WORD		wVersion;
- 	WORD		wDurability;
- 	WORD		wMaxDurability;
- 	DWORD		dwItemId;
- 	WORD		wClass;
- 	WORD		wX;
- 	WORD		wY;
- 	DWORD		dwQuantity;
- 	WORD		wUniqueOrSetRow;
- 	WORD		wLevelId;
- 	WORD		wMagicSuffix;
- 	WORD		wMagicPrefix;
- 	DWORD		dwFlags;
- 	DWORD		dwInitSeed;
- 	DWORD		dwSeedValue;
- 	BYTE		bOwnerType;
- 	BYTE		bMode;
- 	DWORD		dwOwnerId;
- 	BYTE		field_07;
- 	char		field_32[16];
-};
-
-struct SCMD_TRADEITEM
-{
- 	BYTE		bCmd;
- 	BYTE		field_01;
- 	BYTE		bBodyLoc;
- 	BYTE		bPage;
- 	BYTE		bModType;
- 	WORD		wField05New;
- 	WORD		wDurability;
- 	WORD		wMaxDurability;
- 	DWORD		dwItemId;
- 	WORD		wClass;
- 	WORD		wX;
- 	WORD		wY;
- 	DWORD		dwQuantity;
- 	WORD		wUniqueOrSetRow;
- 	WORD		wLevelId;
- 	WORD		wMagicSuffix;
- 	WORD		wMagicPrefix;
- 	DWORD		dwFlags;
- 	DWORD		dwInitSeed;
- 	DWORD		dwSeedValue;
-};
-
-struct SCMD_37
-{
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
- 	BYTE		bGate;
- 	BYTE		bStat;
- 	DWORD		dwValue;
-};
-
 struct SCMD_38
 {
  	BYTE		bCmd;
@@ -961,11 +819,11 @@ struct SCMD_46
  	BYTE		bCmd;
  	BYTE		bType;
  	DWORD		dwId;
- 	WORD		field_06;
- 	BYTE		field_08;
- 	WORD		field_09;
- 	WORD		field_0b;
- 	WORD		field_0d;
+ 	DWORD		dwSkill;
+ 	BYTE		bLevel;
+ 	WORD		wX;
+ 	WORD		wY;
+ 	WORD		field_0f;
 };
 
 struct SCMD_47
@@ -1000,33 +858,6 @@ struct SCMD_4C
  	DWORD		dwCycle;
  	DWORD		dwAngle;
  	BYTE		bAlt;
-};
-
-struct SCMD_4E
-{
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	WORD		wClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bLife;
- 	BYTE		bMode;
-};
-
-struct SCMD_4F
-{
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	WORD		wClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bLife;
- 	BYTE		bMode;
- 	WORD		wFlags;
- 	DWORD		dwPlayerId;
- 	WORD		wNameNumber;
- 	BYTE		abComponentVariations[16];
- 	BYTE		abUniqueMods[9];
 };
 
 struct SCMD_50
@@ -1078,12 +909,6 @@ struct SCMD_55
  	DWORD		field_01;
 };
 
-struct SCMD_56
-{
- 	BYTE		bCmd;
- 	BYTE		field_01[4];
-};
-
 struct SCMD_59
 {
  	BYTE		bCmd;
@@ -1101,6 +926,172 @@ struct CMSG_NAMED
  	char		szName[16];
 };
 
+struct CMSG_00
+{
+ 	BYTE		bCmd;
+ 	char		szGameName[16];
+ 	BYTE		bGameType;
+ 	BYTE		bClass;
+ 	BYTE		bArenaType;
+ 	BYTE		bDifficulty;
+ 	char		szPlrName[16];
+ 	WORD		wArena;
+ 	DWORD		dwFlags;
+ 	BYTE		field_2b;
+ 	BYTE		field_2c;
+ 	BYTE		bLanguage;
+};
+
+struct CMSG_01
+{
+ 	BYTE		bCmd;
+ 	DWORD		dwToken;
+ 	WORD		wGameId;
+ 	BYTE		bClass;
+ 	DWORD		field_08;
+ 	BYTE		bLanguage;
+ 	char		szPlrName[16];
+};
+
+struct CMSG_05
+{
+ 	BYTE		bCmd;
+ 	BYTE		bSize;
+ 	DWORD		dwTotal;
+ 	BYTE		abData[256];
+};
+
+struct CMSG_06
+{
+ 	BYTE		bCmd;
+ 	DWORD		dwTick;
+ 	DWORD		dwDelay;
+};
+
+struct CMSG_W
+{
+	BYTE		bCmd;
+	WORD		wArg1;
+};
+
+struct CMSG_WW
+{
+	BYTE		bCmd;
+	WORD		wArg1;
+	WORD		wArg2;
+};
+
+struct CMSG_WWW
+{
+	BYTE		bCmd;
+	WORD		wArg1;
+	WORD		wArg2;
+	WORD		wArg3;
+};
+
+struct CMSG_WWWW
+{
+	BYTE		bCmd;
+	WORD		wArg1;
+	WORD		wArg2;
+	WORD		wArg3;
+	WORD		wArg4;
+};
+
+struct CMSG_D
+{
+	BYTE		bCmd;
+	DWORD		dwArg1;
+};
+
+struct CMSG_DD
+{
+	BYTE		bCmd;
+	DWORD		dwArg1;
+	DWORD		dwArg2;
+};
+
+struct CMSG_DDD
+{
+	BYTE		bCmd;
+	DWORD		dwArg1;
+	DWORD		dwArg2;
+	DWORD		dwArg3;
+};
+
+struct CMSG_DDDD
+{
+	BYTE		bCmd;
+	DWORD		dwArg1;
+	DWORD		dwArg2;
+	DWORD		dwArg3;
+	DWORD		dwArg4;
+};
+
+struct CMSG_55
+{
+ 	BYTE		bCmd;
+ 	BYTE		bSubCmd;
+ 	DWORD		dwItemId;
+ 	BYTE		bY;
+ 	BYTE		bX;
+};
+
+struct CMSG_56
+{
+ 	BYTE		bCmd;
+ 	BYTE		bSubCmd;
+ 	DWORD		dwCursorId;
+ 	DWORD		dwItemId;
+ 	BYTE		bX;
+ 	BYTE		bY;
+};
+
+struct CMSG_57
+{
+ 	BYTE		bCmd;
+ 	BYTE		bLanguage;
+ 	char		szText[256];
+};
+
+struct CMSG_5A
+{
+ 	BYTE		bCmd;
+ 	BYTE		bSubCmd;
+ 	char		szText[258];
+};
+
+struct CMSG_5B
+{
+ 	BYTE		bCmd;
+ 	BYTE		bIcon;
+ 	BYTE		bColor1;
+ 	BYTE		bColor2;
+};
+
+struct CMSG_5C
+{
+ 	BYTE		bCmd;
+ 	BYTE		bSubCmd;
+ 	DWORD		dwRank;
+ 	char		szName[16];
+};
+
+struct CMSG_5D
+{
+ 	BYTE		bCmd;
+ 	BYTE		bCommand;
+ 	BYTE		bFlagState;
+ 	DWORD		dwUnitId;
+};
+
+struct CMSG_5E
+{
+ 	BYTE		bCmd;
+ 	BYTE		bCommand;
+ 	DWORD		dwUnitId;
+};
+
 struct SCMD_5B
 {
  	BYTE		bCmd;
@@ -1113,7 +1104,7 @@ struct SCMD_5C
 {
  	BYTE		bCmd;
  	DWORD		dwObjectId;
- 	BYTE		abWaypointHistory[16];
+ 	WORD		awWaypointHistory[8];
 };
 
 struct SCMD_5E
@@ -1133,8 +1124,8 @@ struct SCMD_60
  	BYTE		field_0a;
  	BYTE		bHitClass;
  	BYTE		field_0c;
- 	char		field_0d;
- 	BYTE		field_0e;
+ 	short		field_0d;
+ 	BYTE		field_0f;
 };
 
 struct SCMD_61
@@ -1149,8 +1140,8 @@ struct SCMD_61
  	BYTE		field_0f;
  	BYTE		bHitClass;
  	BYTE		field_11;
- 	char		field_12;
- 	BYTE		field_13;
+ 	short		field_12;
+ 	BYTE		field_14;
 };
 
 struct SCMD_62
@@ -1266,15 +1257,6 @@ struct SCMD_6D
  	DWORD		dwId;
 };
 
-struct SCMD_6E
-{
- 	BYTE		bCmd;
- 	BYTE		bKey;
- 	BYTE		bSkillId;
- 	BYTE		bHand;
- 	DWORD		dwOwner;
-};
-
 struct SCMD_6F
 {
  	BYTE		bCmd;
@@ -1290,15 +1272,6 @@ struct SCMD_70
  	DWORD		dwItemId;
  	DWORD		dwAction;
  	DWORD		dwFlagValue;
-};
-
-struct SCMD_72
-{
- 	BYTE		bCmd;
- 	BYTE		bIsPlayer;
- 	BYTE		bLife;
- 	DWORD		dwId;
- 	WORD		wLevelId;
 };
 
 struct SCMD_74
@@ -1319,38 +1292,6 @@ struct SCMD_75
  	char		szName[16];
  	DWORD		dwObjectIdA;
  	DWORD		dwObjectIdB;
-};
-
-struct SCMD_76
-{
- 	BYTE		bCmd;
- 	BYTE		field_01[4];
- 	WORD		wOffset;
- 	WORD		wChunkSize;
- 	WORD		wTotalSize;
- 	BYTE		abChunk[1];
-};
-
-struct SCMD_77
-{
- 	BYTE		bCmd;
- 	BYTE		bCounter;
- 	BYTE		abData[1];
-};
-
-struct SCMD_79
-{
- 	BYTE		bCmd;
- 	WORD		wOffset;
- 	WORD		wLength;
- 	WORD		wTotal;
- 	BYTE		abData[1];
-};
-
-struct SCMD_7A
-{
- 	BYTE		bCmd;
- 	BYTE		abText[1];
 };
 
 struct SCMD_7D
@@ -1448,13 +1389,6 @@ enum
 typedef void (__fastcall *PFNCUNIT)(UNIT *ptUnit);
 typedef BOOL (__fastcall *PFNCUNITSELECT)(UNIT *hControlUnit, UNIT *ptUnit);
 
-struct CUNITSELECT
-{
- 	DWORD		dwClass;
- 	DWORD		dwSkill;
- 	PFNCUNITSELECT	pfnTest;
-};
-
 struct CUNITBOX
 {
  	int			nLeft;
@@ -1463,47 +1397,40 @@ struct CUNITBOX
  	int			nTop;
 };
 
-struct CMONUNIQUE
+struct MONSTERDATA
 {
- 	int			nCrittersAsked;
- 	WORD		wUniqueId;
- 	WORD		wFlags;
- 	DWORD		adwMods[9];
+ 	struct MONSTATS	*ptMonStats;
+	BYTE		abComponentVariations[16];
+	WORD		wNameSeed;
+	WORD		wTypeFlags;
+	int			nCrittersAsked;
+	BYTE		abUniqueMods[9];
+	BYTE		unobserved_25;
+	WORD		wSuperUnique;
+	WORD		wFlags;
+	BYTE		unobserved_2a[2];
+	Unicode		*pwszName;
+	int			nWaitCounter;
+	DWORD		dwBusy;
+	DWORD		unobserved_38;
+	DWORD		dwOwnerId;
+	DWORD		dwAiWord;
+	DWORD		unobserved_44[7];
 };
-
-struct CMONUNIQUEROLL
+#define MonsterData(ptUnit)	((MONSTERDATA *)(ptUnit)->pTypeData)
+static __inline MONSTERDATA *MonsterGetData(UNIT *ptUnit)
 {
- 	int			nKind;
- 	DWORD		unobserved_04[5];
- 	int			nLife;
- 	int			nDefense;
- 	int			nLevel;
- 	int			nDamageMin;
- 	int			nDamageMax;
- 	int			nHireSpecial;
- 	int			nSkillLevel;
- 	int			nCost;
- 	DWORD		unobserved_38;
-};
-
-struct CMONAI
+	return ptUnit != NULL && ptUnit->eType == UNIT_MONSTER ? MonsterData(ptUnit) : NULL;
+}
+enum
 {
- 	int			nWaitCounter;
- 	DWORD		field_04;
- 	DWORD		field_08;
- 	DWORD		dwPlayerId;
- 	DWORD		field_10;
+	MONTYPE_SUPERUNIQUE = 2,
+	MONTYPE_CHAMPION = 4,
+	MONTYPE_UNIQUE = 8,
+	MONTYPE_MINION = 16,
+	MONTYPE_GHOST = 64,
+	MONTYPE_HIT = 256
 };
-
-struct CMONSTERDATA
-{
- 	WORD		wFlags;
- 	WORD		wszName[100];
- 	WORD		unobserved_ca;
- 	CMONUNIQUE	*ptUnique;
- 	CMONAI		*ptAi;
-};
-#define CMonsterData(ptUnit)	((CMONSTERDATA *)(ptUnit)->uTypeData)
 
 struct MONMODEINFO
 {
@@ -1685,20 +1612,6 @@ struct ROSTERGROUP
  	struct ROSTERGROUP	*ptNext;
 };
 
-typedef void (__fastcall *PFNPLRSTATESET)(UNIT *ptUnit, DWORD dwValue, DWORD dwValue2, DWORD nState);
-typedef void (__fastcall *PFNPLRSTATEEND)(UNIT *ptUnit, DWORD nState);
-
-struct PLRSTATE
-{
- 	int			nOverlay1;
- 	int			nOverlay2;
- 	int			nStartOverlay;
- 	int			nStat;
- 	PFNPLRSTATESET	pfnSet;
- 	PFNPLRSTATEEND	pfnEnd;
- 	DWORD		field_18;
- 	DWORD		dwSound;
-};
 #define NUM_PLRSTATES		160
 #define UNIT_STATE_BLOCKS	5
 
@@ -1707,14 +1620,9 @@ struct PLRSTATE
 
 #define D2_BREAKPOINT()		__asm int 3
 
-#define D2GameCountPlayers(wGameId) \
-	(((int (__stdcall *)(WORD))GameCountPlayers)((WORD)(wGameId)))
-#define D2LangStrNewTableArchive(hArchive, pszLanguage) \
-	(((DWORD (__fastcall *)(DWORD, const char *))StrNewTableRaw)((DWORD)(hArchive), (pszLanguage)))
 struct OBJECTSTXT;
 struct SHRINESTXT;
 
-#define UnitGetClass(hUnit)	((hUnit)->dwClassId)
 #define NUM_OBJECTMODES		8
 #define OBJECTCLASS_TOWNPORTAL			59
 #define OBJECTCLASS_PORTALPERMANENT		60
@@ -1753,20 +1661,6 @@ struct MONKEYVALUE
  	WORD		unobserved_06;
 };
 
-typedef void (__fastcall *PFNITEMSTAT)(UNIT *ptUnit);
-struct ITEMSTATFN
-{
- 	int			nStat;
- 	PFNITEMSTAT	pfn04;
- 	PFNITEMSTAT	pfn08;
-};
-
-struct ITEMSOUND
-{
- 	DWORD		dwSound;
- 	DWORD		dwDelay;
-};
-
 struct VIEWNODE
 {
  	DWORD		dwFlags;
@@ -1787,29 +1681,6 @@ struct VIEWFRAME
  	DWORD		dwNumSquares;
  	DWORD		dwSquareSide;
 };
-
-void __stdcall ParticleCreateOnUnit(UNIT *ptUnit);
-void __stdcall ParticleDestroyOnUnit(UNIT *ptUnit);
-int __stdcall ParticleGetScreenX(UNIT *ptUnit);
-int __stdcall ParticleGetScreenY(UNIT *ptUnit);
-int __stdcall ParticleGetScreenHeight(UNIT *ptUnit);
-int __stdcall ParticleGetAcrossWhole(UNIT *ptUnit);
-int __stdcall ParticleGetDownWhole(UNIT *ptUnit);
-int __stdcall ParticleGetBounces(UNIT *ptUnit);
-void __stdcall ParticleSetBounce(UNIT *ptUnit, int nBounces, int nKeeps);
-int __stdcall ParticleGetUpWhole(UNIT *ptUnit);
-int __stdcall ParticleGetUp(UNIT *ptUnit);
-void __stdcall ParticleSetPlace(UNIT *ptUnit, int nX, int nY, int nZ);
-void __stdcall ParticleSetSpeed(UNIT *ptUnit, DWORD dwSpeedX, DWORD dwSpeedY, DWORD dwSpeedZ, DWORD dwWhole);
-void __stdcall ParticleSetAcceleration(UNIT *ptUnit, DWORD dwAccelX, DWORD dwAccelY, DWORD dwAccelZ, DWORD dwWhole);
-void __stdcall ParticleSetEnd(UNIT *ptUnit, DWORD dwEndX, DWORD dwEndY, DWORD dwEndZ, DWORD dwWhole);
-DWORD __fastcall ParticleSetNoStepLimit(UNIT *ptUnit);
-void __stdcall ParticleUpdate(UNIT *ptUnit);
-void __fastcall ParticleSetFall(UNIT *ptUnit, DWORD dwHeight, DWORD dwSteps);
-DWORD __stdcall ParticleSetEnded(UNIT *ptUnit);
-void __stdcall ParticleSetResumed(UNIT *ptUnit);
-BOOL __stdcall ParticleTestActive(UNIT *ptUnit);
-void __fastcall ParticleSetEndFromBelow(UNIT *ptUnit, DWORD dwFromBelow);
 
 struct CLIENTVIEW
 {
@@ -1887,17 +1758,6 @@ struct WALLPLACE
 {
  	int			nX;
  	int			nY;
-};
-
-struct TILEVERTEX
-{
- 	int			nLight;
- 	BYTE		bRed;
- 	BYTE		bGreen;
- 	BYTE		bBlue;
- 	BYTE		unobserved_07;
- 	int			nScreenX;
- 	int			nScreenY;
 };
 
 struct GFXCOUNTERS
@@ -2053,8 +1913,6 @@ struct CURSORDATA
  	const char	*pszName;
 };
 
-#define gdwBitMasks			FoggdwBitMasks
-
 #define UiWidgetAlloc(nSize) \
 	(SMemAlloc(nSize, "new", -1, 0))
 #define UiWidgetFree(pMemory) \
@@ -2070,8 +1928,6 @@ inline void * __cdecl operator new(unsigned int nSize) { return SMemAlloc(nSize,
 #endif
 typedef BOOL (__fastcall *PFNUIWIDGET)(void);
 
-extern "C" int __cdecl _purecall(void);
-typedef int (__cdecl *PFNPURECALL)(void);
 struct UIWIDGET
 {
 	virtual ~UIWIDGET() = 0;
@@ -2131,9 +1987,9 @@ struct EditBoxWrapper : UIWIDGET
 	virtual int OnArrowLeft(_PARAMS *ptMsg);
 	virtual int GetSelection(void);
 	virtual DWORD Nothing(DWORD dwArg);
-	virtual DWORD SetText(DWORD dwArg);
+	virtual DWORD SetText(const char *pszText);
 	virtual DWORD SetValue(DWORD dwArg);
-	virtual DWORD GetText(DWORD dwArg);
+	virtual DWORD GetText(char *pszText);
 	virtual DWORD SetWidth(DWORD dwArg);
 	virtual DWORD SetKeyRepeat(DWORD dwArg);
 	virtual DWORD SetDigitsOnly(DWORD dwArg);
@@ -2180,7 +2036,7 @@ struct ListBoxWrapper : UIWIDGET
 	virtual int OnArrowRight(_PARAMS *ptMsg);
 	virtual int OnArrowLeft(_PARAMS *ptMsg);
 	virtual int GetSelection(void);
-	virtual void AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont);
+	virtual void AddEntry(const Unicode *pwszText1, const Unicode *pwszText2, const Unicode *pwszText3, const Unicode *pwszText4, const Unicode *pwszText5, const Unicode *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont);
 	virtual DWORD GetEntryValue(DWORD dwLine);
 	virtual DWORD GetNumEntries(void);
 	virtual void RemoveAllEntries(void);
@@ -2196,7 +2052,7 @@ struct ListBoxWrapper : UIWIDGET
 
 struct DIALOGLINE
 {
- 	WCHAR		wszText[120];
+ 	Unicode		wszText[120];
  	int			nHeight;
  	int			nX;
  	int			nWidth;
@@ -2282,40 +2138,6 @@ struct UNITSNDPLAYER
  	DWORD		dwFootstepSound;
 };
 
-struct UNITSNDMONSTER
-{
- 	DWORD		dwAttack1Sound;
- 	DWORD		dwAttack1Sound2;
- 	DWORD		dwAttack1Delay;
- 	DWORD		dwAttack1Delay2;
- 	DWORD		dwAttack1Chance;
- 	DWORD		dwAttack1Volume2;
- 	DWORD		dwAttack2Sound;
- 	DWORD		dwAttack2Sound2;
- 	DWORD		dwAttack2Delay;
- 	DWORD		dwAttack2Delay2;
- 	DWORD		dwAttack2Chance;
- 	DWORD		dwAttack2Volume2;
- 	DWORD		dwGetHitSound;
- 	DWORD		dwDeathSound;
- 	DWORD		dwGetHitDelay;
- 	DWORD		dwDeathDelay;
- 	DWORD		dwSkill1Sound;
- 	DWORD		dwSkill2Sound;
- 	DWORD		dwSkill3Sound;
- 	DWORD		dwSkill4Sound;
- 	DWORD		dwFootstepSound;
- 	DWORD		dwFootstepSound2;
- 	DWORD		dwNumSteps;
- 	DWORD		dwFirstStepFrame;
- 	DWORD		dwFootstep2Chance;
- 	DWORD		dwAmbientSound;
- 	DWORD		dwAmbientDelay;
- 	DWORD		dwCreateSound;
- 	DWORD		field_70;
- 	DWORD		field_74;
-};
-
 #define NUM_OBJECTS				573
 struct UNITSNDOBJECT
 {
@@ -2382,8 +2204,6 @@ struct SOUNDENVIRONBLOCK
 
 #define NUM_SOUNDS				4698
 #define ESOUND_NONE				0
-#define ESOUND_FIRST_SONG_SOUND	4656
-#define ESOUND_LAST_SONG_SOUND	4683
 #define ESOUNDDATASTATE_LOADED	2
 #define MAX_SOUND_PATH			80
 #define ESOUNDDATASTATE_ASYNCLOADING	1
@@ -2421,7 +2241,7 @@ struct SOUNDHEADER
  	DWORD		dwLastUseTick;
  	BYTE		bNumBlocks;
  	BYTE		bUnplayable;
- 	DWORD		dwAsyncHandle;
+ 	struct ASYNCDATA		*ptAsyncData;
  	int			eDataState;
  	DWORD		dwRefCount;
 };
@@ -2487,16 +2307,6 @@ struct SOUNDCHANNEL
  	float		flReverbMix;
 };
 
-#define D2SoundSmpSetPosition(ptSample, fX, fY, fZ) \
-	((void)((D2THISCALL *)(ptSample))->D2soundOrdinal10017((fX), (fY), (fZ)))
-#define D2SoundSmpSetReverbMix(ptSample, fMix) \
-	((void)((D2THISCALL *)(ptSample))->D2soundOrdinal10021(fMix))
-#define D2SoundSmpSetReverbLevel(ptSample, fLevel) \
-	((void)((D2THISCALL *)(ptSample))->D2soundOrdinal10022(fLevel))
-#define D2SoundUtilCalcVolumePan(fX, fY, fZ, pnVolume, pnPan) \
-	(((void (__fastcall *)(float, float, float, int *, int *))D2SoundUtilCalcVolumePan)((fX), (fY), (fZ), \
-	(pnVolume), (pnPan)))
-
 struct SKILLSTXT;
 typedef BOOL (__fastcall *PFNTEXTDONE)(DWORD dwContext, BOOL fByInput, DWORD dwButtonDown);
 
@@ -2514,19 +2324,21 @@ BOOL __fastcall LngCmdLine(void);
 BOOL __fastcall LngInit(void);
 void __fastcall LngFree(void);
 
-void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg);
-DWORD __fastcall MemShutdownCaches(DWORD dwArg);
+void __fastcall MemInitCaches(D2POOLSYSTEM *ptMemPool, BOOL fTiles);
+void __fastcall MemShutdownCaches(DWORD dwArg);
 
 extern BYTE sgbLeaveAfterVideo;
 extern BYTE sgbFastCpu;
 void __fastcall VideoPlay(int VideoId);
 
-extern char sgszEmpty[4];
 extern INIT_PARAMS *sgptInitParams;
 extern HINSTANCE sghDllInst;
 extern HACCEL sghAccelTable;
 void __fastcall ClientSetLeaveAfterVideo(void);
 void __fastcall ClientResetVideoState(void);
+void __fastcall ChatOnResolutionChange(DWORD dwMode);
+BYTE __fastcall ClientGetVideoBusy(void);
+void __fastcall ClientSetPlaySecondVideo(void);
 void __fastcall ClientAppModePush(int nMode);
 int __fastcall ClientAppModePop(void);
 INIT_PARAMS *__fastcall ClientGetParams(void);
@@ -2546,15 +2358,13 @@ LRESULT __stdcall ClientWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 int __fastcall ClientPump(PFNCLIENTIDLE pfnIdle);
 void __fastcall WndProcRegisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTMSG pfnHandler);
 void __fastcall WndProcUnregisterOne(HWND hWnd, DWORD dwType, DWORD id, PFNCLIENTMSG pfnHandler);
-void __fastcall WndProcRegister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dwCount);
-void __fastcall WndProcUnregister(HWND hWnd, CLIENTMSGHANDLER *ptTable, DWORD dwCount);
+void __fastcall WndProcRegister(HWND hWnd, const CLIENTMSGHANDLER *ptTable, DWORD dwCount);
+void __fastcall WndProcUnregister(HWND hWnd, const CLIENTMSGHANDLER *ptTable, DWORD dwCount);
 
 DWORD __fastcall CreateInit(void);
 DWORD __fastcall CreateFree(void);
+BOOL __stdcall CreateDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-extern double sgdSpotFreq;
-extern SPOTTIMING *sgptSpot;
-extern DWORD sgdwSpot;
 extern DWORD sgdwFramesPerSecond;
 void __fastcall ClientDisplaySetGamma(DWORD dwGamma);
 DWORD __fastcall ClientDisplaySetGdi(void);
@@ -2567,10 +2377,11 @@ BOOL __fastcall ClientDisplayIs3D(void);
 void __fastcall ClientStatsUpdateAndDraw(void);
 void __fastcall ClientLagDebugToggle(void);
 void __fastcall ClientStatsToggleBrief(void);
+void __fastcall ClientStatsToggle(void);
 
 void __fastcall DFloorResetEnvFrames(void);
-void __fastcall DFloorDrawRooms(DWORD dwView);
-void __fastcall DFloorDrawTilesAbove(DWORD dwView);
+void __fastcall DFloorDrawRooms(DWORD hView);
+void __fastcall DFloorDrawTilesAbove(DWORD hView);
 
 LIGHT *__fastcall DLightMapCreateLight(UNIT *ptUnit, int nType, int nRadius, BYTE bIntensity, BYTE bRed, BYTE bGreen, BYTE bBlue);
 void __fastcall DLightMapSetRadius(LIGHT *ptLight, int nRadius);
@@ -2586,14 +2397,15 @@ void __fastcall DLightMapFreeLights(void);
 void __fastcall DLightMapGetLightAt(int nX, int nY, BYTE *pbLight, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue);
 void __fastcall DLightMapHandToRenderer(void);
 int __fastcall DLightMapCalcLength(int nX, int nY);
+void __fastcall DLightMapGetRoomColor(GAMEROOM *hRoom, DWORD *pdwLight, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue, BOOL fQuestFx);
 
 void __fastcall DWallStartCover(void);
 void __fastcall DWallDrawCover(void);
 void __fastcall DWallStopCover(void);
 void __fastcall DWallUpdateFrameLight(void);
-void __fastcall DWallDrawWallsAndUnits(DWORD dwView);
-void __fastcall DWallDrawBeforeFloor(DWORD dwView);
-void __fastcall DWallDrawUnitsAndShadows(DWORD dwView);
+void __fastcall DWallDrawWallsAndUnits(DWORD hView);
+void __fastcall DWallDrawBeforeFloor(DWORD hView);
+void __fastcall DWallDrawUnitsAndShadows(DWORD hView);
 
 DWORD __fastcall EnvTestFlagsSecondBit(void);
 DWORD __fastcall EnvGetFlags(void);
@@ -2612,6 +2424,13 @@ void __fastcall EnvAddSplash(int nX, int nY, int nGameX, int nGameY);
 void __fastcall EnvAddBubble(int nX, int nY, int nGameX, int nGameY);
 BOOL __fastcall EnvTestLevelHasBubbles(void);
 void __fastcall EnvUpdateWeather(void);
+void __fastcall EnvUpdateBubbles(D2SEED *ptSeed);
+void __fastcall GameSetSkillDelayEnd(DWORD dwTick);
+DWORD __fastcall GameGetSkillDelayEnd(void);
+extern BOOL sgfNoPickup;
+extern DWORD gdwPathTargetIds;
+extern DWORD sgdwMemoryRequest;
+extern DWORD sgdwMemoryRequest2;
 void __fastcall EnvDrawWeather(void);
 void __fastcall EnvDrawSplashesAndBubbles(void);
 float __fastcall EnvGetRainStrength(void);
@@ -2619,6 +2438,7 @@ void __fastcall EnvSetUnreadValue(DWORD dwValue);
 void __fastcall EnvOnCommandIgnored(BYTE *pbCmd);
 void __fastcall EnvInitStub(void);
 void __fastcall EnvShutdownStub(void);
+BOOL __fastcall EnvTestLevelHasRain(void);
 
 extern CLIENTGAMEDATA sgtGame;
 extern DWORD sgdwActLeaveTick;
@@ -2637,14 +2457,13 @@ extern BOOL sgfServerSessionOpen;
 extern BOOL sgfInGame;
 extern BOOL sgfLeave;
 extern BOOL sgfActLeft;
-extern DWORD ghAct;
+extern ACT *ghAct;
 extern GAME1012EE00 *sgptGameSeeds;
 extern DWORD sgdwInitLevel;
 extern DWORD sgdwView;
 extern int sgnViewDX;
 extern int sgnViewDY;
 
-extern struct GAMESERVERBLOCK sgtGameServerBlock;
 void __fastcall GameSetRunKeyHeld(BOOL fValue);
 void __fastcall GameSetAlwaysRun(BOOL fValue);
 BOOL __fastcall GameGetAlwaysRun(void);
@@ -2717,12 +2536,6 @@ void __fastcall MsgSendCommandThreeDwords(BYTE bCmd, DWORD dwArg1, DWORD dwArg2,
 void __fastcall MsgSendCommandFourDwords(BYTE bCmd, DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
 void __fastcall MsgSendPartyCommandFlag(DWORD dwCommand, DWORD dwUnitId, BOOL fFlagState);
 void __fastcall MsgSendPartyCommand(DWORD dwCommand, DWORD dwUnitId);
-void __fastcall MsgSendGuildItemMove(BYTE bSubCmd, DWORD dwItemId, BYTE bX, BYTE bY);
-void __fastcall MsgSendGuildItemPair(BYTE bSubCmd, DWORD dwCursorId, DWORD dwItemId, BYTE bX, BYTE bY);
-void __fastcall MsgSendGuildText(const char *pszText);
-void __fastcall MsgSendGuildSetText(BYTE bSubCmd, const char *pszText);
-void __fastcall MsgSendGuildEmblem(BYTE bIcon, BYTE bColor1, BYTE bColor2);
-void __fastcall MsgSendGuildMember(BYTE bSubCmd, const char *pszName, DWORD dwRank);
 void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord);
 DWORD __fastcall MsgShutdownLocalServer(void);
 DWORD __fastcall MsgTestConnectFailed(void);
@@ -2779,7 +2592,7 @@ void __fastcall RosterSetLifeAndLevelId(DWORD dwId, DWORD dwLifePercent, WORD wL
 void __fastcall RosterSetPosition(DWORD dwId, DWORD dwX, DWORD dwY);
 DWORD __fastcall RosterGetLife(DWORD dwId);
 BOOL __fastcall RosterTestNotSquelched(DWORD dwId);
-void __fastcall RosterGetPosition(ROSTERINFO *ptRoster, DWORD *pdwArg2, DWORD *pdwArg3);
+void __fastcall RosterGetPosition(ROSTERINFO *ptRoster, int *pnX, int *pnY);
 DWORD __fastcall RosterGetLevelId(ROSTERINFO *ptRoster);
 const char *__fastcall RosterGetNameById(DWORD dwId);
 const char *__fastcall RosterGetPlayerName(UNIT *hPlayer);
@@ -2798,6 +2611,10 @@ BOOL __fastcall RosterTestAnyHostileToOwn(void);
 BOOL __fastcall RosterTestEntryHostileToOwn(ROSTERINFO *ptRoster);
 void __fastcall RosterSetLife(DWORD dwId, BYTE bLife);
 int __fastcall RosterGetLifeNotOwn(DWORD dwId);
+BOOL __fastcall RosterTestOwnHostileToEntry(ROSTERINFO *ptRoster);
+BOOL __fastcall RosterTestEntryLootToOwn(ROSTERINFO *ptRoster);
+BOOL __fastcall RosterTestOwnLootToEntry(ROSTERINFO *ptRoster);
+BOOL __fastcall RosterTestEntryMale(ROSTERINFO *ptRoster);
 
 void __fastcall RosterPetsFreeAll(void);
 void __fastcall RosterPetsAddOrUpdate(DWORD dwId, DWORD dwOwner, DWORD dwKind, DWORD dwClass);
@@ -2838,7 +2655,10 @@ void __fastcall SelectReleaseHold(void);
 void __fastcall SelectUpdateUnderCursor(void);
 void __fastcall SelectSetPetInfoValue(UNIT *ptUnit, UNIT *ptOther, DWORD dwValue);
 void __fastcall SelectSetNoSelectRect(RECT *ptRect);
-UNIT *__fastcall SelectFindSkillTarget(DWORD hSkill, UNIT *ptSelected, DWORD *pdwX, DWORD *pdwY, BOOL fAtPosition);
+UNIT *__fastcall SelectFindSkillTarget(SKILL *hSkill, UNIT *ptSelected, DWORD *pdwX, DWORD *pdwY, BYTE bFlags, BOOL fAhead);
+void __fastcall SelectResetMonsterClasses(void);
+int __fastcall SelectGetMonsterClass(void);
+int __fastcall SelectGetLiveMonsterClass(void);
 
 void __fastcall ViewInitGouraudTables(void);
 void __fastcall ViewFreeGouraudTables(void);
@@ -2850,7 +2670,7 @@ void __fastcall ViewGetRect(DWORD hView, int *pnLeft, int *pnTop, int *pnRight, 
 void __fastcall ViewSetPosition(DWORD hView, int nX, int nY);
 void __fastcall ViewGetPosition(DWORD hView, int *pnX, int *pnY);
 void __fastcall ViewUpdate(DWORD hView, DWORD dwArg);
-void __fastcall ViewDrawWorld(DWORD dwView);
+void __fastcall ViewDrawWorld(DWORD hView);
 void __fastcall ViewApplyShake(int *pnX, int *pnY);
 void __fastcall ViewStartShake(int nShake, DWORD dwRise, DWORD dwLast, DWORD dwEnd);
 void __fastcall ViewEndShake(void);
@@ -2870,25 +2690,36 @@ void __fastcall ChatClearLine(void);
 void __fastcall ChatOnOpen(void);
 void __fastcall ChatOnClose(void);
 BOOL __fastcall ChatReceiveBattleNetEvent(void);
-HCELFILE __fastcall GuildEmblemGetPicture(BYTE nIcon);
-void __fastcall GuildEmblemDrawChosen(void);
-BOOL __fastcall GuildEmblemIsChosen(void);
+void __fastcall ChatRegister(void);
+void __fastcall ChatUnregister(void);
 void __fastcall HelpLoadPictures(void);
 void __fastcall HelpDrawBackground(void);
 void __fastcall HelpDrawScreen(void);
 void __fastcall HelpFreePictures(void);
 void __fastcall HelpCloseMenu(void);
 void __fastcall HelpDrawHint(void);
+void __stdcall HelpOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall HelpOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall HelpOnKeyClose(_PARAMS *ptMsg);
+void __stdcall HelpOnChar(_PARAMS *ptMsg);
+void __stdcall HelpHintOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall HelpHintOnLButtonUp(_PARAMS *ptMsg);
 void __fastcall PartyLoadIcons(void);
 void __fastcall PartyFreeIcons(void);
 void __fastcall PartyDrawIcons(void);
 void __fastcall PartyUpdatePanel(void);
 void __cdecl PartyToggleIcons(void);
 void __fastcall PartySetIconsShown(void);
+void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg);
+void __stdcall PartyOnHirelingButtonUp(_PARAMS *ptMsg);
+void __stdcall PartyOnHirelingMouseMove(_PARAMS *ptMsg);
+void __stdcall PartyOnHirelingButtonDown(_PARAMS *ptMsg);
 void __fastcall DiscPlayDraw(DWORD dwArg);
-BOOL __fastcall DiscAskPlay(void);
+BOOL __cdecl DiscAskPlay(void);
 void __fastcall DiscCinematicsDraw(DWORD dwArg);
-BOOL __fastcall DiscAskCinematics(void);
+BOOL __cdecl DiscAskCinematics(void);
+BOOL __cdecl DiscAskPlayAgain(void);
+void __fastcall DiscSetExpansion(BOOL fExpansion);
 void __fastcall LevelUpLoadPictures(void);
 void __fastcall LevelUpFreePictures(void);
 void __fastcall LevelUpUpdateButtons(void);
@@ -2896,15 +2727,34 @@ BOOL __fastcall LevelUpTestStatsButton(int nScroll, int nX, int nY);
 BOOL __fastcall LevelUpTestSkillsButton(int nScroll, int nX, int nY);
 void __fastcall LevelUpDrawStatsButton(void);
 void __fastcall LevelUpDrawSkillsButton(void);
+void __stdcall LevelUpOnStatsLButtonDown(_PARAMS *ptMsg);
+void __stdcall LevelUpOnStatsLButtonUp(_PARAMS *ptMsg);
+void __stdcall LevelUpOnSkillsLButtonDown(_PARAMS *ptMsg);
+void __stdcall LevelUpOnSkillsLButtonUp(_PARAMS *ptMsg);
+void __fastcall LevelUpDrawStatsButtonOff(void);
+void __fastcall LevelUpDrawSkillsButtonOff(void);
 DWORD __fastcall CmdInit(void);
 void __fastcall CmdShutdown(void);
 void __fastcall CmdOnPanelOpenClose(DWORD dwOpening);
 void __fastcall CmdDrawScreen(void);
+void __stdcall CmdOnMouseDown(_PARAMS *ptMsg);
+void __stdcall CmdOnMouseUp(_PARAMS *ptMsg);
+void __stdcall CmdOnArrowDown(_PARAMS *ptMsg);
+void __stdcall CmdOnArrowUp(_PARAMS *ptMsg);
+void __stdcall CmdOnArrowLeft(_PARAMS *ptMsg);
+void __stdcall CmdOnArrowRight(_PARAMS *ptMsg);
+void __stdcall CmdOnEnter(_PARAMS *ptMsg);
+void __stdcall CmdOnClearBinding(_PARAMS *ptMsg);
+void __stdcall CmdOnCancelKey(_PARAMS *ptMsg);
+void __stdcall CmdOnWheel(_PARAMS *ptMsg);
 void __fastcall WpInit(void);
 void __fastcall WpShutdown(void);
 void __fastcall WpDraw(void);
 void __fastcall WpSendClose(void);
 void __fastcall WpOpenPanel(SCMD_5C *ptCmd);
+void __stdcall WpMouseDown(_PARAMS *ptMsg);
+void __stdcall WpMouseUp(_PARAMS *ptMsg);
+void __stdcall WpCancel(_PARAMS *ptMsg);
 void __fastcall CritterSpawnNear(UNIT *ptUnit, DWORD dwMissile, int nCount);
 void __fastcall CritterSpawnRoom(GAMEROOM *ptRoom);
 DWORD __fastcall CritterFindInNearRooms(UNIT *ptUnit, DWORD dwContext1, DWORD dwContext2, PFNMISSILEFIND pfnFind);
@@ -2917,12 +2767,6 @@ DWORD __fastcall NpcFindSpeechSound(WORD wKey);
 void __fastcall NpcSetSpeechAudio(DWORD dwValue);
 float __stdcall ClientCalcLengthSquared(float fX, float fY);
 int __fastcall ClientCalcCircularDistance(int nA, int nB, int nCount);
-BOOL __fastcall GuildReceiveSavePiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg5);
-BOOL __fastcall GuildReceiveRosterPiece(BYTE *pbArg1, WORD wChunkSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg5);
-DWORD __fastcall GuildGetData(void);
-BOOL __fastcall GuildReceiveCounter(BYTE bCounter, BYTE *pbArg2);
-BOOL __fastcall GuildReceivePostPiece(WORD wSize, WORD wOffset, WORD wTotalSize, BYTE *pbArg4);
-BOOL __fastcall GuildReceivePost(BYTE *pbArg1);
 PFNHELLFATAL __fastcall FaultSetAssertHook(PFNHELLFATAL pfnHook);
 void __fastcall FaultAddMessageSource(PFNLNGLOAD pfnLoad);
 BOOL __fastcall FaultOkCancelBox(const char *pszMessage);
@@ -2951,76 +2795,48 @@ void __fastcall QuestsFXOnMonster540To542Death(UNIT *ptUnit);
 void __fastcall QuestsFXOnMonster544Death(void);
 void __fastcall MonUniqueSpawnTeleportFx(UNIT *ptUnit);
 void __fastcall QuestsFXOnDiabloDeath(UNIT *ptUnit);
-int __fastcall QuestsFXGetRoomLight(DWORD hRoom, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue);
+int __fastcall QuestsFXGetRoomLight(GAMEROOM *hRoom, BYTE *pbRed, BYTE *pbGreen, BYTE *pbBlue);
 void __fastcall QuestsFXUpdateNewRoom(GAMEROOM *hRoom);
 void __fastcall QuestsFXUpdate(void);
 void __fastcall QuestsFXDrawGameEndsText(void);
 void __fastcall QuestsFXInit(void);
+void __fastcall QuestsFXSetGameEndsTime(int nSeconds);
+void __fastcall QuestsFXOnMonster521Create(UNIT *ptUnit);
+void __fastcall QuestsFXOnPlayerRoomChange(GAMEROOM *hRoom);
+void __fastcall QuestsFXStartLight(int nFadeOut, int nHold, int nFadeIn, int nLevel, BOOL fForce);
 
-void __fastcall SkillsItemOnStart(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsItemOnUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsItemOnActiveState(UNIT *ptUnit);
-DWORD __fastcall SkillsCalcAheadPosition(UNIT *ptUnit, int *pnX, int *pnY);
+void __fastcall SkillsCalcAheadPosition(UNIT *ptUnit, int *pnX, int *pnY);
 BOOL __fastcall SkillsGetAimPosition(UNIT *ptUnit, DWORD *pdwArg2, DWORD *pdwArg3);
 
 void __fastcall SkillsCalcStepLonger(int *pnX, int *pnY);
 void __fastcall SkillsCalcStepTurnShort(int *pnX, int *pnY);
-UNIT *__fastcall SkillsSpawnMissileTowardAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwLevel);
-UNIT *__fastcall SkillsSpawnMissileAtAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwLevel);
 BOOL __fastcall SkillsTestWeaponUsable(UNIT *ptUnit);
 void __fastcall SkillsSetUnitMissileLight(UNIT *ptUnit, DWORD dwMissile);
-void __fastcall SkillsOnSelectedSkillUse(UNIT *ptUnit);
-void __fastcall SkillsOnModeStartAtUnit(UNIT *ptUnit, UNITMODEARGS *ptArgs);
-void __fastcall SkillsOnModeStartAtPlace(UNIT *ptUnit, UNITMODEARGS *ptArgs);
-void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, DWORD dwMissile, DWORD dwMissile2, DWORD dwLevel, DWORD dwVelocity);
+BOOL __fastcall SkillsOnSelectedSkillUse(UNIT *ptUnit);
+BOOL __fastcall SkillsOnModeStartAtUnit(UNIT *ptUnit, UNITMODEARGS *ptArgs);
+BOOL __fastcall SkillsStartAtPlace(UNIT *ptUnit, UNITMODEARGS *ptArgs);
+void __fastcall SkillsSpawnMissileCircleAtUnit(UNIT *ptUnit, UNIT *ptCenter, int nMissile, int nMissile2, int nSkill, int nLevel, int nVelocity);
 void __fastcall SkillsUpdateActiveStates(UNIT *ptUnit);
 void __fastcall SkillsSpawnMissileSpread(UNIT *ptUnit, CMISSILEARGS *ptCreate, int nSpread, int nCount);
-UNIT *__fastcall SkillsFindNextTarget(SKILLFINDTARGET *ptTarget);
 BOOL __fastcall SkillsSetModeAtTarget(UNIT *ptUnit, UNIT *ptTarget);
-UNIT *__fastcall SkillsFindNextUnitInRange(UNIT *ptUnit, DWORD dwUnitId, int nRange, DWORD dwFlags);
 int __fastcall SkillsGetWeaponReach(UNIT *ptUnit);
 void __fastcall SkillsLinkAttackRateList(UNIT *ptUnit, int nValue);
-int __fastcall SkillsCountUnitsInRange(UNIT *ptUnit, int nRange);
 void __fastcall SkillsSetMissileSlowerByPercent(UNIT *ptMissile, int nPercent);
-void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWORD dwCount, DWORD dwSpread, DWORD dwLevel);
 void __fastcall SkillsCreateDelayEvent(UNIT *ptUnit);
 void __fastcall SkillsAdjustBonusByPage(UNIT *hUnit, int nDelta, DWORD dwElemType, BYTE bSkillPage);
 
-void __fastcall SkillsAmaOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsAmaOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
-
 void __fastcall SkillsBarOnLeapEnd(UNIT *ptUnit);
 void __fastcall SkillsBarDrawWhirlingUnit(UNIT *ptUnit, DWORD dwLight, DWORD dwPreDraw);
-void __fastcall SkillsBarOnWhirlwindEnd(UNIT *ptUnit);
-void __fastcall SkillsBarOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsBarOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsBarOnWhirlwindEnd(UNIT *ptUnit, int nSkill);
 
 UNIT *__fastcall SkillsMonUpdateSpiderLay(UNIT *ptUnit);
-void __fastcall SkillsMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
-
-void __fastcall SkillsNecOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsNecOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
 
 void __fastcall SkillsPalDrawChargeTrail(UNIT *ptUnit, DWORD dwLight, DWORD dwPreDraw);
-void __fastcall SkillsPalOnChargeEnd(UNIT *ptUnit);
-void __fastcall SkillsPalUpdateSanctuary(UNIT *ptUnit);
-void __fastcall SkillsPalOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsPalOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
+void __fastcall SkillsPalOnChargeEnd(UNIT *ptUnit, int nSkill);
 
 void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIndex);
 void __fastcall SkillsSpawnMissileRings(int nMissiles, CMISSILEARGS *ptCreate);
-void __fastcall SkillsSorUpdateShiverArmor(UNIT *ptUnit);
 void __fastcall SkillsSorUpdateBlaze(UNIT *ptUnit);
-void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsSorOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsAssOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsAssOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsDruidOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsDruidOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsEMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsEMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsSorSpawnReturnFire(UNIT *ptMissile, UNIT *ptTarget);
 
 void __fastcall UIAutomapResetOffset(DWORD dwArg);
 void __fastcall ClientSetResolution(DWORD dwMode);
@@ -3045,14 +2861,21 @@ void __fastcall UIAutomapDraw(void);
 void __fastcall UIAutomapInit(void);
 void __fastcall UIAutomapShutdown(void);
 void __fastcall UIAutomapSetColors(void);
+void __stdcall UIAutomapOnUpKey(_PARAMS *ptMsg);
+void __stdcall UIAutomapOnDownKey(_PARAMS *ptMsg);
+void __stdcall UIAutomapOnRightKey(_PARAMS *ptMsg);
+void __stdcall UIAutomapOnLeftKey(_PARAMS *ptMsg);
+void __stdcall UIAutomapOnEndKey(_PARAMS *ptMsg);
 
-void __fastcall UICharDrawTextCentered(int nLeft, int nY, int nRight, const WORD *pwszText, DWORD dwColor);
-BOOL __fastcall UICharSplitText(WORD *pwszText, WORD **ppwszSecond);
+void __fastcall UICharDrawTextCentered(int nLeft, int nY, int nRight, const Unicode *pwszText, DWORD dwColor);
+BOOL __fastcall UICharSplitText(Unicode *pwszText, Unicode **ppwszSecond);
 void __fastcall UICharDraw(void);
 void __fastcall UICharClearNumberBoxUp(void);
 void __fastcall UICharSetNumberBoxUp(void);
 void __fastcall UICharInit(void);
 void __fastcall UICharShutdown(void);
+void __stdcall UICharOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UICharOnLButtonUp(_PARAMS *ptMsg);
 
 void __cdecl UICmdTblOnBeltShow(void);
 void __fastcall UICmdTblOnMouseThirdDown(void);
@@ -3064,7 +2887,6 @@ void __fastcall UICmdTblOnMouseFifthLift(void);
 void __fastcall UICmdTblOnMouseWheel(int nNotches);
 void __fastcall UICmdTblInit(void);
 void __fastcall UICmdTblShutdown(void);
-void __fastcall UICmdTblOnDefaultButton(void);
 WORD __fastcall UICmdTblFindKey(DWORD dwCommand, DWORD dwBinding);
 BOOL __fastcall UICmdTblSetKey(DWORD dwCommand, DWORD dwBinding, WORD wKey, WORD *pwMessage);
 void __fastcall UICmdTblSetKeptKeys(void);
@@ -3072,34 +2894,27 @@ void __fastcall UICmdTblWriteKeyFileAndMouse(void);
 void __fastcall UICmdTblSetKeysFromKept(void);
 void __fastcall UICmdTblRemoveKey(DWORD dwCommand, DWORD dwBinding);
 BOOL __fastcall UICmdTblHasKey(DWORD dwCommand, DWORD dwBinding);
-const WORD *__fastcall UICmdTblFormatKeyName(DWORD dwCommand, DWORD dwBinding);
-const WORD *__fastcall UICmdTblFormatKeyShortName(DWORD dwCommand, DWORD dwBinding);
+const Unicode *__fastcall UICmdTblFormatKeyName(DWORD dwCommand, DWORD dwBinding);
+const Unicode *__fastcall UICmdTblFormatKeyShortName(DWORD dwCommand, DWORD dwBinding);
 void __fastcall UICmdTblRegisterKeyHandlers(DWORD dwRegister, DWORD dwLift);
+void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved);
 
 void __fastcall UIDialogInit(void);
 void __fastcall UIDialogShutdown(void);
 void __fastcall UIDialogAddWidget(DIALOG *pDialog, UIWIDGET *ptWidget, DWORD dwUnused3, DWORD dwUnused4);
-DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnAnswer, DWORD dwOutside, int nMenu, DWORD dwTakeChars);
+DIALOG *__fastcall UIDialogCreateWithBackground(int nX, int nY, PFNUIWIDGET pfnAnswer, PFNUIWIDGET pfnOutside, int nMenu, DWORD dwTakeChars);
 DIALOG *__fastcall UIDialogCreateWithFrame(int nX, int nY, PFNUIWIDGET pfnAnswer, PFNUIWIDGET pfnOutside, DWORD dwTakeChars, DWORD dwTopByUnselectable, BOOL bAutoSize, int nWidth, int nHeight, DWORD dwNoCancelKey, DWORD dwTakeGameKeys);
 void __fastcall UIDialogDestroy(DIALOG *hDialog);
 DWORD __fastcall UIDialogDraw(DIALOG *pDialog);
 void __fastcall UIDialogSetHighlightLine(DIALOG *pDialog, int index);
 void __fastcall UIDialogSetHighlightMode(DIALOG *pDialog, DWORD dwHighlight);
-void __fastcall UIDialogAddLine(DIALOG *pDialog, const WCHAR *pwszText, int nHeight, DWORD dwArg4, DWORD BaseColor, DWORD dwFont, PFNUIWIDGET pfnAnswer, BOOL bSelectable);
+void __fastcall UIDialogAddLine(DIALOG *pDialog, const Unicode *pwszText, int nHeight, DWORD dwArg4, DWORD BaseColor, DWORD dwFont, PFNUIWIDGET pfnAnswer, BOOL bSelectable);
 int __fastcall UIDialogGetHighlightLine(DIALOG *pDialog);
 BOOL __fastcall UIDialogGetCount(void);
 
-extern DWORD sgdwGuildStone1013d870;
-void __fastcall UIGuildStoneDrawPanel(void);
-void __fastcall UIGuildStoneOnOpenRequest(void);
-void __fastcall UIGuildStoneInitPanel(void);
-void __fastcall UIGuildStoneShutdownPanel(void);
-DWORD __fastcall UIGuildStoneDrawEmblem(BYTE nIcon, BYTE bColor1, BYTE bColor2);
-void __fastcall UIGuildStoneOnGoldBoxEnd(void);
-
-void __cdecl UIInvFormatText(WORD *pwszDest, const WORD *pwszFormat, ...);
+void __cdecl UIInvFormatText(Unicode *pwszDest, const Unicode *pwszFormat, ...);
 void __fastcall UIInvInitColors(void);
-void __fastcall UIInvWriteItemName(UNIT *ptItem, WORD *pwszName, int MaxLen);
+void __fastcall UIInvWriteItemName(UNIT *ptItem, Unicode *pwszName, int MaxLen);
 void __fastcall UIInvLoadPictures(void);
 void __fastcall UIInvUnloadPictures(void);
 void __fastcall UIInvDrawPanel(void);
@@ -3110,7 +2925,7 @@ void __fastcall UIInvSetNPCPageRefresh(UNIT *hUnit);
 void __fastcall UIInvSetUseItemMode(void);
 void __fastcall UIInvEndBuySellVerify(void);
 void __fastcall UIInvSetBuySellWaitingChecked(void);
-void __fastcall UIInvSetBuySellWaiting(void);
+BOOL __fastcall UIInvSetBuySellWaiting(void);
 void __fastcall UIInvEndBuySellWaiting(void);
 void __fastcall UIInvSetBuySellDisplaying(void);
 void __fastcall UIInvEndBuySellDisplaying(void);
@@ -3136,31 +2951,60 @@ void __fastcall UIInvCloseBankQuiet(void);
 void __fastcall UIInvOpenCube(void);
 void __fastcall UIInvLoadCubePicture(void);
 void __fastcall UIInvCloseCube(void);
-void __fastcall UIInvDrawDialog(void);
-void __fastcall UIInvOpenGuildVault(void);
-void __fastcall UIInvLoadGuildVaultPicture(void);
-void __fastcall UIInvCloseGuildVault(void);
-void __fastcall UIInvOpenTrophyCase(void);
-void __fastcall UIInvLoadTrophyCasePicture(void);
-void __fastcall UIInvCloseTrophyCase(void);
-void __fastcall UIInvOpenGuildPosts(void);
-void __fastcall UIInvCreateGuildPostsDialog(void);
-void __fastcall UIInvCloseGuildPosts(void);
 void __fastcall UIInvStartCubeAnimation(DWORD dwCode);
 void __fastcall UIInvStopCubeAnimation(void);
 void __fastcall UIInvRestoreNPCModeNotify(void);
 void __fastcall UIInvClearOpeningFlag(void);
 void __fastcall UIInvClearModeAndPoint(void);
+void __fastcall UIInvToggleWeaponTab(void);
+void __fastcall UIInvSwapWeapons(void);
+DWORD __fastcall UIInvGetUnused6fbf8ac8(void);
+void __fastcall UIInvOpenRecipeScroll(const Unicode *pwszText, int nLanguage, DWORD dwColor);
+void __fastcall UIInvSetTradeHold(void);
+void __fastcall UIInvClearTradeHold(void);
+void __stdcall UIInvOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvOnRButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvNPCTradeOnRButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvNPCTradeOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvNPCTradeOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvNPCTradeOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvNPCTradeOnCloseKey(_PARAMS *ptMsg);
+void __stdcall UIInvOnEnterKey(_PARAMS *ptMsg);
+void __stdcall UIInvTradeOnRButton(_PARAMS *ptMsg);
+void __stdcall UIInvTradeOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvTradeOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvTradeOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvTradeOnCloseKey(_PARAMS *ptMsg);
+void __stdcall UIInvOnBeltKey(_PARAMS *ptMsg);
+void __stdcall UIInvBankOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvBankOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvBankOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvBankOnCloseKey(_PARAMS *ptMsg);
+void __stdcall UIInvCubeOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvCubeOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvCubeOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvCubeOnCloseKey(_PARAMS *ptMsg);
+void __stdcall UIInvRecipeScrollOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvOnWeaponSwapKey(_PARAMS *ptMsg);
+void __stdcall UIInvHirelingOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIInvHirelingOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIInvHirelingOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIInvRecipeScrollOnLButtonDown(_PARAMS *ptMsg);
+void __fastcall UIInvDrawRecipeScroll(void);
+void __fastcall UIInvDrawHirelingPanel(void);
+void __fastcall UIInvForgetDescribedItem(UNIT *ptUnit);
 
 void __fastcall UILISTBOXLoadSlider(void);
 void __fastcall UILISTBOXUnloadSlider(void);
-void __fastcall UILISTBOXSetWidgetBaseVtable(UIWIDGET *ptThis);
 
-void __fastcall UIModsWriteSkillLines(UNIT *ptItem, WORD *pwszText, int nMax);
-WORD *__fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, WORD *pwszText, int nMax);
-void __fastcall UIModsWriteGemEffectText(UNIT *hItem, WORD *pwszText, int nMax);
-void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, WORD *pwszOut, DWORD dwMax);
-void __fastcall UIModsWriteSetBonusLines(UNIT *ptPlayer, UNIT *ptItem, WORD *pwszText, int nMax);
+void __fastcall UIModsWriteSkillLines(UNIT *ptItem, Unicode *pwszText, int nMax, DWORD dwFlag, int nStat);
+Unicode *__fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, Unicode *pwszText, int nMax);
+void __fastcall UIModsWriteGemEffectText(UNIT *hItem, Unicode *pwszText, int nMax);
+void __fastcall UIModsWriteItemStatLines(UNIT *ptItem, Unicode *pwszOut, DWORD dwMax, BOOL fArg8, const Unicode *pwszInsert);
+void __fastcall UIModsWriteSetBonusLines(UNIT *ptPlayer, UNIT *ptItem, Unicode *pwszText, int nMax);
+void __fastcall UIModsWriteSetItemLines(UNIT *ptUnit, UNIT *ptItem, Unicode *pwszText, int nMax);
 
 extern HCELFILE sghNpcMenu1013dfcc;
 DWORD __fastcall UINPCMenuEndInteraction(void);
@@ -3186,14 +3030,14 @@ void __fastcall UINPCMenuOnBodyItemPut(DWORD dwItemId);
 void __fastcall UINPCMenuOnGridItemPut(DWORD dwItemId);
 void __fastcall UINPCMenuOnBeltItemPut(DWORD dwItemId);
 void __fastcall UINPCMenuOnNpcItemRemoved(DWORD dwItemId);
-BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwValue, WORD *pwszOut, int nMax);
+BOOL __fastcall UINPCMenuFormatItemPrice(UNIT *ptItem, DWORD dwOwn, DWORD *pdwValue, Unicode *pwszOut, int nMax);
 BOOL __fastcall UINPCMenuTestStateSet(void);
 DWORD __fastcall UINPCMenuGetActiveId(DWORD *pdwId);
 void __fastcall UINPCMenuEndInteractionForId(DWORD dwId);
 void __fastcall UINPCMenuAddHireListRow(SCMD_47 *ptCmd);
 void __fastcall UINPCMenuClearHireListRows(void);
-DWORD __fastcall UINPCMenuGetFirstQuestRecord(void);
-DWORD __fastcall UINPCMenuGetSecondQuestRecord(void);
+QUESTBITARRAY *__fastcall UINPCMenuGetFirstQuestRecord(void);
+QUESTBITARRAY *__fastcall UINPCMenuGetSecondQuestRecord(void);
 void __fastcall UINPCMenuResetState(void);
 void __fastcall UINPCMenuNothing(void);
 void __fastcall UINPCMenuOnQuestRowShowParty(WORD wRow);
@@ -3203,6 +3047,11 @@ BOOL __fastcall UINPCMenuTestMainMenuUp(void);
 BOOL __fastcall UINPCMenuTestDialogUp(void);
 DWORD __fastcall UINPCMenuIsGamble(void);
 void __fastcall UINPCMenuOnNpcGreeting(SCMD_84 *ptCmd);
+UNIT *__fastcall UINPCMenuGetActive(void);
+DWORD __fastcall UINPCMenuGetNpcClass(void);
+BOOL __fastcall UINPCMenuStartTransaction(UNIT *ptPlayer, UNIT *hItem, BOOL fOwn, int nX, int nY, DWORD dwKeyFlags, DWORD dwFromGrid, DWORD dwRepairAll);
+void __fastcall UnitChangeFlag0(UNIT *ptUnit, DWORD dwMask, BOOL fSet);
+void __fastcall UINPCMenu2a640(WORD wName, DWORD dwValue);
 
 extern HCELFILE sghPanelInvChar;
 extern HCELFILE sghPanelGemSocket;
@@ -3229,15 +3078,22 @@ void __fastcall UIPanelResetBeltHover(void);
 BOOL __fastcall UIPanelTestPointOnBelt(_PARAMS *ptMsg);
 void __fastcall UIPanelClearBeltItem(void);
 void __fastcall UIPanelSetBeltRowsOpen(void);
+void __stdcall UIPanelOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIPanelOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIPanelOnMouseMove(_PARAMS *ptMsg);
+void __stdcall UIPanelOnRButtonDown(_PARAMS *ptMsg);
+void __stdcall UIPanelOnKeyClose(_PARAMS *ptMsg);
 
 void __fastcall UIPartySetHintFrameColorRed(void);
-DWORD __fastcall UIPartySetHintFrameColorBlack(void);
+BYTE __fastcall UIPartySetHintFrameColorBlack(void);
 void __fastcall UIPartyFreeRows(void);
 void __fastcall UIPartyRebuildRows(void);
 void __fastcall UIPartyDraw(void);
 void __fastcall UIPartyLoadCels(void);
 void __fastcall UIPartyUnloadCels(void);
 HCELFILE __fastcall UIPartyGetGoldButtonCel(void);
+void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg);
 
 void __fastcall UIQuestLogInit(void);
 void __fastcall UIQuestLogShutdown(void);
@@ -3253,6 +3109,17 @@ void __fastcall UIQuestLogOnButtonPanelClosed(void);
 void __fastcall UIQuestLogClearStateRows(void);
 void __fastcall UIQuestLogClearActSelections(void);
 BOOL __fastcall UIQuestLogTestQuestFlagsClear(DWORD dwQuest);
+void __fastcall UIQuestLogSetQuestUnitPending(DWORD dwArg);
+void __stdcall UIQuestLogOnOpenButtonDown(_PARAMS *ptMsg);
+void __stdcall UIQuestLogOnOpenButtonUp(_PARAMS *ptMsg);
+void __stdcall UIQuestLogOnPanelButtonDown(_PARAMS *ptMsg);
+void __stdcall UIQuestLogOnPanelButtonUp(_PARAMS *ptMsg);
+void __stdcall UIQuestLogOnCloseKey(_PARAMS *ptMsg);
+void __fastcall UIQuestLogPreloadClassA(void);
+void __fastcall UIQuestLogPreloadClassesB(void);
+BYTE __fastcall UIQuestLogGetQuestUnitPending(void);
+BYTE __fastcall UIQuestLogTestQuestUnitSpawned(void);
+void __fastcall UIQuestLogSpawnQuestUnits(int nX, int nY);
 
 void __fastcall UIRestartInitMenus(void);
 void __fastcall UIRestartShutdownMenus(void);
@@ -3265,63 +3132,76 @@ void __fastcall UIRestartDrawMiniPanel(void);
 void __fastcall UIRestartInitMiniPanel(void);
 void __fastcall UIRestartShutdownMiniPanel(void);
 BOOL __fastcall UIRestartTestPointOnMiniPanel(int nX, int nY);
+void __fastcall UIRestartLoadResolution(void);
+BOOL __fastcall UIRestartTestCursorOnMiniButtons(void);
+void __stdcall UIRestartMenuOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIRestartMenuOnLButtonUp(_PARAMS *ptMsg);
+void __stdcall UIRestartMenuOnDownKey(_PARAMS *ptMsg);
+void __stdcall UIRestartMenuOnUpKey(_PARAMS *ptMsg);
+void __stdcall UIRestartMenuOnLeftKey(_PARAMS *ptMsg);
+void __stdcall UIRestartMenuOnRightKey(_PARAMS *ptMsg);
+void __stdcall UIRestartMenuOnEnterKey(_PARAMS *ptMsg);
+void __stdcall UIRestartMiniOnLButtonDown(_PARAMS *ptMsg);
+void __stdcall UIRestartMiniOnLButtonUp(_PARAMS *ptMsg);
 
 void __fastcall UIShowItemsDraw(void);
 
 WORD __fastcall UISkillDescGetNameStringIndex(int nSkill, int nKind);
-void __fastcall UISkillDescDrawTreeHint(int nSkill, int nLevel, int nCharges, int nX, int nY);
-void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nCharges, int nX, int nY);
-void __fastcall UISkillDescDrawRequiredHint(int nSkill, int nLevel, int nCharges, int nX, int nY);
-void __fastcall UISkillDescDrawSheetSkills(void);
-int __fastcall UISkillDescCalcSheetRating(BOOL fLeft);
+void __fastcall UISkillDescDrawTreeHint(UNIT *ptUnit, int nSkill, int nLevel, int nCharges, int nX, int nY);
+void __fastcall UISkillDescDrawButtonHint(UNIT *ptUnit, int nSkill, int nLevel, int nCharges, DWORD dwColor, int nX, int nY);
+void __fastcall UISkillDescDrawRequiredHint(UNIT *ptUnit, int nSkill, int nLevel, int nCharges, int nX, int nY);
+void __fastcall UISkillDescDrawSheetSkills(UNIT *ptUnit);
+int __fastcall UISkillDescCalcSheetRating(UNIT *ptUnit, BOOL fLeft);
 
-extern struct SKILLTREECHARTBLOCK sgtSkillTreeChartBlock;
 void __fastcall UISkillstreeSetRequestAnswered(void);
 void __fastcall UISkillstreeLoadChart(void);
 void __fastcall UISkillstreeUnloadChart(void);
 void __fastcall UISkillstreeSetTabColor(void);
 void __fastcall UISkillstreeDrawPanel(void);
+void __stdcall UISkillstreeOnMouseDown(_PARAMS *ptMsg);
+void __stdcall UISkillstreeOnMouseUp(_PARAMS *ptMsg);
+void __fastcall UISkillstreeReleaseButtons(void);
 
-extern struct SPELLSELBLOCK sgtSpellSelBlock;
-extern struct SPELLSELSCROLLBLOCK sgtSpellSelScrollBlock;
 void __fastcall UISpellselInit(void);
 void __fastcall UISpellselShutdown(void);
 HCELFILE __fastcall UISpellselGetClassIconCel(const SKILLSTXT *ptSkillTxt);
 void __fastcall UISpellselSetLeftShown(DWORD dwValue);
-DWORD __fastcall UISpellselCalcIconMode(UNIT *ptUnit, DWORD dwSkill);
+DWORD __fastcall UISpellselCalcIconMode(UNIT *ptUnit, SKILL *hSkill);
 void __fastcall UISpellselDrawSkillHint(SKILLSTXT *ptSkill, DWORD dwIconMode, DWORD dwLevel, int nCharges, int nX, int nY);
 void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, int nOwner, int nCharges, DWORD dwIconMode, int nX, int nY, DWORD dwLeftSkill);
 void __fastcall UISpellselDraw(void);
-DWORD __fastcall UISpellselGetNumScrollIdentify(void);
-DWORD __fastcall UISpellselGetNumScrollTownportal(void);
-DWORD __fastcall UISpellselGetNumBookIdentify(void);
-DWORD __fastcall UISpellselGetNumBookTownportal(void);
+int __fastcall UISpellselGetNumScrollIdentify(UNIT *ptUnit, int nSkill);
+int __fastcall UISpellselGetNumScrollTownportal(UNIT *ptUnit, int nSkill);
+int __fastcall UISpellselGetNumBookIdentify(UNIT *ptUnit, int nSkill);
+int __fastcall UISpellselGetNumBookTownportal(UNIT *ptUnit, int nSkill);
+struct SKILLSTXT;
+void __fastcall UISpellselDrawScrollHint(const SKILLSTXT *ptSkillTxt, DWORD dwMode, int nCount, int nX, int nY);
 void __fastcall UISpellselCycleKey(int nStep);
 void __fastcall UISpellselUnbindEmptyScrollKeys(void);
 void __fastcall UISpellselBindKeyAtPointer(int nKey);
 void __fastcall UISpellselUseKey(int nKey);
 void __fastcall UISpellselSetKeyBinding(DWORD dwKey, int nSkill, DWORD dwHand, int nOwner);
+void __stdcall UISpellselOnLButtonDown(_PARAMS *ptMsg);
 
-TEXTLINE *__fastcall UITextCreateLines(const WCHAR *pwszText, DWORD *pdwLines, int nWidth);
 void __fastcall UITextInit(void);
 void __fastcall UITextShutdown(void);
 void __fastcall UITextSetDisplayBeta(DWORD dwValue);
 void __fastcall UITextSetKeptUnit(UNIT *ptUnit);
 void __fastcall UITextClearKeptUnit(void);
 void __fastcall UITextDraw(DWORD hView);
-void __fastcall UITextAddGlobalMessage(const WCHAR *pwszText, BYTE bColor);
+void __fastcall UITextAddGlobalMessage(const Unicode *pwszText, BYTE bColor);
 void __fastcall UITextSetDoneCallback(PFNTEXTDONE pfnDone, DWORD dwContext);
 void __fastcall UITextBeginNpcScroll(UNIT *ptUnit, WORD wString, DWORD dwUnused3);
 void __fastcall UITextBeginScroll(WORD wString, BOOL fBottom, BOOL fQuestEvent);
 UNIT *__fastcall UITextGetScrollUnit(void);
 void __fastcall UITextShowEventMessage(SCMD_53 *ptCmd);
 void __fastcall UITextShowOverheadMessage(SCMD_20 *ptCmd);
-void __fastcall UITextFreeChatNode(DWORD hNode);
+void __fastcall UITextFreeChatNode(CHATNODE *hNode);
 void __fastcall UITextShowPlayerChat(SCMD_1F *ptCmd);
 void __fastcall ChatWin2Unicode(Unicode *pwszDest, const char *pszSrc, int nLanguage);
 void __fastcall UITextClearUnitChat(SCMD_69 *ptCmd);
-DWORD __fastcall UITextGetTextList(void);
-const WORD *__fastcall UITextGetKeyString(WORD wKey);
+TEXTNODE *__fastcall UITextGetTextList(void);
+const Unicode *__fastcall UITextGetKeyString(WORD wKey);
 void __fastcall UITextEndScrollFreeList(void);
 BOOL __fastcall UITextEndInput(void);
 void __fastcall UITextOnScrollPanelClosed(void);
@@ -3334,6 +3214,9 @@ void __fastcall UITextCreateMessageLog(void);
 void __fastcall UITextDestroyMessageLog(void);
 void __cdecl UITextExpireGlobalMessages(void);
 void __fastcall UITextShowSpeechForSound(UNIT *ptUnit, int nSound);
+void __fastcall UITextEndInputFromPanel(void);
+void __stdcall UITextOnScrollButtonDown(_PARAMS *ptMsg);
+void __fastcall UITextReopenMessageLog(void);
 
 void __fastcall UITradeSetStateNone(void);
 void __fastcall UITradeCancel(void);
@@ -3343,7 +3226,7 @@ void __fastcall UITradeCancelPanelClosed(DWORD dwArg1);
 void __fastcall UITradeGiveUp(void);
 void __fastcall UITradeOnServerEvent(BYTE *pbCmd);
 void __fastcall UITradeOnPartnerName(BYTE *pbCmd);
-const WORD *__fastcall UITradeGetPartnerName(void);
+const Unicode *__fastcall UITradeGetPartnerName(void);
 void __fastcall UITradeAccept(DWORD dwArg);
 void __fastcall UITradeWithdrawAccept(void);
 void __fastcall UITradeSetGoldOffered(DWORD dwValue, BYTE bWhich);
@@ -3352,20 +3235,17 @@ int __fastcall UITradeGetOwnGold(void);
 void __fastcall UITradeChangeGoldOffer(DWORD dwOffer);
 BOOL __fastcall UITradeUpdateGiveUpTimeout(void);
 
-extern BOOL sgfUi101436d0;
-extern BOOL sgfUi101436d4;
-extern BOOL sgfUi101436d8;
 HCELFILE __fastcall UILoadCel(const char *pszName);
 void __fastcall UIInit(void);
 void __fastcall UIShutdown(void);
 void __fastcall UIResetActPanels(void);
 DWORD __fastcall UIIdentity(DWORD dwValue);
-void __fastcall UIUpperCaseText(WORD *pwszText);
-WORD *__fastcall UIPrependColorCode(WORD *pszSrc, int nValue);
+void __fastcall UIUpperCaseText(Unicode *pwszText);
+Unicode *__fastcall UIPrependColorCode(Unicode *pszSrc, int nValue);
 Unicode *__fastcall UIStripColorCodes(Unicode *pszSrc);
-void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, WORD *pwszOut, int nSize);
+void __fastcall UIDrawOrFormatItemName(UNIT *ptItem, Unicode *pwszOut, int nSize);
 void __fastcall UIDrawBoxFrame(RECT *ptRect);
-void __fastcall UIDraw(DWORD dwView);
+void __fastcall UIDraw(DWORD hView);
 void __fastcall UIInitPanel(DWORD nUIId);
 void __fastcall UIShutdownPanel(DWORD nUIId);
 DWORD __fastcall UIGetState(DWORD nUIId);
@@ -3380,7 +3260,7 @@ void __fastcall UISetOpenDelay(void);
 DWORD __fastcall UISendMouseMove(void);
 void __fastcall UIInitPanelFiles(void);
 void __fastcall UIShutdownPanelFiles(void);
-const WORD *__fastcall UIGetLevelName(DWORD dwLevel);
+const Unicode *__fastcall UIGetLevelName(DWORD dwLevel);
 void __fastcall UISendCursorItemBack(void);
 void __fastcall UICreateNumberBox(int nKind);
 void __fastcall UIRegisterAutoMapHandlers(BOOL fRegister);
@@ -3405,12 +3285,12 @@ UNIT *__fastcall UnitGetFromClientId(DWORD dwId, DWORD eTOU);
 UNIT *__fastcall UnitFindReferenced(UNIT *ptUnit);
 void __fastcall UnitDestroyById(DWORD dwId, DWORD eType);
 void __fastcall UnitDestroyClientById(DWORD dwId, DWORD eTOU);
-DWORD __fastcall UnitFindRoom(int nX, int nY);
+GAMEROOM *__fastcall UnitFindRoom(int nX, int nY);
 void __fastcall UnitWarpToPoint(UNIT *hUnit, int nX, int nY, DWORD dwArg4);
 UNIT *__fastcall UnitCreateById(DWORD dwId, DWORD dwClass, int nX, int nY, DWORD eTOU, DWORD dwItemMode);
 UNIT *__fastcall UnitCreatePlayer(DWORD dwId, DWORD dwClass, int nX, int nY, BYTE *pbArg5);
 UNIT *__fastcall UnitCreateObject(DWORD dwId, DWORD dwClass, int nX, int nY, DWORD eTOU, DWORD dwItemMode, BYTE bMode, BYTE bArg8);
-UNIT *__fastcall UnitCreateMonster(CUNITNEWARGS *ptArgs, BYTE *pbArg2, BYTE *pbArg3, WORD wNameNumber, DWORD dwClientMade);
+UNIT *__fastcall UnitCreateMonster(CUNITNEWARGS *ptArgs, BYTE *pbArg2, BYTE *pbArg3, WORD wNameSeed, WORD wSuperUnique, DWORD dwClientMade);
 UNIT *__fastcall UnitCreateWithClientId(DWORD dwClass, int nX, int nY, DWORD eTOU, DWORD dwItemMode);
 void __fastcall UnitAdjustRoomPlayerUnits(UNIT *ptUnit, BYTE bOld, BYTE bNew);
 void __fastcall UnitCreateRoomPresets(GAMEROOM *ptRoom);
@@ -3433,8 +3313,8 @@ void __fastcall UnitSetTargetFromId(UNIT *ptUnit, DWORD eTOU, DWORD dwId);
 void __fastcall UnitTurnToFollowed(UNIT *ptUnit, DWORD dwImmediate);
 void __fastcall UnitSetModeFacingControlUnit(UNIT *ptUnit);
 void __fastcall UnitTurnControlUnitToUnit(UNIT *ptUnit);
-BOOL __fastcall UnitTestPlayerModeForClick(UNIT *ptUnit, DWORD hSkill);
-DWORD __fastcall UnitGetControlRoom(void);
+BOOL __fastcall UnitTestPlayerModeForClick(UNIT *ptUnit, SKILL *hSkill);
+GAMEROOM *__fastcall UnitGetControlRoom(void);
 void __fastcall UnitUpdateObjects(void);
 UNITPACKETS *__fastcall UnitGetPackets(UNIT *ptUnit);
 void __fastcall UnitSetPackets(UNIT *ptUnit, UNITPACKETS *ptPacket);
@@ -3447,7 +3327,7 @@ void __fastcall UnitDestroyLight(UNIT *ptUnit);
 void __fastcall UnitWalkPlayers(PFNCUNIT pfnUnitFunction);
 void __fastcall UnitWalkMonsters(PFNCUNIT pfnUnitFunction);
 void __fastcall UnitWalkObjects(PFNCUNIT pfnUnitFunction);
-const WORD *__fastcall UnitGetName(UNIT *ptUnit);
+const Unicode *__fastcall UnitGetName(UNIT *ptUnit);
 BOOL __fastcall UnitUpdateDrawColorCount(UNIT *ptUnit);
 void __fastcall UnitSetDrawColorCount(UNIT *ptUnit);
 void __fastcall UnitSetLightRadius(UNIT *ptUnit, DWORD dwValue);
@@ -3461,108 +3341,104 @@ WORD __fastcall FriendlyGetUnitParty(UNIT *ptUnit);
 void __fastcall FriendlyNothing(void);
 void __fastcall FriendlyNothingFourth(DWORD dwUnit, DWORD dwTarget);
 
-DWORD __fastcall ItemSetStatLights(UNIT *ptUnit, DWORD dwItem);
-void __fastcall ItemSetListStatLights(UNIT *ptUnit, DWORD dwItem, DWORD dwClearList);
 void __fastcall ItemRemoveStatsFromUnit(UNIT *hItem, UNIT *hUnit, DWORD dwArg3, DWORD dwClampToMax);
-void __fastcall ItemChangeMode(UNIT *ptUnit, DWORD hRoom, int nX, int nY, int nMode, BOOL fNewItem);
+void __fastcall ItemChangeMode(UNIT *ptUnit, GAMEROOM *hRoom, int nX, int nY, int nMode, BOOL fNewItem);
 void __fastcall ItemDestroy(UNIT *ptUnit);
 void __fastcall ItemUpdate(UNIT *ptUnit);
 void __fastcall ItemOnMode(DWORD dwMode, UNIT *ptUnit, DWORD dwArg3, DWORD dwNewMode);
-void __fastcall ItemOnSpawn(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnSpawnOnCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnDrop(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnGround(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnToGrid(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnGridToCursor(SCMD_ITEM *ptCmd);
 void __fastcall ItemOnWornItemsRecount(SCMD_40 *ptCmd, BOOL fClampToMax);
 void __fastcall ItemOnWornItemsRetest(SCMD_40 *ptCmd);
-void __fastcall ItemOnToBodyLoc(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnSwapHands(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnBodyLocToCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnBodyLocCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnStatEmptyCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnTradeUnitItem(SCMD_TRADEITEM *ptCmd);
-void __fastcall ItemOnGridCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnToBelt(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnBeltToCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnBeltCursor(SCMD_ITEM *ptCmd);
 DWORD __fastcall ItemGetSound(UNIT *hItem);
 DWORD __fastcall ItemGetSoundRemapped(UNIT *hItem);
 DWORD __fastcall ItemSetWeaponClassesNone(void);
-void __fastcall ItemOnStat(SCMD_37 *ptCmd);
+void __fastcall ItemOnStat(DWORD dwItemId, BYTE bSet, int nStat, int nValue, WORD wLayer);
 void __fastcall ItemOnCursorFlag(SCMD_38 *ptCmd);
 void __fastcall ItemOnFlag(SCMD_39 *ptCmd);
-void __fastcall ItemOnBodyLocToGrid(SCMD_ITEM *ptCmd);
 void __fastcall ItemOnCursorItemFree(SCMD_3B *ptCmd);
-void __fastcall ItemOnToCursor(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnToSocket(SCMD_ITEM *ptCmd);
-void __fastcall ItemOnGridToBodyLoc(SCMD_ITEM *ptCmd);
-UNIT *__fastcall ItemOnRemake(SCMD_ITEM *ptCmd);
 void __fastcall ItemOnStatListFree(SCMD_6F *ptCmd);
 void __fastcall ItemCreateStatList(UNIT *hItem);
 BOOL __fastcall ItemTestStatListOrPlayerState(UNIT *hUnit);
 void __fastcall ItemOnUsable(SCMD_70 *ptCmd);
-void __fastcall ItemOnRemakeOnCursor(SCMD_ITEM *ptCmd);
-int __fastcall ItemCalcWeaponAttackRate(UNIT *hItem);
 void __fastcall ItemRemoveWornItems(UNIT *ptUnit);
+void __fastcall ItemRetestWornItems(UNIT *ptUnit);
+struct SCMD_ITEMEX;
+struct SCMD_ITEMUNITEX;
+void __fastcall ItemOnSpawnEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnSpawnOnCursorEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnDropEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnGroundEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnToGridEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnStatEmptyCursorEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnTradeUnitItemEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnGridCursorEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnToBeltEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnBeltToCursorEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnBeltCursorEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnToCursorEx(SCMD_ITEMEX *ptCmd);
+void __fastcall ItemOnGridToCursorEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnToBodyLocEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnSwapHandsEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnBodyLocToCursorEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnBodyLocCursorEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnBodyLocReplaceEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnBodyLocToGridEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnToSocketEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnGridToBodyLocEx(SCMD_ITEMUNITEX *ptCmd);
+UNIT *__fastcall ItemOnRemakeEx(SCMD_ITEMUNITEX *ptCmd);
+void __fastcall ItemOnRemakeOnCursorEx(SCMD_ITEMUNITEX *ptCmd);
 
 void __fastcall MissileSetLightSwitch(DWORD dwValue);
-void __fastcall MissileCreateUnitData(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dwClass);
+void __fastcall MissileCreateUnitData(UNIT *ptUnit, GAMEROOM *hRoom, int nX, int nY, DWORD dwClass);
 void __fastcall MissileDestroyUnit(UNIT *ptUnit);
-void __fastcall MissileSpawnOnDisc(UNIT *ptUnit, int nX, int nY, int nRadius, DWORD dwMissile, DWORD dwOneIn);
-void __fastcall MissileSpawnRing(UNIT *ptUnit, DWORD dwMissile, int nKind);
+void __fastcall MissileOnMadeFall(UNIT *ptMissile);	/* FIT: Missile.cpp alone uses it; it stays for the number of names here: UIInvDrawDesc and WpDraw */
+void __fastcall MissileSpawnOnDisc(UNIT *ptUnit, int nX, int nY, int nRadius, int nMissile, int nSkill, int nLevel, int nOneIn, int nStride);
+void __fastcall MissileSpawnRing(UNIT *ptUnit, int nMissile, int nExtra, int nStride, int nLoops);
 void __fastcall MissileUpdate(UNIT *ptUnit);
 UNIT *__fastcall MissileSpawnFromArgs(CMISSILEARGS *ptCreate);
-UNIT *__fastcall MissileSpawnAtPosition(UNIT *ptUnit, DWORD dwMissile, int nX, int nY, DWORD dwLevel);
-UNIT *__fastcall MissileSpawnTowardsPosition(UNIT *ptUnit, DWORD dwMissile, int nX, int nY, DWORD dwLevel);
-UNIT *__fastcall MissileSpawnWithParticles(UNIT *ptUnit, DWORD dwMissile, DWORD dwX, DWORD dwY, DWORD dwLevel, DWORD dwFallHeight);
+void __fastcall MissileSpawnAroundUnit(UNIT *ptMissile, int nRadius, int nMissile, int nSkill, int nLevel, DWORD nChance, int nStride);
 
-extern struct MONREGIONBLOCK sgtMonRegionBlock;
-void __fastcall MonRegionInit(void);
-void __fastcall MonRegionRegenerate(DWORD dwSeed);
-DWORD *__fastcall MonRegionGet(BOOL *pfMade);
-
-DWORD __fastcall MonsterGetSkillStartSound(UNIT *ptUnit, DWORD dwClass, DWORD dwDefault, DWORD dwLevel);
 DWORD __fastcall MonsterSelectSkillOverlay(UNIT *ptUnit, DWORD dwClass, DWORD dwDefault, DWORD dwLevel);
-CMONSTERDATA *__fastcall MonsterCreateData(WORD wFlags);
-const WORD *__fastcall MonsterGetName(CMONSTERDATA *ptMonData);
-void __fastcall MonsterSetName(CMONSTERDATA *ptMonData, const WORD *pwszName);
-CMONUNIQUE *__fastcall MonsterGetUnique(CMONSTERDATA *ptMonData);
-CMONAI *__fastcall MonsterGetAi(CMONSTERDATA *ptMonData);
-BOOL __fastcall MonsterTestDataFlag(CMONSTERDATA *ptMonData, WORD wMask);
-void __fastcall MonsterSetDataFlag(CMONSTERDATA *ptMonData, DWORD dwMask, BOOL fSet);
-int *__fastcall MonsterGetAiWaitCounter(CMONAI *ptAi);
-DWORD *__fastcall MonsterGetAiIdSlot(CMONAI *ptAi);
-DWORD __fastcall MonsterAiGetField10(CMONAI *ptAi);
-DWORD *__fastcall MonsterGetAiDoneFlag(CMONAI *ptAi);
+int *__fastcall MonsterGetAiWaitCounter(UNIT *ptUnit);
+void __fastcall MonsterInitData(UNIT *ptUnit, WORD wFlags);
+DWORD __fastcall MonsterGetOwnerId(UNIT *ptUnit);
+void __fastcall MonsterSetOwnerId(UNIT *ptUnit, DWORD dwId);
+BYTE *__fastcall MonsterGetUniqueMods(UNIT *ptUnit);
+void __fastcall MonsterSetNameSeed(UNIT *ptUnit, WORD wSeed);
+void __fastcall MonsterSetSuperUnique(UNIT *ptUnit, WORD wSuperUnique);
+short __fastcall MonsterGetSuperUnique(UNIT *ptUnit);
+BOOL __fastcall MonsterTestTypeFlag(UNIT *ptUnit, WORD wMask);
+void __fastcall MonsterSetTypeFlag(UNIT *ptUnit, WORD wMask, BOOL fSet);
+BOOL __fastcall UnitTestFlag0(UNIT *ptUnit, DWORD dwMask);
+void __fastcall UnitSetFlag(UNIT *ptUnit, DWORD dwMask, BOOL fSet);
+DWORD *__fastcall MonsterGetAiDoneFlag(UNIT *ptUnit);
 void __fastcall MonsterCreateLight(UNIT *ptUnit);
 BOOL __fastcall MonsterIsChampion(UNIT *ptUnit);
 BOOL __fastcall MonsterIsUnique(UNIT *ptUnit);
 BOOL __fastcall MonsterIsMinion(UNIT *ptUnit);
 BOOL __fastcall MonsterIsSuperUnique(UNIT *ptUnit);
-void __fastcall MonsterCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dwClass, DWORD dwMode);
+void __fastcall MonsterCreate(UNIT *ptUnit, GAMEROOM *hRoom, int nX, int nY, DWORD dwClass, DWORD dwMode);
 void __fastcall MonsterDestroy(UNIT *ptUnit);
 void __fastcall MonsterUpdate(UNIT *ptUnit);
-void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, BOOL fChance);
+void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, int nCount, BOOL fChance);
 void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams);
 void __fastcall MonsterApplyPetRecord(UNIT *ptUnit, MONUNIQUE100B4080 *ptArg);
 BOOL __fastcall MonsterTestNotUniqueNorSuper(UNIT *ptUnit);
+struct SCMD107_MONAI;
+void __fastcall MonsterOnAiWord(SCMD107_MONAI *ptCmd);
+void __fastcall MonsterChangeClass(UNIT *ptUnit, DWORD dwClass);
+BOOL __fastcall MonsterTestDataFlag4(UNIT *ptUnit);
 
-CMONUNIQUE *__fastcall MonUniqueCreateRecord(void);
-void __fastcall MonUniqueDestroyRecord(CMONUNIQUE *ptUnique);
-DWORD *__fastcall MonUniqueGetMods(CMONUNIQUE *ptUnique);
-WORD *__fastcall MonUniqueGetNameNumber(CMONUNIQUE *ptUnique);
-void __fastcall MonUniqueSetHitFlag(CMONUNIQUE *ptUnique, BOOL fSet);
+void __fastcall MonUniqueSetHitFlag(UNIT *ptUnit, BOOL fSet);
 void __fastcall MonUniqueApplyMods(UNIT *ptUnit);
 void __fastcall MonUniqueRunModsAtModeStart(UNIT *ptUnit);
 void __fastcall MonUniqueRunModsAtModeEnd(UNIT *ptUnit);
 void __fastcall MonUniqueRunModsAtFrame(UNIT *ptUnit);
 void __fastcall MonUniqueRunModsAtHit(UNIT *ptUnit);
 void __fastcall MonUniqueRunModsAtMissile(UNIT *ptUnit, UNIT *ptMissile);
-void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, WORD *pwszText, int nMax);
+void __fastcall MonUniqueWriteModsText(UNIT *ptUnit, Unicode *pwszText, int nMax, WORD wKind);
 
 BOOL __fastcall ObjectUpdateEnvEffect(UNIT *ptUnit, BOOL fNoGfx);
-void __fastcall ObjectCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY, DWORD dwClass, BYTE bMode);
+void __fastcall ObjectCreate(UNIT *ptUnit, GAMEROOM *hRoom, int nX, int nY, DWORD dwClass, BYTE bMode);
 void __fastcall ObjectAddClassOverlay(UNIT *ptUnit);
 void __fastcall ObjectDestroy(UNIT *ptUnit);
 void __fastcall ObjectUpdate(UNIT *ptUnit);
@@ -3573,15 +3449,15 @@ void __fastcall ObjectSetPortalInfo(SCMD_59 *ptCmd);
 char *__fastcall ObjectGetOwnerName(UNIT *ptUnit);
 DWORD __fastcall ObjectSetOwnerName(UNIT *ptUnit, const char *pszName);
 
-void __fastcall PlayerCreate(UNIT *ptUnit, DWORD hRoom, int nX, int nY);
+void __fastcall PlayerCreate(UNIT *ptUnit, GAMEROOM *hRoom, int nX, int nY);
 void __fastcall PlayerDestroy(UNIT *ptUnit);
 void __fastcall PlayerUpdate(UNIT *ptUnit);
 DWORD __fastcall PlayerOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs, DWORD dwForce);
-BOOL __fastcall PlayerTestSkillInReach(DWORD hSkill, UNIT *hTarget, DWORD *pdwArg3, DWORD *pdwArg4);
+BOOL __fastcall PlayerTestSkillInReach(SKILL *hSkill, UNIT *hTarget, int *pnRange, int *pnDist);
 void __fastcall PlayerSetButtonUp(void);
 BOOL __fastcall PlayerOnMouseButton(DWORD dwButton, DWORD dwX, DWORD dwY, WORD wFlags);
 void __fastcall PlayerRemoveBodyItems(SCMD_67 *ptCmd);
-DWORD __fastcall PlayerTeleportToPoint(UNIT *ptUnit, DWORD hRoom, int nX, int nY);
+void __fastcall PlayerTeleportToPoint(UNIT *ptUnit, GAMEROOM *hRoom, int nX, int nY);
 
 PLAYERLISTINFO *__fastcall PlayerListCreate(void);
 void __fastcall PlayerListDestroy(PLAYERLISTINFO *ptInfo);
@@ -3593,9 +3469,13 @@ void __fastcall PlayerListSetFlagsWord(DWORD dwId, DWORD dwId2, DWORD dwValue);
 void __fastcall PlrSkillsOnDrawBeforePlayer(UNIT *ptUnit, DWORD dwLight);
 void __fastcall PlrSkillsOnDrawBeforeMonster(UNIT *ptUnit, DWORD dwLight);
 void __fastcall PlrSkillsOnDrawAfterPlayer(UNIT *ptUnit, DWORD dwLight);
-void __fastcall PlrSkillsUpdateStatesFromServer(UNIT *ptUnit, BYTE *pbData);
-void __fastcall PlrSkillsAddState(UNIT *ptUnit, DWORD dwState, DWORD dwValue);
-void __fastcall PlrSkillsAddStateTwoValues(UNIT *ptUnit, DWORD dwState, DWORD dwValue, DWORD dwValue2);
+void __fastcall PlrSkillsOnDrawAfterMonster(UNIT *ptUnit, DWORD dwLight);
+void __fastcall PlrSkillsSetState(UNIT *ptUnit, int nState);
+STATLIST *__fastcall PlrSkillsSetStateStat(UNIT *ptUnit, STATLIST *hList, int nState, int nStat, int nValue, int nLayer);
+void __fastcall PlrSkillsRunStateSet(UNIT *ptUnit, int nState);
+void __fastcall PlrSkillsRunStateRemove(UNIT *ptUnit, int nState);
+void __fastcall PlrSkillsRemoveState(UNIT *ptUnit, int nState);
+int __fastcall PlrSkillsTestUsable(UNIT *ptUnit, SKILL *hSkill);
 
 void __fastcall UnitInitGFX(UNIT *ptUnit);
 void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce);
@@ -3603,7 +3483,7 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce);
 void __fastcall UnitModeRemoveStaleTarget(UNIT *hUnit);
 void __fastcall UnitModeSnapToSquare(UNIT *ptUnit);
 DWORD __fastcall UnitModeFindPathToPoint(UNIT *ptUnit, DWORD dwX, DWORD dwY);
-void __fastcall UnitModeApplyServerPosition(UNIT *ptUnit, DWORD dwServerX, DWORD dwServerY, DWORD dwToleranceKind, DWORD dwTargetX, DWORD dwTargetY);
+void __fastcall UnitModeApplyServerPosition(UNIT *ptUnit, WORD nX, WORD nY, DWORD dwToleranceKind, DWORD dwTargetX, DWORD dwTargetY);
 void __fastcall UnitModeWalkToPoint(UNIT *hUnit, int nX, int nY, BOOL fServer);
 DWORD __fastcall UnitModeFindPathToUnit(UNIT *ptUnit, DWORD eTOU, DWORD dwId);
 BOOL __fastcall UnitModeUpdateWalkStep(UNIT *hUnit);
@@ -3613,12 +3493,10 @@ void __fastcall UnitModeApplyCommand(DWORD dwCmd, UNIT *ptUnit, DWORD dwArg3, DW
 BOOL __fastcall UnitModeDispatchByType(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs, DWORD dwForce);
 void __fastcall UnitModeRunKeptCommand(UNIT *ptUnit);
 
-void __fastcall UnitSndSetKeptCommand(DWORD dwCmd, UNIT *ptUnit, DWORD eTOU, DWORD dwId);
-DWORD __fastcall UnitSndGetKeptCommand(UNIT *ptUnit);
-void __fastcall UnitSndClearKeptCommand(UNIT *ptUnit);
-void __fastcall UnitSndAddHitOverlay(UNIT *ptUnit, DWORD dwMode);
-void __fastcall UnitSndChangeMode(UNIT *ptUnit, DWORD dwMode);
-void __fastcall UnitSndChangeModeQuiet(UNIT *ptUnit, DWORD dwMode);
+#define UnitPlrInfo(ptUnit)	((PLRINFO *)(ptUnit)->pTypeData)
+void __fastcall UnitModeAddHitOverlay(UNIT *ptUnit, DWORD dwMode);
+void __fastcall UnitModeChange(UNIT *ptUnit, DWORD dwMode);
+void __fastcall UnitModeChangeQuiet(UNIT *ptUnit, DWORD dwMode);
 void __fastcall UnitSndInit(void);
 DWORD __fastcall UnitSndGetHitClassSound(UNIT *ptUnit, DWORD dwHitClass);
 DWORD __fastcall UnitSndCalcHitClassLength(UNIT *ptUnit, DWORD dwHitClass);
@@ -3664,6 +3542,10 @@ BOOL __cdecl SoundChanTestMixer3D(void);
 BOOL __fastcall SoundChanTestMixerEax(void);
 SOUNDCHANNEL *__fastcall SoundChannelFind(int eSound);
 BOOL __fastcall SoundChanIsBufferPlaying(SOUNDCHANNEL *ptChannel);
+BOOL __fastcall SoundChanIs3D(void);
+BOOL __fastcall SoundChanToggle3D(void);
+BOOL __fastcall SoundChanIsEaxWanted(void);
+BOOL __fastcall SoundChanToggleEax(void);
 
 void __fastcall SoundEnvReset(void);
 void __fastcall SoundEnvUpdate(DWORD dwTick);
@@ -3680,6 +3562,9 @@ void __fastcall SoundHdrShutdown(void);
 void __fastcall SoundHdrChangeRefCount(int eSound, int nDelta);
 void __fastcall SoundHdrClearRefCount(int eSound);
 DWORD __fastcall SoundHdrGetTick(void);
+int __fastcall SoundHdrGetFirstSong(void);
+int __fastcall SoundHdrGetLastSong(void);
+int *__fastcall SoundHdrGetSongs(void);
 void __fastcall SoundHdrUpdateFrame(void);
 void __fastcall SoundHdrStopAll(void);
 void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent);
@@ -3743,18 +3628,28 @@ void __fastcall CursorDraw(void);
 DWORD __fastcall CursorGetX(void);
 DWORD __fastcall CursorGetY(void);
 int __fastcall UIGetWorldClickLimitY(void);
+void __fastcall UIOnResolutionChange(DWORD dwMode);
+void __fastcall UIRegisterCmdHandlers(void);
+BOOL __fastcall UIIsNumberBoxOpen(void);
+extern int gnUiPanelY;
+extern int gnUiPanelX;
 void __fastcall CursorSetGameAreaPos(int nX, int nY);
 DWORD __fastcall CursorGetState(void);
 
 extern DWORD sgdwNeedPlayDisc;
 void __fastcall GfxDrawFrameNoOp(int nUnused1, int nUnused2);
+extern DWORD sgdwBigBuffers;
+extern DWORD sgdwBuffersReceived;
+extern DWORD sgdwBytesReceived;
+extern DWORD sgdwMsgCount;
+extern DWORD sgdwMsgBytes;
 BOOL __fastcall GfxUnitHasOverlay(UNIT *ptUnit, DWORD dwOverlay);
 void __fastcall GfxUnitUpdateOverlays(UNIT *ptUnit);
 BYTE *__fastcall GfxUnitFindCofData(UNIT *ptUnit, DWORD dwMode);
 GFXCOFNODE *__fastcall GfxUnitFindCofNode(UNIT *ptUnit, DWORD dwWClassToken, DWORD dwMode);
 GFXCOFNODE *__fastcall GfxUnitLoadCofNode(UNIT *ptUnit, DWORD dwWClassToken, DWORD dwMode);
 void __fastcall GfxInit(DWORD dwBytes);
-DWORD __fastcall GfxShutdown(void);
+void __fastcall GfxShutdown(void);
 DWORD __fastcall GfxCreateUnitInfo(void);
 void __fastcall GfxDestroyUnitInfo(UNIT *ptUnit);
 void __fastcall GfxUnitFreeCofNodesKeepDeath(UNIT *ptUnit);
@@ -3781,22 +3676,19 @@ BOOL __fastcall GfxUnitTestPointOnPicture(UNIT *ptUnit, int nUnitX, int nUnitY, 
 BOOL __fastcall GfxUnitTestOnScreen(UNIT *ptUnit, int nX, int nY, DWORD dwUnused4, BOOL fShadow);
 void __fastcall GfxLoadActCofTable(BYTE bAct);
 void __fastcall GfxLoadPlayerCofTable(void);
-DWORD __fastcall GfxFreeActCofTable(void);
+void __fastcall GfxFreeActCofTable(void);
 void __fastcall GfxLoadMonsterClassSets(int eClass, DWORD dwLoadCels);
 void __fastcall GfxLoadLevelSets(BYTE bAct);
 void __fastcall GfxPlayerRevive(UNIT *ptUnit);
 DWORD __fastcall GfxGetMemory(void);
 DWORD __fastcall GfxGetCofMemory(void);
 DWORD __fastcall GfxGetCofMemoryMax(void);
-void __fastcall GfxLoadActPaletteShifts(BYTE bAct);
 GFXCLASSSETS *__fastcall GfxGetMonsterClassSets(DWORD dwClass);
 void __fastcall GfxUnitLoadAllMonsterSets(UNIT *ptUnit);
+void __fastcall GfxDrawOverlayAt(UNIT *ptUnit, int nOverlay, int nX, int nY);
+BOOL __fastcall GfxUnitDrawShadowCel(UNIT *ptUnit);
 
 void __fastcall GFXUTILInitTokenCodes(void);
-DWORD __fastcall GfxUtil100d25b0(UNIT *ptUnit);
-DWORD __fastcall GFXUTILUnitGetMode(UNIT *ptUnit);
-DWORD __fastcall GFXUTILUnitGetClass(UNIT *ptUnit);
-DWORD __fastcall GFXUTILUnitGetDrawInventory(UNIT *ptUnit);
 void __fastcall GFXUTILUnitGetCelSize(UNIT *ptUnit, DWORD dwDirection, DWORD dwFrame, DWORD *pdwWidth, DWORD *pdwHeight);
 BOOL __fastcall GFXUTILUnitTestCelOnScreen(UNIT *ptUnit, int nX, int nY);
 BOOL __fastcall GFXUTILCelTestOnScreen(D2CEL *hCel, int nX, int nY, BOOL fWiden);
@@ -3811,11 +3703,27 @@ DWORD __fastcall GFXUTILCofGetLayerDrawMode(BYTE *lpbCofData, int eComponent);
 BOOL __fastcall GFXUTILUnitHasSets(UNIT *ptUnit);
 BYTE __fastcall GFXUTILUnitGetModeLoaded(UNIT *ptUnit, int eComponent);
 void __fastcall GFXUTILUnitSetModeLoaded(UNIT *ptUnit, int eComponent, BYTE bValue);
-void __fastcall GFXUTILUnitUpdateDirection(UNIT *ptUnit, DWORD dwMode, DWORD *pnDirection, DWORD *pdwArg4, DWORD *pdwArg5, DWORD dwDirections, BOOL fConvertDirection);
 int __fastcall GFXUTILUnitCountComponentCels(UNIT *ptUnit, GFXCOFHEADER *ptCofHeader, BYTE *lpbCompByte, int *pnMax, DWORD dwDirection, DWORD dwFrame);
 BOOL __fastcall GFXUTILUnitGetOwnDrawMode(UNIT *ptUnit, int eComponent, int *pnDrawMode, DWORD dwIndex);
 BYTE *__fastcall GFXUTILUnitGetComponentColors(UNIT *ptUnit, int eComponent, BYTE *pbShift);
 DWORD __fastcall GFXUTILUnitTestComponentSelect(UNIT *ptUnit, int eComponent);
 DWORD __fastcall GFXUTILGetOverlayAnimLength(UNIT *ptUnit, GFXOVERLAY *ptOverlay);
+void __fastcall GameSetLadder(BOOL fLadder);
+BOOL __fastcall GameIsLadder(void);
+int __fastcall GameGetFrameRate(void);
+void __fastcall GameSetVideoLeave(BOOL fValue);
+void __fastcall GameSetLeaveAfterVideo(void);
+void __fastcall GameUnloadActEnv(void);
+extern DWORD sgdwGameList;
+extern char sgszServerType4[260];
+extern char sgszServer[260];
+DWORD __fastcall MissileGetLightSwitch(void);
+extern HINSTANCE sghInstance;
+BOOL __fastcall PartyTestIconsShown(void);
+BOOL __fastcall UITradeTestWaiting(void);
+void __fastcall PartyInitColors(BOOL fForce);
+void __fastcall PartyResetColors(void);
+void __fastcall UINPCMenuReopenAfterHireList(void);
+void __fastcall ParticleSetFlag16(UNIT *ptUnit, BOOL fSet);
 
 #endif

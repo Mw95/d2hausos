@@ -10,5 +10,3 @@
 #include "a5q5.cpp"
 #undef D2_THIS_FILE
 #include "a5q6.cpp"
-#undef D2_THIS_FILE
-#include "QuestsFX.cpp"

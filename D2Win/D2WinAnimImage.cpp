@@ -1,6 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\D2WinAnimImage.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\D2WinAnimImage.cpp"
 #include "D2Win.h"
-#include "D2CMP.h"
 #include "Macros.h"
 
 static BOOL __fastcall D2WinAnimImageHitTest(D2WINANIMIMAGE *ptAnim);
@@ -95,8 +94,8 @@ static BOOL __fastcall D2WinAnimImageHitTest(D2WINANIMIMAGE *ptAnim)
 
 #line 115
 	D2ASSERT(ptAnim->eType == D2WIN_IMAGE);
-	nMouseX = sgtWindowData.tMouse.x;
-	nMouseY = sgtWindowData.tMouse.y;
+	nMouseX = sgtMouse.x;
+	nMouseY = sgtMouse.y;
 	phCelFile = ptAnim->ptStates[ptAnim->eState].phCelFile;
 	hCelFile = NULL;
 	if (phCelFile)

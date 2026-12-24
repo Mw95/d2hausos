@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\Src\\TileLib.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\Src\\TileLib.cpp"
 #include "D2Cmp.h"
 
 #include "Macros.h"
@@ -14,9 +14,9 @@ void WINAPI D2CMPTileLibraryAddProject(D2FINDTILEKEY ***ptTileLibrary, const cha
 {
 	int ii;
 
-#line 27
-	D2ASSERT(ptTileLibrary);
 #line 28
+	D2ASSERT(ptTileLibrary);
+#line 29
 	D2ASSERT(szName);
 	for (ii = 0; ii < MAX_TILEPROJECT; ii++)
 	{
@@ -26,7 +26,7 @@ void WINAPI D2CMPTileLibraryAddProject(D2FINDTILEKEY ***ptTileLibrary, const cha
 			break;
 		}
 	}
-#line 41
+#line 42
 	D2ASSERT(ii < MAX_TILEPROJECT);
 }
 
@@ -57,7 +57,7 @@ int WINAPI D2CMPTileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwVal
 	int nCount;
 	int ii;
 
-#line 92
+#line 93
 	D2ASSERT(ptTileLibrary);
 	nLeft = nMax;
 	nFound = 0;
@@ -76,84 +76,84 @@ int WINAPI D2CMPTileLibraryFindTiles(D2FINDTILEKEY ***ptTileLibrary, DWORD dwVal
 
 DWORD WINAPI D2CMPTileGetBaseTile(D2TILE *hTile)
 {
-#line 120
+#line 121
 	D2WARN(hTile);
 	return hTile->dwOrientation;
 }
 
 DWORD WINAPI D2CMPTileGetStyle(D2TILE *hTile)
 {
-#line 121
+#line 122
 	D2WARN(hTile);
 	return hTile->dwStyle;
 }
 
 DWORD WINAPI D2CMPTileGetFlags(D2TILE *hTile)
 {
-#line 122
+#line 123
 	D2WARN(hTile);
 	return hTile->wFlags;
 }
 
 DWORD WINAPI D2CMPTileGetWidth(D2TILE *hTile)
 {
-#line 123
+#line 124
 	D2WARN(hTile);
 	return hTile->dwWidth;
 }
 
 DWORD WINAPI D2CMPTileGetRarity(D2TILE *hTile)
 {
-#line 124
+#line 125
 	D2WARN(hTile);
 	return hTile->dwRarity;
 }
 
 DWORD WINAPI D2CMPTileGetSequence(D2TILE *hTile)
 {
-#line 125
+#line 126
 	D2WARN(hTile);
 	return hTile->dwSequence;
 }
 
 DWORD WINAPI D2CMPTileGetFirstDword(D2TILE *hTile)
 {
-#line 126
+#line 127
 	D2WARN(hTile);
 	return hTile->field_00;
 }
 
 DWORD WINAPI D2CMPTileGetHeight(D2TILE *hTile)
 {
-#line 127
+#line 128
 	D2WARN(hTile);
 	return hTile->dwHeight;
 }
 
 BYTE *WINAPI D2CMPTileGetCollisionMask(D2TILE *hTile)
 {
-#line 128
+#line 129
 	D2WARN(hTile);
 	return hTile->abCollisionMask;
 }
 
 DWORD WINAPI D2CMPTileGetFifthDword(D2TILE *hTile)
 {
-#line 129
+#line 130
 	D2WARN(hTile);
 	return hTile->field_10;
 }
 
 WORD WINAPI D2CMPTileGetYOffset(D2TILE *hTile)
 {
-#line 130
+#line 131
 	D2WARN(hTile);
 	return hTile->wYOffset;
 }
 
 char *WINAPI D2CMPTileGetProjectName(D2TILE *hTile)
 {
-#line 131
+#line 132
 	D2WARN(hTile);
 	return hTile->pszProjectName;
 }

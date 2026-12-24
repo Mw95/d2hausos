@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\BitManip\\BitManip.cpp"
 #include "../FogLocal.h"
 #include "BitManip.h"
 #include "D2Macros.h"
@@ -45,6 +45,26 @@ static const DWORD sgcdwBitCounts[256] =
 	3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
 	3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
 	4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8,
+};
+
+static const DWORD sgcdwFirstBits[256] =
+{
+	0xFFFFFFFF, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	6, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	7, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	6, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
+	4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
 };
 
 static DWORD BitManipMaskMemory(int nIndex)
@@ -166,6 +186,7 @@ void __stdcall BitManipInitBuffer(BITBUFFER *ptBuffer, BYTE *pbData, int nBytes)
 	ptBuffer->pbData = pbData;
 	ptBuffer->nLength = nBytes * 8;
 	ptBuffer->nCurBit = 0;
+	ptBuffer->fOverflow = FALSE;
 }
 
 int __stdcall BitManipGetBytesUsed(const BITBUFFER *ptBuffer)
@@ -178,8 +199,13 @@ void __stdcall BitManipWrite(BITBUFFER *ptBuffer, int nValue, int nBits)
 	int nChunk;
 	DWORD dwMask;
 
-#line 357
-	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
+	if (ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits > ptBuffer->nLength)
+	{
+		ptBuffer->fOverflow = TRUE;
+		ptBuffer->nCurBit = 0;
+		ptBuffer->nCurByte = ptBuffer->nLength / 8;
+		return;
+	}
 	if (!ptBuffer->nCurBit)
 		*ptBuffer->pbData = 0;
 	while (nBits > 0)
@@ -202,16 +228,21 @@ void __stdcall BitManipWrite(BITBUFFER *ptBuffer, int nValue, int nBits)
 	}
 }
 
-DWORD __stdcall BitManipReadUnsigned(BITBUFFER *ptBuffer, int nBits)
+DWORD __stdcall BitManipRead(BITBUFFER *ptBuffer, int nBits)
 {
 	DWORD dwResult;
+	int nMissing;
 	int nShift;
 	int nChunk;
 	DWORD dwBits;
 	int nBit;
 
-#line 415
-	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
+	nMissing = ptBuffer->nCurByte * 8 - ptBuffer->nLength + nBits + ptBuffer->nCurBit;
+	if (nMissing < 0)
+		nMissing = 0;
+	nBits -= nMissing;
+	if (nMissing)
+		ptBuffer->fOverflow = TRUE;
 	dwResult = 0;
 	nShift = 0;
 	while (nBits > 0)
@@ -235,40 +266,18 @@ DWORD __stdcall BitManipReadUnsigned(BITBUFFER *ptBuffer, int nBits)
 	return dwResult;
 }
 
+DWORD __stdcall BitManipReadUnsigned(BITBUFFER *ptBuffer, int nBits)
+{
+	return BitManipRead(ptBuffer, nBits);
+}
+
 int __stdcall BitManipReadSigned(BITBUFFER *ptBuffer, int nBits)
 {
 	DWORD dwResult;
-	int nShift;
-	int nChunk;
-	int nTotal;
-	DWORD dwBits;
-	int nBit;
 
-#line 471
-	D2ASSERT(ptBuffer->nCurByte * 8 + ptBuffer->nCurBit + nBits <= ptBuffer->nLength);
-	dwResult = 0;
-	nShift = 0;
-	nTotal = nBits;
-	while (nBits > 0)
-	{
-		nChunk = 8 - ptBuffer->nCurBit;
-		if (nChunk > nBits)
-			nChunk = nBits;
-		nBit = ptBuffer->nCurBit;
-		dwBits = (DWORD)(sgcbHighMasks[nBit] & *ptBuffer->pbData) >> nBit;
-		nBits -= nChunk;
-		dwResult += (dwBits & sgcdwLowMasks[nChunk]) << nShift;
-		nShift += nChunk;
-		ptBuffer->nCurBit += nChunk;
-		if (ptBuffer->nCurBit == 8)
-		{
-			ptBuffer->pbData++;
-			ptBuffer->nCurBit = 0;
-			ptBuffer->nCurByte++;
-		}
-	}
-	if ((gdwBitMasks - 1)[nTotal] & dwResult)
-		dwResult |= ~((gdwBitMasks - 1)[nTotal + 1] - 1);
+	dwResult = BitManipRead(ptBuffer, nBits);
+	if (nBits < 32 && (dwResult & (1 << (nBits - 1))))
+		dwResult |= ~((1 << nBits) - 1);
 	return (int)dwResult;
 }
 
@@ -333,6 +342,18 @@ int __stdcall BitManipCountBits(const BYTE *pbData, int nSize)
 	return nCount;
 }
 
-void __stdcall FogNothing10228(void *pUnused)
+int __stdcall BitManipFindFirstBit(DWORD dwBits)
 {
+	if (dwBits)
+	{
+		if (((BYTE *)&dwBits)[0] > 0)
+			return sgcdwFirstBits[((BYTE *)&dwBits)[0]];
+		if (((BYTE *)&dwBits)[1] > 0)
+			return sgcdwFirstBits[((BYTE *)&dwBits)[1]] + 8;
+		if (((BYTE *)&dwBits)[2] > 0)
+			return sgcdwFirstBits[((BYTE *)&dwBits)[2]] + 16;
+		if (((BYTE *)&dwBits)[3] > 0)
+			return sgcdwFirstBits[((BYTE *)&dwBits)[3]] + 24;
+	}
+	return -1;
 }

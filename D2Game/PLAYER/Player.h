@@ -6,9 +6,8 @@
 void __fastcall PlayerInitUnit(GAME *ptGame, UNIT *hUnit, DWORD dwUnitId);
 void __fastcall PlayerFreeUnit(GAME *ptGame, UNIT *hPlayer);
 void __fastcall PlayerFreeAll(GAME *ptGame);
-void __fastcall PlayerClearTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget);
 void __fastcall PlayerStartMode(GAME *ptGame, UNIT *hUnit, DWORD dwX, DWORD dwY);
-void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, INITITEM *ptInitItem);
+void __fastcall PlayerAddStartItem(GAME *ptGame, UNIT *hPlayer, CHARSTATSTXT *ptPlrStats, int nIndex, INITITEM *ptInitItem);
 void __fastcall PlayerAddStartItems(UNIT *hPlayer, GAME *ptGame, BYTE bType);
 void __fastcall PlayerSendItems(UNIT *hPlayer, CLIENT *ptClient);
 BOOL __fastcall PlayerIsBusy(UNIT *hUnit);
@@ -25,4 +24,11 @@ BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWO
 int __fastcall PlayerCountAlive(GAME *ptGame);
 void __fastcall PlayerDeathPenalty(GAME *ptGame, UNIT *hPlayer, UNIT *hKiller);
 
+UNIT *__fastcall PlayerGetSkillWeapon(UNIT *hUnit);
+void __fastcall PlayerApplyWeaponStats(UNIT *hUnit, BOOL bThrown);
+void __fastcall PlayerRestoreWeaponStats(UNIT *hUnit, BOOL bThrown);
+
+void __fastcall PlayerPetsTestAnyPlayerEach(GAME *ptGame, UNIT *hUnit, void *pArg);
+
+BOOL __fastcall PlayerPetsTestAnyPlayer(GAME *ptGame, UNIT *hPlayer);
 #endif

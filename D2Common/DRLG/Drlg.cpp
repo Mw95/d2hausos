@@ -1,16 +1,15 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\Drlg.cpp"
+/* The statement logic of DrlgGenerateLevel (its parts) and DrlgLevelGetRoomBounds follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\Drlg.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "D2CMP.h"
 #include "Drlg.h"
-#include "FogImports.h"
+#include "DrlgSeed.h"
 
-static void __fastcall sFreeLevelContents(void *pPool, DRLGLEVEL *ptLevel, BOOL fKeep);
-static __inline void sLevelGenerate(DRLGLEVEL *ptLevel);
+static void __fastcall sFreeLevelContents(struct D2POOLSYSTEM *pPool, DRLGLEVEL *ptLevel, BOOL fKeep);
 DWORD __fastcall DrlgActGetLevelAt(DRLGACTCTX *ptAct, int nX, int nY);
 
-void sLoadActTiles(DRLGACTCTX *ptAct)
+void sLoadActTiles(DRLGACTCTX *ptAct) /* FIT: external or static: no witness */
 {
 	char szTile[MAX_PATH] = "";
 
@@ -28,18 +27,19 @@ void sLoadActTiles(DRLGACTCTX *ptAct)
 	default:
 		return;
 	}
-	D2CMPTileLibraryAddProject(ptAct->adwTileHash, szTile);
+	D2CMPTileLibraryAddProject(ptAct->apTileProjects, szTile);
 }
 
-DRLGACTCTX *__fastcall DrlgNewAct(ACT *ptOwner, BYTE bAct, struct HD2ARCHIVE__ *hArchive, DWORD dwMapSeed, int nInitLevel, DWORD dwFlags, DWORD dwGame, PFNDRLGROOMBUILT pfnRoomBuilt, PFNDRLGTOWNPLACED pfnTownPlaced)
+DRLGACTCTX *__fastcall DrlgNewAct(ACT *ptOwner, BYTE bAct, struct HD2ARCHIVE__ *hArchive, DWORD dwMapSeed, int nInitLevel, DWORD dwFlags, DWORD dwGame, BYTE bDifficulty, PFNDRLGROOMBUILT pfnRoomBuilt, PFNDRLGTOWNPLACED pfnTownPlaced)
 {
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	DRLGACTCTX *ptAct;
+	PTDRLGLEVEL ptLevel;
 	int nLevelA;
 	int nLevelB;
 
 	pPool = DungeonActGetPool(ptOwner);
-#line 46
+#line 58
 	ptAct = (DRLGACTCTX *)D2ALLOCPOOL(pPool, sizeof(DRLGACTCTX));
 	memset(ptAct, 0, sizeof(DRLGACTCTX));
 	ptAct->ptOwnerAct = ptOwner;
@@ -51,14 +51,15 @@ DRLGACTCTX *__fastcall DrlgNewAct(ACT *ptOwner, BYTE bAct, struct HD2ARCHIVE__ *
 	ptAct->dwFlags = dwFlags;
 	ptAct->dwMapSeed = dwMapSeed;
 	ptAct->field_3e8 = dwGame;
+	ptAct->bDifficulty = bDifficulty;
 	ptAct->pfnRoomBuilt = pfnRoomBuilt;
 	ptAct->pfnTownPlaced = pfnTownPlaced;
 	if (bAct == 1)
 	{
 		do
 		{
-			nLevelA = (int)SeedRand(&ptAct->tSeed, 7);
-			nLevelB = (int)SeedRand(&ptAct->tSeed, 7);
+			nLevelA = SeedRand(&ptAct->tSeed, 7);
+			nLevelB = SeedRand(&ptAct->tSeed, 7);
 		} while (nLevelA == nLevelB);
 		ptAct->nTombLevelIdA = nLevelA + 66;
 		ptAct->nTombLevelIdB = nLevelB + 66;
@@ -69,7 +70,16 @@ DRLGACTCTX *__fastcall DrlgNewAct(ACT *ptOwner, BYTE bAct, struct HD2ARCHIVE__ *
 	DrlgActInitRooms(ptAct);
 	OutdoorsLayoutAct(ptAct, bAct);
 	if (nInitLevel)
-		sLevelGenerate(DrlgGetLevel(ptAct, nInitLevel));
+	{
+		for (ptLevel = ptAct->ptFirstLevel; ptLevel; ptLevel = ptLevel->ptNext)
+		{
+			if (ptLevel->eLevelId == nInitLevel)
+				break;
+		}
+		if (!ptLevel)
+			ptLevel = DrlgNewLevel(ptAct, nInitLevel);
+		DrlgGenerateLevel(ptLevel);
+	}
 	return ptAct;
 }
 
@@ -88,7 +98,7 @@ void __fastcall DrlgFreeAct(DRLGACTCTX *ptAct)
 			ptLevel = ptNextLevel;
 			ptNextLevel = ptLevel->ptNext;
 			sFreeLevelContents(ptAct->pMemPool, ptLevel, FALSE);
-#line 207
+#line 221
 			D2FREEPOOL(ptAct->pMemPool, ptLevel);
 		}
 		ptAct->ptFirstLevel = NULL;
@@ -100,16 +110,16 @@ void __fastcall DrlgFreeAct(DRLGACTCTX *ptAct)
 		{
 			ptVis = ptNextVis;
 			ptNextVis = ptVis->ptNext;
-#line 222
+#line 236
 			D2FREEPOOL(ptAct->pMemPool, ptVis);
 		}
 		ptAct->ptVisInfo = NULL;
 	}
-#line 228
+#line 242
 	D2FREEPOOL(ptAct->pMemPool, ptAct);
 }
 
-static void __fastcall sFreeLevelContents(void *pPool, DRLGLEVEL *ptLevel, BOOL fKeep)
+static void __fastcall sFreeLevelContents(struct D2POOLSYSTEM *pPool, DRLGLEVEL *ptLevel, BOOL fKeep)
 {
 	ROOM *ptRoom;
 	ROOM *ptNextRoom;
@@ -123,7 +133,7 @@ static void __fastcall sFreeLevelContents(void *pPool, DRLGLEVEL *ptLevel, BOOL 
 		{
 			if (ptLevel->nNumRooms)
 			{
-#line 110
+#line 124
 				ptLevel->pdwSavedRoomFlags = (DWORD *)D2ALLOCPOOL(pPool, ptLevel->nNumRooms * sizeof(DWORD));
 			}
 			else
@@ -133,7 +143,7 @@ static void __fastcall sFreeLevelContents(void *pPool, DRLGLEVEL *ptLevel, BOOL 
 	}
 	else if (ptLevel->pdwSavedRoomFlags)
 	{
-#line 118
+#line 132
 		D2FREEPOOL(pPool, ptLevel->pdwSavedRoomFlags);
 		ptLevel->pdwSavedRoomFlags = NULL;
 	}
@@ -177,7 +187,7 @@ static void __fastcall sFreeLevelContents(void *pPool, DRLGLEVEL *ptLevel, BOOL 
 	memset(ptLevel->anWarpRoomX, 0, sizeof(ptLevel->anWarpRoomX) + sizeof(ptLevel->anWarpRoomY) + sizeof(ptLevel->nNumWarpRooms));
 	if (!fKeep && ptLevel->pnJungleDefs)
 	{
-#line 169
+#line 183
 		D2FREEPOOL(pPool, ptLevel->pnJungleDefs);
 		ptLevel->pnJungleDefs = NULL;
 	}
@@ -188,7 +198,7 @@ static void __fastcall sFreeLevelContents(void *pPool, DRLGLEVEL *ptLevel, BOOL 
 		{
 			ptCycle = ptNextCycle;
 			ptNextCycle = ptCycle->ptNext;
-#line 183
+#line 197
 			D2FREEPOOL(pPool, ptCycle);
 		}
 		ptLevel->ptFileCycleFirst = NULL;
@@ -233,7 +243,7 @@ void __fastcall DrlgRoomChangeLevel(ROOM *ptFrom, ROOM *ptTo)
 
 static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 {
-	void *pLevelPool;
+	struct D2POOLSYSTEM *pLevelPool;
 	DRLGLEVEL *ptVisLevel;
 	ROOM *ptRoom;
 	int *pnVis;
@@ -276,7 +286,7 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 				DrlgRoomFreeWarps(pLevelPool, ptRoom);
 				if (ptRoom->pptVisibleRooms)
 				{
-#line 353
+#line 367
 					D2FREEPOOL(pLevelPool, ptRoom->pptVisibleRooms);
 					ptRoom->pptVisibleRooms = NULL;
 					ptRoom->nNumNear = 0;
@@ -289,7 +299,7 @@ static __inline BOOL sLevelReleaseVisRooms(DRLGLEVEL *ptLevel)
 
 void __fastcall DrlgActFreeIdleLevels(DRLGACTCTX *ptAct)
 {
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	DRLGLEVEL *ptLevel;
 
 	pPool = ptAct->pMemPool;
@@ -309,12 +319,10 @@ void __fastcall DrlgActFreeIdleLevels(DRLGACTCTX *ptAct)
 DRLGLEVEL *__fastcall DrlgNewLevel(DRLGACTCTX *ptAct, int nLevelId)
 {
 	DRLGLEVEL *ptLevel;
-	DWORD i;
 
-#line 409
+#line 424
 	ptLevel = (DRLGLEVEL *)D2ALLOCPOOL(ptAct->pMemPool, sizeof(DRLGLEVEL));
-	for (i = 0; i < sizeof(DRLGLEVEL) / sizeof(DWORD); i++)
-		((DWORD *)ptLevel)[i] = 0;
+	memset(ptLevel, 0, sizeof(DRLGLEVEL));
 	ptLevel->ptDrlg = ptAct;
 	ptLevel->eLevelId = nLevelId;
 	ptLevel->dwLevelType = (LvlTblsGetLevelDef(nLevelId))->LevelType;
@@ -410,30 +418,11 @@ int *__fastcall DrlgRoomGetLevelWarpX(ROOM *ptRoom)
 	return ptRoom->ptDrlgLevel->anWarpRoomX;
 }
 
-static __inline void sLevelGenerate(DRLGLEVEL *ptLevel)
+static __inline void sLevelRestoreRoomFlags(DRLGLEVEL *ptLevel)
 {
 	ROOM *ptRoom;
 	int i;
-	BOOL fWarp;
-	DWORD dwFlags;
-	DWORD dwBit;
-	BYTE bWarp;
-	int *pnX;
-	int *pnY;
 
-	SeedSet(&ptLevel->tSeed, ptLevel->ptDrlg->dwDungeonSeed + ptLevel->eLevelId);
-	switch (ptLevel->dwDrlgType)
-	{
-	case 1:
-		MazeLevelGenerate(ptLevel);
-		break;
-	case 2:
-		PresetLevelGenerate(ptLevel);
-		break;
-	case 3:
-		OutdoorsLevelGenerate(ptLevel);
-		break;
-	}
 	if (ptLevel->nNumRooms && ptLevel->pdwSavedRoomFlags && ptLevel->ptRoomFirst)
 	{
 		i = 0;
@@ -443,6 +432,18 @@ static __inline void sLevelGenerate(DRLGLEVEL *ptLevel)
 				ptRoom->dwGameRoomFlags |= 1;
 		}
 	}
+}
+
+static void __fastcall sLevelFindWarpRooms(DRLGLEVEL *ptLevel)
+{
+	ROOM *ptRoom;
+	BOOL fWarp;
+	DWORD dwFlags;
+	DWORD dwBit;
+	BYTE bWarp;
+	int *pnX;
+	int *pnY;
+
 	fWarp = FALSE;
 	for (ptRoom = ptLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
@@ -475,7 +476,21 @@ static __inline void sLevelGenerate(DRLGLEVEL *ptLevel)
 
 void __stdcall DrlgGenerateLevel(DRLGLEVEL *ptLevel)
 {
-	sLevelGenerate(ptLevel);
+	SeedSet(&ptLevel->tSeed, ptLevel->ptDrlg->dwDungeonSeed + ptLevel->eLevelId);
+	switch (ptLevel->dwDrlgType)
+	{
+	case 1:
+		MazeLevelGenerate(ptLevel);
+		break;
+	case 2:
+		PresetLevelGenerate(ptLevel);
+		break;
+	case 3:
+		OutdoorsLevelGenerate(ptLevel);
+		break;
+	}
+	sLevelRestoreRoomFlags(ptLevel);
+	sLevelFindWarpRooms(ptLevel);
 }
 
 int __fastcall DrlgActCountLevelRooms(DRLGACTCTX *ptAct, int nLevelId)
@@ -528,15 +543,15 @@ void __fastcall DrlgLevelFitRooms(DRLGLEVEL *ptDrlgLevel)
 	int nTileMaxY;
 
 	ptCoordsLevel = &ptDrlgLevel->tCoords;
-#line 721
+#line 739
 	D2WARN(ptDrlgLevel);
-#line 722
+#line 740
 	D2WARN(ptDrlgLevel->ptRoomFirst);
 	DrlgLevelGetRoomBounds(ptDrlgLevel, &nTileMinX, &nTileMinY, &nTileMaxX, &nTileMaxY);
 	ptRoom = ptDrlgLevel->ptRoomFirst;
-#line 729
+#line 747
 	D2WARN(ptCoordsLevel->nSizeTileX >= nTileMaxX - nTileMinX);
-#line 730
+#line 748
 	D2WARN(ptCoordsLevel->nSizeTileY >= nTileMaxY - nTileMinY);
 	for (; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
@@ -549,9 +564,9 @@ ROOM *__fastcall DrlgLevelFindRoom(DRLGLEVEL *ptDrlgLevel, int nX, int nY)
 {
 	ROOM *ptRoom;
 
-#line 747
+#line 765
 	D2WARN(ptDrlgLevel);
-#line 748
+#line 766
 	D2WARN(ptDrlgLevel->ptRoomFirst);
 	for (ptRoom = ptDrlgLevel->ptRoomFirst; ptRoom; ptRoom = ptRoom->ptLevelNext)
 	{
@@ -628,8 +643,8 @@ void __fastcall DrlgLevelSetRect(DRLGACTCTX *ptAct, DRLGLEVEL *ptLevel)
 	nX = 0;
 	nY = 0;
 	nDepend = ptRecord->Depend;
-	ptLevel->tCoords.nSizeTileX = ptRecord->SizeX;
-	ptLevel->tCoords.nSizeTileY = ptRecord->SizeY;
+	ptLevel->tCoords.nSizeTileX = ptRecord->SizeX[ptAct->bDifficulty];
+	ptLevel->tCoords.nSizeTileY = ptRecord->SizeY[ptAct->bDifficulty];
 	if (nDepend)
 	{
 		ptDepend = DrlgGetLevel(ptAct, nDepend);
@@ -656,15 +671,15 @@ DWORD __fastcall DrlgActGetLevelAt(DRLGACTCTX *ptAct, int nX, int nY)
 
 BYTE __stdcall DrlgGetActNum(int nLevelId)
 {
-	static const BYTE scabActLevelBound[6] =
+	static const int scanActLevelBound[6] =
 	{
-		1, 40, 75, 103, 109, 133,
+		1, 40, 75, 103, 109, 1024,
 	};
-	BYTE a;
+	int a;
 
 	for (a = 1; a <= 5; a++)
 	{
-		if (nLevelId < scabActLevelBound[a])
+		if (nLevelId < scanActLevelBound[a])
 			return a - 1;
 	}
 	return 0;
@@ -698,7 +713,7 @@ PTVISINFO __fastcall DrlgActGetVisInfo(DRLGACTCTX *ptAct, int nLevelId)
 			return ptVisInfo;
 	}
 	ptLevelDef = LvlTblsGetLevelDef(nLevelId);
-#line 970
+#line 992
 	ptVisInfo = (PTVISINFO)D2ALLOCPOOL(ptAct->pMemPool, sizeof(VISINFO));
 	ptVisInfo->eLevelId = nLevelId;
 	for (i = 0; i < LEVEL_VIS_MAX; i++)
@@ -749,21 +764,21 @@ BYTE __stdcall DrlgGetLevelTypeAct(int nType)
 
 BOOL __fastcall DrlgTestClient(DRLGACTCTX *ptDrlg)
 {
-#line 1046
+#line 1068
 	D2ASSERT(ptDrlg);
 	return ptDrlg->dwFlags & 1;
 }
 
 void __fastcall DrlgInitActTile(DRLGACTCTX *ptDrlg, struct DRLGTILE *ptTile)
 {
-	void *aptTiles[40];
+	struct D2TILE *aptTiles[40];
 	int nStyle;
 	int nSequence;
 	int nSize;
 
-#line 1055
+#line 1077
 	D2ASSERT(ptDrlg);
-#line 1056
+#line 1078
 	D2ASSERT(ptTile);
 	memset(ptTile, 0, sizeof(*ptTile));
 	nSequence = 0;
@@ -782,15 +797,15 @@ void __fastcall DrlgInitActTile(DRLGACTCTX *ptDrlg, struct DRLGTILE *ptTile)
 	default:
 		return;
 	}
-	nSize = D2CMPTileLibraryFindTiles(ptDrlg->adwTileHash, 0, nStyle, nSequence, aptTiles, 40);
-#line 1076
+	nSize = D2CMPTileLibraryFindTiles(ptDrlg->apTileProjects, 0, nStyle, nSequence, aptTiles, 40);
+#line 1098
 	D2ASSERT(nSize);
 	RoomTileInitTile(NULL, ptTile, 0, 0, 0, aptTiles[0]);
 }
 
 void __fastcall DrlgCountAnimTiles(ROOM *ptRoom, DRLGGRID *ptGrid, DRLGGRID *ptOrient, int nOrient, BOOL fRight, BOOL fBottom)
 {
-	void *phTiles[40];
+	struct D2TILE *phTiles[40];
 	PTDRLGTILEARRAYS ptArrays;
 	DWORD dwCell;
 	DWORD dwCount;

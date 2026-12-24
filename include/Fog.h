@@ -1,9 +1,7 @@
 #ifndef FOG_IMPORTS_H
 #define FOG_IMPORTS_H
 
-/* The functions Fog.dll exports, in the order of its ordinals; the types are the exporter's (Fog/), the names mostly ours */
 #include <windows.h>
-
 
 struct in_addr;
 struct ASYNCDATA;
@@ -34,15 +32,7 @@ typedef void(__fastcall *QSADDRESSHOOK)(DWORD dwAddress, const char *pszFile, in
 typedef BOOL(__fastcall *QSCLIENTHOOK)(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine);
 typedef int(__fastcall *QSLOCALSEND)(QSERVER *ptServer, const BYTE *pbData, int nBytes);
 typedef int(__fastcall *QSPARSE)(BYTE *pbBuffer, int nBytes, int *pnPacketSize, int *pnHeaderSize, int *pnMsgType, int *pnFlood, int nClientId, DWORD dwOwner);
-typedef void(__fastcall *FOGEVENTPROC)(void *pParam);
 
-/* The type of the texts of ErrorManagerAssert and ErrorManagerWarn. char fits D2Client, D2Common and 13 smaller modules; D2Win and D2Launch need const char
-   and define it so (the inliner counts each conversion of a text) */
-#ifndef FOGTEXT
-#define FOGTEXT char
-#endif
-
-/* C linkage: D2VidTst is built with /GX, and 1.10 has no unwind state for its calls of ErrorManagerLog */
 extern "C"
 {
 int __fastcall SafesockCloseSocket(UINT hSocket);
@@ -68,22 +58,22 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 void __fastcall ErrorManagerSetExceptionFilter(void);
 void __fastcall ErrorManagerSetLogName(const char *pszName);
 ERRORMANAGERSYSINFO *__fastcall ErrorManagerGetSysInfo(void);
-void __cdecl ErrorManagerAssert(FOGTEXT *pszExpression, FOGTEXT *pszFile, int nLine);
+void __cdecl ErrorManagerAssert(char *pszExpression, char *pszFile, int nLine);
 void __cdecl ErrorManagerHalt(const char *pszMessage, const char *pszFile, int nLine);
-void __cdecl ErrorManagerWarn(FOGTEXT *pszMessage, FOGTEXT *pszFile, int nLine);
+void __cdecl ErrorManagerWarn(char *pszMessage, char *pszFile, int nLine);
 void __cdecl ErrorManagerError(int nLevel, const char *pszMessage, const char *pszFile, int nLine);
 void __cdecl ErrorManagerReportDeadlock(HANDLE hThread, int nTicks);
 void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...);
 void __cdecl ErrorManagerLog(const char *format, ...);
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *format, ...);
 void __cdecl ErrorManagerLogText(const char *format, ...);
-void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative);
+void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative, BOOL fReference, BOOL fNoText);
 void __fastcall ErrorManagerDeadlockDump(HANDLE hThread);
 void __fastcall ErrorManagerDumpThread(HANDLE hThread);
-int __cdecl ErrorManagerDebugPrint(const char *pszFormat, ...);
-int __cdecl ErrorManagerDebugPrintFlags(DWORD dwFlags, const char *pszFormat, ...);
+void __cdecl ErrorManagerDebugPrint(const char *pszFormat, ...);
+void __cdecl ErrorManagerDebugPrintFlags(DWORD dwFlags, const char *pszFormat, ...);
 void __cdecl ErrorManagerDebugPrintCaps(const char *pszFormat, ...);
-int __cdecl ErrorManagerDebugLog(const char *pszFormat, ...);
+void __cdecl ErrorManagerDebugLog(const char *pszFormat, ...);
 BOOL __fastcall ErrorManagerIsInError(void);
 void __fastcall ErrorManagerCloseLogs(void);
 void __fastcall ErrorManagerSetPoolsEnabled(BOOL fEnabled);
@@ -123,7 +113,7 @@ HANDLE __stdcall D2QSSocketStartAsync(D2QSSOCKET *pSocket);
 void __stdcall D2QSSocketStop(D2QSSOCKET *pSocket);
 DWORD __stdcall D2QSSocketWait(D2QSSOCKET *pSocket, DWORD dwMilliseconds);
 void __stdcall D2QSSocketSetDispatcher(D2QSSOCKET *pSocket, D2QSDISPATCH fpDispatcher, void *pContext);
-void __stdcall D2QSSocketSetHeader(D2QSSOCKET *pSocket, int nHeaderSize, int nSizeOffset);
+void __stdcall D2QSSocketSetHeader(D2QSSOCKET *pSocket, int nHeaderSize, int nSizeOffset, int nProtocol);
 SAFESOCK *__stdcall D2QSSocketGetConnection(D2QSSOCKET *pSocket);
 void __stdcall D2QSSocketSignal(D2QSSOCKET *pSocket);
 void __stdcall D2QSSocketNothing(DWORD dwUnused);
@@ -131,10 +121,10 @@ void __fastcall D2QSSocketNop(void);
 float __stdcall D2QSSocketCosine(int nAngle);
 float __stdcall D2QSSocketSine(int nAngle);
 int __stdcall D2QSSocketReadSevenBitPair(const BYTE *pbData);
-void __stdcall D2QSSocketWriteSevenBitPair(BYTE *pbData, DWORD dwValue);
+void __stdcall D2QSSocketWriteSevenBitPair(BYTE *pbData, WORD wValue);
 int __stdcall D2QSSocketReadBase255(const BYTE *pbData);
 void __stdcall D2QSSocketWriteBase255(BYTE *pbData, DWORD dwValue);
-void __fastcall AsyncDataInit(BOOL fEnable);
+void __fastcall AsyncDataInit(BOOL fEnable, int nUnused);
 void __fastcall AsyncDataShutdown(void);
 ASYNCDATA *__fastcall AsyncDataLoad(D2POOLSYSTEM *pPool, const char *pszFile, BOOL fAsync, DWORD dwOffset, int nSize, BYTE *pbBuffer, DWORD *pCallback, int nPriority, const char *pszSrcFile, int nSrcLine);
 BOOL __fastcall AsyncDataIsLoaded(ASYNCDATA *ptAsyncData);
@@ -191,11 +181,11 @@ DWORD __cdecl MemPoolSystemInit(D2POOLSYSTEM **pptPoolSystem, const char *pszNam
 void __cdecl MemPoolSystemDestroy(D2POOLSYSTEM *ptPoolSystem);
 void __cdecl MemPoolSystemCompact(D2POOLSYSTEM *ptPoolSystem);
 void __cdecl MemPoolSystemDisable(D2POOLSYSTEM *ptPoolSystem, BOOL fDisable);
-void __cdecl MemPoolSystemDebug(D2POOLSYSTEM *ptPoolSystem, int nCommand);
+void __cdecl MemPoolSystemDebug(D2POOLSYSTEM *ptPoolSystem);	/* FIT: one parameter by the number of names in six modules (with the command, 1.02's, eight functions of D2Client and D2Common and three small modules open); no caller */
 DWORD __cdecl MemPoolSystemGetSize(D2POOLSYSTEM *ptPoolSystem);
 int __fastcall MemPoolGetActualSize(void *pMemory);
-QSERVER *__stdcall QSInit(int nMode, int nNumMsgLists, int nPort, BOOL fForce98, QSPARSE pfnParse, QSCLIENTHOOK pfnAccept, QSCLIENTHOOK pfnClose, QSLOCALSEND pfnLocalSend);
-UINT __stdcall QSAddPort(QSERVER *ptServer, int nPort);
+QSERVER *__stdcall QSInit(int nMode, int nNumMsgLists, WORD nPort, BOOL fForce98, QSPARSE pfnParse, QSCLIENTHOOK pfnAccept, QSCLIENTHOOK pfnClose, QSLOCALSEND pfnLocalSend);
+UINT __stdcall QSAddPort(QSERVER *ptServer, WORD nPort);
 void __stdcall QServerSetAddressLimit(QSERVER *ptServer, DWORD dwLimit);
 BOOL __stdcall QServerDestroy(QSERVER *ptServer, const BYTE *pbData, int nBytes);
 BOOL __stdcall QServerBroadcast(QSERVER *ptServer, const BYTE *pbData, int nBytes);
@@ -213,7 +203,6 @@ void __stdcall QSHackUnlistIP(QSERVER *ptServer, in_addr tAddress, const char *p
 void __stdcall QServerClose(HANDLE hServer, int nClientId, const char *pszFile, int nLine);
 void __stdcall QSDisconnectIP(QSERVER *ptServer, in_addr tAddress, const char *pszFile, int nLine);
 void __stdcall QSHackListSize(QSERVER *ptServer, const char *pszFile, int nLine);
-void __fastcall QSResetPort(QSERVER *ptServer, int nPort);
 void __stdcall QServerSetBlockHook(QSERVER *hServer, QSADDRESSHOOK pfnHook);
 QSADDRESSHOOK __stdcall QServerSetUnusedHook(QSERVER *ptServer, QSADDRESSHOOK pfnHook);
 void __stdcall QServerSetClientValue(QSERVER *ptServer, int nClientId, DWORD dwValue);
@@ -255,7 +244,7 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, void *pMe
 EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize);
 void __stdcall ExcelClose(EXCELFILE *file);
 DWORD __stdcall ExcelGetRowCount(EXCELFILE *file);
-EXCELINDEX *__stdcall ExcelIndexCreate(void);
+EXCELINDEX *__stdcall ExcelIndexCreate(const char *pszFile, int nLine);
 void __stdcall ExcelIndexFree(EXCELINDEX *hIndex);
 int __stdcall ExcelIndexGetIndexFromCode(EXCELINDEX *hIndex, DWORD dwCode, BOOL fLog);
 BOOL __stdcall ExcelIndexGetCodeFromIndex(EXCELINDEX *hIndex, int nIndex, char *pszCode);
@@ -272,15 +261,33 @@ int __fastcall FogHuffmanDecode(BYTE *pbDst, int nDstSize, const BYTE *pbSrc, DW
 void __fastcall FogNothing10221(void);
 void __fastcall ErrorManagerLogCrashHeader(void *pContext, void (__fastcall *pfnWrite)(void *pContext, const char *pszLine));
 BOOL __fastcall FogIsExpansion(void);
-void __stdcall FogNothing10228(void *pUnused);
+void __stdcall FogNothing10228(void *pUnused, DWORD dwUnused);
 int __stdcall BitManipChecksum(const BYTE *pbData, int nSize);
 int __stdcall BitManipCountBits(const BYTE *pbData, int nSize);
-BOOL __fastcall FogEventsAdd(DWORD dwDelay, FOGEVENTPROC pfnEvent, void *pParam);
-void __fastcall FogEventsPause(BOOL fPaused, DWORD dwValue);
 const char *__fastcall ErrorManagerSkipSourceRoot(const char *pszFile);
-void __fastcall ErrorManagerBreak(void);
+void __fastcall FogNothing10232(void);
+void __fastcall ErrorManagerFreeSymbols(const char *pszModule, BOOL fLoaded);
+long __fastcall LogManagerGetLogSize(const char *pszLog);
+char *__fastcall LogManagerReadLog(const char *pszLog, long nStart, long nEnd);
 void __stdcall FogNothing10237(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5, DWORD dwArg6);
-BOOL __fastcall ErrorManagerIsDebuggerPresent(void);
+BOOL __fastcall ErrorManagerLogStack(const char *pszLog);
+void __cdecl ErrorManagerLogTextTo(const char *pszLog, const char *format, ...);
+void __fastcall SafesockGetModuleDirectory(char *pszPath, DWORD dwSize);
+void __fastcall FogNothing10240(void);
+void __fastcall FogNothing10241(void);
+void __fastcall FogNothing10242(void);
+void __fastcall FogNothing10243(void);
+DWORD __stdcall QServerGetLocalAddress(QSERVER *ptServer, int nClientId);
+WORD __stdcall QServerGetLocalPort(QSERVER *ptServer, int nClientId);
+DWORD __stdcall QServerGetRemoteAddress(QSERVER *ptServer, int nClientId);
+WORD __stdcall QServerGetRemotePort(QSERVER *ptServer, int nClientId);
+void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
+int __stdcall BitManipFindFirstBit(DWORD dwBits);
+int __stdcall FogFormulaEval(const BYTE *pbCode, int nSize, FORMULAVALUEPROC pfnValue, const FORMULAFUNCTION *pFunctions, int nFunctions, void *pUser);
+int __stdcall FogFormulaCompile(const char *pszText, BYTE *pbCode, int nSize, FORMULAFUNCTIONPROC pfnFunction, FORMULAPARAMSPROC pfnParams, FORMULANAMEPROC pfnName);
+const char *__stdcall ExcelIndexGetStrFromIndex(EXCELINDEX *hIndex, int nIndex, BOOL fLog);
+BOOL __fastcall SafesockGetSocketName(SAFESOCK *ptSock, struct sockaddr *ptAddress, int *pnLength);
+BOOL __fastcall ErrorManagerGetCrashes(BYTE *pbBuffer, int *pnSize);
 
 __declspec(dllimport) DWORD gdwBitMasks[];
 __declspec(dllimport) DWORD gdwInvBitMasks[];

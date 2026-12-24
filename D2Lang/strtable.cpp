@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Lang\\StrTable\\strtable.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Lang\\StrTable\\strtable.cpp"
 #include <windows.h>
 #include "D2Lang.h"
 #include "strtable.h"
@@ -24,6 +24,7 @@ static int sgnRefCount = 0;
 static HD2ARCHIVE sghD2ArchiveData = NULL;
 static HD2ARCHIVE sghD2ArchivePatch = NULL;
 static HD2ARCHIVE sghD2ArchiveExpansion = NULL;
+/* FIT: name: objects with a constructor have no initialiser; their order in .bss is a hash of the names, and these names give 1.10's */
 static Unicode sgtGroupThousandSuffix('K');
 static Unicode sgtGroupMillionSuffix('M');
 static Unicode sgtGroupBillionSuffix('B');
@@ -81,19 +82,19 @@ static WORD sgcwCRCTable[256] =
 
 static LOCALE sgLocaleTable[NUM_LANGUAGES] =
 {
-	{ "ENU", "ENG", "ENG", "USA", 0 },
-	{ "ESP", "ESP", "ESP", "ESP", 1 },
-	{ "DEU", "DEU", "DEU", "DEU", 2 },
-	{ "FRA", "FRA", "FRA", "FRA", 3 },
-	{ "POR", "POR", "POR", "BRA", 4 },
-	{ "ITA", "ITA", "ITA", "ITA", 5 },
-	{ "JPN", "JPN", "ENG", "JPN", 6 },
-	{ "KOR", "KOR", "ENG", "HAN", 7 },
-	{ "SIN", "SIN", "ENG", "SIN", 8 },
-	{ "CHI", "CHI", "ENG", "CHI", 9 },
-	{ "POL", "POL", "POL", "POL", 10 },
-	{ "RUS", "RUS", "RUS", "RUS", 11 },
-	{ "ENU", "ENG", "ENG", "HAN", 12 },
+	{ "ENU", "ENG", "ENG", "USA", 'enUS', 0 },
+	{ "ESP", "ESP", "ESP", "ESP", 'esES', 1 },
+	{ "DEU", "DEU", "DEU", "DEU", 'deDE', 2 },
+	{ "FRA", "FRA", "FRA", "FRA", 'frFR', 3 },
+	{ "POR", "POR", "POR", "BRA", 'ptBR', 4 },
+	{ "ITA", "ITA", "ITA", "ITA", 'itIT', 5 },
+	{ "JPN", "JPN", "ENG", "JPN", 'jaJA', 6 },
+	{ "KOR", "KOR", "ENG", "HAN", 'koKR', 7 },
+	{ "SIN", "SIN", "ENG", "SIN", 'zhCN', 8 },
+	{ "CHI", "CHI", "ENG", "CHI", 'zhTW', 9 },
+	{ "POL", "POL", "POL", "POL", 'plPL', 10 },
+	{ "RUS", "RUS", "RUS", "RUS", 'ruRU', 11 },
+	{ "ENU", "ENG", "ENG", "HAN", 'koKR', 12 },
 };
 
 Unicode * __fastcall StrAddMissing(const char *pszKey);
@@ -376,7 +377,7 @@ Unicode * __fastcall StrGetStringByIndex(WORD wStringId)
 		if (!sghExpansionStringTable)
 		{
 			ErrorManagerLog("Requested string %d but expansion strings not loaded", wStringId);
-			wStringId = 10991;
+			wStringId = 11078;
 		}
 		else
 		{
@@ -638,10 +639,10 @@ int __cdecl StrGetUseLanguage(void)
 	{
 		sgbUseLoaded = 1;
 		pbUse = (BYTE *)
-#line 1094
+#line 1095
 			ArchiveAllocBufferAndRead(sghD2ArchiveData, "data\\local\\use", NULL, D2_THIS_FILE, __LINE__);
 		sgnUseLanguage = *pbUse;
-#line 1096
+#line 1097
 		D2FREE2(pbUse);
 		if (sgnUseLanguage >= NUM_LANGUAGES)
 			sgnUseLanguage = 0;
@@ -699,16 +700,16 @@ void __stdcall StrGetLanguageName(char *pszDst, int eField)
 	{
 		sgbUseLoaded = 1;
 		pbUse = (BYTE *)
-#line 1094
+#line 1095
 			ArchiveAllocBufferAndRead(sghD2ArchiveData, "data\\local\\use", NULL, D2_THIS_FILE, __LINE__);
 		sgnUseLanguage = *pbUse;
-#line 1096
+#line 1097
 		D2FREE2(pbUse);
 		if (sgnUseLanguage >= NUM_LANGUAGES)
 			sgnUseLanguage = 0;
 	}
 	nLanguage = sgnUseLanguage;
-#line 1175
+#line 1176
 	D2ASSERT(sgLocaleTable[0].eLanguage == LANGUAGE_ENGLISH);
 	i = 0;
 	if (nLanguage < NUM_LANGUAGES)
@@ -729,6 +730,9 @@ void __stdcall StrGetLanguageName(char *pszDst, int eField)
 	case 2:
 		::strcpy(pszDst, sgLocaleTable[i].pszRegion);
 		break;
+	case 3:
+		*(DWORD *)pszDst = sgLocaleTable[i].dwLocaleCode;
+		break;
 	default:
 		::strcpy(pszDst, sgLocaleTable[i].pszDirectory);
 		break;
@@ -738,13 +742,12 @@ void __stdcall StrGetLanguageName(char *pszDst, int eField)
 void __stdcall StrFormatInt(Unicode *pszDst, int nValue, int nMaxLength)
 {
 	char szNumber[64];
-	Unicode *pszOut;
 	int nGroup = 0;
 	WORD wChar;
 	int nLen;
 	int i;
 
-#line 1214
+#line 1217
 	D2ASSERT(nMaxLength > 2);
 	if (nValue < 0)
 	{
@@ -760,23 +763,19 @@ void __stdcall StrFormatInt(Unicode *pszDst, int nValue, int nMaxLength)
 		i = (nLen - 1) / 3 + nLen;
 		if (i >= 1 && i < --nMaxLength)
 		{
-			pszOut = pszDst + i;
-			pszOut->wUnit = 0;
+			pszDst[i].wUnit = 0;
 			while (nLen)
 			{
-#line 1240
+#line 1243
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
-				i--;
-				pszOut--;
-				pszOut->wUnit = wChar;
+				pszDst[--i].wUnit = wChar;
 				if (++nGroup >= 3 && ::strlen(szNumber) > 3)
 				{
 					nGroup = 0;
 					if (i > 0)
 					{
-						i--;
-						(--pszOut)->wUnit = ',';
+						pszDst[--i].wUnit = ',';
 					}
 				}
 			}
@@ -793,13 +792,12 @@ void __stdcall StrFormatInt(Unicode *pszDst, int nValue, int nMaxLength)
 void __stdcall StrFormatUnsigned(Unicode *pszDst, unsigned int nValue, int nMaxLength)
 {
 	char szNumber[64];
-	Unicode *pszOut;
 	int nGroup = 0;
 	WORD wChar;
 	int nLen;
 	int i;
 
-#line 1266
+#line 1269
 	D2ASSERT(nMaxLength > 2);
 	_ultoa(nValue, szNumber, 10);
 	nLen = ::strlen(szNumber);
@@ -809,22 +807,18 @@ void __stdcall StrFormatUnsigned(Unicode *pszDst, unsigned int nValue, int nMaxL
 		if (i >= 1 && i < --nMaxLength)
 		{
 			pszDst[i].wUnit = 0;
-			pszOut = pszDst + i;
 			while (nLen)
 			{
-#line 1285
+#line 1288
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
-				i--;
-				pszOut--;
-				pszOut->wUnit = wChar;
+				pszDst[--i].wUnit = wChar;
 				if (++nGroup >= 3 && ::strlen(szNumber) > 3)
 				{
 					nGroup = 0;
 					if (i > 0)
 					{
-						i--;
-						(--pszOut)->wUnit = ',';
+						pszDst[--i].wUnit = ',';
 					}
 				}
 			}
@@ -841,13 +835,12 @@ void __stdcall StrFormatUnsigned(Unicode *pszDst, unsigned int nValue, int nMaxL
 void __stdcall StrFormatInt64(Unicode *pszDst, __int64 nValue, int nMaxLength)
 {
 	char szNumber[64];
-	Unicode *pszOut;
 	int nGroup = 0;
 	WORD wChar;
 	int nLen;
 	int i;
 
-#line 1310
+#line 1313
 	D2ASSERT(nMaxLength > 2);
 	if (nValue < 0)
 	{
@@ -863,23 +856,19 @@ void __stdcall StrFormatInt64(Unicode *pszDst, __int64 nValue, int nMaxLength)
 		i = (nLen - 1) / 3 + nLen;
 		if (i >= 1 && i < --nMaxLength)
 		{
-			pszOut = pszDst + i;
-			pszOut->wUnit = 0;
+			pszDst[i].wUnit = 0;
 			while (nLen)
 			{
-#line 1336
+#line 1339
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
-				i--;
-				pszOut--;
-				pszOut->wUnit = wChar;
+				pszDst[--i].wUnit = wChar;
 				if (++nGroup >= 3)
 				{
 					nGroup = 0;
 					if (i > 0)
 					{
-						i--;
-						(--pszOut)->wUnit = ',';
+						pszDst[--i].wUnit = ',';
 					}
 				}
 			}
@@ -896,14 +885,13 @@ void __stdcall StrFormatInt64(Unicode *pszDst, __int64 nValue, int nMaxLength)
 void __stdcall StrFormatUInt64Suffix(Unicode *pszDst, unsigned __int64 nValue, int nMaxLength)
 {
 	char szNumber[64];
-	Unicode *pszOut;
 	int nGroup = 0;
 	WORD wChar;
 	int nSuffix;
 	int nLen;
 	int i;
 
-#line 1360
+#line 1363
 	D2ASSERT(nMaxLength > 2);
 	_ui64toa(nValue, szNumber, 10);
 	nLen = ::strlen(szNumber);
@@ -940,22 +928,18 @@ void __stdcall StrFormatUInt64Suffix(Unicode *pszDst, unsigned __int64 nValue, i
 			}
 			if (!nLen)
 				return;
-			pszOut = pszDst + i;
 			while (nLen)
 			{
-#line 1413
+#line 1416
 				D2ASSERT(i);
 				wChar = (signed char)szNumber[--nLen];
-				i--;
-				pszOut--;
-				pszOut->wUnit = wChar;
+				pszDst[--i].wUnit = wChar;
 				if (++nGroup >= 3)
 				{
 					nGroup = 0;
 					if (i > 0)
 					{
-						i--;
-						(--pszOut)->wUnit = ',';
+						pszDst[--i].wUnit = ',';
 					}
 				}
 			}

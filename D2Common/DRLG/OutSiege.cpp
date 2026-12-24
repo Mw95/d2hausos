@@ -1,10 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Drlg\\OutSiege.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Drlg\\OutSiege.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 #include "OutPlaceLocal.h"
+#include "DrlgSeed.h"
 
 #define LEVEL_ID_ACT5_BARRICADE_1 111
 
@@ -286,13 +285,11 @@ static void __fastcall sRunSiegeSub(DRLGLEVEL *ptLevel)
 {
 	TILESUBCTX tCtx;
 	OUTDOORINFO *ptOutdoor;
-	DWORD i;
 
 	if (ptLevel->eLevelId == 110)
 		return;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
-	for (i = 0; i < sizeof(tCtx) / sizeof(DWORD); i++)
-		((DWORD *)&tCtx)[i] = 0;
+	memset(&tCtx, 0, sizeof(tCtx));
 	tCtx.ptDrlgLevel = ptLevel;
 	tCtx.ptCellRect = &ptOutdoor->tCellRect;
 	tCtx.ptDefGrid = &ptOutdoor->tDefGrid;
@@ -395,7 +392,7 @@ static void __fastcall sPlaceSiegeEnd(DRLGLEVEL *ptDrlgLevel)
 #line 622
 	D2ASSERT(ptDrlgLevel);
 #line 623
-	D2ASSERTMSG(ptDrlgLevel->eLevelId == LEVEL_ID_ACT5_BARRICADE_1, "ptDrlgLevel->eLevelId == LEVEL_ID_ACT5_BARRICADE_1");
+	D2ASSERT(ptDrlgLevel->eLevelId == LEVEL_ID_ACT5_BARRICADE_1);
 	ptLevelData = ptDrlgLevel->field_38.pOutdoor;
 #line 626
 	D2ASSERT(ptLevelData);

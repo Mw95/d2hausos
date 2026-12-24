@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Archive.h"
+#include "Fog.h"
 
 DWORD __fastcall StringLength(LPCTSTR pszString)
 {

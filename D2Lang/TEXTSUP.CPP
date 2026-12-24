@@ -35,6 +35,23 @@ int __fastcall Unicode::isLineBreak(const Unicode *pszStr, unsigned int nIndex)
 		return 1;
 	return 0;
 }
+Unicode * __fastcall Unicode::utf8ToUnicode(Unicode *pszDst, const char *pszSrc, int nCount)
+{
+	WORD szWide[1024];
+	DWORD dwWritten;
+	int i;
+
+	if (SUniUtf8ToUtf16(szWide, 1023, pszSrc, ::strlen(pszSrc) + 1, &dwWritten, NULL))
+		dwWritten = 0;
+	szWide[dwWritten] = 0;
+	for (i = 0; i < nCount && szWide[i]; i++)
+		pszDst[i] = szWide[i];
+	if (szWide[i])
+		pszDst[i - 1].wUnit = 0;
+	else
+		pszDst[i].wUnit = 0;
+	return pszDst;
+}
 Unicode * __fastcall Unicode::win2Unicode(Unicode *pszDst, const char *pszSrc, int nCount)
 {
 	int i;

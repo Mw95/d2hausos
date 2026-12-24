@@ -1,8 +1,14 @@
+/* The statement logic of GameModeRun follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Game.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "GameImports.h"
+#include "D2gfx.h"
+#include "D2MCPClient.h"
+#include "D2sound.h"
+#include "D2Win.h"
+#include "Fog.h"
+#include "Storm.h"
 
 #define NUM_MODES		6
 #define MODE_SERVER		2
@@ -17,27 +23,53 @@ static _STDINT *sgpModeInterface = 0;
 static BOOL sgfKeyhook = 0;
 static HMODULE sghKeyhook = 0;
 
+int __fastcall GameModeLoadAndRun(const char *pszDll, INIT_PARAMS *pOptions)
+{
+	HMODULE hModule;
+	PFNQUERYINTERFACE pfnQuery;
+	char szMessage[100];
+
+	hModule = LoadLibraryA(pszDll);
+	if (!hModule)
+	{
+		sprintf(szMessage, "Cannot load %s: Error %d", pszDll, (int)GetLastError());
+		MessageBoxA(NULL, szMessage, "Diablo 2", MB_ICONERROR);
+		return 0;
+	}
+	pfnQuery = (PFNQUERYINTERFACE)GetProcAddress(hModule, "QueryInterface");
+	if (!pfnQuery)
+	{
+		GetLastError();
+		return 0;
+	}
+	sgpModeInterface = pfnQuery();
+	return sgpModeInterface->pfnRun(pOptions);
+}
+
+int __fastcall GameModeRun(INIT_PARAMS *pOptions)
+{
+	if (sgnMode < 0 || sgnMode > NUM_MODES - 1)
+		return 0;
+	return GameModeLoadAndRun(sgcpszModeDlls[sgnMode], pOptions);
+}
+
 int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode)
 {
 	BOOL fSound, fWindow, fWindowed;
 	int nRender;
-	HMODULE hModule;
 	PFNKEYHOOK pfnHook;
 	PFNKEYUNHOOK pfnUnhook;
-	PFNQUERYINTERFACE pfnQuery;
-	const char *pszDll;
-	char szMessage[100];
 
 	fWindow = FALSE;
 	fSound = FALSE;
 	sgnMode = nMode;
-	FogSafesockSetFileOptions(pOptions->bDirect, 0);
-	FogAsyncDataInit(1);
-	FogD2QSSocketNop();
-	FogOrdinal10218();
+	SafesockSetFileOptions(pOptions->bDirect, 0);
+	AsyncDataInit(TRUE, 0);
+	D2QSSocketNop();
+	FogHuffmanReset();
 	if (sgnMode != MODE_SERVER)
 	{
-		if (!D2WinArchiveOpenInstalled() || !D2WinArchiveOpenPlayDisc(D2WinArchiveAskPlayDiscRaw, D2WinArchiveAskExpansionDiscRaw, FALSE, pOptions))
+		if (!D2WinArchiveOpenInstalled() || !D2WinArchiveOpenPlayDisc(D2WinArchiveAskPlayDisc, D2WinArchiveAskExpansionDisc, FALSE, pOptions))
 		{
 			D2WinArchiveCloseAll();
 			return 0;
@@ -68,7 +100,7 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 		{
 			pfnHook = (PFNKEYHOOK)GetProcAddress(sghKeyhook, "InstallKeyboardHook");
 			if (pfnHook)
-				pfnHook((DWORD)D2gfxWindowGetHandle());
+				pfnHook(D2GfxWindowGetHandle());
 		}
 		fWindow = TRUE;
 	}
@@ -79,7 +111,7 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 	if (pOptions->bVSync)
 		D2GfxEnableVSync();
 	if (!pOptions->fExpansion)
-		StormSRegSaveValue("Diablo II", "Resolution", 0, 0);
+		SRegSaveValue("Diablo II", "Resolution", 0, 0);
 	if (!pOptions->bNoSound && sgnMode != MODE_SERVER)
 	{
 		D2SoundInit(pOptions->fExpansion);
@@ -101,34 +133,7 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 				fWindow = FALSE;
 			}
 		}
-		if (sgnMode < 0 || sgnMode > NUM_MODES - 1)
-			nMode = 0;
-		else
-		{
-			pszDll = sgcpszModeDlls[sgnMode];
-			hModule = LoadLibraryA(pszDll);
-			if (!hModule)
-			{
-				sprintf(szMessage, "Cannot load %s: Error %d", pszDll, (int)GetLastError());
-				MessageBoxA(NULL, szMessage, "Diablo 2", MB_ICONERROR);
-				nMode = 0;
-			}
-			else
-			{
-				pfnQuery = (PFNQUERYINTERFACE)GetProcAddress(hModule, "QueryInterface");
-				if (!pfnQuery)
-				{
-					GetLastError();
-					nMode = 0;
-				}
-				else
-				{
-					sgpModeInterface = pfnQuery();
-					nMode = sgpModeInterface->pfnRun(pOptions);
-				}
-			}
-		}
-		sgnMode = nMode;
+		sgnMode = GameModeRun(pOptions);
 	}
 	if (fSound)
 		D2SoundShutdown();
@@ -145,10 +150,10 @@ int __fastcall GameRunLoop(HINSTANCE hInstance, INIT_PARAMS *pOptions, int nMode
 			pfnUnhook();
 		FreeLibrary(sghKeyhook);
 	}
-	FogAsyncDataShutdown();
-	D2MCPClientD2MCPClose();
+	AsyncDataShutdown();
+	D2MCPClose();
 	if (pOptions->dwComInt)
 		((PFNCOMINT *)pOptions->dwComInt)[4]();
-	FogMemPoolSystemDestroy(0);
+	MemPoolSystemDestroy(0);
 	return 0;
 }

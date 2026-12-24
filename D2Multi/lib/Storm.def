@@ -7,3 +7,6 @@ EXPORTS
     SRegLoadValue@16 @423 NONAME
     SRegSaveValue@16 @426 NONAME
     SStrChr@8 @571 NONAME
+    SStrLen@4 @506 NONAME
+    SStrPrintf @578 NONAME
+    SStrHashPath@4 @582 NONAME

@@ -1,13 +1,12 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\Outdoors.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\Outdoors.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
+#include "DrlgSeed.h"
 
 static __inline int sDrawBelow(D2SEED *ptSeed, int nRange)
 {
-	return nRange ? (int)SeedRand(ptSeed, nRange) : 0;
+	return SeedRand(ptSeed, nRange);
 }
 
 static const int sgcanEdgeProbe[4][2] =
@@ -154,7 +153,7 @@ void __fastcall OutdoorsStampPreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef
 	OUTDOORINFO *ptOutdoor;
 	PTDRLGFILECYCLE ptCycle;
 	PTLVLPRESTTXT ptRecord;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	int nSizeX;
 	int nSizeY;
 	int x;
@@ -174,7 +173,7 @@ void __fastcall OutdoorsStampPreset(DRLGLEVEL *ptLevel, int nX, int nY, int nDef
 		if (!ptCycle)
 		{
 			ptRecord = LvlTblsGetPrest(nDef);
-#line 248
+#line 249
 			ptCycle = (PTDRLGFILECYCLE)D2ALLOCPOOL(pPool, sizeof(DRLGFILECYCLE));
 			memset(ptCycle, 0, sizeof(DRLGFILECYCLE));
 			ptCycle->nDef = ptRecord->Def;
@@ -514,11 +513,9 @@ void __fastcall OutdoorsRunLvlSubPass(DRLGLEVEL *ptLevel, int nType, int nDefBas
 {
 	TILESUBCTX tCtx;
 	OUTDOORINFO *ptOutdoor;
-	DWORD i;
 
 	ptOutdoor = ptLevel->field_38.pOutdoor;
-	for (i = 0; i < sizeof(TILESUBCTX) / sizeof(DWORD); i++)
-		((DWORD *)&tCtx)[i] = 0;
+	memset(&tCtx, 0, sizeof(TILESUBCTX));
 	tCtx.ptCellRect = &ptOutdoor->tCellRect;
 	tCtx.ptDefGrid = &ptOutdoor->tDefGrid;
 	tCtx.ptDrlgLevel = ptLevel;
@@ -537,18 +534,16 @@ void __fastcall OutdoorsRunLvlSubPass(DRLGLEVEL *ptLevel, int nType, int nDefBas
 void __fastcall OutdoorsLevelInit(DRLGLEVEL *ptLevel)
 {
 	OUTDOORINFO *ptOutdoor;
-	DWORD i;
 
-#line 839
+#line 841
 	ptOutdoor = (OUTDOORINFO *)D2ALLOCPOOL(ptLevel->ptDrlg->pMemPool, sizeof(OUTDOORINFO));
 	ptLevel->field_38.pOutdoor = ptOutdoor;
-	for (i = 0; i < sizeof(OUTDOORINFO) / sizeof(DWORD); i++)
-		((DWORD *)ptOutdoor)[i] = 0;
+	memset(ptOutdoor, 0, sizeof(OUTDOORINFO));
 }
 
 void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 {
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	OUTDOORINFO *ptOutdoor;
 	DRLGVERTEX *ptVertex;
 	DRLGVERTEX *ptNext;
@@ -599,7 +594,7 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 			ptVertex->ptNext = ptNext->ptNext;
 			ptVertex->dwFlags |= ptNext->dwFlags;
 			ptVertex->bConcaveRun = ptNext->bConcaveRun;
-#line 711
+#line 712
 			D2FREEPOOL(pPool, ptNext);
 		}
 		ptVertex = ptVertex->ptNext;
@@ -687,7 +682,7 @@ void __fastcall OutdoorsLevelGenerate(DRLGLEVEL *ptLevel)
 
 void __fastcall OutdoorsLevelFree(DRLGLEVEL *ptLevel, BOOL fKeep)
 {
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	OUTDOORINFO *ptOutdoor;
 	int i;
 

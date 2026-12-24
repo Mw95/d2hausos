@@ -13,6 +13,4 @@ struct ERRORMANAGERSYSINFO
 	SYSTEM_INFO tSystemInfo;
 };
 
-extern ERRORMANAGERSYSINFO gtErrorManagerSysInfo;
-
 #endif

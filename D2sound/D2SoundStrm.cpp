@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Sound\\Src\\D2SoundStrm.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Sound\\Src\\D2SoundStrm.cpp"
 #include <stdlib.h>
 #include "D2Sound.h"
 #include "Macros.h"
@@ -157,11 +157,8 @@ BOOL __fastcall D2SoundSmpMusicNext(void)
 			else
 			{
 				i = rand() % sgnStreamTrackCount;
-				while (1)
+				while ((ptTrack = D2SoundSmpGetTrack(i))->fPlayed)
 				{
-					ptTrack = D2SoundSmpGetTrack(i);
-					if (!ptTrack->fPlayed)
-						break;
 					i++;
 					if (i >= sgnStreamTrackCount)
 						i = 0;
@@ -203,4 +200,3 @@ DWORD __fastcall D2SoundSmpGetState(void)
 {
 	return sgdwSmpState;
 }
-

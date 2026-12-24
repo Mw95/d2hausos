@@ -1,20 +1,19 @@
 #ifndef D2RE_D2WIN_TYPES_H
 #define D2RE_D2WIN_TYPES_H
 
-/* What D2Launch uses of D2Win's structures (D2Win/D2WinTypes.h) */
 #include <windows.h>
 #include "D2LaunchImports.h"
 
-/* Bnclient's gateway list; members at +8 / +0xc from their use. */
 class BNGatewayAccess
 {
-public:
+  public:
 	DWORD unobserved_00[2];
 	int nCount;
 	int nCurrent;
-	char * __stdcall Name(int nGateway);
-	char * __stdcall Realm(int nGateway);
+	char *__stdcall Name(int nGateway);
+	char *__stdcall Realm(int nGateway);
 	void __stdcall SetCurGateway(int nGateway);
+	void __stdcall SaveAndUnload(void);
 };
 
 enum
@@ -30,26 +29,27 @@ enum
 	D2WIN_SMACK = 9,
 	D2WIN_PROGRESSBAR = 10,
 	D2WIN_POPUP = 11,
-	D2WIN_ACCOUNTLIST = 12
+	D2WIN_ACCOUNTLIST = 12,
+	D2WIN_FRAMEIMAGE = 13
 };
 
 struct _PARAMS
 {
- 	D2WINCONTROL	*window;
- 	DWORD		dwMessage;
- 	DWORD		dwWParam;
- 	DWORD		dwLParam;
- 	DWORD		unobserved_10[2];
- 	DWORD		dwHandled;
- 	DWORD		dwResult;
+	D2WINCONTROL *window;
+	DWORD dwMessage;
+	DWORD dwWParam;
+	DWORD dwLParam;
+	DWORD unobserved_10[2];
+	DWORD dwHandled;
+	DWORD dwResult;
 };
 
 struct D2WINANIMSTATE
 {
- 	HCELFILE	*phCelFile;
- 	HCELFILE	*phCelFile2;
- 	DWORD		dwDrawMode2;
- 	int			nFrameDelay;
+	HCELFILE *phCelFile;
+	HCELFILE *phCelFile2;
+	DWORD dwDrawMode2;
+	int nFrameDelay;
 };
 
 enum
@@ -63,31 +63,31 @@ enum
 
 struct D2WINFONTDESC
 {
- 	DWORD		dwFont;
- 	DWORD		dwColor;
+	DWORD dwFont;
+	DWORD dwColor;
 };
 
 struct D2WIN_STRUCT
 {
- 	int			eType;
- 	int			nX;
- 	int			nY;
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		field_14;
- 	DWORD		field_18;
- 	HCELFILE	*phCelFile;
- 	PFNWINMSG	pfnCallback;
- 	DWORD		field_24;
- 	DWORD		field_28;
- 	DWORD		dwFlags;
+	int eType;
+	int nX;
+	int nY;
+	DWORD dwWidth;
+	DWORD dwHeight;
+	DWORD field_14;
+	DWORD field_18;
+	HCELFILE *phCelFile;
+	PFNWINMSG pfnCallback;
+	DWORD field_24;
+	DWORD field_28;
+	DWORD dwFlags;
 };
 
 struct D2WINTEXTBOXBAR
 {
- 	int			nX;
- 	int			nY;
- 	int			nHeight;
+	int nX;
+	int nY;
+	int nHeight;
 };
 
 #endif

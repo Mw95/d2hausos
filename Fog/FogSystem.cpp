@@ -2,7 +2,7 @@
 #include "FogLocalAsync.h"
 #include <string.h>
 
-typedef BOOL(WINAPI *GETDISKFREESPACEEXA)(LPCSTR pszDirectory, PULARGE_INTEGER ptAvailable, PULARGE_INTEGER ptTotal, PULARGE_INTEGER ptFree);
+typedef BOOL (WINAPI *GETDISKFREESPACEEXA)(LPCSTR pszDirectory, PULARGE_INTEGER ptAvailable, PULARGE_INTEGER ptTotal, PULARGE_INTEGER ptFree);
 
 unsigned __int64 __fastcall AsyncDataGetFreeDiskSpace(void)
 {

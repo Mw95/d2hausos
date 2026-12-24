@@ -1,7 +1,6 @@
 #ifndef D2MCPCLIENT_IMPORTS_H
 #define D2MCPCLIENT_IMPORTS_H
 
-/* The functions D2MCPClient.dll exports, in the order of its ordinals; the types are the exporter's (D2MCPClient/), the names mostly ours */
 #include <windows.h>
 
 struct D2MCPCONNECT;

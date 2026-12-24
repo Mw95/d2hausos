@@ -1,7 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\Codec.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\Codec.cpp"
 #include "D2Cmp.h"
-#include "Macros.h"
+#include <stdio.h>
 #include "Fog.h"
+#include "Macros.h"
 
 #define DWORD_BITS			32
 
@@ -9,7 +10,7 @@
 #define CODEC_CELLS			256
 #define CODEC_BLOCKS		5625
 #define CODEC_VALUES		262144
-#define CODEC_PIXELS		120004
+#define CODEC_PIXELS		120000
 
 #define CODECHDR_OPTIONAL	2
 #define CODECHDR_LITERALS	1
@@ -31,7 +32,7 @@ struct D2DCCHEADER
  	BYTE		spriteDirections;
  	DWORD		dwFramesPerDir;
  	DWORD		field_07;
- 	DWORD		unobserved_0b;
+ 	DWORD		dwCelBytes;
 };
 #pragma pack(pop)
 
@@ -49,7 +50,7 @@ struct D2DCCSPRITE
  	DWORD		field_04;
  	int			directions;
  	int			nFramesPerDir;
- 	DWORD		field_10;
+ 	DWORD		dwCelBytes;
 };
 
 struct D2DCCCELL
@@ -152,12 +153,12 @@ static const DWORD sgcdwSignMasks[DWORD_BITS] =
 	0xFF000000, 0xFE000000, 0xFC000000, 0xF8000000, 0xF0000000, 0xE0000000, 0xC0000000, 0x80000000
 };
 
-static D2DCCCELL sgtCells[CODEC_CELLS];
-static D2DCCBLOCK sgtBlocks[CODEC_BLOCKS];
-static BYTE sgabLevels[CODEC_VALUES];
-static BYTE sgabSource[CODEC_PIXELS];
-static CRITICAL_SECTION sgtLock;
-static BOOL sgfInit;
+static D2DCCCELL sgtCells[CODEC_CELLS] = { 0 };
+static D2DCCBLOCK sgtBlocks[CODEC_BLOCKS] = { 0 };
+static BYTE sgabValues[CODEC_VALUES] = { 0 };
+static BYTE sgabPixels[CODEC_PIXELS] = { 0 };
+static CRITICAL_SECTION sgtCodecLock = { 0 };
+static BOOL sgfCodecInit = 0;
 
 static void __fastcall CodecSkipBits(D2BITBUFFER *ptBuffer, int nBits);
 static void __fastcall CodecAlignBits(D2BITBUFFER *ptBuffer);
@@ -194,12 +195,12 @@ static __inline DWORD __fastcall CodecReadBits(D2BITBUFFER *ptBuffer, int nBits)
 	DWORD dwValue;
 	DWORD dwHigh;
 
-	if (!nBits)
+	if (nBits == 0)
 		return 0;
 	nLeft = DWORD_BITS - ptBuffer->nCurBit;
 	if (nBits <= nLeft)
 	{
-		dwValue = sgcdwBitMasks[nBits] & (*ptBuffer->pdwCurr >> ptBuffer->nCurBit);
+		dwValue = (*ptBuffer->pdwCurr >> ptBuffer->nCurBit) & sgcdwBitMasks[nBits];
 		ptBuffer->nCurBit += nBits;
 		if (ptBuffer->nCurBit == DWORD_BITS)
 		{
@@ -209,7 +210,7 @@ static __inline DWORD __fastcall CodecReadBits(D2BITBUFFER *ptBuffer, int nBits)
 	}
 	else
 	{
-		dwValue = sgcdwBitMasks[nLeft] & (*ptBuffer->pdwCurr >> ptBuffer->nCurBit);
+		dwValue = (*ptBuffer->pdwCurr >> ptBuffer->nCurBit) & sgcdwBitMasks[nLeft];
 		ptBuffer->pdwCurr++;
 		ptBuffer->nCurBit = nBits - nLeft;
 		dwHigh = sgcdwBitMasks[ptBuffer->nCurBit] & *ptBuffer->pdwCurr;
@@ -219,7 +220,7 @@ static __inline DWORD __fastcall CodecReadBits(D2BITBUFFER *ptBuffer, int nBits)
 	return dwValue;
 }
 
-static __inline void CodecInitBits(D2BITBUFFER *ptBuffer, DWORD *pdwData, int nLength)
+void CodecInitBits(D2BITBUFFER *ptBuffer, DWORD *pdwData, int nLength)
 {
 	ptBuffer->pdwData = pdwData;
 	ptBuffer->pdwCurr = pdwData;
@@ -237,7 +238,7 @@ static __inline DWORD CodecReadField(D2BITBUFFER *ptBuffer, BOOL fSigned, int nB
 	DWORD dwValue;
 
 	dwValue = CodecReadBits(ptBuffer, nBits);
-	if (nBits && fSigned && (dwValue & sgcdwBitValues[nBits - 1]))
+	if (nBits != 0 && fSigned != FALSE && (dwValue & sgcdwBitValues[nBits - 1]))
 		dwValue |= sgcdwSignMasks[nBits];
 	return dwValue;
 }
@@ -254,7 +255,7 @@ static __inline void CodecSetupDirection(D2DCCDIR *ptDir, D2DCCSPRITE *sprite, i
 	int nX;
 	int nY;
 
-#line 874
+#line 883
 	D2ASSERT(dir < sprite->directions);
 	ptDir->ptSprite = sprite;
 	ptDir->ptCells = sgtCells;
@@ -285,12 +286,12 @@ static __inline void CodecSetupDirection(D2DCCDIR *ptDir, D2DCCSPRITE *sprite, i
 	ptDir->nBlocksPerRow = (ptDir->nWidth + 3) / 4;
 	ptDir->nNumBlocks = (ptDir->nHeight + 3) / 4 * ptDir->nBlocksPerRow;
 	ptDir->nNumCellBlocks = 0;
-	if (CodecFirstBlock(ptDir, &tWalk))
+	if (CodecFirstBlock(ptDir, &tWalk) != FALSE)
 	{
 		do
 		{
 			ptDir->nNumCellBlocks++;
-		} while (CodecNextBlock(ptDir, &tWalk));
+		} while (CodecNextBlock(ptDir, &tWalk) != FALSE);
 	}
 }
 
@@ -306,11 +307,11 @@ BOOL __fastcall CodecEncodeCel(D2DCCCELL *curcell, D2CEL *pCel, BYTE *pbData)
 
 	dest = pbData;
 	pbRow = curcell->image;
-	if (curcell->dwTopDown)
+	if (curcell->dwTopDown != 0)
 		nStep = curcell->nStride;
 	else
 		nStep = -curcell->nStride;
-	if (!curcell->dwTopDown)
+	if (curcell->dwTopDown == 0)
 		pbRow += (curcell->nHeight - 1) * curcell->nStride;
 	for (nRow = 0; nRow < curcell->nHeight; nRow++, pbRow += nStep)
 	{
@@ -318,7 +319,7 @@ BOOL __fastcall CodecEncodeCel(D2DCCCELL *curcell, D2CEL *pCel, BYTE *pbData)
 		while (nX < curcell->nWidth)
 		{
 			nStart = nX;
-			while (nX < curcell->nWidth && !pbRow[nX])
+			while (nX < curcell->nWidth && pbRow[nX] == 0)
 				nX++;
 			if (nX >= curcell->nWidth)
 				break;
@@ -332,7 +333,7 @@ BOOL __fastcall CodecEncodeCel(D2DCCCELL *curcell, D2CEL *pCel, BYTE *pbData)
 				} while (nStart < nX);
 			}
 			nStart = nX;
-			while (nX < curcell->nWidth && pbRow[nX])
+			while (nX < curcell->nWidth && pbRow[nX] != 0)
 				nX++;
 			if (nX > nStart)
 			{
@@ -350,7 +351,7 @@ BOOL __fastcall CodecEncodeCel(D2DCCCELL *curcell, D2CEL *pCel, BYTE *pbData)
 	}
 	if (dest != &pCel->abData[pCel->dwDataSize])
 	{
-#line 1238
+#line 1247
 		ErrorManagerLog(CODEC_DESTERROR, dest, &pCel->abData[pCel->dwDataSize], D2_THIS_FILE, __LINE__);
 		return FALSE;
 	}
@@ -366,23 +367,23 @@ BOOL __fastcall CodecReadHeader(const char *pszFileName, D2CELDATA *ptCelData)
 	BOOL fRead;
 
 	SafesockOpenStormFile(pszFileName, &hFile);
-	if (!hFile)
+	if (hFile == NULL)
 		return FALSE;
 	fRead = SafesockReadStormFile(hFile, &header, sizeof(header), &dwRead, 0, 0, 0)
 		&& dwRead == sizeof(header) && header.bSignature == CODEC_SIGNATURE;
-	if (fRead)
+	if (fRead != FALSE)
 	{
 		ptCelData->tHeader.dwVersion = header.bVersion;
 		ptCelData->tHeader.field_04 = header.field_07;
 		ptCelData->tHeader.field_08 = 0;
 		ptCelData->tHeader.dwNumDirections = header.spriteDirections;
 		ptCelData->tHeader.dwNumFrames = header.dwFramesPerDir;
-#line 1277
+#line 1286
 		D2ASSERT(header.spriteDirections <= 32);
 		dwSize = header.spriteDirections * sizeof(DWORD);
 		fRead = SafesockReadStormFile(hFile, ptCelData->adwDirOffsets, dwSize, &dwRead, 0, 0, 0) && dwRead == dwSize;
 	}
-	if (!fRead)
+	if (fRead == FALSE)
 	{
 		SafesockCloseStormFile(hFile);
 		return FALSE;
@@ -398,16 +399,18 @@ static __inline BYTE *CodecAllocCels(DWORD *pdwData, D2POOLSYSTEM *pPool, D2CELD
 	int nEnd;
 	int dir;
 	DWORD dwDirSize;
+	const BYTE *pbDirs;
 
 	*pdwSize = 0;
+	pbDirs = (const BYTE *)pdwData;
 	nEnd = nFirst + nCount;
 	for (dir = nFirst; dir < nEnd; dir++)
 	{
-		dwDirSize = *(DWORD *)((BYTE *)pdwData + (ptCelData->adwDirOffsets[dir] - ptCelData->adwDirOffsets[nFirst]));
+		dwDirSize = *(DWORD *)(pbDirs + (ptCelData->adwDirOffsets[dir] - ptCelData->adwDirOffsets[nFirst]));
 		ptGfxBlock->nOffsets[dir] = *pdwSize;
 		*pdwSize += dwDirSize;
 	}
-#line 1378
+#line 1387
 	return (BYTE *)D2ALLOCPOOL(pPool, *pdwSize);
 }
 
@@ -460,7 +463,7 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, D2POOLSYSTEM *pPool, int nSi
 	BOOL fMore;
 	int nSum;
 
-	EnterCriticalSection(&sgtLock);
+	EnterCriticalSection(&sgtCodecLock);
 	sprite.dwVersion = ptCelData->tHeader.dwVersion;
 	sprite.directions = ptCelData->tHeader.dwNumDirections;
 	sprite.nFramesPerDir = ptCelData->tHeader.dwNumFrames;
@@ -502,13 +505,13 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, D2POOLSYSTEM *pPool, int nSi
 			nExtra += curcell->nExtraSize;
 			nCelsSize += CELSIZE(curcell->nExtraSize + curcell->dwControlSize);
 		}
-		if (nExtra)
+		if (nExtra != 0)
 		{
 			CodecAlignBits(&tBuffer);
 			pbExtra = CodecAtByte(&tBuffer);
 			for (curcell = sgtCells; curcell < ptEnd; curcell++)
 			{
-				if (curcell->nExtraSize)
+				if (curcell->nExtraSize != 0)
 				{
 					curcell->pbExtra = pbExtra;
 					pbExtra += curcell->nExtraSize;
@@ -543,7 +546,7 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, D2POOLSYSTEM *pPool, int nSi
 		CodecSkipBits(&tBuffer, nBytesSize);
 		tDeltas = tBuffer;
 		nBits = 0;
-		tValues.pbValues = sgabLevels;
+		tValues.pbValues = sgabValues;
 		tValues.nNumValues = 0;
 		tKeep2 = tKeep;
 		CodecBlockValues(&tDir, sgtBlocks, nKeepSize ? &tKeep2 : NULL, &tCodes, nLiteralSize ? &tLiteral : NULL, nBytesSize ? &tBytes : NULL, &tDeltas, &tValues, &nBits);
@@ -554,16 +557,16 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, D2POOLSYSTEM *pPool, int nSi
 		{
 			left = curcell->nOffsetX - tDir.nLeft;
 			top = curcell->nOffsetY - (curcell->dwTopDown ? 0 : curcell->nHeight) - tDir.nTop;
-#line 1566
+#line 1575
 			D2ASSERT(left >= 0);
-#line 1567
+#line 1576
 			D2ASSERT(top >= 0);
 			curcell->nStride = tDir.nWidth;
-			curcell->image = &sgabSource[tDir.nWidth * top + left];
+			curcell->image = &sgabPixels[tDir.nWidth * top + left];
 		}
 
 		pbValues = tValues.pbValues;
-		if (CodecFirstBlock(&tDir, &tWalk))
+		if (CodecFirstBlock(&tDir, &tWalk) != FALSE)
 		{
 			memset(sgtBlocks, 0, sizeof(sgtBlocks));
 			nCell = 0;
@@ -589,10 +592,12 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, D2POOLSYSTEM *pPool, int nSi
 					pCel->dwDataSize = curcell->dwControlSize;
 					pCel->dwExtraSize = 0;
 					pCel->ptSlot = NULL;
-#line 1613
+#line 1622
 					D2ASSERT(curcell->image);
-					if (!CodecEncodeCel(curcell, pCel, pCel->abData))
+					if (CodecEncodeCel(curcell, pCel, pCel->abData) == FALSE)
 					{
+						char szError[512];
+
 						ErrorManagerLog("Sprite Decompression Error -- File:%s", pszFileName);
 						ErrorManagerLog("Dir:%d  Cell#:%d  Wid:%d  Ht:%d  OffX:%d  OffY:%d", dir, tWalk.nCell, pCel->dwWidth, pCel->dwHeight, pCel->nOffsetX, pCel->nOffsetY);
 						ErrorManagerLog("ControlSize:%d", pCel->dwDataSize);
@@ -600,17 +605,18 @@ BYTE * __fastcall CodecDecodeSprite(DWORD *pdwData, D2POOLSYSTEM *pPool, int nSi
 						for (i = 0; i < nSize; i++)
 							nSum += ((BYTE *)pdwData)[i];
 						ErrorManagerLog("Buffer -- Len:%d  Checksum:%d", nSize, nSum);
-#line 1627
-						D2FATAL("Error decompressing sprite");
+						sprintf(szError, "Error decompressing sprite - Possible corruption in data file: %s", pszFileName);
+#line 1639
+						D2FATAL(szError);
 					}
 					pCel = (D2CEL *)((BYTE *)pCel + CELSIZE(pCel->dwDataSize + pCel->dwExtraSize));
 					nCell = tWalk.nCell;
 				}
-			} while (fMore);
+			} while (fMore != FALSE);
 		}
 		CodecAlignBits(&tBuffer);
 	}
-	LeaveCriticalSection(&sgtLock);
+	LeaveCriticalSection(&sgtCodecLock);
 	return pbBuffer;
 }
 
@@ -647,7 +653,7 @@ static BOOL __fastcall CodecNextBlock(D2DCCDIR *ptDir, D2DCCWALK *ptWalk)
 	{
 		if (ptWalk->nCell >= ptDir->nNumCells)
 			return FALSE;
-		if (curcell->nWidth && curcell->nHeight)
+		if (curcell->nWidth != 0 && curcell->nHeight != 0)
 			break;
 		ptWalk->nCell++;
 		curcell++;
@@ -675,7 +681,7 @@ static BOOL __fastcall CodecFirstBlock(D2DCCDIR *ptDir, D2DCCWALK *ptWalk)
 {
 	BOOL fResult;
 
-	if (!ptDir->nNumCells)
+	if (ptDir->nNumCells == 0)
 		return FALSE;
 	memset(ptWalk, 0, sizeof(D2DCCWALK));
 	ptWalk->nCell = -1;
@@ -689,7 +695,7 @@ static void __fastcall CodecBuildColorMap(const DWORD *pdwColors, D2DCCMAP *ptMa
 	int i;
 
 	for (i = 0; i < 256; i++)
-		abUsed[i] = CodecTestBit(pdwColors, i) != 0;
+		abUsed[i] = CodecTestBit(pdwColors, i) ? TRUE : FALSE;
 	CodecMapColors(abUsed, ptMap, ptColors);
 }
 
@@ -700,7 +706,7 @@ static void __fastcall CodecMapColors(const BYTE *pbUsed, D2DCCMAP *ptMap, D2DCC
 
 	for (i = 0, nCount = 0; i < 256; i++)
 	{
-		if (pbUsed[i])
+		if (pbUsed[i] != 0)
 		{
 			ptMap->abEntries[i] = (BYTE)nCount;
 			ptColors->abEntries[nCount] = (BYTE)i;
@@ -731,7 +737,7 @@ static void __fastcall CodecBlockPixels(D2DCCBLOCK *ptBlock, D2BITBUFFER *ptBuff
 	int nBits;
 	int nValue;
 
-	if (ptSelect && ptPrev->pbValues && CodecReadBits(ptSelect, 1))
+	if (ptSelect != NULL && ptPrev->pbValues != NULL && CodecReadBits(ptSelect, 1) != 0)
 	{
 		if (ptBlock->nWidth == ptPrev->nWidth && ptBlock->nHeight == ptPrev->nHeight)
 		{
@@ -761,7 +767,7 @@ static void __fastcall CodecBlockPixels(D2DCCBLOCK *ptBlock, D2BITBUFFER *ptBuff
 	}
 	pbDst = ptBlock->pbPixels;
 	nBits = CodecValueBits(ptBlock->pbValues);
-	if (!nBits)
+	if (nBits == 0)
 	{
 		nValue = (*ppbValues)[0];
 		for (nRow = 0; nRow < ptBlock->nHeight; nRow++, pbDst += ptBlock->nStride)
@@ -799,29 +805,29 @@ static void __fastcall CodecBlockValues(D2DCCDIR *ptDir, D2DCCBLOCK *ptBlocks, D
 	pbValues = ptValues->pbValues;
 	nStart = (ptDeltas->pdwCurr - ptDeltas->pdwData) * DWORD_BITS + ptDeltas->nCurBit;
 	ptWalk = &tWalk;
-	if (CodecFirstBlock(ptDir, ptWalk))
+	if (CodecFirstBlock(ptDir, ptWalk) != FALSE)
 	{
 		do
 		{
 			adwCode[0] = 15;
 			pbOld = ptBlocks[ptWalk->nBlock].pbValues;
-			if (pbOld)
+			if (pbOld != NULL)
 			{
-				if (ptKeep && CodecReadBits(ptKeep, 1))
+				if (ptKeep != NULL && CodecReadBits(ptKeep, 1) != 0)
 					continue;
 				adwCode[0] = CodecReadBits(ptCodes, 4);
 			}
 			fLiteral = FALSE;
-			if (adwCode[0] && ptLiteral)
+			if (adwCode[0] != 0 && ptLiteral != NULL)
 				fLiteral = CodecReadBits(ptLiteral, 1);
 			adwCode[0] |= 0xFFFFFFF0;
-			bLast = 0;
 			i = 4;
+			bLast = 0;
 			while (i-- != 0)
 			{
-				if (CodecTestBit(adwCode, i))
+				if (CodecTestBit(adwCode, i) != 0)
 				{
-					if (fLiteral)
+					if (fLiteral != FALSE)
 					{
 						bValue = (BYTE)CodecReadBits(ptBytes, 8);
 						pbValues[i] = bValue;
@@ -842,25 +848,28 @@ static void __fastcall CodecBlockValues(D2DCCDIR *ptDir, D2DCCBLOCK *ptBlocks, D
 						nTo = -1;
 						for (;;)
 						{
-							while (!CodecTestBit(adwCode, ++nFrom))
-								;
+							nFrom++;
+							while (CodecTestBit(adwCode, nFrom) == 0)
+								nFrom++;
 							if (nFrom >= 4)
 								break;
-							while (!CodecTestBit(adwCode, ++nTo))
-								;
+							nTo++;
+							while (CodecTestBit(adwCode, nTo) == 0)
+								nTo++;
 							pbValues[nTo] = pbValues[nFrom];
 						}
 						for (;;)
 						{
-							while (!CodecTestBit(adwCode, ++nTo))
-								;
+							nTo++;
+							while (CodecTestBit(adwCode, nTo) == 0)
+								nTo++;
 							if (nTo >= 4)
 								break;
 							pbValues[nTo] = 0;
 						}
 						while (i-- != 0)
 						{
-							if (!CodecTestBit(adwCode, i))
+							if (CodecTestBit(adwCode, i) == 0)
 								pbValues[i] = pbOld[i];
 						}
 						break;
@@ -872,7 +881,7 @@ static void __fastcall CodecBlockValues(D2DCCDIR *ptDir, D2DCCBLOCK *ptBlocks, D
 			}
 			ptBlocks[ptWalk->nBlock].pbValues = pbValues;
 			pbValues += 4;
-		} while (CodecNextBlock(ptDir, ptWalk));
+		} while (CodecNextBlock(ptDir, ptWalk) != FALSE);
 	}
 	*pnBits = (ptDeltas->pdwCurr - ptDeltas->pdwData) * DWORD_BITS + ptDeltas->nCurBit - nStart;
 	ptValues->nNumValues = pbValues - ptValues->pbValues;
@@ -888,19 +897,19 @@ static void __fastcall CodecMapValues(D2DCCVALUES *ptValues, D2DCCMAP *ptColors)
 
 void __fastcall CodecInit(void)
 {
-	if (!sgfInit)
+	if (sgfCodecInit == FALSE)
 	{
-		InitializeCriticalSection(&sgtLock);
-		sgfInit = TRUE;
+		InitializeCriticalSection(&sgtCodecLock);
+		sgfCodecInit = TRUE;
 	}
 }
 
 void __fastcall CodecShutdown(void)
 {
-	if (sgfInit)
+	if (sgfCodecInit != FALSE)
 	{
-		EnterCriticalSection(&sgtLock);
-		sgfInit = FALSE;
-		DeleteCriticalSection(&sgtLock);
+		EnterCriticalSection(&sgtCodecLock);
+		sgfCodecInit = FALSE;
+		DeleteCriticalSection(&sgtCodecLock);
 	}
 }

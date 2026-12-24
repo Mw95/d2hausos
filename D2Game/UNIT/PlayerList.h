@@ -17,4 +17,7 @@ void __fastcall PlayerListAddPlayer(GAME *ptGame, UNIT *hPlayer);
 void __fastcall PlayerListJoin(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall PlayerListRefresh(GAME *ptGame, UNIT *hPlayer);
 
+DWORD __fastcall PlayerListGetHostileTick(UNIT *hPlayer, UNIT *hUnit);
+void __fastcall PlayerListSetHostileTick(UNIT *hPlayer, UNIT *hUnit, DWORD dwTick);
+
 #endif

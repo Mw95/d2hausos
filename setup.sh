@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-time setup: download the eleven files listed in README.md (or use copies already in downloads/) and unpack
+# One-time setup: download the ten files listed in README.md (or use copies already in downloads/) and unpack
 # the toolchain into toolchain/. Needs: curl, 7z, cabextract, python3, wine (with 32-bit support).
 set -e
 cd "$(dirname "$0")"
@@ -14,15 +14,9 @@ VS6_SHA=7bb1ce5bdd40d3e899371b62b8828d7a400f292346e73d5ecd1c5e9da355a348
 SDK=x05-74598_0600_Platform_SDK_April2000_Edition.iso.7z
 SDK_URL=https://archive.org/download/$SDK/$SDK
 SDK_SHA=d997b70fac386e46cfde7f509747869f5887cb87b88d09fb3495ee7096b6778f
-SDK99=1_PLATSDK.iso
-SDK99_URL=https://archive.org/download/msdn-disc6-october-1999-x05-05207/$SDK99
-SDK99_SHA=6ebf3a588079468faded09f1877296887e1d18d26a4298caabfb26a0fce1221b
-DDRAW99_SHA=d6eace55370ea0ba59acf6b5abe000a8b5c6d2f0935baa2650bb57949fea9801
 SP3=msvc6.3.tar.gz
 SP3_URL=https://github.com/OmniBlade/decomp.me/releases/download/msvcwin9x/$SP3
 SP3_SHA=84f73e718b3671bfd5de3b7764622b07633b572ee826ca3b77602d224c128608
-C1SP3_SHA=d1b25d84da1d3d0d460996ea298488cb183b857e1b90628147983114ac4ab55f
-C1XXSP3_SHA=28c355499c2f8090910624734faff31fe719a69a8aac7dd44b2ce64addf96ee2
 C2SP3_SHA=a0cc45f83fd0ed009aa4f43df5598105a1049ad9675de0b1089be7cce7d3c153
 CVTRESSP3_SHA=83b602ed8e69e979fc9557f482a4a4c6c9a97b4ad67b879aedeacd2b09e5b20b
 LINKSP3_SHA=9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc
@@ -35,21 +29,21 @@ VC20_SHA=a4f7a2b142b285eb874eb357b8642723694b72544555cbe718bb40b2f75ff3f3
 IMPLODE=IMPLODE.LIB
 IMPLODE_URL=https://raw.githubusercontent.com/seperaGG/d2hausos-tools/45a4e774fd915c280e489db1ea4bbbac18a0e602/pkware-dcl-1.11/$IMPLODE
 IMPLODE_SHA=96f062c932474721b0390b4dd5abd4802e93f3393a60be8b14dd2cf9f7df7490
-SP4=2000-08_X05-86592_X05-78367_vs6sp4.7z
-SP4_URL=https://archive.org/download/X05-86592/$SP4
-SP4_SHA=09ea2026811f1d29a403aebd9f799528ddbd664c0aedd7b809c1b395f82ba831
 SP5=vs6sp5.exe
 SP5_URL=https://archive.org/download/vcpp5/$SP5
 SP5_SHA=10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604
 PP=vcpp5.exe
 PP_URL=https://archive.org/download/vcpp5/$PP
 PP_SHA=96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c
+DX8=dx8sdk.exe
+DX8_URL=https://archive.org/download/dx8sdk/$DX8
+DX8_SHA=719f8fe4f02af5f435aac4a90bf9ef958210e6bd1d1e9715f26d13b10a73cb6c
 WIBO=wibo-i686
 WIBO_URL=https://github.com/decompals/wibo/releases/download/1.2.0/$WIBO
 WIBO_SHA=2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304
 MSVCRT_SHA=2d5670881a6d13a100e37da297f6eeb876f68b63073a28eb5d650625c60f9bf7
 
-# The two Visual Studio archives hold a raw MDF image (2,448-byte sectors): keep the 2,048 data bytes of each sector to get
+# The Visual Studio archive holds a raw MDF image (2,448-byte sectors): keep the 2,048 data bytes of each sector to get
 # an ISO, straight from the archive (no second image on the disk).
 mdfiso() { # archive iso
 	7z e -so -bd "$1" '*.mdf' -r | python3 -I -c '
@@ -70,15 +64,14 @@ fetch() { # file url sha256
 }
 fetch $VS6 $VS6_URL $VS6_SHA
 fetch $SDK $SDK_URL $SDK_SHA
-fetch $SDK99 $SDK99_URL $SDK99_SHA
 fetch $WIBO $WIBO_URL $WIBO_SHA
 fetch $SP3 $SP3_URL $SP3_SHA
 fetch $IJL11 $IJL11_URL $IJL11_SHA
 fetch $VC20 "$VC20_URL" $VC20_SHA
 fetch $IMPLODE $IMPLODE_URL $IMPLODE_SHA
-fetch $SP4 $SP4_URL $SP4_SHA
 fetch $SP5 $SP5_URL $SP5_SHA
 fetch $PP $PP_URL $PP_SHA
+fetch $DX8 $DX8_URL $DX8_SHA
 
 rm -rf "$TC"; mkdir -p "$W"
 
@@ -141,40 +134,20 @@ cp "$TC"/bin/LINK.EXE "$TC"/bin/CVTRES.EXE "$TC"/bin/MSPDB60.DLL "$TC"/bin/CL.EX
 cp "$W"/sdk/Msvcrt_Dll.* "$TC/linkbin/msvcrt.dll"
 echo "$MSVCRT_SHA  $TC/linkbin/msvcrt.dll" | sha256sum -c --quiet
 
-# Platform SDK, September 1999: only its ddraw import library (D2VidTst; its long-form members, as the original linked).
-echo "unpacking ddraw.lib of the September 1999 Platform SDK"
-7z e -y -bd -o"$W/cab99" "$DL/$SDK99" Setup/psdk-x86.10.cab >/dev/null
-cabextract -q -d "$W/sdk99" -F 'ddraw_Lib.*' "$W/cab99/psdk-x86.10.cab"
-mkdir -p "$TC/sdklib1999"
-cp "$W"/sdk99/ddraw_Lib.* "$TC/sdklib1999/ddraw.lib"
-echo "$DDRAW99_SHA  $TC/sdklib1999/ddraw.lib" | sha256sum -c --quiet
-
-# Visual C++ 6.0 SP3's compiler (c1.dll / c1xx.dll 12.00.8472, c2.dll 12.00.8447; cl.exe stays RTM's), cvtres (5.00.1736)
-# and link (6.00.8447). binsp3r5 = bin with all five, for the DLLs and Game.exe (the sp3r5 toolset: with SP5's C runtime, libsp5
-# below). For Diablo II.exe: binsp3 is a copy of bin with SP3's C2.DLL (cl and c1xx stay RTM) and SP3's CVTRES.EXE; binsp3c2
-# (the sp3c2 toolset) also has SP3's LINK.EXE. linkbinsp3r5 / linkbinsp3c2 as linkbin.
-echo "unpacking the VC6 SP3 compiler, cvtres and link"
+# Visual C++ 6.0 SP3's back end (c2.dll 12.00.8447), cvtres (5.00.1736) and link (6.00.8447), for Diablo II.exe: binsp3c2 = bin
+# with these three (cl and c1xx stay RTM); linkbinsp3c2 as linkbin.
+echo "unpacking the VC6 SP3 back end, cvtres and link"
 mkdir -p "$W/sp3"
-tar -xzf "$DL/$SP3" -C "$W/sp3" Bin/C1.DLL Bin/C1XX.DLL Bin/c2.dll Bin/CVTRES.EXE Bin/LINK.EXE
-echo "$C1SP3_SHA  $W/sp3/Bin/C1.DLL" | sha256sum -c --quiet
-echo "$C1XXSP3_SHA  $W/sp3/Bin/C1XX.DLL" | sha256sum -c --quiet
+tar -xzf "$DL/$SP3" -C "$W/sp3" Bin/c2.dll Bin/CVTRES.EXE Bin/LINK.EXE
 echo "$C2SP3_SHA  $W/sp3/Bin/c2.dll" | sha256sum -c --quiet
 echo "$CVTRESSP3_SHA  $W/sp3/Bin/CVTRES.EXE" | sha256sum -c --quiet
 echo "$LINKSP3_SHA  $W/sp3/Bin/LINK.EXE" | sha256sum -c --quiet
-cp -r "$TC/bin" "$TC/binsp3"
-rm -f "$TC/binsp3/C2.DLL" "$TC/binsp3/CVTRES.EXE"
-cp "$W/sp3/Bin/c2.dll" "$TC/binsp3/C2.DLL"
-cp "$W/sp3/Bin/CVTRES.EXE" "$TC/binsp3/CVTRES.EXE"
-cp -r "$TC/binsp3" "$TC/binsp3c2"
-rm -f "$TC/binsp3c2/LINK.EXE"
+cp -r "$TC/bin" "$TC/binsp3c2"
+cp "$W/sp3/Bin/c2.dll" "$TC/binsp3c2/C2.DLL"; cp "$W/sp3/Bin/CVTRES.EXE" "$TC/binsp3c2/CVTRES.EXE"
 cp "$W/sp3/Bin/LINK.EXE" "$TC/binsp3c2/LINK.EXE"
-cp -r "$TC/binsp3c2" "$TC/binsp3r5"
-cp "$W/sp3/Bin/C1.DLL" "$W/sp3/Bin/C1XX.DLL" "$TC/binsp3r5/"
-for s in sp3c2 sp3r5; do
-	mkdir -p "$TC/linkbin$s"
-	for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/bin$s/$f" "$TC/linkbin$s/"; done
-	cp "$TC/linkbin/msvcrt.dll" "$TC/linkbin$s/msvcrt.dll"
-done
+mkdir -p "$TC/linkbinsp3c2"
+for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/binsp3c2/$f" "$TC/linkbinsp3c2/"; done
+cp "$TC/linkbin/msvcrt.dll" "$TC/linkbinsp3c2/msvcrt.dll"
 rm -rf "$W"
 
 # Intel's IJL 1.1 import library (1999), for D2Win: LINK 6.00-made long-format members, as the original linked.
@@ -191,38 +164,10 @@ mkdir -p "$TC/pkware"
 cp "$DL/$IMPLODE" "$TC/pkware/IMPLODE.LIB"
 rm -rf "$W"
 
-# Visual C++ 6.0 SP4 (the Visual Studio 6.0 Service Pack 4 disc, a raw MDF image like the VC6 one), for Storm.dll only:
-# c2 12.00.8799 (os/system/msvcep.dll), link 6.00.8447, cvtres 5.00.1736 and the SP4 C runtime libraries. binsp4c2 = bin with
-# SP4's c2, link and cvtres (RTM's cl / c1 / c1xx); linkbinsp4c2 as linkbin; libsp4 = LIBC.LIB, LIBCMT.LIB, MSVCRT.LIB.
-echo "unpacking Visual C++ 6.0 SP4"
-mkdir -p "$W"
-mdfiso "$DL/$SP4" "$W/sp4.iso"
-7z e -y -bd -o"$W/sp4" "$W/sp4.iso" enu/os/system/msvcep.dll enu/vc98/bin/link.exe enu/vc98/bin/cvtres.exe enu/vc98/lib/libc.lib \
-	enu/vc98/lib/libcmt.lib enu/vc98/lib/msvcrt.lib >/dev/null
-rm -f "$W/sp4.iso"
-(cd "$W/sp4" && sha256sum -c --quiet) <<EOF
-5649bd68ed833fcf4396c4a0a834e94ab1ec162316b3cbc3d8a9beabdc54e517  msvcep.dll
-9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc  link.exe
-83b602ed8e69e979fc9557f482a4a4c6c9a97b4ad67b879aedeacd2b09e5b20b  cvtres.exe
-e44cdbccd71e978a03231530f8dcf3404da9b1da7d5c50c3361a05ffe90b9d98  libc.lib
-5dc8e4bc5377ca3d385b747e937f1cba4519431776d7c8f28d9cb852d79b0160  libcmt.lib
-b9345251e4f308952f4fb592fe28db0f4c2374174208740c01240b0bacc352cf  msvcrt.lib
-EOF
-mkdir -p "$TC/libsp4"
-cp "$W/sp4/libc.lib" "$TC/libsp4/LIBC.LIB"; cp "$W/sp4/libcmt.lib" "$TC/libsp4/LIBCMT.LIB"
-cp "$W/sp4/msvcrt.lib" "$TC/libsp4/MSVCRT.LIB"
-cp -r "$TC/bin" "$TC/binsp4c2"
-cp "$W/sp4/msvcep.dll" "$TC/binsp4c2/C2.DLL"; cp "$W/sp4/link.exe" "$TC/binsp4c2/LINK.EXE"
-cp "$W/sp4/cvtres.exe" "$TC/binsp4c2/CVTRES.EXE"
-mkdir -p "$TC/linkbinsp4c2"
-for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/binsp4c2/$f" "$TC/linkbinsp4c2/"; done
-cp "$TC/linkbin/msvcrt.dll" "$TC/linkbinsp4c2/msvcrt.dll"
-
-# Visual C++ 6.0 SP5 with the Visual C++ 6.0 Processor Pack, for D2VidTst.exe (the sp5pp toolset): SP5's cl 12.00.8804,
+# Visual C++ 6.0 SP5 with the Visual C++ 6.0 Processor Pack, for every module but Diablo II.exe (the sp5pp toolset): SP5's cl 12.00.8804,
 # c1 12.00.8867, c1xx 12.00.8964, link 6.00.8447, cvtres 5.00.1736 and C runtime libraries, and the Processor Pack's
 # back end c2.dll 13.00.9044. Both downloads are self-extracting archives; they are read with 7z and cabextract and
-# never run. binsp5pp = bin with these six files; linkbinsp5pp as linkbin; libsp5 = LIBC.LIB, LIBCMT.LIB, MSVCRT.LIB,
-# which the DLLs and Game.exe (sp3r5) link too.
+# never run. binsp5pp = bin with these six files; linkbinsp5pp as linkbin; libsp5 = LIBC.LIB, LIBCMT.LIB, MSVCRT.LIB.
 echo "unpacking Visual C++ 6.0 SP5 and the Processor Pack"
 mkdir -p "$W/sp5cab" "$W/sp5" "$W/pp"
 7z e -y -bd -o"$W/sp5cab" "$DL/$SP5" 'VS6sp5*.cab' >/dev/null
@@ -251,6 +196,21 @@ mkdir -p "$TC/linkbinsp5pp"
 for f in LINK.EXE CVTRES.EXE MSPDB60.DLL CL.EXE C1.DLL C1XX.DLL C2.DLL; do cp "$TC/binsp5pp/$f" "$TC/linkbinsp5pp/"; done
 cp "$TC/linkbin/msvcrt.dll" "$TC/linkbinsp5pp/msvcrt.dll"
 rm -rf "$W"
+
+# DirectX 8.0 SDK, for D2VidTst.exe: only its ddraw and dxguid libraries. dx8sdk.exe is a
+# self-extracting zip; it is read as a zip and never run.
+echo "unpacking ddraw.lib and dxguid.lib of the DirectX 8.0 SDK"
+mkdir -p "$TC/dx8sdk"
+python3 -I -c '
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for f in ("ddraw.lib", "dxguid.lib"):
+    with open(sys.argv[2] + "/" + f, "wb") as o:
+        o.write(z.read("lib/" + f))' "$DL/$DX8" "$TC/dx8sdk"
+(cd "$TC/dx8sdk" && sha256sum -c --quiet) <<EOF
+5d09dfd37c308e2b78a213e8ddaf547d1e785d9a56b6843e49cbfc015a8c9149  ddraw.lib
+70a74a5e9c195f73db8d6a9bd082611825d07605b67fc7bceb10171d2c194cce  dxguid.lib
+EOF
 
 # A Wine prefix for the linker (no Mono/Gecko prompts).
 echo "creating Wine prefix"

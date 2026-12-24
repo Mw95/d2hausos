@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\Src\\CelDataHash.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\Src\\CelDataHash.cpp"
 #include "D2Cmp.h"
 #include "Storm.h"
 #include "Macros.h"
@@ -14,8 +14,6 @@ static __inline DWORD CelDataHashKey(const char *pszFileName)
 {
 	DWORD dwHash;
 
-#line 29
-	D2ASSERT(pszFileName[0]);
 	dwHash = SStrHash(pszFileName, 1, 0);
 	return ((((dwHash & 33488896) ^ (dwHash >> 8)) >> 8 ^ (dwHash & 130816)) >> 8) ^ (dwHash & 511);
 }
@@ -24,7 +22,7 @@ static __inline void CelDataHashFreeElement(D2POOLSYSTEM *pPool, D2CELDATAHASH *
 {
 	if (ptHashTable->ptBuckets[ptElement->dwKey] == ptElement)
 		ptHashTable->ptBuckets[ptElement->dwKey] = ptElement->ptNext;
-#line 55
+#line 58
 	D2FREEPOOL(pPool, ptElement);
 }
 
@@ -41,7 +39,7 @@ void __fastcall CelDataHashFreeAll(D2POOLSYSTEM *pPool, D2CELDATAHASH *ptHashTab
 			ptNext = ptElement->ptNext;
 			CelDataHashFreeElement(pPool, ptHashTable, ptElement);
 		}
-#line 88
+#line 91
 		D2ASSERT(ptHashTable->nElements[dwKey] == 0);
 	}
 }
@@ -50,6 +48,8 @@ D2CELDATAELEMENT *__fastcall CelDataHashFind(D2CELDATAHASH *ptHashTable, const c
 {
 	D2CELDATAELEMENT *ptElement;
 
+	if (!pszFileName[0])
+		return NULL;
 	for (ptElement = ptHashTable->ptBuckets[CelDataHashKey(pszFileName)]; ptElement; ptElement = ptElement->ptNext)
 	{
 		if (!strcmp(pszFileName, ptElement->szFileName))
@@ -63,7 +63,7 @@ D2CELDATAELEMENT *__fastcall CelDataHashAdd(D2POOLSYSTEM *pPool, D2CELDATAHASH *
 	D2CELDATAELEMENT *ptElement;
 	DWORD dwKey;
 
-#line 128
+#line 136
 	ptElement = (D2CELDATAELEMENT *)D2ALLOCPOOL(pPool, sizeof(D2CELDATAELEMENT));
 	ptElement->lpBlock = lpBlock;
 	dwKey = CelDataHashKey(pszFileName);
@@ -79,7 +79,7 @@ D2CELDATAELEMENT *__fastcall CelDataHashAdd(D2POOLSYSTEM *pPool, D2CELDATAHASH *
 
 void __fastcall CelDataHashRemove(D2POOLSYSTEM *pPool, D2CELDATAHASH *ptHashTable, D2CELDATAELEMENT *ptElement)
 {
-#line 169
+#line 177
 	D2ASSERT(ptElement);
 	if (ptElement->ptPrev)
 		ptElement->ptPrev->ptNext = ptElement->ptNext;

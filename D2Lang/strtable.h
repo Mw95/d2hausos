@@ -49,6 +49,7 @@ struct LOCALE
 	const char *pszDirectory;
 	const char *pszFallbackLanguage;
 	const char *pszRegion;
+	DWORD dwLocaleCode;
 	int eLanguage;
 };
 

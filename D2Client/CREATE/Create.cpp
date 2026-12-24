@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\CREATE\\Create.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\CREATE\\Create.cpp"
 #include "D2Client.h"
+#include "DataTbls.h"
+#include "TblInlines.h"
 #include "D2Macros.h"
 
 static HWND sghCreateList;
-
-BOOL __stdcall CreateDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 DWORD __fastcall CreateInit(void)
 {
@@ -41,8 +41,6 @@ BOOL __stdcall CreateDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_INITDIALOG:
 		sghCreateList = GetDlgItem(hDlg, 1006);
 		DataTblsGetCharStats(0);
-#line 99
-		D2ASSERT(0);
 		return TRUE;
 	}
 	return FALSE;

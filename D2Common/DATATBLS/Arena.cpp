@@ -1,15 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\Arena.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\Arena.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
-
-DWORD __fastcall ArenaGetZero(void)
-{
-	return 0;
-}
 
 typedef int CHARTEMPLATELEVELS[64];
 
@@ -23,7 +16,7 @@ static PTARENATXT sgptArenaTxt = NULL;
 
 void __fastcall ArenaLoadArena(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 	{
 		{ "Suicide", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, Suicide), NULL },
 		{ "PlayerKill", EXCEL_TYPE_DWORD, 0, offsetof(ARENATXT, PlayerKill), NULL },
@@ -40,7 +33,7 @@ void __fastcall ArenaLoadArena(HD2ARCHIVE hArchive)
 
 PTARENATXT __fastcall ArenaGetArena(int nArenaType)
 {
-#line 63
+#line 65
 	D2ASSERT(nArenaType < NUM_ARENA_TYPES);
 	return &sgptArenaTxt[nArenaType];
 }
@@ -53,10 +46,10 @@ void __fastcall ArenaFreeArena(void)
 
 void __fastcall ArenaLoadCharTemplate(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 	{
 		{ "Name", EXCEL_TYPE_STRING, 29, offsetof(CHARTEMPLATETXT, Name), NULL },
-		{ "class", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARTEMPLATETXT, nClassId), &sgtDataTables.ptPlayerClassIndex },
+		{ "class", EXCEL_TYPE_CODETOBYTE, 0, offsetof(CHARTEMPLATETXT, nClassId), &sgptDataTables->ptPlayerClassIndex },
 		{ "act", EXCEL_TYPE_BYTE, 0, offsetof(CHARTEMPLATETXT, act), NULL },
 		{ "level", EXCEL_TYPE_BYTE, 0, offsetof(CHARTEMPLATETXT, level), NULL },
 		{ "str", EXCEL_TYPE_BYTE, 0, offsetof(CHARTEMPLATETXT, str), NULL },
@@ -146,7 +139,7 @@ void __fastcall ArenaLoadCharTemplate(HD2ARCHIVE hArchive)
 	for (i = 0; i < sgnCharTemplates; i++)
 	{
 		nLevel = sgptCharTemplates[i].level;
-#line 90
+#line 92
 		D2ASSERT(nLevel >= nMaxLevel);
 		if (nLevel > nMaxLevel)
 		{
@@ -171,10 +164,10 @@ PTCHARTEMPLATETXT __fastcall ArenaGetCharTemplate(int nTemplate, int nLevel)
 {
 	int nIndex;
 
-#line 243
+#line 245
 	D2ASSERT(nTemplate > 0);
 	nIndex = sgnCharTemplateLevel[nLevel] + nTemplate - 1;
-#line 246
+#line 248
 	D2ASSERT(nIndex < sgnCharTemplates);
 	return &sgptCharTemplates[nIndex];
 }

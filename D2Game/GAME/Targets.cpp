@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Targets.cpp"
+/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Targets.cpp"
 #include <string.h>
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -7,70 +8,53 @@
 #define TARGET_LISTNO_MAX_REGULAR 8
 #define TARGET_LISTNO_TOTAL 10
 #define TARGET_LISTNO_NULL 11
-#define UNIT_MONSTER 1
 
 #define UnitGetTargetListNo(hUnit) ((hUnit)->nTargetListNo)
 
-void __fastcall TargetsNewList(GAME *ptGame, UNIT *hUnit, DWORD dwField04)
+void __fastcall TargetsNewList(GAME *ptGame, UNIT *hUnit, DWORD dwFlags)
 {
 	int nListNo;
 	TARGET *ptTarget;
 	TARGET **pptList;
 
-#line 17
-	D2ASSERT(ptGame);
-#line 18
-	D2ASSERT(hUnit);
-#line 19
-	D2ASSERT(UnitGetType (hUnit) == UNIT_PLAYER);
-#line 20
-	D2ASSERT(UnitGetTargetListNo (hUnit) == TARGET_LISTNO_NULL);
+	if (ptGame == NULL || UnitGetType(hUnit) != UNIT_PLAYER || UnitGetTargetListNo(hUnit) != TARGET_LISTNO_NULL)
+		return;
 	pptList = ptGame->aptTargetList;
 	for (nListNo = 0; nListNo < TARGET_LISTNO_MAX_REGULAR; pptList++, nListNo++)
 		if (!*pptList)
 			break;
-#line 32
-	D2ASSERT(ptGame->nNumClients <= TARGET_LISTNO_MAX_REGULAR);
-#line 33
-	D2ASSERT(nListNo < TARGET_LISTNO_MAX_REGULAR);
-#line 37
+	if (ptGame->nNumClients > TARGET_LISTNO_MAX_REGULAR || nListNo >= TARGET_LISTNO_MAX_REGULAR)
+		return;
+#line 57
 	ptTarget = (TARGET *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(TARGET));
+	if (ptTarget == NULL)
+		return;
 	memset(ptTarget, 0, sizeof(TARGET));
-#line 41
-	D2ASSERT(ptTarget);
 	ptTarget->hUnit = hUnit;
-	ptTarget->field_04 = dwField04;
+	ptTarget->dwFlags = dwFlags;
 	*pptList = ptTarget;
 	hUnit->nTargetListNo = nListNo;
 }
 
-void __fastcall TargetsAddToList(GAME *ptGame, UNIT *hUnit, DWORD dwField04, int nListNo)
+void __fastcall TargetsAddToList(GAME *ptGame, UNIT *hUnit, DWORD dwFlags, int nListNo)
 {
 	TARGET *ptTargetHead;
 	TARGET *ptTargetNew;
 
-#line 58
-	D2ASSERT(ptGame);
-#line 59
-	D2ASSERT(hUnit);
-#line 60
-	D2ASSERT(nListNo < TARGET_LISTNO_MAX_REGULAR);
-#line 61
-	D2ASSERT((UnitGetType (hUnit) == UNIT_PLAYER) || (UnitGetType (hUnit) == UNIT_MONSTER));
-#line 62
-	D2ASSERT(UnitGetTargetListNo (hUnit) == TARGET_LISTNO_NULL);
+	if (ptGame == NULL || hUnit == NULL || UnitGetTargetListNo(hUnit) != TARGET_LISTNO_NULL || nListNo >= TARGET_LISTNO_MAX_REGULAR)
+		return;
+	if (UnitGetType(hUnit) != UNIT_PLAYER && UnitGetType(hUnit) != UNIT_MONSTER)
+		return;
 	ptTargetHead = ptGame->aptTargetList[nListNo];
-#line 69
-	D2ASSERT(ptTargetHead);
-#line 70
-	D2ASSERT(ptTargetHead->hUnit);
-#line 74
+	if (ptTargetHead == NULL || ptTargetHead->hUnit == NULL)
+		return;
+#line 108
 	ptTargetNew = (TARGET *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(TARGET));
+	if (ptTargetNew == NULL)
+		return;
 	memset(ptTargetNew, 0, sizeof(TARGET));
-#line 78
-	D2ASSERT(ptTargetNew);
 	ptTargetNew->hUnit = hUnit;
-	ptTargetNew->field_04 = dwField04;
+	ptTargetNew->dwFlags = dwFlags;
 	ptTargetNew->ptNext = ptTargetHead->ptNext;
 	ptTargetNew->ptPrev = ptTargetHead;
 	if (ptTargetHead->ptNext)
@@ -79,27 +63,23 @@ void __fastcall TargetsAddToList(GAME *ptGame, UNIT *hUnit, DWORD dwField04, int
 	hUnit->nTargetListNo = nListNo;
 }
 
-void __fastcall TargetsAddToFurtherList(GAME *ptGame, UNIT *hUnit, DWORD dwField04, int nListNo)
+void __fastcall TargetsAddToFurtherList(GAME *ptGame, UNIT *hUnit, DWORD dwFlags, int nListNo)
 {
 	TARGET *ptFirst;
 	TARGET *ptTargetNew;
 
-#line 98
-	D2ASSERT(ptGame);
-#line 99
-	D2ASSERT(UnitGetTargetListNo (hUnit) == TARGET_LISTNO_NULL);
-#line 100
-	D2ASSERT((UnitGetType (hUnit) == UNIT_PLAYER) || (UnitGetType (hUnit) == UNIT_MONSTER));
-#line 101
-	D2ASSERT((nListNo >= TARGET_LISTNO_MAX_REGULAR) && (nListNo < TARGET_LISTNO_TOTAL));
+	if (ptGame == NULL || hUnit == NULL || UnitGetTargetListNo(hUnit) != TARGET_LISTNO_NULL || nListNo < TARGET_LISTNO_MAX_REGULAR || nListNo >= TARGET_LISTNO_TOTAL)
+		return;
+	if (UnitGetType(hUnit) != UNIT_PLAYER && UnitGetType(hUnit) != UNIT_MONSTER)
+		return;
 	ptFirst = ptGame->aptTargetList[nListNo];
-#line 111
+#line 161
 	ptTargetNew = (TARGET *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(TARGET));
+	if (ptTargetNew == NULL)
+		return;
 	memset(ptTargetNew, 0, sizeof(TARGET));
-#line 115
-	D2ASSERT(ptTargetNew);
 	ptTargetNew->hUnit = hUnit;
-	ptTargetNew->field_04 = dwField04;
+	ptTargetNew->dwFlags = dwFlags;
 	ptGame->aptTargetList[nListNo] = ptTargetNew;
 	if (ptFirst)
 	{
@@ -112,33 +92,24 @@ void __fastcall TargetsAddToFurtherList(GAME *ptGame, UNIT *hUnit, DWORD dwField
 void __fastcall TargetsFreeList(GAME *ptGame, UNIT *hUnit)
 {
 	int nListNo;
-	TARGET *ptTargetHead;
 	TARGET *ptTarget;
 	TARGET *ptNext;
 	UNIT *hTarget;
 
-#line 138
-	D2ASSERT(ptGame);
-#line 139
-	D2ASSERT(hUnit);
-#line 140
-	D2ASSERT((UnitGetType (hUnit) == UNIT_PLAYER) || (UnitGetType (hUnit) == UNIT_MONSTER));
+	if (ptGame == NULL || hUnit == NULL)
+		return;
+	if (UnitGetType(hUnit) != UNIT_PLAYER && UnitGetType(hUnit) != UNIT_MONSTER)
+		return;
 	nListNo = UnitGetTargetListNo(hUnit);
 	if (nListNo == TARGET_LISTNO_NULL)
 		return;
-	ptTargetHead = ptGame->aptTargetList[nListNo];
-#line 154
-	D2ASSERT(ptTargetHead->hUnit);
-#line 155
-	D2ASSERT((nListNo > TARGET_LISTNO_MAX_REGULAR) || (UnitGetType (ptTargetHead->hUnit) == UNIT_PLAYER));
-	for (ptTarget = ptTargetHead; ptTarget; ptTarget = ptNext)
+	for (ptTarget = ptGame->aptTargetList[nListNo]; ptTarget; ptTarget = ptNext)
 	{
 		hTarget = ptTarget->hUnit;
 		ptNext = ptTarget->ptNext;
-#line 164
-		D2ASSERT(hTarget);
-		hTarget->nTargetListNo = TARGET_LISTNO_NULL;
-#line 167
+		if (hTarget)
+			hTarget->nTargetListNo = TARGET_LISTNO_NULL;
+#line 232
 		D2FREEPOOL(ptGame->pMemPool, ptTarget);
 	}
 	ptGame->aptTargetList[nListNo] = NULL;
@@ -150,18 +121,16 @@ void __fastcall TargetsRemove(GAME *ptGame, UNIT *hUnit)
 	TARGET *ptTarget;
 	TARGET *ptFirst;
 
-#line 179
-	D2ASSERT(ptGame);
-#line 180
-	D2ASSERT(hUnit);
-#line 181
-	D2ASSERT((UnitGetType (hUnit) == UNIT_PLAYER) || (UnitGetType (hUnit) == UNIT_MONSTER));
+	if (ptGame == NULL || hUnit == NULL)
+		return;
+	if (UnitGetType(hUnit) != UNIT_PLAYER && UnitGetType(hUnit) != UNIT_MONSTER)
+		return;
 	nListNo = UnitGetTargetListNo(hUnit);
 	if (nListNo == TARGET_LISTNO_NULL)
 		return;
 	ptTarget = ptGame->aptTargetList[nListNo];
-#line 193
-	D2ASSERT(ptTarget);
+	if (ptTarget == NULL)
+		return;
 	if (nListNo < TARGET_LISTNO_MAX_REGULAR)
 	{
 		for (ptTarget = ptTarget->ptNext; ptTarget; ptTarget = ptTarget->ptNext)
@@ -198,9 +167,62 @@ void __fastcall TargetsRemove(GAME *ptGame, UNIT *hUnit)
 			}
 		}
 	}
-#line 240
-	D2ASSERT(ptTarget);
-#line 243
-	D2FREEPOOL(ptGame->pMemPool, ptTarget);
+	if (ptTarget)
+#line 322
+		D2FREEPOOL(ptGame->pMemPool, ptTarget);
 	hUnit->nTargetListNo = TARGET_LISTNO_NULL;
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005b1b70) */
+void __fastcall TargetsFreeAll(GAME *ptGame)
+{
+	struct TARGET *ptNode;
+	int i;
+
+	if (ptGame == NULL)
+		return;
+	for (i = 0, ptNode = ptGame->aptTargetList[0]; i < sizeof(ptGame->aptTargetList) / sizeof(ptGame->aptTargetList[0]); i++, ptNode = ptGame->aptTargetList[i])
+	{
+		if (ptNode && ptNode->hUnit)
+			TargetsFreeList(ptGame, ptNode->hUnit);
+	}
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005b1bc0, 005b1c00) */
+TARGET *__fastcall TargetsFind(UNIT *hUnit, GAME *ptGame)
+{
+	TARGET *ptTarget;
+
+	if (ptGame == NULL || hUnit == NULL)
+		return NULL;
+	if (UnitGetType(hUnit) != UNIT_PLAYER && UnitGetType(hUnit) != UNIT_MONSTER)
+		return NULL;
+	if (hUnit->nTargetListNo == TARGET_LISTNO_NULL)
+		return NULL;
+	for (ptTarget = ptGame->aptTargetList[hUnit->nTargetListNo]; ptTarget; ptTarget = ptTarget->ptNext)
+	{
+		if (ptTarget->hUnit == hUnit)
+			return ptTarget;
+	}
+	return NULL;
+}
+
+void __fastcall TargetsSetFlag(GAME *ptGame, UNIT *hUnit, DWORD dwFlag, BOOL fSet)
+{
+	TARGET *ptTarget;
+
+	if (ptGame == NULL || hUnit == NULL)
+		return;
+	if (UnitGetType(hUnit) == UNIT_PLAYER)
+		ptTarget = TargetsFind(hUnit, ptGame);
+	else if (UnitGetType(hUnit) == UNIT_MONSTER)
+		ptTarget = TargetsFind(hUnit, ptGame);
+	else
+		return;
+	if (ptTarget == NULL)
+		return;
+	if (fSet)
+		ptTarget->dwFlags |= dwFlag;
+	else
+		ptTarget->dwFlags &= ~dwFlag;
 }

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gfx\\Src\\D2gfx.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Gfx\\Src\\D2gfx.cpp"
 #include <stdio.h>
 #include "D2gfx.h"
 #include "Macros.h"
@@ -78,11 +78,12 @@ DWORD __stdcall D2GfxInit(HINSTANCE hInstance, WNDPROC pfnWndProc, int nDisplayT
 #line 115
 		D2FATAL(szMessage);
 	}
+	ErrorManagerFreeSymbols(sgcpszRendererDlls[nDisplayType], TRUE);
 	pfnGetRenderer = (PFNGFXGETRENDERER)GetProcAddress(ghLib, MAKEINTRESOURCEA(10000));
 	if (!pfnGetRenderer)
 	{
 		wsprintfA(szMessage, "Error interfacing with Gfx DLL #%i", GetLastError());
-#line 123
+#line 124
 		D2FATAL(szMessage);
 	}
 	gpfnGraphics = pfnGetRenderer();
@@ -109,10 +110,11 @@ BOOL __stdcall D2GfxReturnFalse(DWORD dwUnused1, DWORD dwUnused2, DWORD dwUnused
 	return FALSE;
 }
 
-void __fastcall D2GfxRelease(void)
+BOOL __fastcall D2GfxRelease(void)
 {
 	char szText[256];
 	char szCaption[256];
+	BOOL fResult;
 
 	gpfnGraphics->field_08();
 	UnregisterClassA(sgszWindowClass, gtGfxSystem.hInstance);
@@ -139,11 +141,13 @@ void __fastcall D2GfxRelease(void)
 		}
 		MessageBoxA(NULL, szText, szCaption, MB_ICONEXCLAMATION);
 	}
-#line 136
+#line 137
 	D2ASSERT(ghLib != NULL);
-	FreeLibrary(ghLib);
+	fResult = FreeLibrary(ghLib);
+	ErrorManagerFreeSymbols(sgcpszRendererDlls[gtGfxSystem.eDispType], FALSE);
 	ghLib = NULL;
 	gpfnGraphics = NULL;
+	return fResult;
 }
 
 int __fastcall D2GfxGetDisplayType(void)

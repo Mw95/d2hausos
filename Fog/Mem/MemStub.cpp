@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\Mem\\MemStub.cpp"
 #include "FogLocal.h"
 #include "Mem/mem.h"
 
@@ -6,6 +6,8 @@ void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, cons
 #define FogErrorManagerReport ErrorManagerReport
 
 static BOOL sgfPoolsEnabled = TRUE;
+/* STAND-IN: unread data of the original: 4 bytes between the pooled "" literal and gdwTraceUnfreedMemory;
+   no code or relocation reads them */
 unsigned long gdwMemStubUnused1;
 unsigned long gdwTraceUnfreedMemory;
 

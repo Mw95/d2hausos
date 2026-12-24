@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutRoads.cpp"
+/* The statement logic of OutdoorsMarkRoomPaths (its two halves) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutRoads.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
+#include "DrlgSeed.h"
 
 static const BYTE scabRoadPieces[256] =
 {
@@ -117,15 +117,23 @@ void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
 }
 
 static void __fastcall sEntryToEdge(DRLGLEVEL *ptLevel, OUTDOORENTRY *ptFrom, OUTDOORENTRY *ptTo);
-static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel);
-static void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry);
+void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel);
+void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry);
 
-static __inline void sAddLevelEntries(OUTDOORINFO *ptOutdoor)
+void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
 {
+	OUTDOORINFO *ptOutdoor;
 	DRLGLEVELLINK *ptLink;
 	DRLGLEVEL *ptOther;
 	OUTDOORENTRY *ptEntry;
+	int nDef;
+	int nFile;
+	int x;
+	int y;
+	int i;
 
+	ptOutdoor = ptLevel->field_38.pOutdoor;
+	ptOutdoor->nEntries = 0;
 	for (ptLink = ptOutdoor->ptLevelLinks; ptLink; ptLink = ptLink->ptNext)
 	{
 		ptOther = ptLink->ptDrlgLevel;
@@ -164,16 +172,6 @@ static __inline void sAddLevelEntries(OUTDOORINFO *ptOutdoor)
 			break;
 		}
 	}
-}
-
-static __inline void sAddEdgeEntries(DRLGLEVEL *ptLevel, OUTDOORINFO *ptOutdoor)
-{
-	OUTDOORENTRY *ptEntry;
-	int nDef;
-	int nFile;
-	int x;
-	int y;
-
 	for (x = 0; x < ptOutdoor->tCellRect.nSizeTileX; x++)
 	{
 		for (y = 0; y < ptOutdoor->tCellRect.nSizeTileY; y++)
@@ -223,17 +221,6 @@ static __inline void sAddEdgeEntries(DRLGLEVEL *ptLevel, OUTDOORINFO *ptOutdoor)
 				ptOutdoor->nEntries++;
 		}
 	}
-}
-
-void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
-{
-	OUTDOORINFO *ptOutdoor;
-	int i;
-
-	ptOutdoor = ptLevel->field_38.pOutdoor;
-	ptOutdoor->nEntries = 0;
-	sAddLevelEntries(ptOutdoor);
-	sAddEdgeEntries(ptLevel, ptOutdoor);
 	for (i = 0; i < ptOutdoor->nEntries; i++)
 		sEntryToEdge(ptLevel, &ptOutdoor->atEntries[i], &ptOutdoor->atEntryEdges[i]);
 	sPlaceMeetingPoints(ptLevel);
@@ -273,7 +260,7 @@ static void __fastcall sEntryToEdge(DRLGLEVEL *ptLevel, OUTDOORENTRY *ptFrom, OU
 static const int sgcanMeetX[4] = { -1, 0, 0, 1 };
 static const int sgcanMeetY[4] = { 0, 1, -1, 0 };
 
-static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel)
+void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel)
 {
 	OUTDOORINFO *ptOutdoor;
 	BOOL fFound;
@@ -371,12 +358,12 @@ static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel)
 static const int sgcanBendX[4] = { 1, 0, -1, 0 };
 static const int sgcanBendY[4] = { 0, 1, 0, -1 };
 
-static void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry)
+void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry)
 {
 	OUTDOORINFO *ptOutdoor;
 	DRLGVERTEX *ptVertex;
 	DRLGVERTEX *ptNew;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	int nTurn;
 	int nBendX;
 	int nBendY;

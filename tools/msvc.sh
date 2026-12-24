@@ -1,48 +1,35 @@
 #!/bin/sh
-# Run a Visual C++ 6.0 RTM tool from ../toolchain (made by ../setup.sh):
-#   tools/msvc.sh cl|lib|link|rc|mc|cvtres|cl-sp3|cvtres-sp3|lib20|pdbdir <arguments>
-# cl-sp3: cl with VC6 SP3's back end (c2.dll 12.00.8447; toolchain/binsp3), cvtres-sp3: SP3's cvtres 5.00.1736.
-# lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir: prints (and creates) the Unix path of
-# C:\Projects\Diablo2\Release in the Wine prefix, where a /PDB:C:\Projects\Diablo2\Release\<name>.pdb goes (with
-# D2_DDRIVE=1: D:\D2\Release; no 1.09d module uses it). pdbdir Src/Diablo2: the same directory under another root on C:
-# (every 1.09d DLL but Storm, and Game.exe).
-# D2_TOOLSET: unset or rtm = VC6 RTM (toolchain/bin, linkbin); sp3r5 = VC6 SP3's c1 / c1xx / c2, link and cvtres (binsp3r5,
-# linkbinsp3r5) with SP5's C runtime libraries (toolchain/libsp5) ahead of the others (the DLLs and Game.exe); sp4c2 = RTM's
-# cl / c1 / c1xx with SP4's c2, link and cvtres (binsp4c2, linkbinsp4c2) and SP4's C runtime libraries (toolchain/libsp4; Storm).
-# sp3c2 = RTM's cl / c1 / c1xx with VC6 SP3's c2, link and cvtres (binsp3c2, linkbinsp3c2) and the RTM C runtime (Diablo II.exe).
-# sp5pp = VC6 SP5's cl / c1 / c1xx, link and cvtres with the Processor Pack's c2 13.00.9044 (binsp5pp,
-# linkbinsp5pp) and SP5's C runtime libraries (toolchain/libsp5) ahead of the others (D2VidTst).
+# Run a Visual C++ 6.0 tool from ../toolchain (made by ../setup.sh):
+#   tools/msvc.sh cl|lib|link|rc|mc|cvtres|lib20|pdbdir <arguments>
+# lib20: Visual C++ 2.0's LIB.EXE (toolchain/vc20). pdbdir projects/D2/head/Diablo2: prints (and creates) the Unix path of
+# C:\projects\D2\head\Diablo2\Release in the Wine prefix, where a /PDB: of that folder goes.
+# D2_TOOLSET: sp5pp = VC6 SP5's cl / c1 / c1xx, link and cvtres with the Processor Pack's c2 13.00.9044 (binsp5pp, linkbinsp5pp)
+# and SP5's C runtime libraries (toolchain/libsp5) ahead of the others (every 1.10 module); unset or rtm = VC6 RTM (toolchain/bin,
+# linkbin; one file of D2sound); sp3c2 = RTM's cl / c1 / c1xx with VC6 SP3's c2, link and cvtres (binsp3c2) and the RTM C
+# runtime (Diablo II.exe).
 # D2_VCLIB=1 puts Visual C++'s own import libraries (toolchain/lib) ahead of the Platform SDK's, for link.
-# D2_DDRIVE=1 gives the Wine prefix a D: drive (toolchain/wineprefix/d), for 1.07's D:\D2\Release\Storm.pdb.
 # cl and lib run under wibo, rc and mc under Wine. link runs under Wine, because wibo cannot do an incremental link, and on Microsoft's
 # msvcrt.dll, because Wine's own qsort orders the import table differently.
 # LINK_TIME="YYYY-MM-DD hh:mm:ss" (UTC) runs the linker on a frozen clock (libfaketime), so it writes the
-# original timestamps itself. CL_TIME="YYYY-MM-DD hh:mm:ss" runs cl the same way (under Wine), for __DATE__ / __TIME__.
+# original timestamps itself; "@time iN" is a clock that starts there and moves on by N seconds at each call. CL_TIME="YYYY-MM-DD hh:mm:ss" runs cl the same way (under Wine), for __DATE__ / __TIME__.
 set -e
 TC=$(cd "$(dirname "$0")/.." && pwd)/toolchain
 tool=$1; shift
 case ${D2_TOOLSET:-rtm} in
 	rtm) BIN=bin; LIBX= ;;
-	sp3r5) BIN=binsp3r5; LIBX=$TC/libsp5 ;;
-	sp4c2) BIN=binsp4c2; LIBX=$TC/libsp4 ;;
 	sp3c2) BIN=binsp3c2; LIBX= ;;
 	sp5pp) BIN=binsp5pp; LIBX=$TC/libsp5 ;;
-	*) echo "msvc.sh: unknown D2_TOOLSET $D2_TOOLSET (rtm | sp3c2 | sp3r5 | sp4c2 | sp5pp)" >&2; exit 2 ;;
+	*) echo "msvc.sh: unknown D2_TOOLSET $D2_TOOLSET (rtm | sp3c2 | sp5pp)" >&2; exit 2 ;;
 esac
-if [ -n "$D2_DDRIVE" ] && [ ! -e "$TC/wineprefix/dosdevices/d:" ]; then
-	mkdir -p "$TC/wineprefix/d" "$TC/wineprefix/dosdevices"; ln -s ../d "$TC/wineprefix/dosdevices/d:"
-fi
 case $tool in
 	cl)   exe=CL.EXE ;;
 	lib)  exe=LIB.EXE ;;
 	link) exe=LINK.EXE ;;
 	rc)   exe=RC.EXE ;;
 	cvtres) exe=CVTRES.EXE ;;
-	cl-sp3)     exe=CL.EXE ;;
-	cvtres-sp3) exe=CVTRES.EXE ;;
 	mc)    exe=MC.EXE ;;
 	lib20) exe=LIB.EXE ;;
-	pdbdir) d=$TC/wineprefix/drive_c/${1:-Projects/Diablo2}/Release; [ -z "$D2_DDRIVE" ] || d=$TC/wineprefix/d/D2/Release
+	pdbdir) d=$TC/wineprefix/drive_c/$1/Release
 		mkdir -p "$d"; echo "$d"; exit 0 ;;
 	*) echo "msvc.sh: unknown tool $tool" >&2; exit 2 ;;
 esac
@@ -62,7 +49,6 @@ if [ "$tool" != link ]; then
 	REL=$(realpath -s --relative-to=. "$R")
 	export INCLUDE="$REL/inc-of-platsdk-2000-04;$REL/include-of-vc6-enterprise-disc1-1999-02-VC98-INCLUDE"
 	export LIB="${LIBX:+$LIBX;}$TC/sdklib;$TC/lib"
-	case $tool in *-sp3) exec "$TC/wibo" "$TC/binsp3/$exe" "$@" ;; esac
 	exec "$TC/wibo" "$TC/$BIN/$exe" "$@"
 fi
 export WINEPREFIX=$TC/wineprefix WINEDEBUG=-all

@@ -26,11 +26,11 @@ void __cdecl _CIpow(void);
 void __cdecl _ftol(void);
 }
 
-#define VALIDATEBEGIN		{ int __nValid = -1; int *__pnValid = &__nValid
+#define VALIDATEBEGIN		do { int __nValid = -1; int *__pnValid = &__nValid   /* 1.10: a do .. while (0) wrapper; STAND-IN: validate flag via its address */
 #define VALIDATE(x)		(*__pnValid &= (x) ? -1 : 0)
-#define VALIDATEENDVAL(r)	if (!__nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return (r); } }
+#define VALIDATEENDVAL(r)	if (!__nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return (r); } } while (0)
 #define VALIDATEEND		VALIDATEENDVAL(0)
-#define VALIDATEENDVOID		if (!__nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return; } }
+#define VALIDATEENDVOID		if (!__nValid) { SErrSetLastError(ERROR_INVALID_PARAMETER); return; } } while (0)
 
 #define STORMLINE_TYPE		(-2)
 
@@ -412,6 +412,32 @@ DWORD __stdcall SStrAppend(char *pszDest, const char *pszSource, DWORD dwMaxLeng
 int __cdecl SStrPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, ...);
 void __stdcall SStrUpper(char *pszString);
 void __stdcall SStrLower(char *pszString);
+DWORD __stdcall SStrHashPath(const char *pszString);
+char *__stdcall SStrChrAnyDirection(const char *pszString, char chFind, BOOL fReverse);
+int __stdcall SStrCmp(const char *pszString1, const char *pszString2, DWORD dwMaxLength);
+int __stdcall SStrCmpI(const char *pszString1, const char *pszString2, DWORD dwMaxLength);
+char *__stdcall SStrDup(const char *pszString);
+long double __stdcall SStrToDouble(const char *pszString);
+float __stdcall SStrToFloat(const char *pszString);
+DWORD __stdcall SStrToInt(const char *pszString);
+__int64 __stdcall SStrToInt64(const char *pszString);
+DWORD __stdcall SStrToUnsigned(const char *pszString);
+unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsigned __int64 qwSeed);
+
+int __stdcall SUniUtf16ToUtf8Length(const WCHAR *pwszSource, DWORD dwMaxLength, DWORD *pdwRead);
+int __stdcall SUniUtf16ToUtf8(char *pszDest, DWORD dwDestLength, const WCHAR *pwszSource, DWORD dwMaxLength, DWORD *pdwWritten, DWORD *pdwRead);
+int __stdcall SUniUtf8ToUtf16Length(const char *pszSource, DWORD dwMaxLength, DWORD *pdwRead);
+int __stdcall SUniUtf8ToUtf16(WCHAR *pwszDest, DWORD dwDestLength, const BYTE *pbSource, DWORD dwMaxLength, DWORD *pdwWritten, DWORD *pdwRead);
+DWORD __stdcall SUniGetUtf8Char(const BYTE *pbString, int *pnBytes);
+char *__stdcall SUniPutUtf8Char(DWORD dwChar, char *pszDest);
+int __stdcall SUniUtf8CharStart(const char *pszString, int nPos);
+int __stdcall SUniUtf8CharNext(const char *pszString, int nPos);
+int __stdcall SUniToWindows1252(char *pszDest, const WCHAR *pwszSource, DWORD dwMaxLength);
+int __stdcall SUniToMacRoman(char *pszDest, const WCHAR *pwszSource, DWORD dwMaxLength);
+int __stdcall SUniToOem437(char *pszDest, const WCHAR *pwszSource, DWORD dwMaxLength);
+int __stdcall SUniFromWindows1252(WCHAR *pwszDest, const char *pszSource, DWORD dwMaxLength);
+int __stdcall SUniFromMacRoman(WCHAR *pwszDest, const char *pszSource, DWORD dwMaxLength);
+int __stdcall SUniFromOem437(WCHAR *pwszDest, const char *pszSource, DWORD dwMaxLength);
 
 #define SCODE_PREFIX		262144
 #define SCODE_ALTERNATE		67108864

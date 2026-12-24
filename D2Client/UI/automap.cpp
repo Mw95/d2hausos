@@ -1,7 +1,11 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\automap.cpp"
+/* The statement logic of UIAutomapAddRoomUnits, UIAutomapDrawUnit and UIAutomapGetUnitColor follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\automap.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
+#include "TblInlines.h"
+#include "MonInlines.h"
+#include "../UNIT/UnitRead.h"
 
 static AUTOMAPPAIR sgatCelGroupPairs[49] =
 {
@@ -101,6 +105,7 @@ static void __fastcall UIAutomapSaveLevel(void);
 static void __fastcall UIAutomapWriteLevelRecord(AUTOMAPSAVE *ptSave);
 
 #include <limits.h>
+static void __fastcall UIAutomapDrawRosterPlayer(ROSTERINFO *ptRoster);
 
 #define BALANCE_LHIGH	(-1)
 #define BALANCE_MHIGH	1
@@ -120,25 +125,10 @@ enum
 	strautomapdif = 4183,
 };
 
-void __stdcall UIAutomapOnDownKey(_PARAMS *ptMsg);
-void __stdcall UIAutomapOnUpKey(_PARAMS *ptMsg);
-void __stdcall UIAutomapOnLeftKey(_PARAMS *ptMsg);
-void __stdcall UIAutomapOnRightKey(_PARAMS *ptMsg);
-void __stdcall UIAutomapOnEndKey(_PARAMS *ptMsg);
-void __fastcall UIAutomapResetOffset(DWORD dwArg);
-int __fastcall UIAutomapGetFades(void);
-int __fastcall UIAutomapSetFades(int nValue);
-BOOL __fastcall UIAutomapGetCenters(void);
-BOOL __fastcall UIAutomapSetCenters(BOOL fValue);
-BOOL __fastcall UIAutomapGetParty(void);
-BOOL __fastcall UIAutomapSetParty(BOOL fValue);
-BOOL __fastcall UIAutomapGetPartyNames(void);
-BOOL __fastcall UIAutomapSetPartyNames(BOOL fValue);
 AUTOMAPCELL * __fastcall UIAutomapAllocCell(void);
-void __fastcall UIAutomapUpdate(void);
 static void __fastcall UIAutomapSaveLevel(void);
 static void __fastcall UIAutomapWriteLevelRecord(AUTOMAPSAVE *ptSave);
-static DWORD __fastcall UIAutomapOpenSlotFile(void);
+static HANDLE __fastcall UIAutomapOpenSlotFile(void);
 static inline void __fastcall UIAutomapCalcTreeSaveSize(AUTOMAPCELL *ptCell, DWORD *pdwSize);
 static inline void __fastcall UIAutomapWriteTreeCells(AUTOMAPCELL *ptCell);
 static void __fastcall UIAutomapLoadLevel(void);
@@ -148,24 +138,17 @@ static inline void __fastcall UIAutomapRotateTreeMore(AUTOMAPCELL **ppRoot);
 static void __fastcall UIAutomapAddRoom(GAMEROOM *hRoom, BOOL fAll, AUTOMAPLEVEL *ptLevel);
 static void __fastcall UIAutomapAddTile(DRLGTILE *ptTile, ROOM *ptDrlgRoom, AUTOMAPCELL **ppRoot);
 static void __fastcall UIAutomapAddObject(UNIT *ptUnit, int nCelNum, AUTOMAPCELL **ppRoot);
-void __fastcall UIAutomapSetSkipFrames(void);
-void __stdcall UIAutomapOnRoomBuilt(GAMEROOM *hRoom);
-void __stdcall AutoMapAddTown(int nLevel, int nFile, int nX, int nY);
-void __fastcall UIAutomapDraw(void);
 static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDraw);
 static void __fastcall UIAutomapDrawUnits(void);
 static BOOL __fastcall UIAutomapGetUnitColor(UNIT *ptUnit, BYTE *pbColor);
-static void __fastcall UIAutomapDrawName(const char *pszName, int nX, int nY, BYTE bColor);
-static inline void __fastcall UIAutomapDrawCross(int nX, int nY, BYTE bColor);
+static __inline void __fastcall UIAutomapDrawName(const char *pszName, int nX, int nY, BYTE bColor);
+static void __fastcall UIAutomapDrawCross(int nX, int nY, BYTE bColor);
 static void __fastcall UIAutomapDrawGameName(void);
 static void __fastcall UIAutomapDrawExpansion(void);
 static void __fastcall UIAutomapDrawLevelName(void);
 static void __fastcall UIAutomapDrawVersion(void);
 static void __fastcall UIAutomapDrawLocalAddress(void);
 static void __fastcall UIAutomapDrawDifficulty(void);
-void __fastcall UIAutomapInit(void);
-void __fastcall UIAutomapShutdown(void);
-void __fastcall UIAutomapSetColors(void);
 
 void __stdcall UIAutomapOnDownKey(_PARAMS *ptMsg)
 {
@@ -182,18 +165,17 @@ void __stdcall UIAutomapOnLeftKey(_PARAMS *ptMsg)
 	sgnAutomapOffsetX -= 16;
 }
 
+void __stdcall UIAutomapOnEndKey(_PARAMS *ptMsg)
+{
+}
+
 void __stdcall UIAutomapOnRightKey(_PARAMS *ptMsg)
 {
 	sgnAutomapOffsetX += 16;
 }
 
 static void __fastcall UIAutomapCalcRect(void);
-BOOL __fastcall PartyTestIconsShown(void);
 static void __fastcall UIAutomapLoadCels(void);
-
-void __stdcall UIAutomapOnEndKey(_PARAMS *ptMsg)
-{
-}
 
 static __inline void UIAutomapCalcOffset(void)
 {
@@ -212,7 +194,7 @@ static __inline void UIAutomapCalcOffset(void)
 
 void __fastcall UIAutomapResetOffset(DWORD dwArg)
 {
-	if (sgfAutomapCenters || dwArg)
+	if (sgfAutomapCenters != FALSE || dwArg != 0)
 	{
 		UIAutomapCalcRect();
 		UIAutomapCalcOffset();
@@ -221,21 +203,21 @@ void __fastcall UIAutomapResetOffset(DWORD dwArg)
 
 static void __fastcall UIAutomapCalcRect(void)
 {
-	if (sgfAutomapTrade != PartyTestIconsShown())
+	if (sgfAutomapTrade != PartyTestIconsShown() && sgnAutomapMode == 1)
 	{
 		sgfAutomapTrade = PartyTestIconsShown();
 		UIAutomapCalcRect();
 		UIAutomapCalcOffset();
 		return;
 	}
-	if (sgfAutomapWasLeft != sgfAutomapLeft)
+	if (sgfAutomapWasLeft != sgfAutomapLeft && sgnAutomapMode == 1)
 	{
 		sgfAutomapWasLeft = sgfAutomapLeft;
 		UIAutomapCalcRect();
 		UIAutomapCalcOffset();
 		return;
 	}
-	if (sgfAutomapLeft)
+	if (sgfAutomapLeft != FALSE)
 	{
 		sgnAutomapLeftX = 0;
 		sgnAutomapTop = PartyTestIconsShown() ? 96 : 0;
@@ -348,7 +330,7 @@ AUTOMAPCELL * __fastcall UIAutomapAllocCell(void)
 	nCell = sgnAutomapCellCount % 512;
 	i = 0;
 	sgnAutomapCellCount++;
-	while (ptBlock)
+	while (ptBlock != NULL)
 	{
 		if (!(i >= nBlock))
 		{
@@ -359,13 +341,13 @@ AUTOMAPCELL * __fastcall UIAutomapAllocCell(void)
 		else
 			break;
 	}
-	if (!ptBlock)
+	if (ptBlock == NULL)
 	{
-#line 865
+#line 861
 		ptBlock = (AUTOMAPBLOCK *)D2ALLOC2(sizeof(AUTOMAPBLOCK));
 		for (i = 0; i < (int)(sizeof(AUTOMAPBLOCK) / sizeof(DWORD)); i++)
 			((DWORD *)ptBlock)[i] = 0;
-		if (ptPrev)
+		if (ptPrev != NULL)
 			ptPrev->ptNext = ptBlock;
 		else
 			sgptAutomapCellBlocks = ptBlock;
@@ -381,14 +363,14 @@ static inline void UIAutomapFreeCells(void)
 	AUTOMAPBLOCK *ptNext;
 
 	UIAutomapSaveLevel();
-	if (!sgptAutomapLevelShown)
+	if (sgptAutomapLevelShown == NULL)
 		return;
 	ptBlock = sgptAutomapCellBlocks;
-	while (ptBlock)
+	while (ptBlock != NULL)
 	{
 		ptNext = ptBlock;
 		ptBlock = ptBlock->ptNext;
-#line 1314
+#line 1310
 		D2FREE2(ptNext);
 	}
 	sgptAutomapCellBlocks = NULL;
@@ -405,14 +387,14 @@ static inline AUTOMAPLEVEL *UIAutomapLevelShow(DWORD dwLayer)
 	AUTOMAPLEVEL *ptNew;
 	int i;
 
-	for (ptLevel = sgptAutomapLevels; ptLevel; ptLevel = ptLevel->ptNext)
+	for (ptLevel = sgptAutomapLevels; ptLevel != NULL; ptLevel = ptLevel->ptNext)
 	{
 		if (ptLevel->dwLayer == dwLayer)
 			break;
 	}
-	if (!ptLevel)
+	if (ptLevel == NULL)
 	{
-#line 1521
+#line 1517
 		ptNew = (AUTOMAPLEVEL *)D2ALLOC2(sizeof(AUTOMAPLEVEL));
 		for (i = 0; i < (int)(sizeof(AUTOMAPLEVEL) / sizeof(DWORD)); i++)
 			((DWORD *)ptNew)[i] = 0;
@@ -433,7 +415,7 @@ static inline AUTOMAPLEVEL *UIAutomapLevelShow(DWORD dwLayer)
 void __fastcall UIAutomapUpdate(void)
 {
 	GAMEROOM **pptNear;
-	DWORD dwNumNear;
+	int nNumNear;
 	UNIT *hUnit;
 	GAMEROOM *hRoom;
 	AUTOMAPLEVEL *ptLevel;
@@ -443,16 +425,16 @@ void __fastcall UIAutomapUpdate(void)
 	int nDist;
 	DWORD i;
 
-	if (sgnAutomapWaitFrames)
+	if (sgnAutomapWaitFrames != 0)
 	{
 		sgnAutomapWaitFrames--;
 		return;
 	}
 	hUnit = UnitGetPlayer();
-#line 1690
+#line 1686
 	D2ASSERT(hUnit);
-	sgnAutomapPlayerX = (int)UnitGetScreenX(hUnit);
-	sgnAutomapPlayerY = (int)UnitGetScreenY(hUnit);
+	sgnAutomapPlayerX = UnitGetScreenX(hUnit);
+	sgnAutomapPlayerY = UnitGetScreenY(hUnit);
 	nDX = sgnAutomapLastX - sgnAutomapPlayerX;
 	if (nDX < 0)
 		nDX = -nDX;
@@ -468,23 +450,23 @@ void __fastcall UIAutomapUpdate(void)
 	sgnAutomapLastX = sgnAutomapPlayerX;
 	sgnAutomapLastY = sgnAutomapPlayerY;
 	hRoom = (GAMEROOM *)UnitGetControlRoom();
-	if (!hRoom)
+	if (hRoom == NULL)
 		return;
 	pptNear = NULL;
-	dwNumNear = 0;
-	D2CommonDungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
-	dwLayer = (DWORD)((LEVELSREC *)LvlTblsGetLevelDef(D2CommonDungeonRoomGetLevelId(hRoom)))->Layer;
+	nNumNear = 0;
+	DungeonRoomGetNear(hRoom, &pptNear, &nNumNear);
+	dwLayer = (LvlTblsGetLevelDef(DungeonRoomGetLevelId(hRoom)))->Layer;
 	ptLevel = UIAutomapLevelShow(dwLayer);
-	for (i = 0; i < dwNumNear; i++)
+	for (i = 0; i < nNumNear; i++)
 	{
-		if (dwLayer == (DWORD)((LEVELSREC *)LvlTblsGetLevelDef(D2CommonDungeonRoomGetLevelId(pptNear[i])))->Layer)
+		if (dwLayer == (DWORD)(LvlTblsGetLevelDef(DungeonRoomGetLevelId(pptNear[i])))->Layer)
 			UIAutomapAddRoom(pptNear[i], FALSE, ptLevel);
 	}
 }
 
 static void __fastcall UIAutomapSaveLevel(void)
 {
-	if (!sgptAutomapLevelShown)
+	if (sgptAutomapLevelShown == NULL)
 		return;
 	{ AUTOMAPSAVE tSave = { 0 };
 	tSave.dwLayer = sgptAutomapLevelShown->dwLayer;
@@ -494,55 +476,55 @@ static void __fastcall UIAutomapSaveLevel(void)
 	UIAutomapCalcTreeSaveSize(sgptAutomapLevelShown->ptWallCells, &tSave.dwWallsSize);
 	UIAutomapCalcTreeSaveSize(sgptAutomapLevelShown->ptUnitCells, &tSave.dwUnitsSize);
 	UIAutomapCalcTreeSaveSize(sgptAutomapLevelShown->ptExtraCells, &tSave.dwExtraSize);
-	if (!tSave.dwFloorSize && !tSave.dwWallsSize && !tSave.dwUnitsSize && !tSave.dwExtraSize)
+	if (tSave.dwFloorSize == 0 && tSave.dwWallsSize == 0 && tSave.dwUnitsSize == 0 && tSave.dwExtraSize == 0)
 		return;
-	if (tSave.dwFloorSize)
+	if (tSave.dwFloorSize != 0)
 	{
-#line 1262
+#line 1258
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwFloorSize);
 		tSave.apwCells[0] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptFloorCells);
 	}
-	if (tSave.dwWallsSize)
+	if (tSave.dwWallsSize != 0)
 	{
-#line 1269
+#line 1265
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwWallsSize);
 		tSave.apwCells[1] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptWallCells);
 	}
-	if (tSave.dwUnitsSize)
+	if (tSave.dwUnitsSize != 0)
 	{
-#line 1276
+#line 1272
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwUnitsSize);
 		tSave.apwCells[2] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptUnitCells);
 	}
-	if (tSave.dwExtraSize)
+	if (tSave.dwExtraSize != 0)
 	{
-#line 1283
+#line 1279
 		sgpwSaveCursor = (WORD *)D2ALLOC2(tSave.dwExtraSize);
 		tSave.apwCells[3] = sgpwSaveCursor;
 		UIAutomapWriteTreeCells(sgptAutomapLevelShown->ptExtraCells);
 	}
 	UIAutomapWriteLevelRecord(&tSave);
-	if (tSave.apwCells[0])
+	if (tSave.apwCells[0] != 0)
 	{
-#line 1293
+#line 1289
 		D2FREE2(tSave.apwCells[0]);
 	}
-	if (tSave.apwCells[1])
+	if (tSave.apwCells[1] != 0)
 	{
-#line 1294
+#line 1290
 		D2FREE2(tSave.apwCells[1]);
 	}
-	if (tSave.apwCells[2])
+	if (tSave.apwCells[2] != 0)
 	{
-#line 1295
+#line 1291
 		D2FREE2(tSave.apwCells[2]);
 	}
-	if (tSave.apwCells[3])
+	if (tSave.apwCells[3] != 0)
 	{
-#line 1296
+#line 1292
 		D2FREE2(tSave.apwCells[3]);
 	}
 	}
@@ -554,11 +536,11 @@ static void __fastcall UIAutomapWriteLevelRecord(AUTOMAPSAVE *ptSave)
 	DWORD dwPos;
 	DWORD dwEnd;
 	DWORD dwLast;
-	DWORD hFile;
+	HANDLE hFile;
 	int i;
 
 	hFile = UIAutomapOpenSlotFile();
-	if (hFile == (DWORD)-1)
+	if (hFile == INVALID_HANDLE_VALUE)
 		return;
 	DWORD adwIndex[100] = { 0 };
 	dwDone = 0;
@@ -571,8 +553,8 @@ static void __fastcall UIAutomapWriteLevelRecord(AUTOMAPSAVE *ptSave)
 		SafesockWriteFile(hFile, adwIndex, sizeof(adwIndex), &dwDone, 0);
 	}
 	dwPos = adwIndex[ptSave->dwLayer];
-	dwEnd = GetFileSize((HANDLE)hFile, NULL);
-	if (dwPos)
+	dwEnd = GetFileSize(hFile, NULL);
+	if (dwPos != 0)
 	{
 		do
 		{
@@ -580,7 +562,7 @@ static void __fastcall UIAutomapWriteLevelRecord(AUTOMAPSAVE *ptSave)
 			dwLast = dwPos;
 			SafesockReadFile(hFile, &dwPos, sizeof(dwPos), &dwDone, 0);
 		}
-		while (dwPos);
+		while (dwPos != 0);
 		SafesockSetFilePointer(hFile, dwLast, 0, 0);
 		SafesockWriteFile(hFile, &dwEnd, sizeof(dwEnd), &dwDone, 0);
 	}
@@ -598,56 +580,56 @@ static void __fastcall UIAutomapWriteLevelRecord(AUTOMAPSAVE *ptSave)
 	SafesockWriteFile(hFile, &ptSave->dwWallsSize, sizeof(DWORD), &dwDone, 0);
 	SafesockWriteFile(hFile, &ptSave->dwUnitsSize, sizeof(DWORD), &dwDone, 0);
 	SafesockWriteFile(hFile, &ptSave->dwExtraSize, sizeof(DWORD), &dwDone, 0);
-	if (ptSave->dwFloorSize)
+	if (ptSave->dwFloorSize != 0)
 		SafesockWriteFile(hFile, ptSave->apwCells[0], ptSave->dwFloorSize, &dwDone, 0);
-	if (ptSave->dwWallsSize)
+	if (ptSave->dwWallsSize != 0)
 		SafesockWriteFile(hFile, ptSave->apwCells[1], ptSave->dwWallsSize, &dwDone, 0);
-	if (ptSave->dwUnitsSize)
+	if (ptSave->dwUnitsSize != 0)
 		SafesockWriteFile(hFile, ptSave->apwCells[2], ptSave->dwUnitsSize, &dwDone, 0);
-	if (ptSave->dwExtraSize)
+	if (ptSave->dwExtraSize != 0)
 		SafesockWriteFile(hFile, ptSave->apwCells[3], ptSave->dwExtraSize, &dwDone, 0);
 	SafesockCloseHandle(hFile);
 }
 
-static DWORD __fastcall UIAutomapOpenSlotFile(void)
+static HANDLE __fastcall UIAutomapOpenSlotFile(void)
 {
 	DWORD dwDone;
 	char szDirectory[MAX_PATH] = "";
 	char szPath[MAX_PATH] = "";
 	char szRealmDirectory[MAX_PATH] = "";
-	DWORD hFile;
+	HANDLE hFile;
 	int nSlot;
 	BOOL fNew;
 	BOOL fWrite;
 
 	SafesockGetSavePath(szDirectory, MAX_PATH);
-	hFile = (DWORD)-1;
-	if (gszRealm[0])
+	hFile = INVALID_HANDLE_VALUE;
+	if (gszRealm[0] != 0)
 	{
 		SStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszRealm);
 		SafesockCreateDirectories(szRealmDirectory);
 		SStrPrintf(szPath, MAX_PATH, "%s%s.map", szRealmDirectory, gszPlrName);
-		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
-		if (hFile != (DWORD)-1)
+		hFile = SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+		if (hFile != INVALID_HANDLE_VALUE)
 			SStrCopy(szDirectory, szRealmDirectory, MAX_PATH);
 	}
-	if (hFile == (DWORD)-1)
+	if (hFile == INVALID_HANDLE_VALUE)
 	{
 		sprintf(szPath, "%s%s.map", szDirectory, gszPlrName);
-		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
-		if (hFile == (DWORD)-1)
-			return (DWORD)-1;
+		hFile = SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+		if (hFile == INVALID_HANDLE_VALUE)
+			return INVALID_HANDLE_VALUE;
 	}
 	AUTOMAPHEAD tHead = { 0 };
 	dwDone = 0;
 	SafesockReadFile(hFile, &tHead, sizeof(tHead), &dwDone, 0);
 	fNew = TRUE;
 	if (dwDone == sizeof(tHead))
-		fNew = tHead.dwVersion != 11;
+		fNew = tHead.dwVersion != 12;
 	fWrite = FALSE;
-	if (fNew)
+	if (fNew != FALSE)
 	{
-		tHead.dwVersion = 11;
+		tHead.dwVersion = 12;
 		tHead.nNextSlot = 1;
 		tHead.adwSlotSeeds[0] = sgptGameSeeds->dwSeed;
 		for (nSlot = 0; nSlot < 4; nSlot++)
@@ -675,32 +657,32 @@ static DWORD __fastcall UIAutomapOpenSlotFile(void)
 			fWrite = TRUE;
 		}
 	}
-	if (fWrite)
+	if (fWrite != FALSE)
 	{
 		SafesockSetFilePointer(hFile, 0, 0, 0);
 		SafesockWriteFile(hFile, &tHead, sizeof(tHead), &dwDone, 0);
 	}
 	SafesockCloseHandle(hFile);
 	sprintf(szPath, "%s%s.ma%d", szDirectory, gszPlrName, nSlot);
-	return (DWORD)SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+	return SafesockCreateFile(szPath, GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
 static inline void __fastcall UIAutomapCalcTreeSaveSize(AUTOMAPCELL *ptCell, DWORD *pdwSize)
 {
-	if (!ptCell)
+	if (ptCell == NULL)
 		return;
 	UIAutomapCalcTreeSaveSize(ptCell->ptLess, pdwSize);
-	if (!ptCell->dwFromFile)
+	if (ptCell->dwFromFile == 0)
 		*pdwSize += 6;
 	UIAutomapCalcTreeSaveSize(ptCell->ptMore, pdwSize);
 }
 
 static inline void __fastcall UIAutomapWriteTreeCells(AUTOMAPCELL *ptCell)
 {
-	if (!ptCell)
+	if (ptCell == NULL)
 		return;
 	UIAutomapWriteTreeCells(ptCell->ptLess);
-	if (!ptCell->dwFromFile)
+	if (ptCell->dwFromFile == 0)
 	{
 		*sgpwSaveCursor = (WORD)ptCell->sCelNum;
 		sgpwSaveCursor++;
@@ -724,12 +706,12 @@ static inline void UIAutomapLoadCell(short sCelNum, short sPixelX, short sPixelY
 	UIAutomapAddCell(ptCell, ppRoot);
 }
 
-static inline void UIAutomapCutChain(DWORD hFile, DWORD dwPos, DWORD *adwIndex)
+static inline void UIAutomapCutChain(void *hFile, DWORD dwPos, DWORD *adwIndex)
 {
 	DWORD dwWritten;
 
 	dwWritten = 0;
-	if (dwPos)
+	if (dwPos != 0)
 	{
 		SafesockSetFilePointer(hFile, dwPos, 0, 0);
 		dwPos = 0;
@@ -748,15 +730,15 @@ static void __fastcall UIAutomapLoadLevel(void)
 	DWORD dwBytes;
 	DWORD dwNext;
 	DWORD dwPos;
-	DWORD hFile;
+	HANDLE hFile;
 	short *pwBuf;
 	DWORD dwWords;
 	DWORD i;
 
-	if (!sgptAutomapLevelShown)
+	if (sgptAutomapLevelShown == NULL)
 		return;
 	hFile = UIAutomapOpenSlotFile();
-	if (hFile == (DWORD)-1)
+	if (hFile == INVALID_HANDLE_VALUE)
 		return;
 	DWORD adwIndex[100] = { 0 };
 
@@ -766,7 +748,7 @@ static void __fastcall UIAutomapLoadLevel(void)
 	{
 		dwPos = 0;
 		dwNext = adwIndex[sgptAutomapLevelShown->dwLayer];
-		while (dwNext)
+		while (dwNext != 0)
 		{
 			AUTOMAPSAVE tAutoData = { 0 };
 
@@ -784,13 +766,13 @@ static void __fastcall UIAutomapLoadLevel(void)
 				UIAutomapCutChain(hFile, dwPos, adwIndex);
 				break;
 			}
-			if (tAutoData.dwFloorSize)
+			if (tAutoData.dwFloorSize != 0)
 			{
-#line 1401
+#line 1397
 				pwBuf = (short *)D2ALLOC2(tAutoData.dwFloorSize);
 				dwWords = tAutoData.dwFloorSize >> 1;
 				SafesockReadFile(hFile, pwBuf, tAutoData.dwFloorSize, &dwBytes, 0);
-#line 1406
+#line 1402
 				D2ASSERT(dwBytes == tAutoData.dwFloorSize);
 				for (i = 0; i < dwWords; i += 3)
 				{
@@ -801,15 +783,15 @@ static void __fastcall UIAutomapLoadLevel(void)
 					}
 					UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptFloorCells);
 				}
-#line 1418
+#line 1414
 				D2FREE2(pwBuf);
 			}
-			if (tAutoData.dwWallsSize)
+			if (tAutoData.dwWallsSize != 0)
 			{
 				pwBuf = (short *)D2ALLOC2(tAutoData.dwWallsSize);
 				dwWords = tAutoData.dwWallsSize >> 1;
 				SafesockReadFile(hFile, pwBuf, tAutoData.dwWallsSize, &dwBytes, 0);
-#line 1427
+#line 1423
 				D2ASSERT(dwBytes == tAutoData.dwWallsSize);
 				for (i = 0; i < dwWords; i += 3)
 				{
@@ -820,18 +802,18 @@ static void __fastcall UIAutomapLoadLevel(void)
 					}
 					UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptWallCells);
 				}
-#line 1439
+#line 1435
 				D2FREE2(pwBuf);
 			}
-			if (tAutoData.dwUnitsSize)
+			if (tAutoData.dwUnitsSize != 0)
 			{
 				if (tAutoData.dwObjectSeed == sgptGameSeeds->dwObjectSeed)
 				{
-#line 1446
+#line 1442
 					pwBuf = (short *)D2ALLOC2(tAutoData.dwUnitsSize);
 					dwWords = tAutoData.dwUnitsSize >> 1;
 					SafesockReadFile(hFile, pwBuf, tAutoData.dwUnitsSize, &dwBytes, 0);
-#line 1451
+#line 1447
 					D2ASSERT(dwBytes == tAutoData.dwUnitsSize);
 					for (i = 0; i < dwWords; i += 3)
 					{
@@ -842,19 +824,19 @@ static void __fastcall UIAutomapLoadLevel(void)
 						}
 						UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptUnitCells);
 					}
-#line 1463
+#line 1459
 					D2FREE2(pwBuf);
 				}
 				else
 					SafesockSetFilePointer(hFile, tAutoData.dwUnitsSize, 0, 1);
 			}
-			if (tAutoData.dwExtraSize)
+			if (tAutoData.dwExtraSize != 0)
 			{
-#line 1473
+#line 1469
 				pwBuf = (short *)D2ALLOC2(tAutoData.dwExtraSize);
 				dwWords = tAutoData.dwExtraSize >> 1;
 				SafesockReadFile(hFile, pwBuf, tAutoData.dwExtraSize, &dwBytes, 0);
-#line 1478
+#line 1474
 				D2ASSERT(dwBytes == tAutoData.dwExtraSize);
 				for (i = 0; i < dwWords; i += 3)
 				{
@@ -865,7 +847,7 @@ static void __fastcall UIAutomapLoadLevel(void)
 					}
 					UIAutomapLoadCell(pwBuf[i], pwBuf[i + 1], pwBuf[i + 2], &sgptAutomapLevelShown->ptExtraCells);
 				}
-#line 1490
+#line 1486
 				D2FREE2(pwBuf);
 			}
 			dwPos = dwNext;
@@ -880,7 +862,7 @@ static inline AUTOMAPCELL *UIAutomapBalanceLessHigh(AUTOMAPCELL *ptRoot)
 	AUTOMAPCELL *ptPivot;
 
 	ptLess = ptRoot->ptLess;
-#line 605
+#line 601
 	D2ASSERT(ptLess->sBalence == BALANCE_LHIGH || ptLess->sBalence == BALANCE_MHIGH);
 	if (ptLess->sBalence == BALANCE_LHIGH)
 	{
@@ -919,7 +901,7 @@ static inline AUTOMAPCELL *UIAutomapBalanceMoreHigh(AUTOMAPCELL *ptRoot)
 	AUTOMAPCELL *ptPivot;
 
 	ptMore = ptRoot->ptMore;
-#line 664
+#line 660
 	D2ASSERT(ptMore->sBalence == BALANCE_LHIGH || ptMore->sBalence == BALANCE_MHIGH);
 	if (ptMore->sBalence == BALANCE_MHIGH)
 	{
@@ -967,12 +949,12 @@ static int __fastcall UIAutomapAddCell(AUTOMAPCELL *ptNew, AUTOMAPCELL **ppRoot)
 	int nGrew;
 
 	ptRoot = *ppRoot;
-	if (ptRoot)
+	if (ptRoot != NULL)
 	{
 		nCmp = ptNew->sPixelY - ptRoot->sPixelY;
-		if (!nCmp)
+		if (nCmp == 0)
 			nCmp = ptNew->sPixelX - ptRoot->sPixelX;
-		if (!nCmp)
+		if (nCmp == 0)
 		{
 			nGroup = sganCelGroups[ptNew->sCelNum];
 			if (nGroup != -1 && nGroup != sganCelGroups[ptRoot->sCelNum])
@@ -981,7 +963,7 @@ static int __fastcall UIAutomapAddCell(AUTOMAPCELL *ptNew, AUTOMAPCELL **ppRoot)
 		if (nCmp < 0)
 		{
 			nGrew = UIAutomapAddCell(ptNew, &ptRoot->ptLess);
-			if (nGrew)
+			if (nGrew != 0)
 			{
 				switch (ptRoot->sBalence)
 				{
@@ -1002,7 +984,7 @@ static int __fastcall UIAutomapAddCell(AUTOMAPCELL *ptNew, AUTOMAPCELL **ppRoot)
 		else if (nCmp > 0)
 		{
 			nGrew = UIAutomapAddCell(ptNew, &ptRoot->ptMore);
-			if (nGrew)
+			if (nGrew != 0)
 			{
 				switch (ptRoot->sBalence)
 				{
@@ -1039,7 +1021,7 @@ static inline void __fastcall UIAutomapRotateTreeLess(AUTOMAPCELL **ppRoot)
 	AUTOMAPCELL *ptMore;
 
 	ptRoot = *ppRoot;
-#line 567
+#line 563
 	D2ASSERT(ptRoot != NULL);
 	D2ASSERT(ptRoot->ptMore != NULL);
 	ptMore = ptRoot->ptMore;
@@ -1054,7 +1036,7 @@ static inline void __fastcall UIAutomapRotateTreeMore(AUTOMAPCELL **ppRoot)
 	AUTOMAPCELL *ptLess;
 
 	ptRoot = *ppRoot;
-#line 584
+#line 580
 	D2ASSERT(ptRoot != NULL);
 	D2ASSERT(ptRoot->ptLess != NULL);
 	ptLess = ptRoot->ptLess;
@@ -1063,76 +1045,103 @@ static inline void __fastcall UIAutomapRotateTreeMore(AUTOMAPCELL **ppRoot)
 	*ppRoot = ptLess;
 }
 
+static __inline DWORD UnitIsOnAutomap(UNIT *ptUnit)
+{
+	if (ptUnit == NULL)
+		return 0;
+	return (ptUnit->dwFlags0 >> 28) & 1;
+}
+
+static __inline DWORD UnitIsAutomapDone(UNIT *ptUnit)
+{
+	if (ptUnit == NULL)
+		return 0;
+	return (ptUnit->dwFlags0 >> 29) & 1;
+}
+
+static __inline void UIAutomapAddRoomUnits(GAMEROOM *hRoom, AUTOMAPCELL **ppRoot)
+{
+	UNIT *ptUnit;
+	OBJECTSTXT *ptStats;
+	PTMONSTATS2TXT ptMonStats2;
+	DWORD fShown;
+	DWORD dwType;
+	BYTE bAct;
+	int nClass;
+
+	for (ptUnit = hRoom->ptUnitFirst; ptUnit != NULL; ptUnit = ptUnit->ptRoomNext)
+	{
+		fShown = UnitIsOnAutomap(ptUnit);
+		dwType = UnitGetType(ptUnit);
+		if (sgfAutomapRevealAll == FALSE)
+		{
+			if (fShown == FALSE)
+				continue;
+			if (UnitIsAutomapDone(ptUnit) != 0)
+				continue;
+		}
+		if (ptUnit != NULL)
+			ptUnit->dwFlags0 |= 536870912;
+		switch (dwType)
+		{
+		case UNIT_OBJECT:
+			nClass = UnitGetClass(ptUnit);
+			ptStats = (OBJECTSTXT *)ObjTblsGetObject(nClass);
+			if (ptStats->AutoMap == 0)
+				break;
+			switch (nClass)
+			{
+			case 267:
+				bAct = DrlgGetActNum(DungeonRoomGetLevelId(hRoom));
+				if (bAct == 2 || bAct == 3)
+					UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppRoot);
+				break;
+			case 366:
+				if (UnitGetMode(ptUnit) == 2)
+					UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppRoot);
+				break;
+			case 402:
+				if (DungeonRoomGetLevelId(hRoom) == 74)
+					UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppRoot);
+				break;
+			default:
+				UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppRoot);
+				break;
+			}
+			break;
+		case UNIT_MONSTER:
+			if (ptUnit == NULL)
+				break;
+			ptMonStats2 = MonStatsGetMonStats2(ptUnit->dwClassId);
+			if (ptMonStats2 != NULL && ptMonStats2->automapCel != 0)
+				UIAutomapAddObject(ptUnit, ptMonStats2->automapCel, ppRoot);
+			break;
+		}
+	}
+}
+
 static void __fastcall UIAutomapAddRoom(GAMEROOM *hRoom, BOOL fAll, AUTOMAPLEVEL *ptLevel)
 {
 	DWORD dwCount;
 	ROOM *ptDrlgRoom;
 	DRLGTILE *ptTile;
-	UNIT *ptUnit;
-	OBJECTSTXT *ptStats;
-	BYTE bAct;
-	int nClass;
 	DWORD i;
-	AUTOMAPCELL **ppUnitCells;
-	MONSTATS *ptMonStats;
-	DWORD dwType;
 
 	dwCount = 0;
 	ptDrlgRoom = (ROOM *)DungeonRoomGetDrlgRoom(hRoom);
-	ptTile = (DRLGTILE *)D2CommonDungeonRoomGetSecondTileArray(hRoom, &dwCount);
+	ptTile = (DRLGTILE *)DungeonRoomGetSecondTileArray(hRoom, &dwCount);
 	for (i = 0; i < dwCount; i++)
 	{
-		if (!(ptTile[i].dwFlags & 8) && ((ptTile[i].dwFlags & 131072) || sgfAutomapRevealAll || fAll))
+		if (!(ptTile[i].dwFlags & 8) && ((ptTile[i].dwFlags & 131072) || sgfAutomapRevealAll != FALSE || fAll != FALSE))
 			UIAutomapAddTile(&ptTile[i], ptDrlgRoom, &ptLevel->ptFloorCells);
 	}
-	ptTile = (DRLGTILE *)D2CommonDungeonRoomGetFirstTileArray(hRoom, &dwCount);
+	ptTile = (DRLGTILE *)DungeonRoomGetFirstTileArray(hRoom, &dwCount);
 	for (i = 0; i < dwCount; i++)
 	{
-		if (!(ptTile[i].dwFlags & 8) && ((ptTile[i].dwFlags & 131072) || sgfAutomapRevealAll || fAll))
+		if (!(ptTile[i].dwFlags & 8) && ((ptTile[i].dwFlags & 131072) || sgfAutomapRevealAll != FALSE || fAll != FALSE))
 			UIAutomapAddTile(&ptTile[i], ptDrlgRoom, &ptLevel->ptWallCells);
 	}
-	ppUnitCells = &ptLevel->ptUnitCells;
-	for (ptUnit = hRoom->ptUnitFirst; ptUnit; ptUnit = ptUnit->ptRoomNext)
-	{
-		dwType = ptUnit->eType;
-		if (!sgfAutomapRevealAll && (!(ptUnit->dwFlags0 & 268435456) || (ptUnit->dwFlags0 & 536870912)))
-			continue;
-		ptUnit->dwFlags0 |= 536870912;
-		switch (dwType)
-		{
-		case 2:
-			nClass = (int)ptUnit->dwClassId;
-			ptStats = (OBJECTSTXT *)ObjTblsGetObject(nClass);
-			if (!ptStats->AutoMap)
-				break;
-			switch (nClass)
-			{
-			case 267:
-				bAct = DrlgGetActNum(0, D2CommonDungeonRoomGetLevelId(hRoom));
-				if (bAct == 2 || bAct == 3)
-					UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppUnitCells);
-				break;
-			case 366:
-				if (ptUnit->dwMode == 2)
-					UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppUnitCells);
-				break;
-			case 402:
-				if (D2CommonDungeonRoomGetLevelId(hRoom) == 74)
-					UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppUnitCells);
-				break;
-			default:
-				UIAutomapAddObject(ptUnit, ptStats->AutoMap, ppUnitCells);
-				break;
-			}
-			break;
-		case 1:
-			nClass = (int)ptUnit->dwClassId;
-			ptMonStats = (MONSTATS *)MonsterTblsGetStats(nClass);
-			if (ptMonStats->AutomapCel && nClass == 435)
-				UIAutomapAddObject(ptUnit, ptMonStats->AutomapCel, ppUnitCells);
-			break;
-		}
-	}
+	UIAutomapAddRoomUnits(hRoom, &ptLevel->ptUnitCells);
 }
 
 static void __fastcall UIAutomapAddTile(DRLGTILE *ptTile, ROOM *ptDrlgRoom, AUTOMAPCELL **ppRoot)
@@ -1149,9 +1158,9 @@ static void __fastcall UIAutomapAddTile(DRLGTILE *ptTile, ROOM *ptDrlgRoom, AUTO
 		return;
 	ptTile->dwFlags |= 262144;
 	dwLevelType = DrlgGetLevelType(ptDrlgRoom->ptLevel->nLevelId);
-	dwTile = D2CMPTileGetBaseTile(ptTile->pTile);
-	dwStyle = D2CMPTileGetStyle(ptTile->pTile);
-	nCelNum = LvlTblsGetAutomapCel(dwLevelType, dwTile, dwStyle, D2CMPTileGetSequence(ptTile->pTile));
+	dwTile = D2CMPTileGetBaseTile((D2TILE *)ptTile->pTile);
+	dwStyle = D2CMPTileGetStyle((D2TILE *)ptTile->pTile);
+	nCelNum = LvlTblsGetAutomapCel(dwLevelType, dwTile, dwStyle, D2CMPTileGetSequence((D2TILE *)ptTile->pTile));
 	if (nCelNum == -1)
 		return;
 	ptCell = UIAutomapAllocCell();
@@ -1160,7 +1169,7 @@ static void __fastcall UIAutomapAddTile(DRLGTILE *ptTile, ROOM *ptDrlgRoom, AUTO
 	DungeonCalcTileToScreen(&nPixelX, &nPixelY);
 	nPixelX /= 10;
 	nPixelY /= 10;
-#line 917
+#line 913
 	D2ASSERT(nPixelX >= SHRT_MIN && nPixelX <= SHRT_MAX);
 	D2ASSERT(nPixelY >= SHRT_MIN && nPixelY <= SHRT_MAX);
 	D2ASSERT(nCelNum >= SHRT_MIN && nCelNum <= SHRT_MAX);
@@ -1181,7 +1190,7 @@ static void __fastcall UIAutomapAddObject(UNIT *ptUnit, int nCelNum, AUTOMAPCELL
 	ptCell = UIAutomapAllocCell();
 	nPixelX = (int)UnitGetScreenX(ptUnit) / 10 + 1;
 	nPixelY = (int)UnitGetScreenY(ptUnit) / 10 - 3;
-#line 969
+#line 965
 	D2ASSERT(nPixelX >= SHRT_MIN && nPixelX <= SHRT_MAX);
 	D2ASSERT(nPixelY >= SHRT_MIN && nPixelY <= SHRT_MAX);
 	D2ASSERT(nCelNum >= SHRT_MIN && nCelNum <= SHRT_MAX);
@@ -1201,13 +1210,13 @@ void __stdcall UIAutomapOnRoomBuilt(GAMEROOM *hRoom)
 	AUTOMAPLEVEL *ptLevel;
 	DWORD dwShown;
 
-	if (sgptAutomapLevelShown)
+	if (sgptAutomapLevelShown != NULL)
 		dwShown = sgptAutomapLevelShown->dwLayer;
 	else
-		dwShown = (DWORD)-1;
-	ptLevel = UIAutomapLevelShow((DWORD)((LEVELSREC *)LvlTblsGetLevelDef(D2CommonDungeonRoomGetLevelId(hRoom)))->Layer);
+		dwShown = -1;
+	ptLevel = UIAutomapLevelShow((LvlTblsGetLevelDef(DungeonRoomGetLevelId(hRoom)))->Layer);
 	UIAutomapAddRoom(hRoom, TRUE, ptLevel);
-	if (dwShown != (DWORD)-1)
+	if (dwShown != -1)
 		UIAutomapLevelShow(dwShown);
 }
 
@@ -1232,16 +1241,16 @@ void __stdcall AutoMapAddTown(int nLevel, int nFile, int nX, int nY)
 	int nRow;
 	int nCol;
 
-	if (sgptAutomapLevelShown)
+	if (sgptAutomapLevelShown != NULL)
 		dwShown = sgptAutomapLevelShown->dwLayer;
 	else
-		dwShown = (DWORD)-1;
-	ptLevel = UIAutomapLevelShow((DWORD)((LEVELSREC *)LvlTblsGetLevelDef(nLevel))->Layer);
+		dwShown = -1;
+	ptLevel = UIAutomapLevelShow((LvlTblsGetLevelDef(nLevel))->Layer);
 	if (nLevel != 40)
 	{
 		if (nLevel != 103)
 		{
-#line 1877
+#line 1873
 			D2ASSERTMSG(nLevel == 109, "AutoMapAddTown() - Why are you calling this function here???");
 			pnSkip = NULL;
 			ptLevel->dwMapStyle = 3;
@@ -1328,7 +1337,7 @@ void __stdcall AutoMapAddTown(int nLevel, int nFile, int nX, int nY)
 		for (nCol = 0; nCol < nCols; nCol++)
 		{
 			fSkip = FALSE;
-			if (pnSkip)
+			if (pnSkip != NULL)
 			{
 				pn = pnSkip; while (1)
 				{ if (*pn == -1) break;
@@ -1339,9 +1348,9 @@ void __stdcall AutoMapAddTown(int nLevel, int nFile, int nX, int nY)
 					}
 				pn++; }
 			}
-			if (!fSkip)
+			if (fSkip == FALSE)
 			{
-#line 1915
+#line 1911
 				D2ASSERT(nPixelX >= SHRT_MIN && nPixelX <= SHRT_MAX);
 				D2ASSERT(nPixelY >= SHRT_MIN && nPixelY <= SHRT_MAX);
 				D2ASSERT(nCelNum >= SHRT_MIN && nCelNum <= SHRT_MAX);
@@ -1357,21 +1366,17 @@ void __stdcall AutoMapAddTown(int nLevel, int nFile, int nX, int nY)
 		}
 		nPixelY += nStepY;
 	}
-	if (dwShown != (DWORD)-1)
+	if (dwShown != -1)
 		UIAutomapLevelShow(dwShown);
 }
 
-struct AUTOMAPCLIP
+struct D2CLIPRECT
 {
 	int nLeft;
 	int nRight;
 	int nTop;
 	int nBottom;
 };
-
-extern "C" void __stdcall D2gfxOrdinal10077(DWORD, DWORD, DWORD, DWORD, DWORD);
-#define D2GfxScaleDrawSpriteClipped(ptContext, nX, nY, ptClip, dwMode)	\
-	D2gfxOrdinal10077((DWORD)(ptContext), (DWORD)(nX), (DWORD)(nY), (DWORD)(ptClip), (DWORD)(dwMode))
 
 void __fastcall UIAutomapDraw(void)
 {
@@ -1382,10 +1387,10 @@ void __fastcall UIAutomapDraw(void)
 	int nCenterX;
 	int nCenterY;
 
-	if (!ghAct || !UnitGetControlUnit() || !UnitGetPathRoom(UnitGetControlUnit()))
+	if (ghAct == NULL || UnitGetPlayer() == NULL || UnitGetPathRoom(UnitGetPlayer()) == NULL)
 		return;
 	UIAutomapCalcRect();
-	if (sgptAutomapLevelShown)
+	if (sgptAutomapLevelShown != NULL)
 	{
 		nShift = 0;
 		switch (ScrollGetSplit())
@@ -1393,7 +1398,7 @@ void __fastcall UIAutomapDraw(void)
 		case 1:
 			if (sgnAutomapMode != 1)
 				nShift = -(gnScreenWidth / 4);
-			if (!sgfAutomapLeft)
+			if (sgfAutomapLeft == FALSE)
 			{
 				sgfAutomapLeftA = sgfAutomapLeft;
 				sgfAutomapLeft = TRUE;
@@ -1402,7 +1407,7 @@ void __fastcall UIAutomapDraw(void)
 		case 2:
 			if (sgnAutomapMode != 1)
 				nShift = gnScreenWidth / 4;
-			if (sgfAutomapLeft)
+			if (sgfAutomapLeft != FALSE)
 			{
 				sgfAutomapLeftA = sgfAutomapLeft;
 				sgfAutomapLeft = FALSE;
@@ -1546,14 +1551,14 @@ void __fastcall UIAutomapDraw(void)
 	UIAutomapDrawDifficulty();
 	if (dwGameType == 6 || dwGameType == 8)
 		UIAutomapDrawLocalAddress();
-	if (GameIsExpansion())
+	if (GameIsExpansion() != FALSE)
 		UIAutomapDrawExpansion();
 	D2WinFontSet(dwFont);
 }
 
 static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDraw)
 {
-	AUTOMAPCLIP tClip;
+	D2CLIPRECT tClip;
 	DWORD dwMode;
 	int nShift;
 	int nX;
@@ -1565,8 +1570,9 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 	int nDX;
 	int nDY;
 	int nDist;
+	int i;
 
-	while (ptCell)
+	while (ptCell != NULL)
 	{
 		nShift = 0;
 		switch (ScrollGetSplit())
@@ -1586,9 +1592,10 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 		{
 		D2CELCONTEXT tContext;
 
-		memset(&tContext, 0, sizeof(tContext));
+		for (i = 0; i < (int)(sizeof(D2CELCONTEXT) / sizeof(DWORD)); i++)
+			((DWORD *)&tContext)[i] = 0;
 		dwMode = 5;
-		tContext.dwFrame = (DWORD)(int)ptCell->sCelNum;
+		tContext.dwFrame = (int)ptCell->sCelNum;
 		tContext.hCelFile = ptDraw->hCelFile;
 		tContext.dwDirection = 0;
 		if (sgnAutomapMode == 1 && sgnAutomapFades == 1)
@@ -1596,7 +1603,7 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 		switch (sgnAutomapFades)
 		{
 		case 1:
-			if (ptDraw->hCelFile == sgahAutomapMaps[0] && !sgnAutomapMode)
+			if (ptDraw->hCelFile == sgahAutomapMaps[0] && sgnAutomapMode == 0)
 			{
 				nFadeX = ptDraw->nFadeOffsetX + nX;
 				nFadeY = ptDraw->nFadeOffsetY + nY;
@@ -1604,7 +1611,7 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 				if (nFadeX >= gnViewWidth / 2 + nShift - 140 && nFadeX <= gnViewWidth / 2 + nShift + 140 && nFadeY >= gnVisibleHeight / 2 - 150 && nFadeY <= gnVisibleHeight / 2 + 130)
 				{
 					nT = gnViewWidth / 2 + nShift - nFadeX;
-					nDX = nT < 0 ? -nT : nT;
+					nDX = ClientAbs(nT);
 					nDY = nCenterY - nFadeY;
 					if (nDY < 0)
 						nDY = -nDY;
@@ -1649,7 +1656,7 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 		switch (sgnAutomapMode)
 		{
 		case 1:
-			if (sgfAutomapLeft)
+			if (sgfAutomapLeft != FALSE)
 			{
 				tClip.nLeft = 0;
 				tClip.nTop = (PartyTestIconsShown() ? 96 : 0) - 21;
@@ -1677,97 +1684,99 @@ static void __fastcall UIAutomapDrawTree(AUTOMAPCELL *ptCell, AUTOMAPDRAW *ptDra
 	}
 }
 
+/* FIT: inline size: the two casts of the place; without them UIAutomapDrawUnits expands a call that 1.10 keeps */
+static __inline void UIAutomapDrawLabel(const Unicode *pwszText, int nX, int nY, BYTE bColor)
+{
+	D2WinFontDrawText(pwszText, (DWORD)(nX - (int)(DWORD)D2WinFontGetTextWidth(pwszText) / 2), nY - 10, bColor, 0);
+}
+
+static __inline BOOL UIAutomapIsPartyMate(UNIT *ptUnit)
+{
+	WORD wParty;
+
+	wParty = FriendlyGetUnitParty(UnitGetPlayer());
+	return wParty != 65535 && wParty == FriendlyGetUnitParty(ptUnit);
+}
+
 static inline void UIAutomapDrawUnit(UNIT *ptUnit)
 {
-	const WORD *pwszName;
+	const Unicode *pwszName;
 	DWORD eType;
-	DWORD dwFont;
+	UNIT *ptOwner;
 	BYTE bColor;
 	int nX;
 	int nY;
-	int nColor;
 
+	eType = UnitGetType(ptUnit);
 	bColor = 0;
-	eType = ptUnit->eType;
-	switch (eType)
-	{
-	case UNIT_PLAYER:
-		if (!sgfAutomapParty && ptUnit != UnitGetPlayer())
-			return;
-		if (UnitIsDead(ptUnit) && !StatsGetState(ptUnit, 7))
-			return;
-		break;
-	case UNIT_MONSTER:
-		if (!sgfAutomapParty)
-			return;
-		break;
-	}
-	if (!UIAutomapGetUnitColor(ptUnit, &bColor))
+	if (eType == UNIT_PLAYER && UnitIsDead(ptUnit) != FALSE && StatsGetState(ptUnit, 7) == 0)
 		return;
-	nX = (int)UnitGetScreenX(ptUnit);
-	nY = (int)UnitGetScreenY(ptUnit);
+	if (UIAutomapGetUnitColor(ptUnit, &bColor) == FALSE)
+		return;
+	nX = UnitGetScreenX(ptUnit);
+	nY = UnitGetScreenY(ptUnit);
 	nX = nX / sgnAutomapScale - sgnAutomapDrawX + 8;
 	nY = nY / sgnAutomapScale - sgnAutomapDrawY - 8;
 	if (nX < sgtAutomapRect.left || nX > sgtAutomapRect.right || nY < sgtAutomapRect.top || nY > sgtAutomapRect.bottom)
 		return;
 	switch (eType)
 	{
-	case UNIT_MONSTER:
-		UIAutomapDrawCross(nX, nY, bColor);
-		if (!sgfAutomapPartyNames)
-			return;
-		if (!((MONSTATS *)MonsterTblsGetStats(ptUnit->dwClassId))->bInteract)
-			return;
-		dwFont = D2WinFontSet(6);
-		pwszName = UnitGetName(ptUnit);
-		D2WinFontDrawText(pwszName, nX - D2WinFontGetTextWidth(pwszName) / 2, nY - 10, 4, 0);
-		D2WinFontSet(dwFont);
-		return;
 	case UNIT_OBJECT:
-		if (sgfAutomapPartyNames && ptUnit->dwClassId == 267)
+		if (sgfAutomapPartyNames != FALSE && ptUnit != NULL && ptUnit->dwClassId == 267)
 		{
-			dwFont = D2WinFontSet(6);
-			pwszName = (const WORD *)D2LangStrGetStringByIndex(3315);
-			D2WinFontDrawText(pwszName, nX - D2WinFontGetTextWidth(pwszName) / 2, nY - 10, bColor, 0);
+			DWORD dwFont = D2WinFontSet(6);
+			pwszName = StrGetStringByIndex(3315);
+			UIAutomapDrawLabel(pwszName, nX, nY, bColor);
 			D2WinFontSet(dwFont);
 			return;
 		}
 		UIAutomapDrawCross(nX, nY, bColor);
 		return;
-	case UNIT_PLAYER:
+	case UNIT_MONSTER:
 		UIAutomapDrawCross(nX, nY, bColor);
-		if (!sgfAutomapPartyNames || !sgfAutomapParty || ptUnit == UnitGetPlayer())
+		if (sgfAutomapPartyNames == FALSE)
 			return;
-		nColor = bColor == sgabAutomapColors[3] ? 2 : 1;
-		UIAutomapDrawName((const char *)UnitGetPlrInfo(ptUnit), nX, nY, nColor);
+		if (MonStatsTestClassFlag(UnitGetClass(ptUnit), MONSTATS_FLAG_interact) != 0)
+		{
+			DWORD dwFont = D2WinFontSet(6);
+			pwszName = UnitGetName(ptUnit);
+			UIAutomapDrawLabel(pwszName, nX, nY, 4);
+			D2WinFontSet(dwFont);
+		}
+		if (sgfAutomapPartyNames == FALSE || sgfAutomapParty == FALSE)
+			return;
+		{
+			DWORD eShownType = UnitGetType(ptUnit);
+			int nShownClass = UnitGetClass(ptUnit);
+			int nShownMode = UnitGetMode(ptUnit);
+#line 2581
+			SkillsClearFlagIfMatched(ptUnit, &eShownType, &nShownClass, &nShownMode, D2_THIS_FILE, __LINE__);
+			if (eShownType != UNIT_PLAYER)
+				return;
+			if (StatsUnitTestStateFlag(ptUnit, 37) == FALSE)
+				return;
+			ptOwner = UnitFindReferenced(ptUnit);
+			if (ptOwner == NULL || UnitGetType(ptOwner) != UNIT_PLAYER)
+				return;
+			if (UIAutomapIsPartyMate(ptUnit) != FALSE)
+				return;
+			UIAutomapDrawName(UnitGetPlrInfo(ptOwner)->szName, nX, nY, 1);
+		}
+		return;
+	case UNIT_PLAYER:
+		if (sgfAutomapParty != FALSE || bColor != sgabAutomapColors[3])
+			UIAutomapDrawCross(nX, nY, bColor);
+		if (sgfAutomapPartyNames == FALSE || sgfAutomapParty == FALSE || ptUnit == UnitGetPlayer())
+			return;
+		if (bColor == sgabAutomapColors[3])
+		{
+			if (sgfAutomapParty != FALSE)
+				UIAutomapDrawName(UnitGetPlrInfo(ptUnit)->szName, nX, nY, 2);
+		}
+		else
+			UIAutomapDrawName(UnitGetPlrInfo(ptUnit)->szName, nX, nY, 1);
 		return;
 	}
-}
-
-static inline void UIAutomapDrawRosterPlayer(ROSTERINFO *ptRoster)
-{
-	DWORD dwLevel;
-	DWORD dwX;
-	DWORD dwY;
-	BYTE bAct;
-	DWORD i;
-
-	dwX = 0;
-	dwY = 0;
-	dwLevel = D2CommonDungeonRoomGetLevelId(UnitGetPathRoom(UnitGetPlayer()));
-	bAct = DrlgGetActNum(0, RosterGetLevelId(ptRoster));
-	if (DrlgGetActNum(0, dwLevel) != bAct)
-		return;
-	RosterGetPosition(ptRoster, &dwX, &dwY);
-	DungeonCalcSubtileToScreen(&dwX, &dwY);
-	dwX = (int)dwX / sgnAutomapScale - sgnAutomapDrawX + 8;
-	dwY = (int)dwY / sgnAutomapScale - sgnAutomapDrawY - 8;
-	if ((int)dwX < sgtAutomapRect.left || (int)dwX > sgtAutomapRect.right || (int)dwY < sgtAutomapRect.top || (int)dwY > sgtAutomapRect.bottom)
-		return;
-	for (i = 0; i < 12; i++)
-		D2GfxScaleDrawLine((int)dwX + sganUnitMarkCross[i][0] * 2, (int)dwY + sganUnitMarkCross[i][1] * 2, (int)dwX + sganUnitMarkCross[i + 1][0] * 2, (int)dwY + sganUnitMarkCross[i + 1][1] * 2, sgabAutomapColors[3], 255);
-	if (sgfAutomapPartyNames)
-		UIAutomapDrawName(RosterGetName(ptRoster), (int)dwX, (int)dwY, 2);
 }
 
 static void __fastcall UIAutomapDrawUnits(void)
@@ -1786,19 +1795,19 @@ static void __fastcall UIAutomapDrawUnits(void)
 	ptPlayer = UnitGetPlayer();
 	pptNear = NULL;
 	nNear = 0;
-	D2CommonDungeonRoomGetNear(UnitGetPathRoom(ptPlayer), &pptNear, &nNear);
+	DungeonRoomGetNear(UnitGetPathRoom(ptPlayer), &pptNear, &nNear);
 	nRooms = nNear;
 	for (i = 0; i < nRooms; i++)
 	{
-		for (ptUnit = pptNear[i]->ptUnitFirst; ptUnit; ptUnit = ptUnit->ptRoomNext)
+		for (ptUnit = pptNear[i]->ptUnitFirst; ptUnit != NULL; ptUnit = ptUnit->ptRoomNext)
 			UIAutomapDrawUnit(ptUnit);
 	}
 	wParty = RosterGetSharedParty(ptRoster);
-	if (wParty != 65535 && sgfAutomapParty)
+	if (wParty != 65535 && sgfAutomapParty != FALSE)
 	{
-		for (ptOther = RosterGetNext(ptRoster); ptOther; ptOther = RosterGetNext(ptOther))
+		for (ptOther = RosterGetNext(ptRoster); ptOther != NULL; ptOther = RosterGetNext(ptOther))
 		{
-			if (!UnitGetFromId(RosterGetUnitId(ptOther), UNIT_PLAYER) && wParty == RosterGetSharedParty(ptOther))
+			if (UnitGetFromId(RosterGetUnitId(ptOther), UNIT_PLAYER) == NULL && wParty == RosterGetSharedParty(ptOther))
 				UIAutomapDrawRosterPlayer(ptOther);
 		}
 	}
@@ -1806,16 +1815,18 @@ static void __fastcall UIAutomapDrawUnits(void)
 
 static BOOL __fastcall UIAutomapGetUnitColor(UNIT *ptUnit, BYTE *pbColor)
 {
-	MONSTATS *ptStats;
+	DWORD eShownType;
+	int nShownClass;
+	int nShownMode;
 	WORD wParty;
 	DWORD dwLevel;
 
-	switch (ptUnit->eType)
+	switch (UnitGetType(ptUnit))
 	{
 	case UNIT_PLAYER:
-		if (ptUnit->dwMode == 17)
+		if (UnitGetMode(ptUnit) == 17)
 		{
-			if (!ptUnit->ptInventory || INVENTORYGetOwnerId(ptUnit->ptInventory) != ptUnit->dwId)
+			if (ptUnit->ptInventory == NULL || INVENTORYGetOwnerId(ptUnit->ptInventory) != ptUnit->dwId)
 				break;
 			*pbColor = sgabAutomapColors[2];
 			return TRUE;
@@ -1834,45 +1845,61 @@ static BOOL __fastcall UIAutomapGetUnitColor(UNIT *ptUnit, BYTE *pbColor)
 		*pbColor = sgabAutomapColors[1];
 		return TRUE;
 	case UNIT_MONSTER:
-		if (ptUnit->dwMode == 12)
+		if (UnitGetMode(ptUnit) == 12)
 			break;
-		if (ptUnit->dwFlags0 & 2097152)
+		if (UnitIsClientMade(ptUnit) != 0)
 			return FALSE;
-		if (ptUnit->dwFlags0 & 512)
+		if (MonStatsTestClassFlag(UnitGetClass(ptUnit), MONSTATS_FLAG_interact) != 0)
 		{
-			*pbColor = sgabAutomapColors[4];
-			return TRUE;
-		}
-		ptStats = (MONSTATS *)MonsterTblsGetStats(ptUnit->dwClassId);
-		if (ptStats->bInteract)
-		{
-			if (ptUnit->dwClassId == 537 || ptUnit->dwClassId == 538 || ptUnit->dwClassId == 539)
+			if (UnitGetClass(ptUnit) == 537 || UnitGetClass(ptUnit) == 538 || UnitGetClass(ptUnit) == 539)
 				return FALSE;
 			*pbColor = sgabAutomapColors[6];
 			return TRUE;
 		}
-		switch (RosterPetsGetOwnerRelation(ptUnit->dwId))
+		eShownType = UnitGetType(ptUnit);
+		nShownClass = UnitGetClass(ptUnit);
+		nShownMode = UnitGetMode(ptUnit);
+#line 2349
+		SkillsClearFlagIfMatched(ptUnit, &eShownType, &nShownClass, &nShownMode, D2_THIS_FILE, __LINE__);
+		if (eShownType == UNIT_PLAYER && StatsUnitTestStateFlag(ptUnit, 37) != FALSE && UnitFindReferenced(ptUnit) != NULL)
+		{
+			wParty = FriendlyGetUnitParty(UnitGetPlayer());
+			if (wParty != 65535 && wParty == FriendlyGetUnitParty(ptUnit))
+			{
+				*pbColor = sgabAutomapColors[4];
+				return TRUE;
+			}
+			*pbColor = sgabAutomapColors[1];
+			return TRUE;
+		}
+		switch (RosterPetsGetOwnerRelation(UnitGetId(ptUnit)))
 		{
 		case 0:
+		case 3:
 			return FALSE;
 		case 1:
+			if (UnitHasLifeBarOnly(ptUnit) != 0)
+			{
+				*pbColor = sgabAutomapColors[4];
+				return TRUE;
+			}
 			*pbColor = sgabAutomapColors[4];
 			return TRUE;
 		case 2:
+			if (sgfAutomapParty == FALSE)
+				return FALSE;
 			*pbColor = sgabAutomapColors[5];
 			return TRUE;
-		case 3:
-			return FALSE;
 		}
 		return TRUE;
 	case UNIT_OBJECT:
-		switch (ptUnit->dwClassId)
+		switch (UnitGetClass(ptUnit))
 		{
 		case 59:
 			*pbColor = sgabAutomapColors[8];
 			return TRUE;
 		case 60:
-			dwLevel = D2CommonDungeonRoomGetLevelId(UnitGetPathRoom(ptUnit));
+			dwLevel = DungeonRoomGetLevelId(UnitGetPathRoom(ptUnit));
 			if (dwLevel == 125 || dwLevel == 126 || dwLevel == 127 || dwLevel == 111 || dwLevel == 112 || dwLevel == 117)
 				return FALSE;
 			*pbColor = sgabAutomapColors[8];
@@ -1886,11 +1913,12 @@ static BOOL __fastcall UIAutomapGetUnitColor(UNIT *ptUnit, BYTE *pbColor)
 	return FALSE;
 }
 
-static void __fastcall UIAutomapDrawName(const char *pszName, int nX, int nY, BYTE bColor)
+/* FIT: inline size: the casts of the last two calls; without them UIAutomapDrawUnits expands a call that 1.10 keeps */
+static __inline void __fastcall UIAutomapDrawName(const char *pszName, int nX, int nY, BYTE bColor)
 {
 	DWORD dwFont;
 
-	if (!strlen(pszName))
+	if (strlen(pszName) == 0)
 		return;
 	if (bColor >= 13)
 		bColor = 0;
@@ -1898,12 +1926,12 @@ static void __fastcall UIAutomapDrawName(const char *pszName, int nX, int nY, BY
 	Unicode wszName[23];
 	memset(wszName, 0, sizeof(wszName));
 
-	D2LangUnicodetoUnicode(wszName, pszName, 23);
-	D2WinFontDrawText(wszName, nX - D2WinFontGetTextWidth(wszName) / 2, nY - 10, bColor, 0);
+	Unicode::toUnicode((Unicode *)(WCHAR *)wszName, pszName, 23);
+	D2WinFontDrawText(wszName, (DWORD)(nX - (int)(DWORD)D2WinFontGetTextWidth(wszName) / 2), (DWORD)(nY - 10), bColor, 0);
 	D2WinFontSet(dwFont);
 }
 
-static inline void __fastcall UIAutomapDrawCross(int nX, int nY, BYTE bColor)
+static void __fastcall UIAutomapDrawCross(int nX, int nY, BYTE bColor)
 {
 	DWORD i;
 
@@ -1914,6 +1942,32 @@ static inline void __fastcall UIAutomapDrawCross(int nX, int nY, BYTE bColor)
 	}
 	for (i = 0; i < 12; i++)
 		D2GfxScaleDrawLine(nX + sganUnitMarkCross[i][0] * 2, nY + sganUnitMarkCross[i][1] * 2, nX + sganUnitMarkCross[i + 1][0] * 2, nY + sganUnitMarkCross[i + 1][1] * 2, bColor, 255);
+}
+
+static void __fastcall UIAutomapDrawRosterPlayer(ROSTERINFO *ptRoster)
+{
+	DWORD dwLevel;
+	int nX;
+	int nY;
+	BYTE bAct;
+	DWORD i;
+
+	nX = 0;
+	nY = 0;
+	dwLevel = DungeonRoomGetLevelId(UnitGetPathRoom(UnitGetPlayer()));
+	bAct = DrlgGetActNum(RosterGetLevelId(ptRoster));
+	if (DrlgGetActNum(dwLevel) != bAct)
+		return;
+	RosterGetPosition(ptRoster, &nX, &nY);
+	DungeonCalcSubtileToScreen(&nX, &nY);
+	nX = (int)nX / sgnAutomapScale - sgnAutomapDrawX + 8;
+	nY = (int)nY / sgnAutomapScale - sgnAutomapDrawY - 8;
+	if ((int)nX < sgtAutomapRect.left || (int)nX > sgtAutomapRect.right || (int)nY < sgtAutomapRect.top || (int)nY > sgtAutomapRect.bottom)
+		return;
+	for (i = 0; i < 12; i++)
+		D2GfxScaleDrawLine(nX + sganUnitMarkCross[i][0] * 2, nY + sganUnitMarkCross[i][1] * 2, nX + sganUnitMarkCross[i + 1][0] * 2, nY + sganUnitMarkCross[i + 1][1] * 2, sgabAutomapColors[3], 255);
+	if (sgfAutomapPartyNames != FALSE)
+		UIAutomapDrawName(RosterGetName(ptRoster), nX, nY, 2);
 }
 
 static void __fastcall UIAutomapDrawGameName(void)
@@ -1927,25 +1981,25 @@ static void __fastcall UIAutomapDrawGameName(void)
 
 	pszGameName = ClientGetGameName();
 	pszServerIp = ClientGetServerIp();
-	if (!pszGameName && !pszServerIp)
+	if (pszGameName == NULL && pszServerIp == NULL)
 		return;
-	if (pszGameName)
+	if (pszGameName != NULL)
 	{
 		sprintf(szText, "%s", pszGameName);
-		D2LangUnicodetoUnicode(wszName, szText, 25);
-		D2LangUnicodestrcpy(wszLine, (const WORD *)D2LangStrGetStringByIndex(4181));
-		D2LangUnicodestrcat(wszLine, wszName);
-		D2WinFontDrawText(wszLine, gnViewWidth - (DWORD)D2WinFontGetTextWidth(wszLine) - 16, sgnAutomapTextY, 4, 0);
+		Unicode::toUnicode(wszName, szText, 25);
+		Unicode::strcpy(wszLine, StrGetStringByIndex(4181));
+		Unicode::strcat(wszLine, wszName);
+		D2WinFontDrawText(wszLine, gnViewWidth - D2WinFontGetTextWidth(wszLine) - 16, sgnAutomapTextY, 4, 0);
 		sgnAutomapTextY += 16;
 	}
 	pszPassword = ClientGetGamePassword();
-	if (pszPassword)
+	if (pszPassword != NULL)
 	{
 		sprintf(szText, "%s", pszPassword);
-		D2LangUnicodetoUnicode(wszName, szText, 25);
-		D2LangUnicodestrcpy(wszLine, (const WORD *)D2LangStrGetStringByIndex(4182));
-		D2LangUnicodestrcat(wszLine, wszName);
-		D2WinFontDrawText(wszLine, gnViewWidth - (DWORD)D2WinFontGetTextWidth(wszLine) - 16, sgnAutomapTextY, 4, 0);
+		Unicode::toUnicode(wszName, szText, 25);
+		Unicode::strcpy(wszLine, StrGetStringByIndex(4182));
+		Unicode::strcat(wszLine, wszName);
+		D2WinFontDrawText(wszLine, gnViewWidth - D2WinFontGetTextWidth(wszLine) - 16, sgnAutomapTextY, 4, 0);
 		sgnAutomapTextY += 16;
 	}
 }
@@ -1954,36 +2008,44 @@ static void __fastcall UIAutomapDrawExpansion(void)
 {
 	Unicode wszText[50];
 
-	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(22730));
-	D2WinFontDrawText(wszText, gnViewWidth - (DWORD)D2WinFontGetTextWidth(wszText) - 16, sgnAutomapTextY, 4, 0);
+	Unicode::strcpy(wszText, StrGetStringByIndex(22730));
+	D2WinFontDrawText(wszText, gnViewWidth - D2WinFontGetTextWidth(wszText) - 16, sgnAutomapTextY, 4, 0);
 	sgnAutomapTextY += 16;
 }
 
 static void __fastcall UIAutomapDrawLevelName(void)
 {
-	const WORD *pwszLevel;
-	DWORD hRoom;
+	const Unicode *pwszLevel;
+	GAMEROOM *hRoom;
 
 	hRoom = UnitGetControlRoom();
-	if (hRoom)
+	if (hRoom != NULL)
 	{
-		pwszLevel = UIGetLevelName(D2CommonDungeonRoomGetLevelId(hRoom));
-		D2WinFontDrawText(pwszLevel, gnViewWidth - (DWORD)D2WinFontGetTextWidth(pwszLevel) - 16, sgnAutomapTextY, 4, 0);
+		pwszLevel = UIGetLevelName(DungeonRoomGetLevelId(hRoom));
+		D2WinFontDrawText(pwszLevel, gnViewWidth - D2WinFontGetTextWidth(pwszLevel) - 16, sgnAutomapTextY, 4, 0);
 		sgnAutomapTextY += 16;
 	}
 }
+
 static void __fastcall UIAutomapDrawVersion(void)
 {
 	char szVersion[100];
 	Unicode wszVersion[100];
 	int nVersion;
+	int nBuild;
 	int nWidth;
 
-	if (GameGetComInt())
+	if (GameGetComInt() != NULL)
 	{
-		nVersion = (int)GameGetComInt()->field_58();
-		sprintf(szVersion, "v %d.%02d", nVersion / 100 + 1, nVersion % 100);
-		D2LangUnicodetoUnicode(wszVersion, szVersion, 100);
+		nVersion = GameGetComInt()->field_58();
+		if (sgptInitParams->bBuild != 0)
+		{
+			nBuild = GameGetComInt()->pfnGetBuild();
+			sprintf(szVersion, "v %d.%02d %d", nVersion / 100 + 1, nVersion % 100, nBuild);
+		}
+		else
+			sprintf(szVersion, "v %d.%02d", nVersion / 100 + 1, nVersion % 100);
+		Unicode::toUnicode(wszVersion, szVersion, 100);
 		nWidth = D2WinFontGetTextWidth(wszVersion);
 		D2WinFontDrawText(wszVersion, gnViewWidth - nWidth - 16, sgnAutomapTextY, 4, 0);
 	}
@@ -1994,19 +2056,16 @@ static void __fastcall UIAutomapDrawLocalAddress(void)
 {
 	Unicode wszText[AUTOMAP_LOCAL_BUFFER_MAX];
 
-	D2LangUnicodetoUnicode(wszText, SafesockGetLocalAddress(), AUTOMAP_LOCAL_BUFFER_MAX);
-	D2WinFontDrawText(wszText, gnViewWidth - (DWORD)D2WinFontGetTextWidth(wszText) - 16, sgnAutomapTextY, 4, 0);
+	Unicode::toUnicode(wszText, SafesockGetLocalAddress(), AUTOMAP_LOCAL_BUFFER_MAX);
+	D2WinFontDrawText(wszText, gnViewWidth - D2WinFontGetTextWidth(wszText) - 16, sgnAutomapTextY, 4, 0);
 	sgnAutomapTextY += 16;
 }
 
 static void __fastcall UIAutomapDrawDifficulty(void)
 {
 
-	const WORD *pwszFormat;
-	const WORD *pwszDifficulty;
+	const Unicode *pwszDifficulty;
 	WORD wStringId;
-	int nLength;
-	int i;
 
 	switch (GameGetDifficulty())
 	{
@@ -2021,15 +2080,13 @@ static void __fastcall UIAutomapDrawDifficulty(void)
 	}
 	Unicode wszText[AUTOMAP_LOCAL_BUFFER_MAX];
 
-	nLength = D2LangUnicodestrlen((const WORD *)D2LangStrGetStringByIndex(wStringId))
-		+ D2LangUnicodestrlen((const WORD *)D2LangStrGetStringByIndex(strautomapdif));
-#line 2832
-	D2ASSERTMSG(nLength + 3 < AUTOMAP_LOCAL_BUFFER_MAX, "Unicode::strlen(StrGetStringByIndex(strautomapdif)) + " "Unicode::strlen(StrGetStringByIndex(wStringId)) + 3 < AUTOMAP_LOCAL_BUFFER_MAX");
+#line 2878
+	D2ASSERT(Unicode::strlen(StrGetStringByIndex(strautomapdif)) + Unicode::strlen(StrGetStringByIndex(wStringId)) + 3 < AUTOMAP_LOCAL_BUFFER_MAX);
 
-	pwszDifficulty = (const WORD *)D2LangStrGetStringByIndex(wStringId);
+	pwszDifficulty = StrGetStringByIndex(wStringId);
 
-	D2LangUnicodesprintf(AUTOMAP_LOCAL_BUFFER_MAX, wszText, ((const WORD *)D2LangStrGetStringByIndex(strautomapdif)), pwszDifficulty);
-	D2WinFontDrawText(wszText, gnViewWidth - (DWORD)D2WinFontGetTextWidth(wszText) - 16, sgnAutomapTextY, 4, 0);
+	Unicode::sprintf(AUTOMAP_LOCAL_BUFFER_MAX, wszText, (StrGetStringByIndex(strautomapdif)), pwszDifficulty);
+	D2WinFontDrawText(wszText, gnViewWidth - D2WinFontGetTextWidth(wszText) - 16, sgnAutomapTextY, 4, 0);
 	sgnAutomapTextY += 16;
 }
 
@@ -2046,21 +2103,21 @@ void __fastcall UIAutomapInit(void)
 		sganCelGroups[sgatCelGroupPairs[i].nCelNum] = sgatCelGroupPairs[i].nGroup;
 	dwValue = 0;
 	SRegLoadValue("Diablo II", "AutoMapFade", 0, &dwValue);
-	sgnAutomapFades = (int)dwValue;
+	sgnAutomapFades = dwValue;
 	dwValue = 1;
 	SRegLoadValue("Diablo II", "AutoMap Centers", 0, &dwValue);
-	sgfAutomapCenters = (BOOL)dwValue;
+	sgfAutomapCenters = dwValue;
 	dwValue = 1;
 	SRegLoadValue("Diablo II", "AutoMap Party", 0, &dwValue);
-	sgfAutomapParty = (BOOL)dwValue;
+	sgfAutomapParty = dwValue;
 	dwValue = 1;
 	SRegLoadValue("Diablo II", "AutoMap Party Names", 0, &dwValue);
-	sgfAutomapPartyNames = (BOOL)dwValue;
+	sgfAutomapPartyNames = dwValue;
 	dwValue = 1;
 	SRegLoadValue("Diablo II", "AutoMap Left", 0, &dwValue);
-	sgfAutomapLeft = (BOOL)dwValue;
-	sgfAutomapLeftA = (BOOL)dwValue;
-	sgfAutomapLeftB = (BOOL)dwValue;
+	sgfAutomapLeft = dwValue;
+	sgfAutomapLeftA = dwValue;
+	sgfAutomapLeftB = dwValue;
 }
 
 static void __fastcall UIAutomapLoadCels(void)
@@ -2070,7 +2127,7 @@ static void __fastcall UIAutomapLoadCels(void)
 
 	for (i = 0; i < 4; i++)
 	{
-		if (sgahAutomapMaps[i])
+		if (sgahAutomapMaps[i] != 0)
 			ArchiveFreeCel(sgahAutomapMaps[i]);
 		sgahAutomapMaps[i] = 0;
 	}
@@ -2100,7 +2157,7 @@ static void __fastcall UIAutomapLoadCels(void)
 		sprintf(szPath, "%s\\UI\\AutoMap\\Act4Map", "DATA\\GLOBAL");
 		sgahAutomapMaps[2] = ArchiveLoadCel(szPath, 0);
 		sgadwNumMapFrames[2] = D2CMPCelFileGetNumFrames(sgahAutomapMaps[2]);
-		if (FogIsExpansion())
+		if (FogIsExpansion() != FALSE)
 		{
 			sprintf(szPath, "%s\\UI\\AutoMap\\ExTnMap", "DATA\\GLOBAL");
 			sgahAutomapMaps[3] = ArchiveLoadCel(szPath, 0);
@@ -2124,16 +2181,16 @@ void __fastcall UIAutomapShutdown(void)
 	UIAutomapFreeCells();
 	for (i = 0; i < 4; i++)
 	{
-		if (sgahAutomapMaps[i])
+		if (sgahAutomapMaps[i] != 0)
 			ArchiveFreeCel(sgahAutomapMaps[i]);
 		sgahAutomapMaps[i] = NULL;
 	}
 	ptLevel = sgptAutomapLevels;
-	while (ptLevel)
+	while (ptLevel != NULL)
 	{
 		ptNext = ptLevel;
 		ptLevel = ptLevel->ptNext;
-#line 3052
+#line 3098
 		D2FREE2(ptNext);
 	}
 	sgptAutomapLevels = NULL;

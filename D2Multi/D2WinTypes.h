@@ -83,9 +83,6 @@ struct D2WINFONTDESC
  	DWORD		dwColor;
 };
 
-
-
-
 struct D2WIN_STRUCT
 {
  	int			eType;
@@ -111,8 +108,6 @@ enum
 };
 
 #define NUM_COMPONENTS			16
-
-
 
 struct TGFXINFO;
 
@@ -168,7 +163,6 @@ struct D2WINLISTENTRY
  	DWORD		dwKey;
  	PFNWINMSG	pfnCallback;
 };
-
 
 #define NUM_POPUP_ENTRIES		8
 

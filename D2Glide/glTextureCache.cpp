@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glTextureCache.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Glide\\Src\\glTextureCache.cpp"
 #include "glCaches.h"
 #include "Storm.h"
 #include "D2GlideImports.h"
@@ -100,7 +100,7 @@ DWORD __fastcall GlideTextureCacheInit(GLCACHE *tCache, DWORD dwBase, DWORD dwLi
 	tCache->dwItemBytes = dwItemBytes;
 	tCache->nMaxNumItems = (dwLimit - dwBase) / dwItemBytes;
 	dwArrayBytes = tCache->nMaxNumItems * sizeof(GLTEXCACHEITEM);
-#line 44
+#line 45
 	tCache->tItems = D2ALLOC2(dwArrayBytes);
 	memset(tCache->tItems, 0, dwArrayBytes);
 	for (i = 0; i <= tCache->nMaxNumItems - 1; i++)
@@ -152,7 +152,7 @@ void __fastcall GlideTextureCacheFlush(GLCACHE *tCache, BOOL fWhole)
 	}
 	if (tCache->tItems)
 	{
-#line 126
+#line 127
 		D2FREE2(tCache->tItems);
 		tCache->tItems = NULL;
 	}
@@ -179,7 +179,7 @@ static inline int GlideTextureCacheTake(GLCACHE *tCache)
 	if (tCache->nNumItems == tCache->nMaxNumItems)
 		return INVALID_HARDWARE_ADDRESS;
 	tTempItem = GlideTextureFreePopFront(tCache);
-#line 192
+#line 193
 	D2ASSERT(tTempItem);
 	GlideTextureUsedPushBack(tCache, tTempItem);
 	tCache->nNumItems++;
@@ -192,11 +192,11 @@ void __fastcall GlideTextureCacheTouch(GLCACHE *tCache, int nIndex)
 
 	if (tCache->nNumItems <= 1)
 		return;
-#line 221
-	D2ASSERT(nIndex!= INVALID_HARDWARE_ADDRESS);
 #line 222
-	D2ASSERT(nIndex <= tCache->nMaxNumItems);
+	D2ASSERT(nIndex!= INVALID_HARDWARE_ADDRESS);
 #line 223
+	D2ASSERT(nIndex <= tCache->nMaxNumItems);
+#line 224
 	D2ASSERT(nIndex >= 1);
 	ptItem = GlideTextureListRemove(tCache, nIndex - 1);
 	GlideTextureUsedPushBack(tCache, ptItem);

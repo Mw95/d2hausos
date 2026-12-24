@@ -1,8 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\ObjTbls.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\ObjTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "D2Lang.h"
 #include "DataTbls.h"
 #include <stddef.h>
 
@@ -26,7 +25,7 @@ int gnObjGroup = 0;
 
 void __fastcall ObjTblsLoadObjects(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"Name", EXCEL_TYPE_STRING, 63, offsetof(OBJECTSTXT, Name), NULL},
 			{"Token", EXCEL_TYPE_STRING, 2, offsetof(OBJECTSTXT, Token), NULL},
@@ -50,14 +49,14 @@ void __fastcall ObjTblsLoadObjects(HD2ARCHIVE hArchive)
 			{"FrameCnt5", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameCnt[5]), NULL},
 			{"FrameCnt6", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameCnt[6]), NULL},
 			{"FrameCnt7", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameCnt[7]), NULL},
-			{"FrameDelta0", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[0]), NULL},
-			{"FrameDelta1", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[1]), NULL},
-			{"FrameDelta2", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[2]), NULL},
-			{"FrameDelta3", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[3]), NULL},
-			{"FrameDelta4", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[4]), NULL},
-			{"FrameDelta5", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[5]), NULL},
-			{"FrameDelta6", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[6]), NULL},
-			{"FrameDelta7", EXCEL_TYPE_DWORD, 0, offsetof(OBJECTSTXT, FrameDelta[7]), NULL},
+			{"FrameDelta0", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[0]), NULL},
+			{"FrameDelta1", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[1]), NULL},
+			{"FrameDelta2", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[2]), NULL},
+			{"FrameDelta3", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[3]), NULL},
+			{"FrameDelta4", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[4]), NULL},
+			{"FrameDelta5", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[5]), NULL},
+			{"FrameDelta6", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[6]), NULL},
+			{"FrameDelta7", EXCEL_TYPE_WORD, 0, offsetof(OBJECTSTXT, FrameDelta[7]), NULL},
 			{"CycleAnim0", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, CycleAnim[0]), NULL},
 			{"CycleAnim1", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, CycleAnim[1]), NULL},
 			{"CycleAnim2", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, CycleAnim[2]), NULL},
@@ -165,7 +164,6 @@ void __fastcall ObjTblsLoadObjects(HD2ARCHIVE hArchive)
 			{"Lockable", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, Lockable), NULL},
 			{"Gore", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, Gore), NULL},
 			{"Sync", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, Sync), NULL},
-			{"Flicker", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, Flicker), NULL},
 			{"Beta", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, Beta), NULL},
 			{"nTgtFX", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, nTgtFX), NULL},
 			{"nTgtFY", EXCEL_TYPE_BYTE, 0, offsetof(OBJECTSTXT, nTgtFY), NULL},
@@ -197,7 +195,7 @@ void __fastcall ObjTblsLoadObjects(HD2ARCHIVE hArchive)
 	{
 		PTOBJECTSTXT ptObject = &sgtObjectDataTable.ptObjectsTxt[i];
 		memset(ptObject->wszName, 0, 128);
-		(void)D2LangUnicodestrncpy(ptObject->wszName, StrGetStringByKey(ptObject->Name), 64);
+		Unicode::strncpy((Unicode *)ptObject->wszName, StrGetStringByKey(ptObject->Name), 64);
 		for (j = 0; j < arrsize(ptObject->FrameCnt); j++)
 			ptObject->FrameCnt[j] <<= 8;
 	}
@@ -227,7 +225,7 @@ void __fastcall ObjTblsFreeObjGroup(void)
 
 PTOBJGROUPTXT __fastcall ObjTblsLoadObjGroup(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"ID0", EXCEL_TYPE_DWORD, 0, offsetof(OBJGROUPTXT, ID[0]), NULL},
 			{"DENSITY0", EXCEL_TYPE_BYTE, 0, offsetof(OBJGROUPTXT, DENSITY[0]), NULL},
@@ -271,7 +269,7 @@ PTOBJGROUPTXT __stdcall ObjTblsGetObjGroup(DWORD nIndex)
 
 PTSHRINESTXT __fastcall ObjTblsLoadShrines(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"Code", EXCEL_TYPE_BYTE, 0, offsetof(SHRINESTXT, bCode), NULL},
 			{"Arg0", EXCEL_TYPE_DWORD, 0, offsetof(SHRINESTXT, Arg0), NULL},

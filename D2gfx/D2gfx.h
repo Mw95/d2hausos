@@ -20,6 +20,11 @@ enum EDISPLAYTYPE
 
 #define IsDisplayTypeAccelerated(eDispType) ((eDispType) >= DISPLAYTYPE_GLIDE)
 
+struct D2CELCONTEXT;
+struct D2CLIPRECT;
+struct D2SMACKVIDEO;
+struct D2TILE;
+
 struct D2GFXOPTIONS
 {
 	BOOL fPerspective;
@@ -86,49 +91,49 @@ struct D2GFXRENDERER
 	void(__stdcall *field_1c)(void);
 	void(__stdcall *field_20)(void);
 	DWORD(__fastcall *field_24)(HWND hWnd, int nResolution);
-	DWORD(__fastcall *field_28)(DWORD dwArg);
+	DWORD(__fastcall *field_28)(BYTE *pbDest);
 	DWORD(__fastcall *field_2c)(DWORD dwFullScreen, BOOL fWindowed);
 	BOOL(__fastcall *field_30)(int nOption, int nValue);
 	DWORD(__stdcall *field_34)(void);
-	DWORD(__fastcall *field_38)(DWORD dwFileName, DWORD dwMode, DWORD dwTickProc);
+	DWORD(__fastcall *field_38)(const char *pszFileName, DWORD dwMode, void (__stdcall *pfnTick)(void));
 	DWORD(__stdcall *field_3c)(void);
-	DWORD(__fastcall *field_40)(DWORD dwFileName, DWORD dwVideo, DWORD dwOption);
-	DWORD(__fastcall *field_44)(DWORD dwArg);
-	DWORD(__fastcall *field_48)(DWORD dwArg);
+	DWORD(__fastcall *field_40)(const char *pszFileName, D2SMACKVIDEO *ptVideo, BYTE bFlag);
+	DWORD(__fastcall *field_44)(D2SMACKVIDEO *ptVideo);
+	DWORD(__fastcall *field_48)(D2SMACKVIDEO *ptVideo);
 	DWORD(__stdcall *field_4c)(void);
-	DWORD(__fastcall *field_50)(DWORD dwWidthOut, DWORD dwHeightOut);
+	DWORD(__fastcall *field_50)(int *pnWidth, int *pnHeight);
 	void(__fastcall *field_54)(int nScale);
 	void(__fastcall *field_58)(DWORD dwGamma);
 	DWORD(__stdcall *field_5c)(void);
 	void(__fastcall *field_60)(int nX, int nY);
-	void(__fastcall *field_64)(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenXOut, DWORD dwScreenYOut);
-	void(__fastcall *field_68)(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenXOut, DWORD dwScreenYOut, DWORD dwFar);
+	void(__fastcall *field_64)(int nX, int nY, int nZ, int *pnScreenX, int *pnScreenY);
+	void(__fastcall *field_68)(int nX, int nY, int nZ, int *pnScreenX, int *pnScreenY, BOOL fFar);
 	DWORD(__stdcall *field_6c)(void);
 	DWORD(__fastcall *field_70)(PALETTEENTRY *ptEntries);
 	void(__fastcall *field_74)(D2GFXENVINFO *ptEnvInfo);
 	void(__fastcall *field_78)(DWORD dwRed, DWORD dwGreen, DWORD dwBlue);
-	void(__fastcall *field_7c)(DWORD dwTile, DWORD dwVertices, DWORD dwX, DWORD dwY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, DWORD dwBoundaryMode, DWORD dwFilter);
-	void(__fastcall *field_80)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwBoundary, DWORD dwPreMap);
-	DWORD(__fastcall *field_84)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwPreMap);
-	void(__fastcall *field_88)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor, DWORD dwMode, DWORD dwPaletteIndex);
-	void(__fastcall *field_8c)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwFromBottom, DWORD dwRows, DWORD dwMode);
-	void(__fastcall *field_90)(DWORD dwCelContext, DWORD dwX, DWORD dwY);
-	DWORD(__fastcall *field_94)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwColor);
-	void(__fastcall *field_98)(DWORD dwCelContext, DWORD dwX, DWORD dwY, DWORD dwClipRect, DWORD dwMode);
-	DWORD(__fastcall *field_9c)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode);
-	DWORD(__fastcall *field_a0)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode, DWORD dwAlpha);
-	DWORD(__fastcall *field_a4)(DWORD dwTile, DWORD dwX, DWORD dwY, DWORD dwLight, DWORD dwBoundaryMode);
-	void(__fastcall *field_a8)(DWORD dwRect, BYTE bColor);
-	void(__fastcall *field_ac)(DWORD dwRect, BYTE bColor);
-	void(__fastcall *field_b0)(DWORD dwRect, BYTE bColor);
-	void(__fastcall *field_b4)(DWORD dwCenter, BYTE bSize, DWORD dwColor);
-	void(__fastcall *field_b8)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwMode);
-	DWORD(__fastcall *field_bc)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwAlpha);
-	void(__fastcall *field_c0)(DWORD dwX1, DWORD dwY1, DWORD dwX2, DWORD dwY2, DWORD dwColor, DWORD dwAlpha);
-	void(__fastcall *field_c4)(DWORD dwArg);
-	void(__fastcall *field_c8)(DWORD dwX, DWORD dwY, const char *pszFormat, va_list pArgs);
+	void(__fastcall *field_7c)(D2TILE *ptTile, DWORD dwVertices, int nX, int nY, DWORD dwTileX, DWORD dwTileY, DWORD dwAlpha, int nBoundaryMode, DWORD dwFilter);
+	void(__fastcall *field_80)(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nBoundary, const BYTE *pbPreMap);
+	DWORD(__fastcall *field_84)(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, const BYTE *pbPreMap);
+	void(__fastcall *field_88)(D2CELCONTEXT *ptCelContext, int nX, int nY, DWORD dwColor, int nMode, int nPreMap);
+	void(__fastcall *field_8c)(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode);
+	void(__fastcall *field_90)(D2CELCONTEXT *ptCelContext, int nX, int nY);
+	DWORD(__fastcall *field_94)(D2CELCONTEXT *ptCelContext, int nX, int nY, BYTE bColor);
+	void(__fastcall *field_98)(D2CELCONTEXT *ptCelContext, int nX, int nY, const D2CLIPRECT *ptClipRect, int nMode);
+	DWORD(__fastcall *field_9c)(D2TILE *ptTile, int nX, int nY, D2GFXLIGHT (*ptLight)[8], int nBoundaryMode);
+	DWORD(__fastcall *field_a0)(D2TILE *ptTile, int nX, int nY, D2GFXLIGHT (*ptLight)[8], int nBoundaryMode, DWORD dwAlpha);
+	DWORD(__fastcall *field_a4)(D2TILE *ptTile, int nX, int nY, D2GFXLIGHT (*ptLight)[8], int nBoundaryMode);
+	void(__fastcall *field_a8)(const RECT *prc, BYTE bColor);
+	void(__fastcall *field_ac)(const RECT *prc, BYTE bColor);
+	void(__fastcall *field_b0)(RECT *prc, BYTE bColor);
+	void(__fastcall *field_b4)(const POINT *ptCenter, BYTE bSize, BYTE bColor);
+	void(__fastcall *field_b8)(int nX1, int nY1, int nX2, int nY2, BYTE bColor, int nMode);
+	DWORD(__fastcall *field_bc)(int nX1, int nY1, int nX2, int nY2, BYTE bColor, BYTE bAlpha);
+	void(__fastcall *field_c0)(int nX1, int nY1, int nX2, int nY2, BYTE bColor, DWORD dwAlpha);
+	void(__fastcall *field_c4)(BOOL fAbovePanel);
+	void(__fastcall *field_c8)(int nX, int nY, const char *pszFormat, va_list pArgs);
 	DWORD(__fastcall *field_cc)(DWORD dwPalette, DWORD dwGrid, DWORD dwLightX, DWORD dwLightY);
-	DWORD(__fastcall *field_d0)(DWORD dwX, DWORD dwY);
+	DWORD(__fastcall *field_d0)(int nX, int nY);
 	DWORD(__stdcall *field_d4)(void);
 };
 

@@ -12,4 +12,5 @@ void __fastcall A3Q5Init(QUEST *pQuest);
 BOOL __fastcall A3Q5TestLevel(GAME *ptGame, UNIT *hUnit);
 BYTE __fastcall A3Q6Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 
+BYTE __fastcall A3Q5IsFlailFree(GAME *ptGame);
 #endif

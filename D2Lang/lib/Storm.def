@@ -6,3 +6,4 @@ EXPORTS
     SStrAppend@12 @503 NONAME
     SFileOpenArchive@16 @266 NONAME
     SFileCloseArchive@4 @252 NONAME
+    SUniUtf8ToUtf16@24 @904 NONAME

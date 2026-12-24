@@ -11,4 +11,5 @@ void __fastcall A4Q1MonsterSeen(GAME *ptGame);
 BOOL __fastcall A4Q1NoPlayerNear(GAME *ptGame, UNIT *hUnit);
 UNIT *__fastcall A4Q1UnitEvents(GAME *ptGame);
 
+void __fastcall A4Q0Init(QUEST *pQuest);
 #endif

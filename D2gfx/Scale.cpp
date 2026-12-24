@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gfx\\SRC\\Scale.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Gfx\\SRC\\Scale.cpp"
 #include "D2gfx.h"
 #include "Macros.h"
 
@@ -37,23 +37,23 @@ BOOL __stdcall D2GfxScaleTestPerspectiveRange(int nX, int nY)
 	return nDistance <= 3276800;
 }
 
-void __stdcall D2GfxScaleProjectPoint(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenX, DWORD dwScreenY)
+void __stdcall D2GfxScaleProjectPoint(int nX, int nY, int nZ, int *pnScreenX, int *pnScreenY)
 {
 #line 139
 	D2ASSERT(IsDisplayTypeAccelerated(gtGfxSystem.eDispType));
 #line 140
 	D2ASSERT(gtGfxOptions.fPerspective);
-	gpfnGraphics->field_64(dwX, dwY, dwZ, dwScreenX, dwScreenY);
+	gpfnGraphics->field_64(nX, nY, nZ, pnScreenX, pnScreenY);
 }
 
-void __stdcall D2GfxScaleProjectPointDepth(DWORD dwX, DWORD dwY, DWORD dwZ, DWORD dwScreenX, DWORD dwScreenY, DWORD dwFar)
+void __stdcall D2GfxScaleProjectPointDepth(int nX, int nY, int nZ, int *pnScreenX, int *pnScreenY, BOOL fFar)
 {
 #line 151
 	D2ASSERT(gtGfxSystem.eDispType == DISPLAYTYPE_GLIDE || gtGfxSystem.eDispType == DISPLAYTYPE_OPENGL ||
 		gtGfxSystem.eDispType == DISPLAYTYPE_RAVE || gtGfxSystem.eDispType == DISPLAYTYPE_DIRECT3D);
 #line 153
 	D2ASSERT(gtGfxOptions.fPerspective);
-	gpfnGraphics->field_68(dwX, dwY, 0, dwScreenX, dwScreenY, dwFar);
+	gpfnGraphics->field_68(nX, nY, 0, pnScreenX, pnScreenY, fFar);
 }
 
 DWORD __fastcall D2GfxScaleResetPerspectiveDepth(void)

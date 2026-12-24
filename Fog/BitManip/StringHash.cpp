@@ -43,7 +43,6 @@ WORD __stdcall StringPackHash(const char *szString)
 	BYTE bChar;
 	const BYTE *pbChar;
 
-	/* 1.06: case-insensitive */
 	pbChar = (const BYTE *)szString;
 	while ((bChar = (BYTE)tolower(*pbChar++)) != 0)
 		wHash = (WORD)(sgwStringHashTable[(wHash & 255) ^ bChar] ^ (wHash >> 2));

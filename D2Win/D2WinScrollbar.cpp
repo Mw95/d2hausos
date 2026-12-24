@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinScrollbar.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinScrollbar.cpp"
 #include "D2Win.h"
 #include "Macros.h"
 
-BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptChild);
+BOOL __fastcall D2WinScrollbarDraw(D2WINSCROLLBAR *ptScrollbarData);
 static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg);
 static BOOL __stdcall D2WinScrollbarMouseUp(_PARAMS *ptMsg);
 
@@ -224,8 +224,8 @@ static BOOL __stdcall D2WinScrollbarMouseDown(_PARAMS *ptMsg)
 		return TRUE;
 	if (!ptScrollbarData->nMaxValue)
 		return TRUE;
-	nX = sgtWindowData.tMouse.x - ptScrollbarData->nX;
-	nY = ptScrollbarData->nHeight - ptScrollbarData->nY + sgtWindowData.tMouse.y;
+	nX = sgtMouse.x - ptScrollbarData->nX;
+	nY = ptScrollbarData->nHeight - ptScrollbarData->nY + sgtMouse.y;
 	if (nX < 0 || nX > ptScrollbarData->nWidth)
 		return FALSE;
 	nLimit = ptScrollbarData->nHeight - 10;

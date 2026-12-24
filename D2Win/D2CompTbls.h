@@ -25,123 +25,46 @@ struct EXCELFIELD
 #define EXCEL_TYPE_ADDCODE 10
 #define EXCEL_TYPE_CODETODWORD 11
 #define EXCEL_TYPE_CODETOBYTE 13
+#define EXCEL_TYPE_CODETOWORD 15
 
 struct ITEMSTXT
 {
-	char name[64];
-	Unicode wszName[64];
-	char flippyfile[32];
-	char invfile[32];
-	char uniqueinvfile[32];
-	char setinvfile[32];
-	DWORD BetterGem;
+	BYTE unobserved_0[128];
 	DWORD code;
-	DWORD normcode;
-	DWORD ubercode;
-	DWORD ultracode;
+	BYTE unobserved_84[12];
 	DWORD alternategfx;
+	BYTE unobserved_94[44];
 	DWORD wclass;
 	DWORD dwTwoHandedWClass;
-	DWORD TMogType;
-	int minac;
-	int maxac;
-	int gamble_cost;
-	int speed;
-	int bitfield1;
-	int cost;
-	int minstack;
-	int maxstack;
-	int spawnstack;
-	int spelloffset;
-	int gemoffset;
+	BYTE unobserved_c8[46];
 	WORD version;
-	WORD auto_prefix;
-	WORD missiletype;
-	BYTE rarity;
+	BYTE unobserved_f8[5];
 	BYTE level;
-	BYTE mindam;
-	BYTE maxdam;
-	BYTE minmisdam;
-	BYTE maxmisdam;
-	BYTE bTwoHandMinDam;
-	BYTE bTwoHandMaxDam;
-	BYTE rangeadder;
-	BYTE strbonus;
-	BYTE dexbonus;
-	BYTE reqstr;
-	BYTE reqdex;
-	BYTE absorbs;
-	BYTE invwidth;
-	BYTE invheight;
-	BYTE block;
-	BYTE durability;
-	BYTE nodurability;
-	BYTE missile;
+	BYTE unobserved_fe[23];
 	BYTE component;
-	BYTE rArm;
-	BYTE lArm;
-	BYTE torso;
-	BYTE legs;
-	BYTE rspad;
-	BYTE lspad;
-	BYTE bTwoHanded;
-	BYTE useable;
-	BYTE type;
-	BYTE type2;
-	BYTE subtype;
-	BYTE sound;
-	BYTE unique;
-	BYTE quest;
-	BYTE transparent;
-	BYTE transtbl;
-	BYTE unobserved_1bb[1];
-	BYTE lightradius;
-	BYTE belt;
-	BYTE autobelt;
-	BYTE stackable;
+	BYTE unobserved_116[8];
+	short type;
+	BYTE unobserved_120[19];
 	BYTE spawnable;
-	BYTE spellicon;
-	BYTE durwarning;
-	BYTE qntwarning;
-	BYTE hasinv;
-	BYTE gemsockets;
-	BYTE Transmogrify;
-	BYTE TMogMin;
-	BYTE TMogMax;
-	BYTE bHitClass;
+	BYTE unobserved_134[9];
 	BYTE bOneOrTwoHanded;
-	BYTE gemapplytype;
-	BYTE levelreq;
-	BYTE magic_lvl;
+	BYTE unobserved_13e[3];
 	BYTE Transform;
-	BYTE InvTrans;
-	BYTE compactsave;
-	BYTE SkipName;
-	BYTE Nameable;
-	BYTE Min[17];
-	BYTE Max[17];
-	BYTE MagicMin[17];
-	BYTE MagicMax[17];
-	BYTE MagicLvl[17];
-	DWORD NightmareUpgrade;
-	DWORD HellUpgrade;
-	BYTE PermStoreItem;
-	BYTE unobserved_231[3];
+	BYTE unobserved_142[102];
 };
 typedef struct ITEMSTXT ITEMSTXT, *PTITEMSTXT;
 
 struct ITEMTYPESTXT
 {
 	DWORD code;
-	BYTE equiv1;
-	BYTE equiv2;
+	short equiv1;
+	short equiv2;
 	BYTE repair;
 	BYTE body;
 	BYTE bodyloc1;
 	BYTE bodyloc2;
-	BYTE unobserved_a[2];
-	int shoots;
-	int quiver;
+	short shoots;
+	short quiver;
 	BYTE throwable;
 	BYTE reload;
 	BYTE reequip;
@@ -187,9 +110,8 @@ struct ITEMSTATSDATATBLDESC
 
 struct ITEMTYPESTATSTBLDESC
 {
-	int nSize;
 	PTITEMTYPESTXT ptItemTypeStats;
+	int nSize;
 };
-
 
 #endif

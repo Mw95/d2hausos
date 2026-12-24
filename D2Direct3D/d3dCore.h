@@ -128,7 +128,7 @@ struct D3DDDOBJECTVTBL
  	void		*unobserved_058;
  	HRESULT		(__stdcall *field_5c)(D3DDDOBJECT *ptThis, D3DCAPSBLOCK *ptCaps, DWORD *pdwTotal, DWORD *pdwFree);
  	void		*unobserved_060[3];
- 	HRESULT		(__stdcall *field_6c)(D3DDDOBJECT *ptThis, BYTE *pbIdentifier, DWORD dwFlags);
+ 	HRESULT		(__stdcall *field_6c)(D3DDDOBJECT *ptThis, void *ptIdentifier, DWORD dwFlags);
 };
 struct D3DDDOBJECT
 {

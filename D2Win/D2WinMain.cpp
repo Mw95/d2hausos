@@ -1,7 +1,6 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinMain.cpp"
+/* The statement logic of D2WinLoop and D2WinMainOnActivateApp follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinMain.cpp"
 #include "D2Win.h"
-#include "D2CMP.h"
-#include "D2sound.h"
 #include "Macros.h"
 #include <stdio.h>
 #include <time.h>
@@ -63,8 +62,13 @@ static HCELFILE sghCursor = { 0 };
 int sgnCursorDrawnX = 0;
 int sgnCursorDrawnY = 0;
 static DWORD sgdwCursorCel = 0;
+POINT sgtMouse = { 0 };
 D2WINDOWDATA sgtWindowData = { 0 };
+BOOL sgfDarken = FALSE;
+PFNWINQUIT sgpfnQuit = NULL;
 static BOOL sgfQuitPosted = 0;
+static DWORD sgdwMusicVolume = 0;
+static BOOL sgfInactive = FALSE;
 static DWORD sgdwLastScreenshot = 0;
 
 static void __stdcall D2WinMainOnMouseMove(_PARAMS *ptMsg);
@@ -85,6 +89,7 @@ void __fastcall D2WinMainDraw(void);
 
 static BOOL sgfCursor = TRUE;
 static int sgnScreenshot = 1;
+static BOOL sgfActive = TRUE;
 
 #ifndef WM_MOUSEWHEEL
 #define WM_MOUSEWHEEL			522
@@ -150,9 +155,9 @@ BOOL __stdcall D2WinInitGraphics(DWORD dwWindowed, int nResolution)
 	sgtWindowData.field_24 = NULL;
 	sgtWindowData.field_34 = NULL;
 	sgtWindowData.field_30 = NULL;
-	sgtWindowData.fDarken = FALSE;
+	sgfDarken = FALSE;
 	sgdwCursorCel = 0;
-	sgtWindowData.field_48 = NULL;
+	sgpfnQuit = NULL;
 	sgtWindowData.field_14 = nResolution;
 	sgtWindowData.field_08 = hWnd;
 	sgtWindowData.field_10 = dwWindowed;
@@ -174,7 +179,7 @@ BOOL __cdecl D2WinCreateParent(void)
 	sgtWindowData.field_34 = NULL;
 	D2WinRegisterMessages(D2GfxWindowGetHandle(), sgatMessages, NUM_WINDOW_MESSAGES);
 	D2WinPaletteSetAct(0);
-	sgtWindowData.field_48 = NULL;
+	sgpfnQuit = NULL;
 	return TRUE;
 }
 
@@ -246,7 +251,7 @@ BOOL __stdcall D2WinSetCursor(HCELFILE hCelFile)
 
 extern "C" void __stdcall D2WinSetQuitCallback(PFNWINQUIT pfnQuit)
 {
-	sgtWindowData.field_48 = pfnQuit;
+	sgpfnQuit = pfnQuit;
 }
 
 BOOL __fastcall D2WinQuitLoop(void)
@@ -258,34 +263,48 @@ BOOL __fastcall D2WinQuitLoop(void)
 DWORD __stdcall D2WinLoop(PFNWINLOOP pfnPass)
 {
 	MSG tMsg;
-	LARGE_INTEGER liNow, liFrequency;
-	LONGLONG llLast;
-	int nPass;
+	DWORD dwLast;
+	DWORD dwElapsed;
+	DWORD dwSleep;
+	int nWait;
+	DWORD dwPass;
 
-	nPass = 0;
-	llLast = 0;
+	dwPass = 0;
+	dwLast = GetTickCount();
+	nWait = 0;
 	while (sgfLoop)
 	{
 		if (PeekMessageA(&tMsg, NULL, 0, 0, PM_NOREMOVE))
 		{
 			sgfLoop = GetMessageA(&tMsg, NULL, 0, 0);
-			if (!sgfLoop && sgtWindowData.field_48)
-				sgtWindowData.field_48();
+			if (!sgfLoop && sgpfnQuit)
+				sgpfnQuit();
 			TranslateMessage(&tMsg);
 			DispatchMessageA(&tMsg);
 		}
 		else
 		{
-			QueryPerformanceCounter(&liNow);
-			QueryPerformanceFrequency(&liFrequency);
-			if ((liNow.QuadPart - llLast) * 25 > liFrequency.QuadPart)
+			dwElapsed = GetTickCount() - dwLast;
+			dwLast = GetTickCount();
+			if (dwElapsed > 1000)
+				dwElapsed = 1000;
+			nWait -= dwElapsed;
+			if (nWait <= 0)
 			{
-				llLast = liNow.QuadPart;
+				nWait += 40;
+				if (nWait < -1000)
+					nWait = 0;
 				if (pfnPass)
-					pfnPass(nPass++);
+					pfnPass(dwPass++);
 				D2WinMainDraw();
 			}
 			sgtWindowData.field_28 = sgtWindowData.field_24;
+			dwSleep = nWait;
+			if (dwSleep > 20)
+				dwSleep = 20;
+			if (sgfActive)
+				dwSleep = 0;
+			Sleep(dwSleep);
 		}
 	}
 	D2WinMainDraw();
@@ -364,7 +383,7 @@ BOOL __fastcall D2WinMainFreeDeadChildren(void)
 	{
 		ptChild = sgtWindowData.field_1c;
 		ptNext = ptChild->ptNextChild;
-#line 514
+#line 556
 		D2FREE2(ptChild);
 		sgtWindowData.field_1c = ptNext;
 	}
@@ -372,7 +391,7 @@ BOOL __fastcall D2WinMainFreeDeadChildren(void)
 	{
 		ptChild = sgtWindowData.field_1c;
 		ptNext = ptChild->ptNextChild;
-#line 523
+#line 565
 		D2FREE2(ptChild);
 		sgtWindowData.field_1c = ptNext;
 	}
@@ -391,7 +410,7 @@ DWORD __stdcall D2WinMainFreeChild(D2WINCONTROL *ptChild)
 	if (sgtWindowData.field_30 == ptChild)
 	{
 		sgtWindowData.field_30 = NULL;
-		sgtWindowData.fDarken = FALSE;
+		sgfDarken = FALSE;
 	}
 	if (sgtWindowData.field_2c == ptChild)
 		sgtWindowData.field_2c = NULL;
@@ -434,6 +453,8 @@ void * __stdcall D2WinCreateChild(D2WIN_STRUCT *ptWindow)
 		return D2WinImageCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback, (D2WINHOTSPOT *)ptWindow->field_24, (PFNWINMSG)ptWindow->field_28);
 	case D2WIN_ANIMIMAGE:
 		return D2WinAnimImageCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, ptWindow->field_14, (PFNWINMSG)ptWindow->dwCallback, (D2WINANIMSTATE *)ptWindow->field_24, ptWindow->field_18, (PFNWINMSG)ptWindow->field_28);
+	case D2WIN_FRAMEIMAGE:
+		return D2WinFrameImageCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, ptWindow->field_14, ptWindow->field_18);
 	case D2WIN_SCROLLBAR:
 		return D2WinScrollbarCreate(ptWindow->nX, ptWindow->nY, ptWindow->dwWidth, ptWindow->dwHeight, hCelFile, (PFNWINMSG)ptWindow->dwCallback);
 	case D2WIN_BUTTON:
@@ -473,6 +494,9 @@ DWORD __stdcall D2WinDestroyChild(void **pptChild)
 		break;
 	case D2WIN_IMAGE:
 		dwResult = D2WinImageDestroy(ptChild);
+		break;
+	case D2WIN_FRAMEIMAGE:
+		dwResult = D2WinFrameImageDestroy((D2WINFRAMEIMAGE *)ptChild);
 		break;
 	case D2WIN_ANIMIMAGE:
 		dwResult = D2WinAnimImageDestroy(ptChild);
@@ -522,7 +546,7 @@ DWORD __fastcall D2WinChildGetEnabled(void *hChild)
 {
 	D2WINCONTROL *ptChild = (D2WINCONTROL *)hChild;
 
-#line 736
+#line 785
 	D2ASSERT(ptChild != NULL);
 	return ptChild->dwFlags & gdwBitMasks[0];
 }
@@ -531,7 +555,7 @@ void __fastcall D2WinChildSetVisible(void *hChild, BOOL fVisible)
 {
 	D2WINCONTROL *ptChild = (D2WINCONTROL *)hChild;
 
-#line 749
+#line 798
 	D2ASSERT(ptChild != NULL);
 	if (fVisible)
 		ptChild->dwFlags |= gdwBitMasks[2];
@@ -543,14 +567,14 @@ DWORD __fastcall D2WinChildGetVisible(void *hChild)
 {
 	D2WINCONTROL *ptChild = (D2WINCONTROL *)hChild;
 
-#line 763
+#line 812
 	D2ASSERT(ptChild != NULL);
 	return gdwBitMasks[2] & ptChild->dwFlags;
 }
 
 BOOL __stdcall D2WinMouseInRect(const RECT *ptRect)
 {
-	return PtInRect(ptRect, sgtWindowData.tMouse);
+	return PtInRect(ptRect, sgtMouse);
 }
 
 BOOL __fastcall D2WinMainIsControlDown(void)
@@ -558,7 +582,6 @@ BOOL __fastcall D2WinMainIsControlDown(void)
 	return sgtWindowData.field_40;
 }
 
-extern void D2WinMainReadMouse(_PARAMS *ptMsg, int *pnX, int *pnY);
 void D2WinMainReadMouse(_PARAMS *ptMsg, int *pnX, int *pnY)
 {
 	int nX, nY;
@@ -595,8 +618,8 @@ static void __stdcall D2WinMainOnMouseMove(_PARAMS *ptMsg)
 	int nX, nY;
 
 	D2WinMainReadMouse(ptMsg, &nX, &nY);
-	sgtWindowData.tMouse.y = nY;
-	sgtWindowData.tMouse.x = nX;
+	sgtMouse.y = nY;
+	sgtMouse.x = nX;
 }
 
 void __fastcall D2WinMainDrawCursor(void)
@@ -606,8 +629,8 @@ void __fastcall D2WinMainDrawCursor(void)
 
 	if (sghCursor && sgfCursor)
 	{
-		nX = sgtWindowData.tMouse.x;
-		nY = sgtWindowData.tMouse.y;
+		nX = sgtMouse.x;
+		nY = sgtMouse.y;
 		sgnCursorDrawnX = nX;
 		sgnCursorDrawnY = nY;
 		if (nX <= 0)
@@ -685,7 +708,7 @@ void __fastcall D2WinMainDraw(void)
 				ptChild->pfnDraw(ptChild);
 		}
 		D2WinMainDrawUnits();
-		if (sgtWindowData.fDarken)
+		if (sgfDarken)
 			D2GfxScaleFillSpanSelect(0, 0, nWidth, nHeight, 0, 127);
 		for (ptChild = sgtWindowData.field_18; ptChild; ptChild = ptChild->ptNextChild)
 		{
@@ -720,7 +743,6 @@ LRESULT __stdcall D2WinMainWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 	return DefWindowProcA(hWnd, uMsg, wParam, lParam);
 }
 
-extern BOOL D2WinMainTakesInput(D2WINCONTROL *ptChild);
 BOOL D2WinMainTakesInput(D2WINCONTROL *ptChild)
 {
 	D2WINCONTROL *ptOther;
@@ -837,6 +859,7 @@ static void __stdcall D2WinMainOnSysCommand(_PARAMS *ptMsg)
 
 static void __stdcall D2WinMainOnActivateApp(_PARAMS *ptMsg)
 {
+	sgfActive = ptMsg->dwWParam != 0;
 	if (ptMsg->dwWParam)
 	{
 		if (!ErrorManagerIsInError())
@@ -844,9 +867,17 @@ static void __stdcall D2WinMainOnActivateApp(_PARAMS *ptMsg)
 			D2GfxWindowRequestMinimize(0);
 			D2WinPaletteRefresh(TRUE);
 		}
+		D2SoundSetMusicVolume(sgdwMusicVolume);
+		sgfInactive = FALSE;
 	}
 	else
+	{
+		if (!sgfInactive)
+			sgdwMusicVolume = D2SoundGetMusicVolume();
+		sgfInactive = TRUE;
+		D2SoundSetMusicVolume(0);
 		D2GfxWindowRequestMinimize(1);
+	}
 	if (D2GfxWindowIsCutscenePlaying())
 		D2GfxWindowUpdateMinimized();
 	ptMsg->dwHandled = 0;
@@ -894,12 +925,12 @@ void __fastcall D2WinScreenshot(void)
 	nWidth = 0;
 	nHeight = 0;
 	D2GfxWindowGetScreenSize(&nWidth, &nHeight);
-#line 1637
+#line 1697
 	pbPixels = (BYTE *)D2ALLOC2(nHeight * nWidth * 3);
 	if (D2GfxReadScreenRgb(pbPixels))
 		sScreenshotWrite(pbPixels, nWidth, nHeight);
 	sgdwLastScreenshot = dwNow;
-#line 1655
+#line 1715
 	D2FREE2(pbPixels);
 }
 
@@ -944,8 +975,8 @@ static void __stdcall D2WinMainOnMouseButton(_PARAMS *ptMsg)
 	BOOL fHandled;
 
 	D2WinMainReadMouse(ptMsg, &nX, &nY);
-	sgtWindowData.tMouse.x = nX;
-	sgtWindowData.tMouse.y = nY;
+	sgtMouse.x = nX;
+	sgtMouse.y = nY;
 	if (PopupIsOpen())
 	{
 		fHandled = PopupOnClick(ptMsg);
@@ -964,8 +995,8 @@ static void __stdcall D2WinMainOnMouseButton(_PARAMS *ptMsg)
 		sgtWindowData.field_3c = TRUE;
 		for (; ptChild; ptChild = ptChild->ptNextChild)
 		{
-			nY = sgtWindowData.tMouse.y;
-			nX = sgtWindowData.tMouse.x;
+			nY = sgtMouse.y;
+			nX = sgtMouse.x;
 			if (ptChild->pfnHitTest ? ptChild->pfnHitTest(ptChild) : D2WinMainChildHasPoint(ptChild, nX, nY))
 			{
 				ptMsg->window = ptChild;
@@ -1031,8 +1062,8 @@ static inline D2WINCONTROL *D2WinMainPickScrollbar(D2WINCONTROL *ptBest, D2WINCO
 		return ptChild;
 	if (!ptChild)
 		return ptBest;
-	nX = sgtWindowData.tMouse.x;
-	nY = sgtWindowData.tMouse.y;
+	nX = sgtMouse.x;
+	nY = sgtMouse.y;
 	D2WinMainGetDistance(ptBest, nX, nY, &nBestDY, &nBestDX);
 	D2WinMainGetDistance(ptChild, nX, nY, &nDY, &nDX);
 	fBestIn = !nBestDY && nBestDX <= 0;
@@ -1060,15 +1091,16 @@ static void __stdcall D2WinMainOnMouseWheel(_PARAMS *ptMsg)
 
 	nDelta = (short)(ptMsg->dwWParam >> 16) / WHEEL_DELTA;
 	D2WinMainReadMouse(ptMsg, &nX, &nY);
-	sgtWindowData.tMouse.x = nX;
-	sgtWindowData.tMouse.y = nY;
+	sgtMouse.x = nX;
+	sgtMouse.y = nY;
 	if (PopupIsOpen())
 		return;
 	ptBest = NULL;
 	ptFirst = sgtWindowData.field_30 ? sgtWindowData.field_30 : sgtWindowData.field_18;
 	for (ptChild = ptFirst; ptChild; ptChild = ptChild->ptNextChild)
 	{
-		if (ptChild->eType == D2WIN_SCROLLBAR && (ptChild->dwFlags & gdwBitMasks[2]) && (ptChild->dwFlags & gdwBitMasks[0]) && D2WinScrollbarGetMaxValue((D2WINSCROLLBAR *)ptChild) > 0)
+		if (ptChild->eType == D2WIN_SCROLLBAR && (ptChild->dwFlags & gdwBitMasks[2]) && (ptChild->dwFlags & gdwBitMasks[0])
+			&& D2WinScrollbarGetMaxValue((D2WINSCROLLBAR *)ptChild) > 0)
 			ptBest = D2WinMainPickScrollbar(ptBest, ptChild);
 	}
 	if (!ptBest || !D2WinScrollbarOnWheel(ptMsg, (D2WINSCROLLBAR *)ptBest, nDelta))
@@ -1114,7 +1146,7 @@ BOOL __stdcall D2WinSetInputChild(void *hChild, BOOL fDarken)
 	D2WINCONTROL *ptChild = (D2WINCONTROL *)hChild;
 
 	sgtWindowData.field_30 = ptChild;
-	sgtWindowData.fDarken = fDarken;
+	sgfDarken = fDarken;
 	return TRUE;
 }
 

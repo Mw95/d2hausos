@@ -1,7 +1,6 @@
 #ifndef D2CMP_IMPORTS_H
 #define D2CMP_IMPORTS_H
 
-/* The functions D2CMP.dll exports, in the order of its ordinals; the types are the exporter's (D2CMP/), the names mostly ours */
 #include <windows.h>
 
 struct D2POOLSYSTEM;

@@ -1,5 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gfx\\SRC\\Window.cpp"
-#define WINVER 1280
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Gfx\\SRC\\Window.cpp"
+#define WINVER 0x0500
 #include <stdio.h>
 #include <stdlib.h>
 #include "D2gfx.h"
@@ -49,7 +49,7 @@ static inline void WindowGetResolutionRect(int nResolution, RECT *ptRect)
 		ptRect->right = 0;
 		ptRect->bottom = 0;
 #line 103
-		D2FATAL((const char *)DataArraysSprintf(sgszMessage, "Unknown resolution %d", nResolution));
+		D2FATAL((const char *)(INT_PTR)DataArraysSprintf(sgszMessage, "Unknown resolution %d", nResolution));
 	}
 }
 
@@ -205,7 +205,7 @@ BOOL __cdecl D2GfxWindowUpdateMinimized(void)
 {
 	if (sgfMinimized != sgfMinimizeRequested && gtGfxSystem.hWnd)
 	{
-#line 344
+#line 351
 		D2ASSERT(gpfnGraphics);
 		if (sgfMinimizeRequested || !IsIconic(gtGfxSystem.hWnd))
 		{
@@ -239,11 +239,11 @@ HWND __fastcall D2GfxWindowGetHandle(void)
 	return gtGfxSystem.hWnd;
 }
 
-DWORD __stdcall D2GfxWindowGetScreenSize(DWORD dwWidth, DWORD dwHeight)
+DWORD __stdcall D2GfxWindowGetScreenSize(int *pnWidth, int *pnHeight)
 {
-#line 406
+#line 413
 	D2ASSERT(gpfnGraphics);
-	return gpfnGraphics->field_50(dwWidth, dwHeight);
+	return gpfnGraphics->field_50(pnWidth, pnHeight);
 }
 
 void __stdcall D2GfxWindowHideCursor(BOOL fHide)
@@ -278,7 +278,7 @@ BOOL __fastcall D2GfxWindowTestFullScreen(void)
 
 DWORD __stdcall D2GfxWindowSetFullScreen(BOOL fFullScreen)
 {
-#line 454
+#line 461
 	D2ASSERT(gpfnGraphics);
 	gtGfxSystem.dwWindowed = fFullScreen == FALSE;
 	return gpfnGraphics->field_2c(fFullScreen, gtGfxSystem.dwWindowed);
@@ -292,7 +292,7 @@ DWORD __stdcall D2GfxWindowSetResolution(int nResolution, BOOL fForce)
 	int nHeight;
 	DWORD dwResult;
 
-#line 468
+#line 475
 	D2ASSERT(gpfnGraphics);
 	if (!fForce && nResolution == gtGfxSystem.nResolution)
 		return TRUE;
@@ -320,7 +320,7 @@ DWORD __fastcall D2GfxNukeCaches(void)
 
 DWORD __fastcall D2GfxCutsceneCreateWindow(void)
 {
-#line 591
+#line 598
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_34();
 }
@@ -358,7 +358,7 @@ static BOOL WindowApplyMinimized(void)
 
 DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 {
-#line 603
+#line 610
 	D2ASSERT(gpfnGraphics);
 	if (WindowApplyMinimized())
 		gtGfxSystem.nResolution = nResolution;
@@ -370,39 +370,39 @@ DWORD __stdcall D2GfxCutsceneCloseWindow(int nResolution)
 	return D2GfxScaleSetPalette(NULL);
 }
 
-DWORD __stdcall D2GfxWindowPlayCutscene(DWORD dwFileName, DWORD dwMode, DWORD dwTickProc)
+DWORD __stdcall D2GfxWindowPlayCutscene(const char *pszFileName, DWORD dwMode, void (__stdcall *pfnTick)(void))
 {
-#line 632
+#line 639
 	D2ASSERT(gpfnGraphics);
-	return gpfnGraphics->field_38(dwFileName, dwMode, dwTickProc);
+	return gpfnGraphics->field_38(pszFileName, dwMode, pfnTick);
 }
 
 DWORD __fastcall D2GfxWindowIsCutscenePlaying(void)
 {
-#line 658
+#line 665
 	D2ASSERT(gpfnGraphics);
 	return gpfnGraphics->field_3c();
 }
 
-DWORD __stdcall D2GfxWindowOpenSmack(DWORD dwFileName, DWORD dwVideo, DWORD dwOption)
+DWORD __stdcall D2GfxWindowOpenSmack(const char *pszFileName, D2SMACKVIDEO *ptVideo, BYTE bFlag)
 {
-#line 670
+#line 677
 	D2ASSERT(gpfnGraphics);
-	return gpfnGraphics->field_40(dwFileName, dwVideo, dwOption);
+	return gpfnGraphics->field_40(pszFileName, ptVideo, bFlag);
 }
 
-DWORD __stdcall D2GfxWindowDrawSmackFrame(DWORD dwArg)
+DWORD __stdcall D2GfxWindowDrawSmackFrame(D2SMACKVIDEO *ptVideo)
 {
-#line 682
+#line 689
 	D2ASSERT(gpfnGraphics);
-	return gpfnGraphics->field_44(dwArg);
+	return gpfnGraphics->field_44(ptVideo);
 }
 
-DWORD __stdcall D2GfxWindowCloseSmack(DWORD dwArg)
+DWORD __stdcall D2GfxWindowCloseSmack(D2SMACKVIDEO *ptVideo)
 {
-#line 694
+#line 701
 	D2ASSERT(gpfnGraphics);
-	return gpfnGraphics->field_48(dwArg);
+	return gpfnGraphics->field_48(ptVideo);
 }
 
 void __fastcall D2GfxWindowHideAppBars(void)

@@ -1,13 +1,13 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\TileSub.cpp"
+/* The statement logic of sLvlSubPlaceClusters, sLvlSubPlaceClusterAnywhere and sLvlSubPlaceEverywhere follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\TileSub.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
+#include "DrlgSeed.h"
 
 static __inline int sDrawBelow(D2SEED *ptSeed, int nRange)
 {
-	return nRange ? (int)SeedRand(ptSeed, nRange) : 0;
+	return SeedRand(ptSeed, nRange);
 }
 
 static BOOL __fastcall sLvlSubTestClusterFits(int nX, int nY, PTTILESUBCTX ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub);
@@ -213,7 +213,7 @@ static void __fastcall sLvlSubPlaceCluster(int nX, int nY, PTTILESUBCTX ptCtx, P
 }
 
 static BOOL __fastcall sLvlSubTestFitsOpen(int nX, int nY, PTTILESUBROOM ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub);
-static void __fastcall sLvlSubPlaceClusterInRoom(void *pPool, int nX, int nY, PTTILESUBROOM ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub, int nOffset);
+static void __fastcall sLvlSubPlaceClusterInRoom(struct D2POOLSYSTEM *pPool, int nX, int nY, PTTILESUBROOM ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub, int nOffset);
 static BOOL __fastcall sLvlSubTestFitsSame(int nX, int nY, PTTILESUBROOM ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub);
 static void __fastcall sLvlSubPlaceRandomTrials(PTTILESUBROOM ptCtx, PTLVLSUBTXT ptTileSub);
 
@@ -222,12 +222,10 @@ static __inline void sLvlSubPlaceEverywhere(PTTILESUBROOM ptCtx, PTLVLSUBTXT ptT
 	PTPRESETDS1 ptFile;
 	PTPRESETCLUSTER ptCluster;
 	ROOM *ptRoom;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	int nWidth;
 	int nHeight;
 	int i;
-	int x;
-	int y;
 	int nX;
 	int nY;
 	int nPick;
@@ -247,13 +245,13 @@ static __inline void sLvlSubPlaceEverywhere(PTTILESUBROOM ptCtx, PTLVLSUBTXT ptT
 		switch (ptFile->field_00)
 		{
 		case 1:
-			for (y = 1; y < nHeight; y++)
+			for (nY = 1; nY < nHeight; nY++)
 			{
-				for (x = 1; x < nWidth; x++)
+				for (nX = 1; nX < nWidth; nX++)
 				{
-					fFits = sLvlSubTestFitsOpen(x, y, ptCtx, ptCluster, ptTileSub);
+					fFits = sLvlSubTestFitsOpen(nX, nY, ptCtx, ptCluster, ptTileSub);
 					if (fFits)
-						sLvlSubPlaceClusterInRoom(pPool, x, y, ptCtx, ptCluster, ptTileSub, 0);
+						sLvlSubPlaceClusterInRoom(pPool, nX, nY, ptCtx, ptCluster, ptTileSub, 0);
 				}
 			}
 			break;
@@ -268,7 +266,7 @@ static __inline void sLvlSubPlaceEverywhere(PTTILESUBROOM ptCtx, PTLVLSUBTXT ptT
 						nRoll = SeedRand(&ptRoom->tSeed, 100);
 						if (ptTileSub->Prob[ptCtx->nSubTheme] < nRoll)
 						{
-							nPick = sDrawBelow(&ptRoom->tSeed, ptCluster->nAlternates);
+							nPick = SeedRand(&ptRoom->tSeed, ptCluster->nAlternates);
 							sLvlSubPlaceClusterInRoom(pPool, nX, nY, ptCtx, ptCluster, ptTileSub, (nPick + 1) * (ptCluster->nWidth + 1));
 						}
 					}
@@ -302,7 +300,7 @@ void __fastcall TileSubRoomRun(PTTILESUBROOM ptCtx)
 	}
 }
 
-static void __fastcall sLvlSubPlaceClusterInRoom(void *pPool, int nX, int nY, PTTILESUBROOM ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub, int nOffset)
+static void __fastcall sLvlSubPlaceClusterInRoom(struct D2POOLSYSTEM *pPool, int nX, int nY, PTTILESUBROOM ptCtx, PTPRESETCLUSTER ptCluster, PTLVLSUBTXT ptTileSub, int nOffset)
 {
 	ROOM *ptRoom;
 	PTDRLGTILEBLOCK ptBlock;
@@ -455,7 +453,7 @@ static void __fastcall sLvlSubPlaceRandomTrials(PTTILESUBROOM ptCtx, PTLVLSUBTXT
 	ROOM *ptRoom;
 	PTPRESETDS1 ptFile;
 	PTPRESETCLUSTER ptCluster;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	int nMax;
 	int nTrials;
 	int nWidth;
@@ -548,7 +546,7 @@ void __fastcall TileSubLoadFile(struct HD2ARCHIVE__ *hArchive, PTLVLSUBTXT ptTil
 	tCoords.nSizeTileX = nStride;
 	tCoords.nSizeTileY = nHeight;
 	if (!ptTileSub->ptFile->nClusters)
-#line 693
+#line 694
 		D2WARNMSG("Substitution File was not saved with substitution groups");
 	for (i = 0; i < ptTileSub->ptFile->nWallLayers; i++)
 	{
@@ -591,7 +589,7 @@ DWORD __fastcall TileSubRoomPick(ROOM *ptRoom, int nType, int nTheme)
 	dwPicked = 0;
 	for (i = 0; ptTileSub->Type == nType; i++)
 	{
-		if ((int)SeedRand(&ptRoom->tSeed, 100) < ptTileSub->Prob[nTheme])
+		if (SeedRand(&ptRoom->tSeed, 100) < ptTileSub->Prob[nTheme])
 		{
 			dwPicked |= 1 << i;
 			ptRoom->dwDt1Mask |= ptTileSub->Dt1Mask;

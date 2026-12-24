@@ -2,7 +2,7 @@
 #define D2RE_D2GAME_STORMTABLES_H
 
 #include <windows.h>
-#include "Storm.imports.h"
+#include "Storm.h"
 class type_info;
 
 #define LIST_UNKNOWNOFFSET	((int)0xCCCCCCCD)

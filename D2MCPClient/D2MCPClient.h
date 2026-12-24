@@ -5,7 +5,7 @@
 #include <string.h>
 #include "D2MCPClientImports.h"
 
-#define D2MCP_NUM_MESSAGES 25
+#define D2MCP_NUM_MESSAGES 26
 #define D2MCP_TEXT_MAX 1024
 #define D2MCP_LADDER_MAX 32768
 #define D2MCP_STATUS_NOGAME 40
@@ -131,7 +131,7 @@ extern D2MCPGLOBALS gtMCP;
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved);
 HANDLE __cdecl D2MCPGetThread(void);
 HANDLE __stdcall D2MCPConnect(D2MCPCONNECT *ptConnect);
-void __cdecl D2MCPClose(void);
+void __stdcall D2MCPClose(void);
 BOOL __cdecl D2MCPIsConnected(void);
 BOOL __cdecl D2MCPPoll(void);
 void __fastcall D2MCPSetCallbackSecond(D2MCPWORDCALLBACK pfn);

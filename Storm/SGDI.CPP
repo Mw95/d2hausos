@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SGDI.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SGDI.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -556,7 +556,7 @@ BOOL __stdcall SGdiLoadFont(const char *pszName, int nCellWidth, int nCellHeight
 	VALIDATE(nCellWidth);
 	VALIDATE(nCellHeight);
 	*__pnValid &= ((nFixed || ptChars) ? -1 : 0)
-		& (pptFont ? -1 : 0);
+		& (pptFont ? -1 : 0);   /* STAND-IN: validate flag */
 	VALIDATEEND;
 	if (!SBmpLoadImage(pszName, NULL, NULL, 0, &dwWidth, &dwHeight, &dwBitDepth))
 		return FALSE;

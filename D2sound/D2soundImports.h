@@ -9,6 +9,6 @@ BOOL __stdcall SFileDdaDestroy(void);
 BOOL __stdcall SFileDdaEnd(HANDLE hFile);
 BOOL __stdcall SFileDdaGetPos(HANDLE hFile, DWORD *pdwPosition, DWORD *pdwMaxPosition);
 BOOL __stdcall SFileDdaInitialize(LPDIRECTSOUND pDirectSound);
-#include "D2gfx.h"
+HANDLE __fastcall D2GfxWindowGetHandle(void);
 
 #endif

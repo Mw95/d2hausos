@@ -1,21 +1,22 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\PATH\\Step.cpp"
+/* The statement logic of StepCalcVector, StepSetRoom, StepFindRoom, StepResetState, StepSetVelocity, StepCheckTarget, StepUnitWalk, StepPlace, StepGetMoving, StepSetCoord, StepTestUnitMoves and StepWalkSquares follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\PATH\\Step.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
-#include "FogImports.h"
-
+#include "Macros.h"
+#include "PathLocal.h"
+#include "../UNITS/UnitsLocal.h"
+#include "../MinMax.h"
 
 #define STEP_ARRAY_LENGTH	128
 #define PATH_MISSILE_MASK	262144
 #define FRACTIONAL_TO_GAMESQUARE(dwFixed)	((WORD)((dwFixed) >> 16))
+#define DungeonFindRoomGame(hRoom, nX, nY) PathFindRoom(hRoom, nX, nY)
 #define COORD_TEST_EQUAL(tA, tB)	((tA).wX == (tB).wX && (tA).wY == (tB).wY)
 
 static const struct GAMECOORD sgctZeroPathCoord = { 0, 0 };
 
 static const struct TARGETCOORD sgctZeroGameCoord = { 0, 0 };
 
-static const struct GAMECOORD sgctZeroStepVector = { 0, 0 };
+static const struct PATHVECTOR sgctZeroStepVector = { 0, 0 };
 
 static const int sgcanStepDirections[STEP_ARRAY_LENGTH * 3] =
 {
@@ -43,59 +44,8 @@ static const int sgcanStepDirections[STEP_ARRAY_LENGTH * 3] =
 	2884, 2907, 7,  2896, 2896, 7,
 };
 
-static void __fastcall StepSetCoord(PTPATH ptPath, struct GAMECOORD tCoord, GAMEROOM *hRoomHint);
-static void __fastcall StepSetRoom(PTPATH ptPath, GAMEROOM *hRoomDest);
-static void __fastcall StepFindRoom(PTPATH ptPath, GAMEROOM *hRoomHint);
 static BOOL __fastcall StepMove(PTPATH ptPath, struct GAMECOORD *ptNext, int *pnSaved);
-
-static __inline DWORD StepSquareCentre(DWORD dwSquare)
-{
-	return (((dwSquare << 16) + 32768) & 0xFFFF0000) + 32768;
-}
-
-static __inline void StepClearNumSteps(PTPATH ptPath)
-{
-	ptPath->dwNumSteps = 0;
-}
-
-static __inline void StepClearSteps(PTPATH ptPath)
-{
-	ptPath->dwNumSteps = 0;
-	ptPath->dwFlags &= ~32;
-}
-
-static __inline void StepClearVelocity(PTPATH ptPath)
-{
-	ptPath->dwVelocityX = sgctZeroStepVector.dwX;
-	ptPath->dwVelocityY = sgctZeroStepVector.dwY;
-}
-
-static __inline void StepClearMotion(PTPATH ptPath)
-{
-	ptPath->dwStepIndex = 0;
-	ptPath->dwVelocityX = sgctZeroStepVector.dwX;
-	ptPath->dwVelocityY = sgctZeroStepVector.dwY;
-}
-
-static __inline BOOL StepIsWalking(PTPATH ptPath)
-{
-	return (ptPath->dwFlags & 32) && ptPath->dwNumSteps > 0 && ptPath->dwVelocity != 0;
-}
-
-static __inline BOOL StepIsStill(PTPATH ptPath)
-{
-	return ptPath->dwVelocityX == 0 && ptPath->dwVelocityY == 0;
-}
-
-static __inline void StepFinishMove(PTPATH ptPath)
-{
-	StepSnapToSquare(ptPath);
-	ptPath->dwFlags &= ~32;
-	ptPath->dwNumSteps = 0;
-	ptPath->dwStepIndex = 0;
-	ptPath->dwVelocityX = sgctZeroStepVector.dwX;
-	ptPath->dwVelocityY = sgctZeroStepVector.dwY;
-}
+static void __fastcall StepResetState(PTPATH ptPath);
 
 void __stdcall StepLeaveRoom(PTPATH ptPath)
 {
@@ -110,6 +60,67 @@ void __stdcall StepLeaveRoom(PTPATH ptPath)
 	}
 }
 
+static __inline void __fastcall StepSetRoom(PTPATH ptPath, GAMEROOM *hRoomDest)
+{
+	HUNIT hUnit;
+
+	hUnit = ptPath->hUnit;
+	ptPath->hPrevRoom = ptPath->hRoom;
+	if (ptPath->hRoom != NULL)
+		UnitRoomRemoveUnit(hUnit);
+	ptPath->dwFlags |= 2;
+	ptPath->hRoom = hRoomDest;
+	if (hRoomDest != NULL)
+	{
+		AddUnitToRoom(hUnit, hRoomDest);
+		UnitRoomAddToChangedList(hUnit);
+	}
+}
+
+static void __fastcall StepFindRoom(PTPATH ptPath, GAMEROOM *hRoomHint)
+{
+	GAMEROOM *hRoom;
+	GAMEROOM *hNew;
+	WORD wX, wY;
+
+	hRoom = ptPath->hRoom;
+	wX = (WORD)(ptPath->tGameCoord.dwX >> 16);
+	wY = (WORD)(ptPath->tGameCoord.dwY >> 16);
+	if (hRoom != NULL && wX >= hRoom->tRect.nX && wX < hRoom->tRect.nX + hRoom->tRect.nWidth && wY >= hRoom->tRect.nY && wY < hRoom->tRect.nY + hRoom->tRect.nHeight)
+		return;
+	hNew = PathFindRoom(hRoom, wX, wY);
+	if (hNew == NULL && hRoomHint != NULL)
+		hNew = PathFindRoom(hRoomHint, wX, wY);
+	if (hNew == NULL && (ptPath->dwFlags & PATH_MISSILE_MASK))
+	{
+		ptPath->dwNumSteps = 0;
+		return;
+	}
+	StepSetRoom(ptPath, hNew);
+}
+
+static void __fastcall StepSetCoord(PTPATH ptPath, struct GAMECOORD tCoord, GAMEROOM *hRoomHint)
+{
+	int nX, nY;
+
+	if (ptPath->dwFlags & PATH_MISSILE_MASK)
+	{
+		if (PathFindRoom(ptPath->hRoom, tCoord.dwX >> 16, tCoord.dwY >> 16) == NULL)
+		{
+			ptPath->dwNumSteps = 0;
+			return;
+		}
+	}
+	ptPath->tGameCoord = tCoord;
+	nX = tCoord.dwX >> 11;
+	nY = tCoord.dwY >> 11;
+	DungeonCalcScaledSubtileToScreen(&nX, &nY);
+	ptPath->tRoomTileCoord.dwX = nX;
+	ptPath->tRoomTileCoord.dwY = nY;
+	if (ptPath->hUnit != NULL && (ptPath->dwFlags & 1))
+		StepFindRoom(ptPath, hRoomHint);
+}
+
 void __fastcall StepCalcVector(struct GAMECOORD tFrom, struct GAMECOORD tTo, int *pnVector, int *pnDir)
 {
 	DWORD dwXMin, dwXMax, dwYMin, dwYMax;
@@ -117,8 +128,9 @@ void __fastcall StepCalcVector(struct GAMECOORD tFrom, struct GAMECOORD tTo, int
 	BOOL fXGrows, fYGrows, fXMajor;
 	int nIndex;
 	int nRow;
+	int nDir;
 
-	if (tFrom.dwX < tTo.dwX)
+	if (tFrom.dwX <= tTo.dwX)
 	{
 		dwXMax = tTo.dwX;
 		dwXMin = tFrom.dwX;
@@ -130,7 +142,7 @@ void __fastcall StepCalcVector(struct GAMECOORD tFrom, struct GAMECOORD tTo, int
 		dwXMin = tTo.dwX;
 		fXGrows = FALSE;
 	}
-	if (tFrom.dwY < tTo.dwY)
+	if (tFrom.dwY <= tTo.dwY)
 	{
 		dwYMax = tTo.dwY;
 		dwYMin = tFrom.dwY;
@@ -143,7 +155,7 @@ void __fastcall StepCalcVector(struct GAMECOORD tFrom, struct GAMECOORD tTo, int
 		fYGrows = FALSE;
 	}
 
-	if ((int)(dwXMax - dwXMin) < (int)(dwYMax - dwYMin))
+	if ((int)(dwXMax - dwXMin) <= (int)(dwYMax - dwYMin))
 		fXMajor = FALSE;
 	else
 	{
@@ -156,22 +168,18 @@ void __fastcall StepCalcVector(struct GAMECOORD tFrom, struct GAMECOORD tTo, int
 		dwYMin = dwSwap;
 	}
 
-	if ((int)(dwYMax - dwYMin) != 0)
-	{
+	if (dwYMax - dwYMin != 0)
 		nIndex = (int)((dwXMax - dwXMin) * 127) / (int)(dwYMax - dwYMin);
-#line 344
-		D2ASSERT(nIndex < STEP_ARRAY_LENGTH);
-	}
 	else
 		nIndex = 0;
 
 	nRow = nIndex * 3;
-	*pnDir = sgcanStepDirections[nRow + 2];
+	nDir = sgcanStepDirections[nRow + 2];
 	if (fXMajor)
 	{
 		pnVector[1] = sgcanStepDirections[nRow];
 		pnVector[0] = sgcanStepDirections[nRow + 1];
-		*pnDir = (-1 - *pnDir) & 15;
+		nDir = (-1 - nDir) & 15;
 	}
 	else
 	{
@@ -181,13 +189,13 @@ void __fastcall StepCalcVector(struct GAMECOORD tFrom, struct GAMECOORD tTo, int
 	if (!fYGrows)
 	{
 		pnVector[1] = -pnVector[1];
-		*pnDir = (-1 - *pnDir) & 31;
+		nDir = (-1 - nDir) & 31;
 	}
 	if (fXGrows)
-		*pnDir = (-1 - *pnDir) & 63;
+		nDir = (-1 - nDir) & 63;
 	else
 		pnVector[0] = -pnVector[0];
-	*pnDir = (*pnDir + 8) & 63;
+	*pnDir = (nDir + 8) & 63;
 }
 
 void __fastcall StepCalcSquareVector(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnVector, int *pnDir)
@@ -227,67 +235,43 @@ int __stdcall StepGetDirection(struct GAMECOORD tFrom, struct GAMECOORD tTo)
 BOOL __fastcall StepAimAtStep(PTPATH ptPath, BOOL fFaceOnArrive, BOOL fFace)
 {
 	struct GAMECOORD tStep;
+	int nVelX, nVelY;
 	int anVector[2];
 	int nDir;
 	BOOL fArrives;
 
-	tStep.dwX = ((DWORD)((struct TARGETCOORD *)&ptPath->adwSteps[ptPath->dwStepIndex + 1])->wX << 16) + 32768;
-	tStep.dwY = ((DWORD)((struct TARGETCOORD *)&ptPath->adwSteps[ptPath->dwStepIndex + 1])->wY << 16) + 32768;
+	tStep.dwX = (ptPath->atSteps[ptPath->dwStepIndex].wX << 16) + 32768;
+	tStep.dwY = (ptPath->atSteps[ptPath->dwStepIndex].wY << 16) + 32768;
 	while (tStep.dwX == ptPath->tGameCoord.dwX && tStep.dwY == ptPath->tGameCoord.dwY)
 	{
-		if ((int)ptPath->dwStepIndex >= (int)ptPath->dwNumSteps - 1)
+		if (ptPath->dwStepIndex >= ptPath->dwNumSteps - 1)
 		{
-			ptPath->nStepVectorX = sgctZeroStepVector.dwX;
-			ptPath->nStepVectorY = sgctZeroStepVector.dwY;
-			ptPath->dwVelocityX = sgctZeroStepVector.dwX;
-			ptPath->dwVelocityY = sgctZeroStepVector.dwY;
+			ptPath->tStepVector = sgctZeroStepVector;
+			ptPath->tVelocity = sgctZeroStepVector;
 			ptPath->dwVelocity = 0;
 			ptPath->dwStepIndex = ptPath->dwNumSteps;
 			return TRUE;
 		}
 		ptPath->dwStepIndex++;
-		tStep.dwX = ((DWORD)((struct TARGETCOORD *)&ptPath->adwSteps[ptPath->dwStepIndex + 1])->wX << 16) + 32768;
-		tStep.dwY = ((DWORD)((struct TARGETCOORD *)&ptPath->adwSteps[ptPath->dwStepIndex + 1])->wY << 16) + 32768;
+		tStep.dwX = (ptPath->atSteps[ptPath->dwStepIndex].wX << 16) + 32768;
+		tStep.dwY = (ptPath->atSteps[ptPath->dwStepIndex].wY << 16) + 32768;
 	}
 
 	StepCalcVector(ptPath->tGameCoord, tStep, anVector, &nDir);
-	memcpy(&ptPath->nStepVectorX, anVector, sizeof(anVector));
+	memcpy(&ptPath->tStepVector, anVector, sizeof(anVector));
 	if (ptPath->dwFlags & 512)
 		nDir = (nDir - 32) & 63;
-	ptPath->dwVelocityX = (int)ptPath->dwVelocity * anVector[0] >> 8;
-	ptPath->dwVelocityY = (int)ptPath->dwVelocity * anVector[1] >> 8;
-	if (FRACTIONAL_TO_GAMESQUARE(tStep.dwX) == FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwX + ptPath->dwVelocityX) && FRACTIONAL_TO_GAMESQUARE(tStep.dwY) == FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwY + ptPath->dwVelocityY))
+	nVelX = ptPath->dwVelocity * anVector[0] >> 8;
+	nVelY = ptPath->dwVelocity * anVector[1] >> 8;
+	ptPath->tVelocity.nX = nVelX;
+	ptPath->tVelocity.nY = nVelY;
+	if (FRACTIONAL_TO_GAMESQUARE(tStep.dwX) == FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwX + nVelX) && FRACTIONAL_TO_GAMESQUARE(tStep.dwY) == FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwY + nVelY))
 		fArrives = TRUE;
 	else
 		fArrives = FALSE;
 	if (fFace || (fArrives && fFaceOnArrive))
 		PathSetFacing(ptPath, (BYTE)nDir);
 	return fArrives;
-}
-
-PTPATH __fastcall StepUnitHalt(HUNIT hUnit)
-{
-	PTPATH ptPath;
-	struct GAMECOORD tCoord;
-
-	ptPath = hUnit->ptPath;
-	if (ptPath == NULL)
-		return NULL;
-	ptPath->dwFlags &= ~8;
-	if (ptPath->dwFlags & PATH_MISSILE_MASK)
-		ptPath->wLastCollision = 0;
-	if (!StepIsWalking(ptPath))
-	{
-		tCoord.dwX = (ptPath->tGameCoord.dwX & 0xFFFF0000) + 32768;
-		tCoord.dwY = (ptPath->tGameCoord.dwY & 0xFFFF0000) + 32768;
-		StepSetCoord(ptPath, tCoord, NULL);
-		ptPath->dwFlags &= ~32;
-		ptPath->dwNumSteps = 0;
-		ptPath->dwStepIndex = 0;
-		StepClearVelocity(ptPath);
-		return NULL;
-	}
-	return ptPath;
 }
 
 DWORD __stdcall StepUnitRecalcPath(HUNIT ptUnit, DWORD dwHasTarget)
@@ -334,15 +318,11 @@ DWORD __stdcall StepUnitRecalcPath(HUNIT ptUnit, DWORD dwHasTarget)
 	return PathCompute(ptPath, ptUnit, FALSE);
 }
 
-static __inline BOOL StepSetVelocity(PTPATH ptPath, int nSpeed)
+static __inline void StepSetVelocity(PTPATH ptPath, int nRate)
 {
 	int nScale;
-	int nRate;
+	int nVelX, nVelY;
 
-	if (ptPath->dwStepIndex >= ptPath->dwNumSteps)
-		return FALSE;
-
-	nRate = nSpeed;
 	if (nRate <= 0)
 		nRate = 1024;
 	if (ptPath->dwAccel != 0)
@@ -362,117 +342,131 @@ static __inline BOOL StepSetVelocity(PTPATH ptPath, int nSpeed)
 		}
 	}
 	nScale = ptPath->dwVelocity * nRate >> 6;
-	ptPath->dwVelocityX = ptPath->nStepVectorX * nScale >> 12;
-	ptPath->dwVelocityY = ptPath->nStepVectorY * nScale >> 12;
-	return TRUE;
+	nVelX = ptPath->tStepVector.nX * nScale >> 12;
+	nVelY = ptPath->tStepVector.nY * nScale >> 12;
+	ptPath->tVelocity.nX = nVelX;
+	ptPath->tVelocity.nY = nVelY;
 }
 
-static __inline BOOL StepWalk(HUNIT hUnit, int nSpeed)
+static __inline BOOL StepCheckTarget(PTPATH ptPath)
 {
-	PTPATH ptPath;
-	HUNIT hSelf;
+	HUNIT hTarget;
+	HUNIT hUnit;
+	int eType;
 	struct TARGETCOORD tCur;
 	struct TARGETCOORD tTarget;
-	struct GAMECOORD tNext;
-	int nDX, nDY;
-	BOOL fRecalc;
-	BOOL fFound;
-	int nSaved;
 
-	ptPath = StepUnitHalt(hUnit);
-	if (ptPath == NULL)
-		return FALSE;
-
-	for (;;)
+	switch (ptPath->eType)
 	{
-		if (!(ptPath->dwFlags & PATH_MISSILE_MASK) && !(ptPath->eType >= 5 && ptPath->eType <= 6 && ptPath->dwStepIndex >= ptPath->dwNumSteps))
-		{
-			hSelf = ptPath->hUnit;
-			fFound = TRUE;
-			if (ptPath->hTarget == NULL)
-			{
-				if (ptPath->dwStepIndex >= ptPath->dwNumSteps)
-				{
-					tCur.wX = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwX);
-					tCur.wY = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwY);
-					if (!COORD_TEST_EQUAL(tCur, ptPath->tEndCoord))
-						fFound = StepUnitRecalcPath(hSelf, 0);
-				}
-			}
-			else
-			{
-				if ((int)UnitCalcEdgeDistance(ptPath->hTarget, hSelf) <= (int)ptPath->bStopDist)
-					break;
-				tCur.wX = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwX);
-				tCur.wY = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwY);
-				PathUtilGetTargetCoord(&tTarget, ptPath);
-				fRecalc = FALSE;
-				if ((int)ptPath->hTarget->eType >= UNIT_PLAYER && (int)ptPath->hTarget->eType <= UNIT_MONSTER)
-				{
-					nDX = ptPath->wKeptTargetX - tTarget.wX;
-					nDY = ptPath->wKeptTargetY - tTarget.wY;
-					if (nDX < 0)
-						nDX = -nDX;
-					if (nDX > 5)
-						fRecalc = TRUE;
-					else
-					{
-						if (nDY < 0)
-							nDY = -nDY;
-						if (nDY > 5)
-							fRecalc = TRUE;
-					}
-				}
-				if (fRecalc || (ptPath->dwStepIndex >= ptPath->dwNumSteps && !COORD_TEST_EQUAL(ptPath->tEndCoord, tCur)))
-					fFound = StepUnitRecalcPath(hSelf, 1);
-			}
-			if (!fFound)
-				break;
-		}
-
-		if (!StepSetVelocity(ptPath, nSpeed))
-			break;
-		if (StepIsStill(ptPath))
-			break;
-
-		StepMove(ptPath, &tNext, &nSaved);
-		StepSetCoord(ptPath, tNext, NULL);
-		if (ptPath->eType != PATH_TYPE_MISSILE && ptPath->dwStepIndex < ptPath->dwNumSteps)
-			StepAimAtStep(ptPath, TRUE, TRUE);
-		if (ptPath->dwStepIndex < ptPath->dwNumSteps)
+	case 5:
+	case 6:
+		if (ptPath->dwStepIndex >= ptPath->dwNumSteps)
 			return TRUE;
 		break;
 	}
+	hTarget = ptPath->hTarget;
+	hUnit = ptPath->hUnit;
+	if (hTarget == NULL)
+	{
+		if (ptPath->dwStepIndex >= ptPath->dwNumSteps)
+		{
+			tCur.wX = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwX);
+			tCur.wY = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwY);
+			if (!COORD_TEST_EQUAL(tCur, ptPath->tEndCoord))
+				return StepUnitRecalcPath(hUnit, 0);
+		}
+		return TRUE;
+	}
+	if ((int)UnitCalcEdgeDistance(hTarget, hUnit) <= ptPath->bStopDist)
+		return FALSE;
+	tCur.wX = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwX);
+	tCur.wY = FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwY);
+	PathUtilGetTargetCoord(&tTarget, ptPath);
+	eType = UnitGetType(ptPath->hTarget);
+	if (eType >= UNIT_PLAYER && eType <= UNIT_MONSTER)
+	{
+		int nDX, nDY;
 
-	StepSnapToSquare(ptPath);
-	StepClearSteps(ptPath);
-	ptPath->dwStepIndex = 0;
-	StepClearVelocity(ptPath);
-	return FALSE;
+		nDX = ptPath->wKeptTargetX - tTarget.wX;
+		nDY = ptPath->wKeptTargetY - tTarget.wY;
+		if (nDX < 0)
+			nDX = -nDX;
+		if (nDX > 5)
+			return StepUnitRecalcPath(hUnit, 1);
+		if (nDY < 0)
+			nDY = -nDY;
+		if (nDY > 5)
+			return StepUnitRecalcPath(hUnit, 1);
+	}
+	if (ptPath->dwStepIndex >= ptPath->dwNumSteps && !COORD_TEST_EQUAL(ptPath->tEndCoord, tCur))
+		return StepUnitRecalcPath(hUnit, 1);
+	return TRUE;
+}
+
+BOOL __fastcall StepTestUnitMoves(HUNIT hUnit, PTPATH ptPath) /* FIT: external or static: no witness */
+{
+	DWORD eType;
+
+	eType = 6;
+	if (hUnit != NULL)
+		eType = UnitGetType(hUnit);
+	switch (eType)
+	{
+	case UNIT_MONSTER:
+		if ((ptPath->dwFlags & 16) && !UnitReadFlag(hUnit, 2097152))
+			return FALSE;
+		break;
+	case UNIT_PLAYER:
+		if (!(ptPath->dwFlags & 16))
+			return FALSE;
+		break;
+	}
+	return TRUE;
+}
+
+PTPATH __fastcall StepGetMoving(HUNIT hUnit)
+{
+	PTPATH ptPath;
+
+	ptPath = hUnit->ptPath;
+	if (ptPath == NULL)
+		return NULL;
+	ptPath->dwFlags &= ~8;
+	if (ptPath->dwFlags & PATH_MISSILE_MASK)
+		ptPath->wLastCollision = 0;
+	if ((ptPath->dwFlags & 32) && ptPath->dwNumSteps > 0 && ptPath->dwVelocity != 0)
+		return ptPath;
+	StepResetState(ptPath);
+	return NULL;
 }
 
 BOOL __stdcall StepUnitWalk(HUNIT hUnit, int nSpeed)
 {
-	return StepWalk(hUnit, nSpeed);
-}
+	PTPATH ptPath;
+	struct GAMECOORD tNext;
+	BOOL fMoves;
 
-static void __fastcall StepSetCoord(PTPATH ptPath, struct GAMECOORD tCoord, GAMEROOM *hRoomHint)
-{
-	int nX, nY;
-
-	if ((ptPath->dwFlags & PATH_MISSILE_MASK) && DungeonFindRoomGame((GAMEROOM *)ptPath->hRoom, tCoord.dwX >> 16, tCoord.dwY >> 16) == NULL)
+	ptPath = StepGetMoving(hUnit);
+	if (ptPath == NULL)
+		return FALSE;
+	fMoves = StepTestUnitMoves(hUnit, ptPath);
+	if (((ptPath->dwFlags & PATH_MISSILE_MASK) || StepCheckTarget(ptPath)) && ptPath->dwStepIndex < ptPath->dwNumSteps)
 	{
-		ptPath->dwNumSteps = 0;
-		return;
+		StepSetVelocity(ptPath, nSpeed);
+		if (ptPath->tVelocity.nX != 0 || ptPath->tVelocity.nY != 0)
+		{
+			int nSaved;
+
+			StepMove(ptPath, &tNext, &nSaved);
+			StepSetCoord(ptPath, tNext, NULL);
+			if (ptPath->eType != PATH_TYPE_MISSILE && ptPath->dwStepIndex < ptPath->dwNumSteps)
+				StepAimAtStep(ptPath, TRUE, TRUE);
+			if (ptPath->dwStepIndex < ptPath->dwNumSteps)
+				return TRUE;
+		}
 	}
-	ptPath->tGameCoord = tCoord;
-	nX = tCoord.dwX >> 11;
-	nY = tCoord.dwY >> 11;
-	DungeonCalcScaledSubtileToScreen(&nX, &nY);
-	ptPath->tRoomTileCoord.dwX = nX;
-	ptPath->tRoomTileCoord.dwY = nY;
-	if (ptPath->hUnit != NULL && (ptPath->dwFlags & 1))
-		StepFindRoom(ptPath, hRoomHint);
+	StepResetState(ptPath);
+	return FALSE;
 }
 
 struct STEPVECTOR
@@ -484,7 +478,7 @@ struct STEPVECTOR
 static __inline BOOL StepWalkSquares(PTPATH ptPath, int nMoveX, int nMoveY, struct GAMECOORD *ptNext, int *pnSaved)
 {
 	struct STEPVECTOR tStep;
-	struct GAMECOORD tCurPos;
+	struct GAMECOORD tCurPos = { 0 };
 	struct GAMECOORD tNextPos, tEndPos;
 	struct TARGETCOORD tCur, tNext, tEnd;
 	DWORD dwSaveSteps;
@@ -514,10 +508,10 @@ static __inline BOOL StepWalkSquares(PTPATH ptPath, int nMoveX, int nMoveY, stru
 		{
 			if (ptPath->dwFlags & 4)
 			{
-#line 505
+#line 521
 				D2WARN((UnitGetType(ptPath->hUnit) == UNIT_PLAYER) || (UnitGetType(ptPath->hUnit) == UNIT_MONSTER));
 
-				CollisnDualUpdate((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, (PTGAMEROOM)ptPath->hRoom, tNext.wX, tNext.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
+				CollisnDualUpdate(ptPath->hRoom, tCur.wX, tCur.wY, ptPath->hRoom, tNext.wX, tNext.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
 			}
 			else
 			{
@@ -526,9 +520,9 @@ static __inline BOOL StepWalkSquares(PTPATH ptPath, int nMoveX, int nMoveY, stru
 				if (dwTestPattern == 13313)
 					dwTestPattern = 15361;
 				if (dwMissile)
-					ptPath->wLastCollision |= CollisnMoveSize((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, tNext.wX, tNext.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask, dwTestPattern);
+					ptPath->wLastCollision |= CollisnMoveSize(ptPath->hRoom, tCur.wX, tCur.wY, tNext.wX, tNext.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask, dwTestPattern);
 				else
-					ptPath->wLastCollision |= CollisnMovePattern((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, tNext.wX, tNext.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask, dwTestPattern);
+					ptPath->wLastCollision |= CollisnMovePattern(ptPath->hRoom, tCur.wX, tCur.wY, tNext.wX, tNext.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask, dwTestPattern);
 				if ((ptPath->wLastCollision && !dwMissile) || (dwMissile && (ptPath->wLastCollision & 5)))
 				{
 					ptNext->dwX = (tCurPos.dwX & 0xFFFF0000) + 32768;
@@ -567,9 +561,9 @@ static BOOL __fastcall StepMove(PTPATH ptPath, struct GAMECOORD *ptNext, int *pn
 	hUnit = ptPath->hUnit;
 	ptPath->wLastCollision = 0;
 	*pnSaved = 0;
-	fRecalcOnHit = (hUnit->eType == UNIT_MONSTER && (ptPath->dwFlags & 16)) ? TRUE : FALSE;
+	fRecalcOnHit = (UnitGetType(hUnit) == UNIT_MONSTER && (ptPath->dwFlags & 16)) ? TRUE : FALSE;
 
-	if (ptPath->dwVelocityX == 0 && ptPath->dwVelocityY == 0)
+	if (ptPath->tVelocity.nX == 0 && ptPath->tVelocity.nY == 0)
 	{
 		ptPath->dwNumSteps = 0;
 		ptPath->dwStepIndex = 0;
@@ -578,16 +572,16 @@ static BOOL __fastcall StepMove(PTPATH ptPath, struct GAMECOORD *ptNext, int *pn
 		return FALSE;
 	}
 
-	memcpy(&tVel, &ptPath->dwVelocityX, sizeof(tVel));
+	memcpy(&tVel, &ptPath->tVelocity, sizeof(tVel));
 	if (ptPath->eType == PATH_TYPE_MISSILE)
 		fReachesStep = FALSE;
 	else
 	{
-		tStep.dwX = ((DWORD)((struct TARGETCOORD *)&ptPath->adwSteps[ptPath->dwStepIndex + 1])->wX << 16) + 32768;
-		tStep.dwY = ((DWORD)((struct TARGETCOORD *)&ptPath->adwSteps[ptPath->dwStepIndex + 1])->wY << 16) + 32768;
-		nDX = (int)(tStep.dwX - ptPath->tGameCoord.dwX);
+		tStep.dwX = (ptPath->atSteps[ptPath->dwStepIndex].wX << 16) + 32768;
+		tStep.dwY = (ptPath->atSteps[ptPath->dwStepIndex].wY << 16) + 32768;
+		nDX = tStep.dwX - ptPath->tGameCoord.dwX;
 		nAbsDX = nDX >= 0 ? nDX : -nDX;
-		nDY = (int)(tStep.dwY - ptPath->tGameCoord.dwY);
+		nDY = tStep.dwY - ptPath->tGameCoord.dwY;
 		nAbsDY = nDY >= 0 ? nDY : -nDY;
 		nAbsVelY = (int)tVel.dwY < 0 ? -(int)tVel.dwY : (int)tVel.dwY;
 		nMax = (int)tVel.dwX < 0 ? -(int)tVel.dwX : (int)tVel.dwX;
@@ -631,6 +625,15 @@ static BOOL __fastcall StepMove(PTPATH ptPath, struct GAMECOORD *ptNext, int *pn
 	return FALSE;
 }
 
+static void __fastcall StepResetState(PTPATH ptPath)
+{
+	StepSnapToSquare(ptPath);
+	ptPath->dwFlags &= ~32;
+	ptPath->dwNumSteps = 0;
+	ptPath->dwStepIndex = 0;
+	ptPath->tVelocity = sgctZeroStepVector;
+}
+
 BOOL __stdcall StepUnitTestAtTarget(HUNIT ptUnit)
 {
 	PTPATH ptPath;
@@ -645,7 +648,7 @@ BOOL __stdcall StepUnitTestAtTarget(HUNIT ptUnit)
 	{
 		dwDist = UnitCalcEdgeDistance(ptPath->hTarget, ptUnit);
 		bStopDist = ptPath->bStopDist;
-		if ((int)dwDist <= (int)bStopDist)
+		if ((int)dwDist <= bStopDist)
 			return TRUE;
 	}
 
@@ -678,7 +681,7 @@ static BOOL __fastcall StepTeleport(PTPATH ptPath, GAMEROOM *hRoomDest, struct T
 	{
 		if (COORD_TEST_EQUAL(tDest, sgctZeroGameCoord))
 		{
-			CollisnClearSize((PTGAMEROOM)ptPath->hRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, ptPath->dwUnitSize, ptPath->dwCollisionMask);
+			CollisnClearSize(ptPath->hRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, ptPath->dwUnitSize, ptPath->dwCollisionMask);
 			ptPath->wLastCollision = 0;
 		}
 		else
@@ -689,7 +692,7 @@ static BOOL __fastcall StepTeleport(PTPATH ptPath, GAMEROOM *hRoomDest, struct T
 				ptPath->dwFlags &= ~8;
 			else
 				ptPath->dwFlags |= 8;
-			ptPath->wLastCollision = CollisnMoveSizeRooms((GAMEROOM *)ptPath->hRoom, tCur.wX, tCur.wY, hRoomDest, tDest.wX, tDest.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask, ptPath->dwCollisionTestMask);
+			ptPath->wLastCollision = CollisnMoveSizeRooms(ptPath->hRoom, tCur.wX, tCur.wY, hRoomDest, tDest.wX, tDest.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask, ptPath->dwCollisionTestMask);
 			ptPath->nSteps = 1;
 			ptPath->atSavedSteps[0] = tDest;
 		}
@@ -699,99 +702,64 @@ static BOOL __fastcall StepTeleport(PTPATH ptPath, GAMEROOM *hRoomDest, struct T
 		tCur.wX = (WORD)(ptPath->tGameCoord.dwX >> 16);
 		tCur.wY = (WORD)(ptPath->tGameCoord.dwY >> 16);
 		if (COORD_TEST_EQUAL(tDest, sgctZeroGameCoord))
-			CollisnClearPattern((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
+			CollisnClearPattern(ptPath->hRoom, tCur.wX, tCur.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
 		else
-			CollisnDualUpdate((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, (PTGAMEROOM)hRoomDest, tDest.wX, tDest.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
+			CollisnDualUpdate(ptPath->hRoom, tCur.wX, tCur.wY, hRoomDest, tDest.wX, tDest.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
 	}
-	if ((GAMEROOM *)ptPath->hRoom != hRoomDest)
+	if (ptPath->hRoom != hRoomDest)
 		ptPath->dwFlags |= 1;
-	tCoord.dwX = StepSquareCentre(tDest.wX);
-	tCoord.dwY = StepSquareCentre(tDest.wY);
+	tCoord.dwX = (tDest.wX << 16) + 32768;
+	tCoord.dwY = (tDest.wY << 16) + 32768;
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1127
+#line 1161
 	D2ASSERT(COORD_TEST_EQUAL(tDest, sgctZeroGameCoord) || DungeonFindRoomGame( hRoomDest, tDest.wX, tDest.wY ));
-	StepFinishMove(ptPath);
+	StepResetState(ptPath);
 	return TRUE;
 }
 
-static void __fastcall StepSetRoom(PTPATH ptPath, GAMEROOM *hRoomDest)
+static BOOL __fastcall StepPlace(PTPATH ptPath, GAMEROOM *hRoomDest, struct TARGETCOORD tDest)
 {
+	struct TARGETCOORD tCur;
 	HUNIT hUnit;
-
-	hUnit = ptPath->hUnit;
-	ptPath->hPrevRoom = ptPath->hRoom;
-	if (ptPath->hRoom != 0)
-		UnitRoomRemoveUnit(hUnit);
-#line 184
-	D2ASSERT(hRoomDest || (ptPath->dwFlags & PATH_MISSILE_MASK) || ( !FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwX) && !FRACTIONAL_TO_GAMESQUARE(ptPath->tGameCoord.dwY) ));
-
-	ptPath->hRoom = (DWORD)hRoomDest;
-	ptPath->dwFlags |= 2;
-	if (hRoomDest != NULL)
-	{
-		AddUnitToRoom(hUnit, (PTDUNGEONROOM)hRoomDest);
-		UnitRoomAddToChangedList(hUnit);
-	}
-}
-
-BOOL __stdcall StepPlaceUnit(PTPATH ptPath, DWORD dwUnused, GAMEROOM *hRoomDest, DWORD nX, DWORD nY)
-{
-	struct TARGETCOORD tCur, tDest;
 	struct GAMECOORD tCoord;
 
+	hUnit = ptPath->hUnit;
 	tCur.wX = (WORD)(ptPath->tGameCoord.dwX >> 16);
 	tCur.wY = (WORD)(ptPath->tGameCoord.dwY >> 16);
-	tDest.wX = (WORD)nX;
-	tDest.wY = (WORD)nY;
-	if (UnitGetType(ptPath->hUnit) == UNIT_MISSILE)
+	if (UnitGetType(hUnit) == UNIT_MISSILE)
 	{
 		if (COORD_TEST_EQUAL(tDest, sgctZeroGameCoord))
-			CollisnClearSize((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask);
+			CollisnClearSize(ptPath->hRoom, tCur.wX, tCur.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask);
 		else
-			CollisnPlaceSizeRooms((GAMEROOM *)ptPath->hRoom, tCur.wX, tCur.wY, hRoomDest, tDest.wX, tDest.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask);
+			CollisnPlaceSizeRooms(ptPath->hRoom, tCur.wX, tCur.wY, hRoomDest, tDest.wX, tDest.wY, ptPath->dwUnitSize, ptPath->dwCollisionMask);
 	}
 	else
 	{
 		if (COORD_TEST_EQUAL(tDest, sgctZeroGameCoord))
-			CollisnClearPattern((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
+			CollisnClearPattern(ptPath->hRoom, tCur.wX, tCur.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
 		else
-			CollisnDualUpdate((PTGAMEROOM)ptPath->hRoom, tCur.wX, tCur.wY, (PTGAMEROOM)hRoomDest, tDest.wX, tDest.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
+			CollisnDualUpdate(ptPath->hRoom, tCur.wX, tCur.wY, hRoomDest, tDest.wX, tDest.wY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask);
 	}
-	if ((GAMEROOM *)ptPath->hRoom != hRoomDest)
+	if (ptPath->hRoom != hRoomDest)
 		ptPath->dwFlags |= 1;
-	tCoord.dwX = StepSquareCentre(tDest.wX);
-	tCoord.dwY = StepSquareCentre(tDest.wY);
+	tCoord.dwX = (tDest.wX << 16) + 32768;
+	tCoord.dwY = (tDest.wY << 16) + 32768;
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1194
+#line 1228
 	D2ASSERT(COORD_TEST_EQUAL(tDest, sgctZeroGameCoord) || DungeonFindRoomGame( hRoomDest, tDest.wX, tDest.wY ));
-	StepSnapToSquare(ptPath);
-	StepClearSteps(ptPath);
-	StepClearMotion(ptPath);
-	StepClearNumSteps(ptPath);
+	StepResetState(ptPath);
 	return TRUE;
 }
 
-static void __fastcall StepFindRoom(PTPATH ptPath, GAMEROOM *hRoomHint)
+BOOL __stdcall StepPlaceUnit(PTPATH ptPath, DWORD dwUnused, GAMEROOM *hRoomDest, DWORD nX, DWORD nY)
 {
-	GAMEROOM *hRoom;
-	GAMEROOM *hFound;
-	WORD nX, nY;
+	struct TARGETCOORD tDest;
 
-	nX = (WORD)(ptPath->tGameCoord.dwX >> 16);
-	nY = (WORD)(ptPath->tGameCoord.dwY >> 16);
-	hRoom = (GAMEROOM *)ptPath->hRoom;
-	if (hRoom != NULL && nX >= hRoom->tRect.nX && nX < hRoom->tRect.nX + hRoom->tRect.nWidth && nY >= hRoom->tRect.nY && nY < hRoom->tRect.nY + hRoom->tRect.nHeight)
-		return;
-
-	hFound = DungeonFindRoomGame(hRoom, nX, nY);
-	if (hFound == NULL && hRoomHint != NULL)
-		hFound = DungeonFindRoomGame(hRoomHint, nX, nY);
-	if (hFound == NULL && (ptPath->dwFlags & PATH_MISSILE_MASK))
-	{
-		ptPath->dwNumSteps = 0;
-		return;
-	}
-	StepSetRoom(ptPath, hFound);
+	tDest.wX = (WORD)nX;
+	tDest.wY = (WORD)nY;
+	StepPlace(ptPath, hRoomDest, tDest);
+	ptPath->dwNumSteps = 0;
+	return TRUE;
 }
 
 BOOL __stdcall StepTeleportUnitForceRecalc(PTPATH ptPath, DWORD dwUnused, GAMEROOM *hRoomDest, DWORD nX, DWORD nY)
@@ -810,19 +778,19 @@ BOOL __stdcall StepMoveUnit(PTPATH ptPath, HUNIT hUnit, GAMEROOM *hRoomDest, DWO
 {
 	struct GAMECOORD tCoord;
 
-#line 1259
+#line 1293
 	D2WARN(UnitGetType(hUnit) == UNIT_PLAYER || UnitGetType(hUnit) == UNIT_MONSTER);
-	if (CollisnMovePatternRooms((GAMEROOM *)ptPath->hRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, hRoomDest, nX, nY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask, ptPath->dwCollisionTestMask))
+	if (CollisnMovePatternRooms(ptPath->hRoom, ptPath->tGameCoord.dwX >> 16, ptPath->tGameCoord.dwY >> 16, hRoomDest, nX, nY, ptPath->dwCollisionPattern, ptPath->dwCollisionMask, ptPath->dwCollisionTestMask))
 		return FALSE;
 
-	if ((GAMEROOM *)ptPath->hRoom != hRoomDest)
+	if (ptPath->hRoom != hRoomDest)
 		ptPath->dwFlags |= 1;
-	tCoord.dwX = StepSquareCentre(nX);
-	tCoord.dwY = StepSquareCentre(nY);
+	tCoord.dwX = (nX << 16) + 32768;
+	tCoord.dwY = (nY << 16) + 32768;
 	StepSetCoord(ptPath, tCoord, hRoomDest);
-#line 1282
+#line 1316
 	D2ASSERT(DungeonFindRoomGame( hRoomDest, nX, nY ));
-	StepFinishMove(ptPath);
+	StepResetState(ptPath);
 	return TRUE;
 }
 
@@ -837,6 +805,8 @@ void __stdcall StepSnapToSquare(PTPATH ptPath)
 
 DWORD __stdcall StepTestSquareCrossed(PTPATH ptPath)
 {
+	if (ptPath == NULL)
+		return 0;
 	return ptPath->dwFlags & 8;
 }
 
@@ -844,9 +814,9 @@ void __stdcall StepRideHorse(HUNIT hRiderUnit, HUNIT hHorseUnit)
 {
 	PTPATH ptRider, ptHorse;
 
-#line 1317
+#line 1358
 	D2ASSERT(hRiderUnit);
-#line 1318
+#line 1359
 	D2ASSERT(hHorseUnit);
 	ptRider = hRiderUnit->ptPath;
 	ptHorse = hHorseUnit->ptPath;
@@ -856,10 +826,5 @@ void __stdcall StepRideHorse(HUNIT hRiderUnit, HUNIT hHorseUnit)
 		ptRider->dwFlags |= 8;
 	if (ptRider->hRoom != ptHorse->hRoom)
 		ptRider->dwFlags |= 1;
-	StepSetCoord(ptRider, ptHorse->tGameCoord, (GAMEROOM *)ptHorse->hRoom);
-}
-
-BOOL __stdcall StepTestGridBit(void **phGrid, DWORD nRow, DWORD nCol)
-{
-	return BitManipTestBit(*phGrid, nRow * 16 + nCol) != 0;
+	StepSetCoord(ptRider, ptHorse->tGameCoord, ptHorse->hRoom);
 }

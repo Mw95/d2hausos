@@ -1,11 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\PATH\\PathUtil.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\PATH\\PathUtil.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "../MinMax.h"
 #include "PathLocal.h"
 #include "../DRLG/Drlg.h"
-#include "FogImports.h"
 
 static int __fastcall sGetDirectionIndex(int nX1, int nY1, int nX2, int nY2);
 static int __stdcall sGetSquareDirectionIndex(struct TARGETCOORD tFrom, struct TARGETCOORD tTo);
@@ -50,19 +48,16 @@ int __stdcall PathUtilGetSquareStepDistance(struct TARGETCOORD tFrom, struct TAR
 {
 	int nAbsX;
 	int nAbsY;
-	int nMin;
 
-	nAbsY = tTo.wX - tFrom.wX;
+	nAbsX = tFrom.wX - tTo.wX;
+	if (nAbsX < 0)
+		nAbsX = -nAbsX;
+	nAbsY = tFrom.wY - tTo.wY;
 	if (nAbsY < 0)
 		nAbsY = -nAbsY;
-	nAbsX = nAbsY;
-	nAbsY = tTo.wY - tFrom.wY;
-	if (nAbsY < 0)
-		nAbsY = -nAbsY;
-	nMin = nAbsX < nAbsY ? nAbsX : nAbsY;
-	if (nAbsX > nAbsY)
-		return nMin + nAbsX * 2;
-	return nMin + nAbsY * 2;
+	if (nAbsX < nAbsY)
+		return nAbsX + nAbsY * 2;
+	return nAbsY + nAbsX * 2;
 }
 
 int __fastcall PathUtilGetFirstTryDirection(int nX1, int nY1, int nX2, int nY2)
@@ -192,7 +187,6 @@ struct PATHLINE
  	DWORD		dwFlags;
 };
 
-
 BOOL __fastcall PathUtilLineStart(struct PATHLINE *ptLine)
 {
 	int nDir;
@@ -272,9 +266,7 @@ void __fastcall PathUtilClampStep(int *pnX, int *pnY)
 BOOL __fastcall PathUtilLineIsClear(PTPATHINFO ptPathInfo, struct PATHLINE *ptLine)
 {
 	int nXV, nYV;
-	int nAbsX, nAbsY;
 	int nMax;
-	int nDist;
 	int nCurrX, nCurrY;
 	int nEndX, nEndY;
 	int nNextX, nNextY;
@@ -296,21 +288,12 @@ BOOL __fastcall PathUtilLineIsClear(PTPATHINFO ptPathInfo, struct PATHLINE *ptLi
 	nEndX = (ptLine->tTo.wX << 16) + 32768;
 	nEndY = (ptLine->tTo.wY << 16) + 32768;
 	PathUtilClampStep(&nXV, &nYV);
-	nAbsY = nYV < 0 ? -nYV : nYV;
-	nAbsX = nXV < 0 ? -nXV : nXV;
-	nMax = nAbsX > nAbsY ? nAbsX : nAbsY;
+	nMax = D2CommonMax(D2CommonAbs(nXV), D2CommonAbs(nYV));
 	hRoom = ptPathInfo->hRoomStart;
 	dwSize = ptPathInfo->dwUnitSize;
 	dwPattern = ptPathInfo->dwCollisionTestMask;
-	for (;;)
+	while (D2CommonAbs(nEndX - nCurrX) >= nMax || D2CommonAbs(nEndY - nCurrY) >= nMax)
 	{
-		nDist = nEndX - nCurrX;
-		if ((nDist < 0 ? -nDist : nDist) < nMax)
-		{
-			nDist = nEndY - nCurrY;
-			if ((nDist < 0 ? -nDist : nDist) < nMax)
-				break;
-		}
 		nNextX = nCurrX + nXV;
 		nNextY = nCurrY + nYV;
 		if ((WORD)(nCurrX >> 16) != (WORD)(nNextX >> 16) || (WORD)(nCurrY >> 16) != (WORD)(nNextY >> 16))
@@ -328,10 +311,6 @@ BOOL __fastcall PathUtilLineIsClear(PTPATHINFO ptPathInfo, struct PATHLINE *ptLi
 	return TRUE;
 }
 
-typedef float (__stdcall *PFNFOGANGLE)(DWORD nAngle);
-#define FogCosine	((PFNFOGANGLE)D2QSSocketCosineRaw)
-#define FogSine		((PFNFOGANGLE)D2QSSocketSineRaw)
-
 void __fastcall PathUtilOffsetTarget(PTPATH ptPath)
 {
 	int nAngle;
@@ -344,8 +323,8 @@ void __fastcall PathUtilOffsetTarget(PTPATH ptPath)
 	nAngle = PathGetFacing(ptPath->hTarget->ptPath) << 3;
 	fDistance = (float)(int)ptPath->bTargetOffset;
 	nAngle = (nAngle - (ptPath->bTargetOffset << 8)) & 511;
-	ptPath->tTargetCoord.wX += (WORD)(int)((double)FogCosine(nAngle) * fDistance);
-	ptPath->tTargetCoord.wY += (WORD)(int)((double)FogSine(nAngle) * fDistance);
+	ptPath->tTargetCoord.wX += (int)(D2QSSocketCosine(nAngle) * fDistance);
+	ptPath->tTargetCoord.wY += (int)(D2QSSocketSine(nAngle) * fDistance);
 }
 
 void __fastcall PathUtilGetTargetCoord(struct TARGETCOORD *ptCoord, PTPATH ptPath)
@@ -357,15 +336,15 @@ void __fastcall PathUtilGetTargetCoord(struct TARGETCOORD *ptCoord, PTPATH ptPat
 	D2ASSERT(ptPath);
 #line 514
 	D2ASSERT(ptPath->hTarget);
-	ptCoord->wX = (WORD)UnitGetX(ptPath->hTarget);
-	ptCoord->wY = (WORD)UnitGetY(ptPath->hTarget);
+	ptCoord->wX = (WORD)UnitReadX(ptPath->hTarget);
+	ptCoord->wY = (WORD)UnitReadY(ptPath->hTarget);
 	if (ptPath->bTargetOffset != 0)
 	{
-		nAngle = (int)PathGetFacing(ptPath->hTarget->ptPath) << 3;
+		nAngle = PathGetFacing(ptPath->hTarget->ptPath) << 3;
 		fDistance = (float)(int)ptPath->bTargetOffset;
-		nAngle = (nAngle - ((int)ptPath->bTargetOffset << 8)) & 511;
-		ptCoord->wX += (WORD)(int)((double)FogCosine(nAngle) * fDistance);
-		ptCoord->wY += (WORD)(int)((double)FogSine(nAngle) * fDistance);
+		nAngle = (nAngle - (ptPath->bTargetOffset << 8)) & 511;
+		ptCoord->wX += (int)(D2QSSocketCosine(nAngle) * fDistance);
+		ptCoord->wY += (int)(D2QSSocketSine(nAngle) * fDistance);
 	}
 }
 

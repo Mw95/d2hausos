@@ -34,3 +34,7 @@ BOOL __fastcall FogIsExpansion(void)
 	}
 	return sgfExpansion;
 }
+
+void __stdcall FogNothing10228(void *pUnused, DWORD dwUnused)
+{
+}

@@ -5,21 +5,21 @@
 
 struct A5Q6RECORD
 {
-	QUESTPLAYERS tPlayers;
-	BYTE unobserved_84[2];
-	BYTE bChamberOpen;
-	BYTE unobserved_87;
-	int nCredited;
-	GAMEROOM *hDeathRoom;
-	BYTE bNpcMet;
-	BYTE unobserved_91[3];
-	int nPortalMode;
-	BYTE bPortalMade;
-	BYTE unobserved_99[3];
-	int nLastPortalMode;
-	BYTE bZooChosen;
-	BYTE unobserved_a1[3];
-	DWORD dwZooClass;
+ 	QUESTPLAYERS	tPlayers;
+ 	BYTE		unobserved_84[2];
+ 	BYTE		bChamberOpen;
+ 	BYTE		unobserved_87;
+ 	int			nCredited;
+ 	GAMEROOM	*hDeathRoom;
+ 	BYTE		bNpcMet;
+ 	BYTE		unobserved_91[3];
+ 	int			nPortalMode;
+ 	BYTE		bPortalMade;
+ 	BYTE		unobserved_99[3];
+ 	int			nLastPortalMode;
+ 	BYTE		bZooChosen;
+ 	BYTE		unobserved_a1[3];
+ 	DWORD		dwZooClass;
 };
 typedef struct A5Q6RECORD A5Q6RECORD;
 

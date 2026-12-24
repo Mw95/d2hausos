@@ -1,7 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Ui\\editbox.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Ui\\editbox.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
-#include "D2Lang.imports.h"
+#include "D2Lang.h"
 #pragma pack(push, 2)
 struct EditBoxImplementation : UIWIDGET
 {
@@ -19,9 +19,9 @@ struct EditBoxImplementation : UIWIDGET
 	virtual int OnArrowRight(_PARAMS *ptMsg);
 	virtual int OnArrowLeft(_PARAMS *ptMsg);
 	virtual int GetSelection(void);
-	virtual DWORD GetText(DWORD dwArg);
+	virtual DWORD GetText(char *pszText);
 	virtual DWORD Nothing(void);
-	virtual DWORD SetText(DWORD dwArg);
+	virtual DWORD SetText(const char *pszText);
 	virtual DWORD SetValue(DWORD dwArg);
 	virtual DWORD SetWidth(DWORD dwArg);
 	virtual DWORD SetKeyRepeat(DWORD dwArg);
@@ -35,8 +35,8 @@ struct EditBoxImplementation : UIWIDGET
 	int nMaxLines;
 	DWORD dwDigitsOnly;
 	DWORD dwKeyRepeat;
-	WORD *pwszText;
-	WORD *pwszCursorText;
+	Unicode *pwszText;
+	Unicode *pwszCursorText;
 	DWORD dwMaxValue;
 	WORD wMaxTextLength;
 	int nCaretPos;
@@ -61,16 +61,16 @@ EditBoxImplementation::EditBoxImplementation(int nX, int nY, int nWidth, int nLi
 
 	sprintf(szPath, "%s\\ui\\menu\\textslid", "DATA\\GLOBAL");
 	hCelFile = ArchiveLoadCel(szPath, 0);
-	nLength = (int)(dwMaxLength & 65535);
+	nLength = (dwMaxLength & 65535);
 	nSize = nLength * 2 + 2;
 	nBoxX = nX;
 	nBoxY = nY;
 	dwMouseDown = 0;
 	pfnEditReturn = pfnAnswer;
 	dwBlinkFrames = 0;
-#line 91
-	pwszText = (WORD *)D2ALLOC2(nSize);
-	pwszCursorText = (WORD *)D2ALLOC2(nSize);
+#line 93
+	pwszText = (Unicode *)D2ALLOC2(nSize);
+	pwszCursorText = (Unicode *)D2ALLOC2(nSize);
 	memset(pwszText, 0, (size_t)nSize);
 	memset(pwszCursorText, 0, (size_t)nSize);
 	nCaretPos = 0;
@@ -85,7 +85,7 @@ EditBoxImplementation::EditBoxImplementation(int nX, int nY, int nWidth, int nLi
 	char szDigits[11] = "0000000000";
 	Unicode wszDigits[11];
 	D2WinFontSet(dwBoxFont);
-	D2LangUnicodewin2Unicode(wszDigits, szDigits, 11);
+	Unicode::win2Unicode(wszDigits, szDigits, 11);
 	if (nWidth <= 0)
 		nBoxWidth = D2WinFontGetTextWidth(wszDigits) / 10 * (nLength + 2);
 	else
@@ -108,7 +108,7 @@ EditBoxImplementation::~EditBoxImplementation()
 {
 	if (pwszText)
 	{
-#line 140
+#line 142
 		D2FREE2(pwszText);
 		pwszText = NULL;
 	}
@@ -147,7 +147,7 @@ void EditBoxImplementation::Draw(void)
 	szCursor[1] = 0;
 	szCursor[0] = '_';
 	Unicode wszLine[200];
-	D2LangUnicodewin2Unicode(wszCursor, szCursor, 2);
+	Unicode::win2Unicode(wszCursor, szCursor, 2);
 	if ((fCaretShown && dwBlinkFrames % 20 == 0) || (!fCaretShown && dwBlinkFrames % 10 == 0))
 		fCaretShown = !fCaretShown;
 	if (nMaxLines == 1)
@@ -155,7 +155,7 @@ void EditBoxImplementation::Draw(void)
 		nFirst = 0;
 		if (D2WinFontGetTextWidth(pwszText) > nBoxWidth)
 		{
-			nLength = D2LangUnicodestrlen(pwszText);
+			nLength = Unicode::strlen(pwszText);
 			for (nFirst = 0; nFirst < nLength; nFirst++)
 			{
 				if (D2WinFontGetTextWidth(&pwszText[nFirst]) <= nBoxWidth)
@@ -163,48 +163,48 @@ void EditBoxImplementation::Draw(void)
 			}
 		}
 		D2WinFontDrawText(&pwszText[nFirst], nTextX, nTextY, 0, 0);
-		if (nCaretPos < (int)wMaxTextLength && fCaretShown && nCaretPos <= nTextLength)
+		if (nCaretPos < wMaxTextLength && fCaretShown && nCaretPos <= nTextLength)
 		{
-			if (D2LangUnicodestrlen(&pwszText[nFirst]))
+			if (Unicode::strlen(&pwszText[nFirst]))
 			{
-				D2LangUnicodestrcpy(pwszCursorText, pwszText);
+				Unicode::strcpy(pwszCursorText, pwszText);
 				pwszCursorText[nCaretPos] = 0;
-				D2WinFontDrawText(wszCursor, (DWORD)D2WinFontGetTextWidth(pwszCursorText) + (DWORD)nTextX, nTextY, 0, 0);
+				D2WinFontDrawText(wszCursor, D2WinFontGetTextWidth(pwszCursorText) + nTextX, nTextY, 0, 0);
 			}
 			else
 				D2WinFontDrawText(wszCursor, nTextX, nTextY, 0, 0);
 		}
 		return;
 	}
-	ptLine = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)pwszText, &dwLines, nBoxWidth);
+	ptLine = (TEXTLINE *)D2WinFontBreakText(pwszText, (int *)&dwLines, nBoxWidth);
 	nChars = 0;
 	nDrawn = 0;
 	fCursor = FALSE;
 	while (ptLine)
 	{
 		D2WinFontDrawText(ptLine->pwszText, nTextX, nTextY + 20 * nDrawn, 0, 0);
-		nLength = D2LangUnicodestrlen((const WORD *)ptLine->pwszText);
+		nLength = Unicode::strlen(ptLine->pwszText);
 		ptNext = ptLine->ptNext;
 		nChars += nLength;
 		nDrawn++;
-		if (nCaretPos < (int)wMaxTextLength && fCaretShown && nChars >= nCaretPos && !fCursor)
+		if (nCaretPos < wMaxTextLength && fCaretShown && nChars >= nCaretPos && !fCursor)
 		{
 			fCursor = TRUE;
 			nCut = nCaretPos - nChars + nLength;
 			if (nCut < 0)
 				nCut = 0;
-			if (D2LangUnicodestrlen((const WORD *)ptLine->pwszText))
+			if (Unicode::strlen(ptLine->pwszText))
 			{
-				if (D2LangUnicodestrlen((const WORD *)ptLine->pwszText) > 199)
+				if (Unicode::strlen(ptLine->pwszText) > 199)
 					return;
-				D2LangUnicodestrcpy(wszLine, (const WORD *)ptLine->pwszText);
+				Unicode::strcpy(wszLine, ptLine->pwszText);
 				wszLine[nCut] = 0;
-				D2WinFontDrawText(wszCursor, (DWORD)D2WinFontGetTextWidth(wszLine) + (DWORD)nTextX, nTextY + 20 * (nDrawn - 1), 0, 0);
+				D2WinFontDrawText(wszCursor, D2WinFontGetTextWidth(wszLine) + nTextX, nTextY + 20 * (nDrawn - 1), 0, 0);
 			}
 			else
 				D2WinFontDrawText(wszCursor, nTextX, nTextY + 20 * (nDrawn - 1), 0, 0);
 		}
-#line 257
+#line 259
 		D2FREE2(ptLine->pwszText);
 		D2FREE2(ptLine);
 		ptLine = ptNext;
@@ -219,21 +219,21 @@ DWORD EditBoxImplementation::SetValue(DWORD dwArg)
 	DWORD dwLength;
 
 	sprintf(szNumber, "%d", dwArg);
-	dwLength = (DWORD)strlen(szNumber);
-	if (dwLength > (DWORD)wMaxTextLength)
+	dwLength = strlen(szNumber);
+	if (dwLength > wMaxTextLength)
 		szNumber[wMaxTextLength - 1] = 0;
-	D2LangUnicodewin2Unicode(pwszText, szNumber, wMaxTextLength);
-	nCaretPos = D2LangUnicodestrlen(pwszText);
+	Unicode::win2Unicode(pwszText, szNumber, wMaxTextLength);
+	nCaretPos = Unicode::strlen(pwszText);
 	nTextLength = nCaretPos;
-	return (DWORD)nTextLength;
+	return nTextLength;
 }
 
-DWORD EditBoxImplementation::SetText(DWORD dwArg)
+DWORD EditBoxImplementation::SetText(const char *pszText)
 {
-	D2LangUnicodewin2Unicode(pwszText, (const char *)dwArg, wMaxTextLength);
-	nCaretPos = D2LangUnicodestrlen(pwszText);
+	Unicode::win2Unicode(pwszText, pszText, wMaxTextLength);
+	nCaretPos = Unicode::strlen(pwszText);
 	nTextLength = nCaretPos;
-	return (DWORD)nTextLength;
+	return nTextLength;
 }
 
 int EditBoxImplementation::GetSelection(void)
@@ -241,18 +241,18 @@ int EditBoxImplementation::GetSelection(void)
 	char szText[100];
 	int nValue;
 
-	if (!D2LangUnicodestrlen(pwszText))
+	if (!Unicode::strlen(pwszText))
 		return 0;
-	D2LangUnicodetoUtf(szText, pwszText, wMaxTextLength);
+	Unicode::toUtf(szText, pwszText, wMaxTextLength);
 	nValue = atoi(szText);
-	return (DWORD)(nValue > (int)dwMaxValue ? 0 : nValue);
+	return (nValue > (int)dwMaxValue ? 0 : nValue);
 }
 
-DWORD EditBoxImplementation::GetText(DWORD dwArg)
+DWORD EditBoxImplementation::GetText(char *pszText)
 {
-	const WORD *pwszSrc = pwszText;
+	const Unicode *pwszSrc = pwszText;
 
-	return (DWORD)D2LangUnicodetoUtf((char *)dwArg, pwszSrc, wMaxTextLength);
+	return (DWORD)Unicode::toUtf(pszText, pwszSrc, wMaxTextLength);
 }
 
 DWORD EditBoxImplementation::Nothing(void)
@@ -265,7 +265,6 @@ int EditBoxImplementation::OnMouseDown(_PARAMS *ptMsg)
 	dwMouseDown = 1;
 	return 0;
 }
-
 
 DWORD EditBoxImplementation::OnMouseWheel(_PARAMS *ptMsg)
 {
@@ -303,17 +302,17 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 	}
 	bKey = (BYTE)ptMsg->dwWParam;
 	if (pfnEditKey)
-		dwTaken = (DWORD)pfnEditKey(this, ptMsg);
+		dwTaken = pfnEditKey(this, ptMsg);
 	else if (dwDigitsOnly)
-		dwTaken = (DWORD)isdigit((char)bKey);
+		dwTaken = isdigit((char)bKey);
 	else
 	{
 		dwTaken = D2WinFontIsValidChar(bKey);
 		if (bKey == 13 || bKey == 27)
 		{
 			pfnEditReturn();
-			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
+			ptMsg->dwHandled = 1;
 			SMsgBreakHandlerChain(ptMsg);
 			return 1;
 		}
@@ -324,7 +323,7 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 		{
 			if (nCaretPos != nTextLength && nCaretPos != 0)
 			{
-				for (i = nCaretPos - 1; i < (nTextLength < (int)wMaxTextLength ? nTextLength : (int)wMaxTextLength) - 1; i++)
+				for (i = nCaretPos - 1; i < (nTextLength < wMaxTextLength ? nTextLength : wMaxTextLength) - 1; i++)
 					pwszText[i] = pwszText[i + 1];
 			}
 			pwszText[nTextLength - 1] = 0;
@@ -341,7 +340,7 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 	{
 		if (nTextLength > 0 && nCaretPos != nTextLength)
 		{
-			for (i = nCaretPos; i < (nTextLength < (int)wMaxTextLength ? nTextLength : (int)wMaxTextLength); i++)
+			for (i = nCaretPos; i < (nTextLength < wMaxTextLength ? nTextLength : wMaxTextLength); i++)
 				pwszText[i] = pwszText[i + 1];
 			pwszText[nTextLength - 1] = 0;
 			nTextLength--;
@@ -353,7 +352,7 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 	}
 	if (dwTaken)
 	{
-		if (nTextLength < (int)wMaxTextLength - 1)
+		if (nTextLength < wMaxTextLength - 1)
 		{
 			if (nCaretPos == nTextLength)
 			{
@@ -364,10 +363,10 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 			}
 			else
 			{
-				i = nTextLength < (int)wMaxTextLength ? nTextLength : (int)wMaxTextLength;
+				i = nTextLength < wMaxTextLength ? nTextLength : wMaxTextLength;
 				for (; i >= nCaretPos; i--)
 					pwszText[i] = pwszText[i - 1];
-				if (nTextLength < (int)wMaxTextLength)
+				if (nTextLength < wMaxTextLength)
 					nTextLength++;
 				pwszText[nTextLength] = 0;
 				pwszText[nCaretPos] = (WORD)(short)(char)bKey;
@@ -376,11 +375,11 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 		if (nTextLength != 0)
 		{
 			D2WinFontSet(dwBoxFont);
-			ptLine = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)pwszText, &dwLines, nBoxWidth);
+			ptLine = (TEXTLINE *)D2WinFontBreakText(pwszText, (int *)&dwLines, nBoxWidth);
 			while (ptLine)
 			{
 				ptNext = ptLine->ptNext;
-#line 513
+#line 515
 				D2FREE2(ptLine->pwszText);
 				D2FREE2(ptLine);
 				ptLine = ptNext;
@@ -392,22 +391,22 @@ DWORD EditBoxImplementation::OnChar(_PARAMS *ptMsg)
 				pwszText[nTextLength] = 0;
 			}
 		}
-		if (!pfnEditKey && D2LangUnicodestrlen(pwszText))
+		if (!pfnEditKey && Unicode::strlen(pwszText))
 		{
 			if (dwDigitsOnly)
 			{
-				D2LangUnicodetoUtf(szText, pwszText, wMaxTextLength);
+				Unicode::toUtf(szText, pwszText, wMaxTextLength);
 				if ((DWORD)atoi(szText) > dwMaxValue)
 				{
 					sprintf(szText, "%d", dwMaxValue);
 					memset(pwszText, 0, (size_t)wMaxTextLength * 2);
-					D2LangUnicodewin2Unicode(pwszText, szText, wMaxTextLength);
-					nTextLength = D2LangUnicodestrlen(pwszText);
+					Unicode::win2Unicode(pwszText, szText, wMaxTextLength);
+					nTextLength = Unicode::strlen(pwszText);
 					nCaretPos = nTextLength;
 				}
 			}
 			else
-				nTextLength = D2LangUnicodestrlen(pwszText);
+				nTextLength = Unicode::strlen(pwszText);
 		}
 	}
 	if (!dwTaken && (bKey == 32 || bKey == 27 || bKey == 13))
@@ -440,7 +439,7 @@ void EditBoxImplementation::SetKeyFilter(PFNEDITBOXKEY pfnFilter)
 
 DWORD EditBoxImplementation::SetWidth(DWORD dwArg)
 {
-	nBoxWidth = (int)dwArg;
+	nBoxWidth = dwArg;
 	return dwArg;
 }
 
@@ -474,7 +473,6 @@ EditBoxWrapper::EditBoxWrapper(int nX, int nY, int nWidth, int nLines, DWORD dwM
 {
 	ptInner = new EditBoxImplementation(nX, nY, nWidth, nLines, dwMax, dwMaxLength, pfnAnswer, dwFont);
 }
-
 
 DWORD EditBoxWrapper::OnMouseWheel(_PARAMS *ptMsg)
 {
@@ -541,14 +539,14 @@ DWORD EditBoxWrapper::SetValue(DWORD dwArg)
 	return ptInner->SetValue(dwArg);
 }
 
-DWORD EditBoxWrapper::SetText(DWORD dwArg)
+DWORD EditBoxWrapper::SetText(const char *pszText)
 {
-	return ptInner->SetText(dwArg);
+	return ptInner->SetText(pszText);
 }
 
-DWORD EditBoxWrapper::GetText(DWORD dwArg)
+DWORD EditBoxWrapper::GetText(char *pszText)
 {
-	return ptInner->GetText(dwArg);
+	return ptInner->GetText(pszText);
 }
 
 void EditBoxWrapper::SetKeyFilter(PFNEDITBOXKEY pfnFilter)

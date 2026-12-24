@@ -1,6 +1,6 @@
 LIBRARY D2Lang
 EXPORTS
-    D2LangOrdinal10006@8 @10006 NONAME
+    ?StrGetLanguageName@@YGXPADH@Z @10006 NONAME
     ??0Unicode@@QAE@G@Z DATA
     ??4Unicode@@QAEAAU0@ABU0@@Z DATA
     ??BUnicode@@QBEGXZ DATA

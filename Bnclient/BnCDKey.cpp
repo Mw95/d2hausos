@@ -1,4 +1,3 @@
-#include <time.h>
 #include "Bnclient.h"
 #include "Storm.h"
 
@@ -221,7 +220,6 @@ BOOL __fastcall BnCDKeyFill(BNKEYRECORD *ptKey, DWORD dwToken, DWORD dwIndex)
 	pszKey = GridGetCDKey(dwIndex);
 	tHashed.dwToken = dwToken;
 	tHashed.dwNonce = dwNonce;
-	/* the key index parameter, dead after GridGetCDKey, takes the decoded first value (1.09: its stack slot) */
 	if (!BnCDKeyDecode(pszKey, &tHashed.dwProduct, &dwIndex, &tHashed.dwValue2))
 		return FALSE;
 	tHashed.dwValue1 = dwIndex;

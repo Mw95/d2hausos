@@ -16,4 +16,9 @@ void __fastcall A2Q6ObjectUsed(GAME *ptGame, UNIT *hPlayer, UNIT *hObject);
 BOOL __fastcall A2Q6MonsterTest(GAME *ptGame, UNIT *hUnit);
 BOOL __fastcall A2Q6PortalSpot(GAME *ptGame, GAMECOORD *ptCoord, GAMEROOM **phRoom);
 
+BOOL __fastcall A2Q6Event(GAME *ptGame, UNIT *hUnit, void *pArg);
+
+UNIT *__fastcall A2Q6EventAll(GAME *ptGame);
+void __fastcall A2Q6PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg);
+BYTE __fastcall A2Q6StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 #endif

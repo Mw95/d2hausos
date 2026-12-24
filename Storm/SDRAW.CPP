@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SDRAW.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SDRAW.CPP"
 #include "Storm.h"
 #include <commdlg.h>
 
@@ -127,43 +127,22 @@ static SIZE sgtDrawSize = { 640, 480 };
 typedef PALETTEENTRY DRAWENTRIES[256];
 typedef DRAWSURFACE *DRAWSURFACES[DRAW_SURFACES];
 
-struct DRAWBLOCK
-{
-	BOOL		fDrawDeviceBlt;
-	BOOL		fDrawCreated;
-	BOOL		fDrawOwnsPalette;
-	HCURSOR		hDrawCursor;
-	BOOL		fDrawGdiShowing;
-	HWND		hDrawWindow;
-	HPALETTE	hDrawPalette;
-	HMODULE		hDrawLibrary;
-	DRAWOBJECT	*lpDraw;
-	DRAWPALETTE	*lpDrawPalette;
-	DRAWENTRIES	tDrawEntries;
-	BOOL		fDrawAlternateLocked;
-	BYTE		field_42C[4];
-	RECT		rcDrawLocked;
-	DRAWSURFACES	lpDrawSurfaces;
-	BOOL		fDrawWindowModeRead;
-	DWORD		dwDrawWindowMode;
-};
-static DRAWBLOCK sgtDrawBlock;
-#define sgfDrawDeviceBlt	(sgtDrawBlock.fDrawDeviceBlt)
-#define sgfDrawCreated	(sgtDrawBlock.fDrawCreated)
-#define sgfDrawOwnsPalette	(sgtDrawBlock.fDrawOwnsPalette)
-#define sghDrawCursor	(sgtDrawBlock.hDrawCursor)
-#define sgfDrawGdiShowing	(sgtDrawBlock.fDrawGdiShowing)
-#define sghDrawWindow	(sgtDrawBlock.hDrawWindow)
-#define sghDrawPalette	(sgtDrawBlock.hDrawPalette)
-#define sghDrawLibrary	(sgtDrawBlock.hDrawLibrary)
-#define sglpDraw	(sgtDrawBlock.lpDraw)
-#define sglpDrawPalette	(sgtDrawBlock.lpDrawPalette)
-#define sgtDrawEntries	(sgtDrawBlock.tDrawEntries)
-#define sgfDrawAlternateLocked	(sgtDrawBlock.fDrawAlternateLocked)
-#define sgrcDrawLocked	(sgtDrawBlock.rcDrawLocked)
-#define sglpDrawSurfaces	(sgtDrawBlock.lpDrawSurfaces)
-#define sgfDrawWindowModeRead	(sgtDrawBlock.fDrawWindowModeRead)
-#define sgdwDrawWindowMode	(sgtDrawBlock.dwDrawWindowMode)
+static BOOL sgfDrawDeviceBlt = FALSE;
+static BOOL sgfDrawCreated = FALSE;
+static BOOL sgfDrawOwnsPalette = FALSE;
+static HCURSOR sghDrawCursor = NULL;
+static BOOL sgfDrawGdiShowing = FALSE;
+static HWND sghDrawWindow = NULL;
+static HPALETTE sghDrawPalette = NULL;
+static HMODULE sghDrawLibrary = NULL;
+static DRAWOBJECT *sglpDraw = NULL;
+static DRAWPALETTE *sglpDrawPalette = NULL;
+static DRAWENTRIES sgtDrawEntries = { 0 };
+static BOOL sgfDrawAlternateLocked = FALSE;
+static RECT sgrcDrawLocked = { 0 };
+static DRAWSURFACES sglpDrawSurfaces = { 0 };
+static BOOL sgfDrawWindowModeRead = FALSE;
+static DWORD sgdwDrawWindowMode = 0;
 
 BOOL __fastcall SDrawWindowMode(void);
 void __fastcall SDrawCreateGdiPalette(void);
@@ -920,7 +899,7 @@ BOOL __stdcall SDrawUpdateScreen(RECT *prc)
 	int nSystemPitch;
 	int nPrimaryPitch;
 	int nRowBytes;
-	char tFx[100];
+	DWORD adFx[25];
 	BOOL fResult;
 	HRESULT hResult;
 
@@ -930,10 +909,10 @@ BOOL __stdcall SDrawUpdateScreen(RECT *prc)
 		return FALSE;
 	if (sgfDrawDeviceBlt)
 	{
-		SMemZero(tFx, sizeof(tFx));
-		*(DWORD *)&tFx[0] = sizeof(tFx);
-		*(DWORD *)&tFx[4] = 8;
-		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, tFx);
+		SMemZero(adFx, sizeof(adFx));
+		adFx[0] = sizeof(adFx);
+		adFx[1] = 8;
+		hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, adFx);
 		while (hResult)
 		{
 			if (hResult == DRAW_SURFACELOST)
@@ -944,7 +923,7 @@ BOOL __stdcall SDrawUpdateScreen(RECT *prc)
 			}
 			else if (hResult != DRAW_STILLDRAWING)
 				return FALSE;
-			hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, tFx);
+			hResult = sglpDrawSurfaces[DRAW_SLOT_PRIMARY]->lpVtbl->pfnBlt(sglpDrawSurfaces[DRAW_SLOT_PRIMARY], prc, sglpDrawSurfaces[DRAW_SLOT_SYSTEM], prc, 2560, adFx);
 		}
 		return TRUE;
 	}

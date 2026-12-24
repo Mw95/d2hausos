@@ -1,8 +1,6 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\PATH\\AStar.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\PATH\\AStar.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
 #define ASTAR_MAX_NODES		200
 #define ASTAR_HASH_SIZE		128
@@ -319,13 +317,11 @@ static inline void __fastcall IDAstarPropagate(PTASTARCONTEXT ptContext, PTPATHI
 static PTASTARNODE __fastcall IDAstarNewNode(PTASTARCONTEXT ptContext)
 {
 	PTASTARNODE ptNode;
-	int i;
 
 	if (ptContext->nNodes == ASTAR_MAX_NODES)
 		return NULL;
 	ptNode = &ptContext->atNodes[ptContext->nNodes++];
-	for (i = 0; i < (sizeof(ASTARNODE) / sizeof(DWORD)); i++)
-		((DWORD *)ptNode)[i] = 0;
+	memset(ptNode, 0, sizeof(ASTARNODE));
 	return ptNode;
 }
 
@@ -381,13 +377,13 @@ static inline BOOL __fastcall IDAstarVisit(PTPATHINFO ptPathInfo, PTASTARCONTEXT
 
 static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo)
 {
-	DWORD adwSteps[MAXPATHLEN];
-	DWORD *pdwOut;
+	struct TARGETCOORD atSteps[MAXPATHLEN];
+	struct TARGETCOORD *ptOut;
 	int nPrevDX, nPrevDY;
 	int nDX, nDY;
 	int nSteps;
 
-	pdwOut = &ptPathInfo->ptPath->adwSteps[1];
+	ptOut = ptPathInfo->ptPath->atSteps;
 	nSteps = 0;
 	nPrevDX = -2;
 	nPrevDY = -2;
@@ -401,7 +397,7 @@ static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo
 		nDY = ptNode->tCoord.wY - ptNode->ptParent->tCoord.wY;
 		if (nDX != nPrevDX || nDY != nPrevDY)
 		{
-			adwSteps[MAXPATHLEN - 1 - nSteps] = *(DWORD *)&ptNode->tCoord;
+			atSteps[MAXPATHLEN - 1 - nSteps] = ptNode->tCoord;
 			nSteps++;
 			nPrevDX = nDX;
 			nPrevDY = nDY;
@@ -409,6 +405,6 @@ static int __fastcall IDAstarBuildPath(PTASTARNODE ptNode, PTPATHINFO ptPathInfo
 	}
 	if (nSteps < 1 || nSteps >= MAXPATHLEN)
 		return 0;
-	memcpy(pdwOut, &adwSteps[MAXPATHLEN - nSteps], nSteps * sizeof(DWORD));
+	memcpy(ptOut, &atSteps[MAXPATHLEN - nSteps], nSteps * sizeof(struct TARGETCOORD));
 	return nSteps;
 }

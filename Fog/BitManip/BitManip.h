@@ -11,6 +11,7 @@ struct BITBUFFER
 	int nLength;
 	int nCurByte;
 	int nCurBit;
+	BOOL fOverflow;
 };
 
 #endif

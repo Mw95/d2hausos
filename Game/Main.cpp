@@ -2,9 +2,12 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "GameImports.h"
+#include "Fog.h"
+#include "Macros.h"
+#include "Storm.h"
 
-#define D2_THIS_FILE	"C:\\Src\\Diablo2\\Source\\Game\\Main.cpp"
+#define D2_THIS_FILE	"C:\\projects\\D2\\head\\Diablo2\\Source\\Game\\Main.cpp"
+#define SREG_FLAG_MACHINE	4
 #define NUM_MODES		6
 #define MODE_CLIENT		1
 
@@ -25,7 +28,7 @@ static SERVICE_STATUS sgtServiceStatus =
 
 static int sgnCmdShow = 0;
 static SERVICE_STATUS_HANDLE sghServiceStatus = 0;
-static DWORD sgdwUnused104 = 0;
+static DWORD sgdwUnused104 = 0; /* STAND-IN: dead data: 1.04b's .bss has 4 unreferenced bytes here */
 static HINSTANCE sghInstance = 0;
 static BOOL sgfService = 0;
 static char sgszCmdLine[MAX_PATH] = {0};
@@ -39,27 +42,27 @@ void __fastcall GameSvcCmdLineSync(const char **ppszCmdLine)
 	if (*ppszCmdLine && strlen(*ppszCmdLine))
 	{
 		sprintf(szCmdLine, "%s -skiptobnet", *ppszCmdLine);
-		StormSRegSaveString("Diablo II", "CmdLine", 0, szCmdLine);
+		SRegSaveString("Diablo II", "CmdLine", 0, szCmdLine);
 	}
 	else
 	{
-		StormSRegLoadValue("Diablo II", "UseCmdLine", 0, &dwUseCmdLine);
+		SRegLoadValue("Diablo II", "UseCmdLine", 0, &dwUseCmdLine);
 		if (dwUseCmdLine)
 		{
-			StormSRegLoadString("Diablo II", "CmdLine", 0, sgszCmdLine, 1024);
+			SRegLoadString("Diablo II", "CmdLine", 0, sgszCmdLine, 1024);
 			*ppszCmdLine = sgszCmdLine;
 		}
 		else
 		{
 			strcpy(szCmdLine, "-skiptobnet");
-			StormSRegSaveString("Diablo II", "CmdLine", 0, szCmdLine);
+			SRegSaveString("Diablo II", "CmdLine", 0, szCmdLine);
 		}
 	}
 	dwUseCmdLine = 0;
-	StormSRegSaveValue("Diablo II", "UseCmdLine", 0, dwUseCmdLine);
+	SRegSaveValue("Diablo II", "UseCmdLine", 0, dwUseCmdLine);
 	if (sgfService)
 	{
-		StormSRegLoadString("Diablo II", "SvcCmdLine", 0, sgszCmdLine, 1024);
+		SRegLoadString("Diablo II", "SvcCmdLine", 0, sgszCmdLine, 1024);
 		*ppszCmdLine = sgszCmdLine;
 	}
 }
@@ -71,72 +74,69 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 	int nMode, i, nLength;
 	INIT_PARAMS tOptions;
 	char szVersion[MAX_PATH];
-
 	const char *pszCmdLine;
 
+	pszCmdLine = "";
+	if (nArgc > 1)
+		pszCmdLine = ppszArgv[nArgc - 1];
+	SStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 10);
+	ErrorManagerSetLogName("D2");
+	ErrorManagerInit("Diablo II", 0, szVersion, TRUE);
+	hEvent = OpenEventA(EVENT_MODIFY_STATE, TRUE, "DIABLO_II_OK");
+	if (hEvent)
+		SetEvent(hEvent);
+	GameSvcCmdLineSync(&pszCmdLine);
 	{
-		pszCmdLine = "";
-		if (nArgc > 1)
-			pszCmdLine = ppszArgv[nArgc - 1];
-		StormSStrPrintf(szVersion, sizeof(szVersion), "v%d.%02d", 1, 9);
-		FogErrorManagerSetLogName("D2");
-		FogErrorManagerInit("Diablo II", 0, szVersion, TRUE);
-		hEvent = OpenEventA(EVENT_MODIFY_STATE, TRUE, "DIABLO_II_OK");
-		if (hEvent)
-			SetEvent(hEvent);
-		GameSvcCmdLineSync(&pszCmdLine);
-		{
-			HKEY hBeta;
+		HKEY hBeta;
 
-			if (RegOpenKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta", &hBeta) == ERROR_SUCCESS)
-			{
-				HKEY hRelease;
-				DWORD dwIndex, dwNameLen, dwType, dwDataLen;
-				LONG lResult;
-				char szName[MAX_PATH];
-				BYTE abData[1024];
+		if (RegOpenKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta", &hBeta) == ERROR_SUCCESS)
+		{
+			HKEY hRelease;
+			DWORD dwIndex, dwNameLen, dwType, dwDataLen;
+			LONG lResult;
+			char szName[MAX_PATH];
+			BYTE abData[1024];
 
-				RegCreateKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II", &hRelease);
-				dwIndex = 0;
-				do
-				{
-					dwNameLen = sizeof(szName);
-					dwDataLen = sizeof(abData);
-					lResult = RegEnumValueA(hBeta, dwIndex, szName, &dwNameLen, NULL, &dwType, abData, &dwDataLen);
-					dwIndex++;
-					if (lResult == ERROR_SUCCESS)
-						lResult = RegSetValueExA(hRelease, szName, 0, dwType, abData, dwDataLen);
-				} while (lResult == ERROR_SUCCESS);
-				RegCloseKey(hRelease);
-				RegCloseKey(hBeta);
-				RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta");
-			}
-		}
-		char szDir[MAX_PATH] = "";
-		FogSafesockGetInstallPath(szDir, sizeof(szDir));
-		if (sgfService)
-			SetCurrentDirectoryA(szDir);
-		nMode = 4;
-		{
-			const char *pszSource = pszCmdLine;
-			nLength = strlen(pszSource);
-#line 339
-			pszCopy = (char *)FogErrorManagerAlloc(nLength + 1, D2_THIS_FILE, __LINE__, 0);
-			StormSStrCopy(pszCopy, pszSource, nLength + 1);
-		}
-		for (pszToken = strtok(pszCopy, "-"); pszToken; pszToken = strtok(NULL, "-"))
-		{
-			for (i = 0; i < NUM_MODES; i++)
+			RegCreateKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II", &hRelease);
+			dwIndex = 0;
+			do
 			{
-				if (!strncmp(pszToken, sgcpszModeNames[i], strlen(sgcpszModeNames[i])) && i != MODE_CLIENT)
-					nMode = i;
-			}
+				dwNameLen = sizeof(szName);
+				dwDataLen = sizeof(abData);
+				lResult = RegEnumValueA(hBeta, dwIndex, szName, &dwNameLen, NULL, &dwType, abData, &dwDataLen);
+				dwIndex++;
+				if (lResult == ERROR_SUCCESS)
+					lResult = RegSetValueExA(hRelease, szName, 0, dwType, abData, dwDataLen);
+			} while (lResult == ERROR_SUCCESS);
+			RegCloseKey(hRelease);
+			RegCloseKey(hBeta);
+			RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta");
 		}
-#line 377
-		FogErrorManagerFree(pszCopy, D2_THIS_FILE, __LINE__, 0);
-		GameOptionsParse(&tOptions, pszCmdLine);
-		tOptions.pfnAlwaysTrue = GameAlwaysTrue;
 	}
+	char szDir[MAX_PATH] = "";
+	SafesockGetInstallPath(szDir, sizeof(szDir));
+	if (sgfService)
+		SetCurrentDirectoryA(szDir);
+	nMode = 4;
+	{
+		const char *pszSource = pszCmdLine;
+		nLength = strlen(pszSource);
+#line 339
+		pszCopy = (char *)D2ALLOC2(nLength + 1);
+		SStrCopy(pszCopy, pszSource, nLength + 1);
+	}
+	for (pszToken = strtok(pszCopy, "-"); pszToken; pszToken = strtok(NULL, "-"))
+	{
+		for (i = 0; i < NUM_MODES; i++)
+		{
+			if (!strncmp(pszToken, sgcpszModeNames[i], strlen(sgcpszModeNames[i])) && i != MODE_CLIENT)
+				nMode = i;
+		}
+	}
+#line 377
+	D2FREE2(pszCopy);
+	GameOptionsParse(&tOptions, pszCmdLine);
+	tOptions.pfnIsExpansion = GameIsExpansion;
 	if (!tOptions.b3dfx && !tOptions.bWindow && !tOptions.bOpenGL && !tOptions.bD3D)
 	{
 		HKEY hKey;
@@ -180,7 +180,7 @@ int __fastcall GameMain(int nArgc, const char * const *ppszArgv)
 	return GameRunLoop(sghInstance, &tOptions, nMode);
 }
 
-BOOL __cdecl GameAlwaysTrue(void)
+BOOL __cdecl GameIsExpansion(void)
 {
 	return TRUE;
 }
@@ -226,7 +226,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				hService = OpenServiceA(hManager, sgszServiceName, SERVICE_ALL_ACCESS);
 				if (!hService)
 				{
-					StormSRegSaveString("Diablo II", "SvcCmdLine", SREG_FLAG_MACHINE, "-service");
+					SRegSaveString("Diablo II", "SvcCmdLine", SREG_FLAG_MACHINE, "-service");
 					szPath[0] = '\0';
 					GetModuleFileNameA(GetModuleHandleA(NULL), szPath, MAX_PATH);
 					hService = CreateServiceA(hManager, sgszServiceName, sgszServiceDisplay, SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS | SERVICE_INTERACTIVE_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL, szPath, NULL, NULL, NULL, NULL, NULL);

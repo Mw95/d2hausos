@@ -10,8 +10,8 @@ static HWND sghD3DWindow = 0;
 static int sgnD3DDevices = 0;
 static DWORD sgdw418950 = 0;
 
-static DWORD sgadwD3DWidths[2] = { 640, 800 };
-static DWORD sgadwD3DHeights[2] = { 480, 600 };
+static DWORD sgadwD3DWidths[3] = { 640, 800, 0 };
+static DWORD sgadwD3DHeights[3] = { 480, 600, 0 };
 static VTPIXELFORMAT sgt1555Format = {
 	32, 65, 0, 16, 31744, 992, 31, 32768
 };
@@ -26,7 +26,7 @@ int __fastcall Direct3DDetect(HINSTANCE hInstance)
 	try
 	{
 		ptInfo = (VIDTSTSYSINFO *)ErrorManagerGetSysInfo();
-		if (ptInfo->dwOsType == 4 && ptInfo->fVersion < 5.0f)
+		if (ptInfo->dwOsType == 4)
 		{
 			ErrorManagerLog("***** Windows NT versions less than 5.0 don't support Direct3D acceleration!");
 			return 0;
@@ -74,7 +74,7 @@ int __fastcall Direct3DDetect(HINSTANCE hInstance)
 
 BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR pszName, LPVOID pContext)
 {
-	VTDDIDENTIFIER tId;
+	VTDDIDENTIFIER tId[2];
 	VTDDRAW *ptDDraw = NULL;
 	VTDDSURFACE *ptPrimary = NULL;
 	VTDDSURFACE *ptBack = NULL;
@@ -132,61 +132,61 @@ BOOL __stdcall sEnumerateD3DDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR ps
 			}
 			ptDDraw->lpVtbl->field_08(ptDDraw);
 			ptDDraw = NULL;
-			hResult = sgpD3DDDraw4->lpVtbl->field_6c(sgpD3DDDraw4, &tId, 0);
+			hResult = sgpD3DDDraw4->lpVtbl->field_6c(sgpD3DDDraw4, tId, 0);
 			if (hResult == 0)
-				strncpy(ptInfoDev->szName, tId.szName, 256);
+				strncpy(ptInfoDev->szName, tId[0].szName, 256);
 			else
 				strncpy(ptInfoDev->szName, pszName, 256);
 			ErrorManagerLog("\tChecking capabilities of %s...", ptInfoDev->szName);
 			if (hResult == 0)
 			{
-				if (tId.dwVendorId == 32902)
+				if (tId[0].dwVendorId == 32902)
 				{
-					if (tId.dwDeviceId == 30720)
+					if (tId[0].dwDeviceId == 30720)
 					{
 						ErrorManagerLog("\t\t%s is based on the Intel i740 chipset and has problems running " "Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
-				else if (tId.dwVendorId == 4115)
+				else if (tId[0].dwVendorId == 4115)
 				{
-					if (tId.dwDeviceId == 214)
+					if (tId[0].dwDeviceId == 214)
 					{
 						ErrorManagerLog("\t\t%s is based on the Cirrus Logic 546X chipset and has problems " "running Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
-				else if (tId.dwVendorId == 4153)
+				else if (tId[0].dwVendorId == 4153)
 				{
-					if (tId.dwDeviceId == 25350)
+					if (tId[0].dwDeviceId == 25350)
 					{
 						ErrorManagerLog("\t\t%s is based on the SiS 530 chipset and has problems running " "Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
-				else if (tId.dwVendorId == 4172)
+				else if (tId[0].dwVendorId == 4172)
 				{
-					if (tId.dwDeviceId == 15623)
+					if (tId[0].dwDeviceId == 15623)
 					{
 						ErrorManagerLog("\t\t%s is based on the FireGL 1000 Pro chipset and has problems running " "Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
-				else if ((tId.dwVendorId == 4634 && (tId.dwDeviceId == 1 || tId.dwDeviceId == 2 || tId.dwDeviceId == 3 || tId.dwDeviceId == 5)) || (tId.dwVendorId == 4418 && tId.dwDeviceId == 25661) || (tId.dwVendorId == 4313 && tId.dwDeviceId == 34342))
+				else if ((tId[0].dwVendorId == 4634 && (tId[0].dwDeviceId == 1 || tId[0].dwDeviceId == 2 || tId[0].dwDeviceId == 3 || tId[0].dwDeviceId == 5)) || (tId[0].dwVendorId == 4418 && tId[0].dwDeviceId == 25661) || (tId[0].dwVendorId == 4313 && tId[0].dwDeviceId == 34342))
 				{
 					ErrorManagerLog("\t\t%s is based on a 3Dfx chipset and has limited texturing capabilities " "under Direct3D.", ptInfoDev->szName);
 					break;
 				}
-				else if (tId.dwVendorId == 4098)
+				else if (tId[0].dwVendorId == 4098)
 				{
-					if (tId.dwDeviceId == 18261)
+					if (tId[0].dwDeviceId == 18261)
 					{
 						ErrorManagerLog("\t\t%s is based on the Ati Rage II+ chipset and has graphic corruption problems " "running Diablo II under Direct3D.", ptInfoDev->szName);
 						break;
 					}
 				}
-				dwVendor = tId.dwVendorId;
-				dwDevice = tId.dwDeviceId;
+				dwVendor = tId[0].dwVendorId;
+				dwDevice = tId[0].dwDeviceId;
 				ptInfoDev->dwVendorId = dwVendor;
 				ptInfoDev->dwDeviceId = dwDevice;
 				ErrorManagerLog("\t\tVendorID = 0x%08x, DeviceID = 0x%08x", dwVendor, dwDevice);

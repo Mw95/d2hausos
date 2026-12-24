@@ -1,126 +1,13 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\INVENTORY\\InvList.cpp"
+/* The statement logic of ITEMSUnpackByTime follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\INVENTORY\\InvList.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
-
-
-struct INVLISTNODE
-{
-	DWORD field_00;
-	HUNIT hItem;
-	DWORD field_08;
-	DWORD field_0c;
-	struct INVLISTNODE *ptNext;
-};
-typedef struct INVLISTNODE INVLISTNODE, *PTINVLISTNODE;
-
-PTINVLISTNODE __stdcall INVENTORYNodeGetNext(PTINVLISTNODE ptNode)
-{
-#line 22
-	D2ASSERT(ptNode);
-	return ptNode->ptNext;
-}
-
-HUNIT __stdcall INVENTORYNodeGetKeyA(PTINVLISTNODE ptNode)
-{
-#line 32
-	D2ASSERT(ptNode);
-	return ptNode->hItem;
-}
-
-DWORD __stdcall INVENTORYNodeGetItemId(PTINVLISTNODE ptNode)
-{
-#line 42
-	D2ASSERT(ptNode);
-	return ptNode->field_08;
-}
-
-DWORD __stdcall INVENTORYNodeGetCategory(PTINVLISTNODE ptNode)
-{
-#line 52
-	D2ASSERT(ptNode);
-	return ptNode->field_0c;
-}
-
-DWORD __stdcall INVENTORYNodeSetAcceptedIfWeapon(PTINVLISTNODE ptNode, DWORD dwValue)
-{
-	DWORD dwValid;
-
-#line 63
-	D2ASSERT(ptNode);
-	dwValid = ITEMSIsA(ptNode->hItem, 45);
-	if (dwValid)
-		ptNode->field_00 = dwValue;
-	return dwValid;
-}
-
-DWORD __stdcall INVENTORYNodeGetAccepted(PTINVLISTNODE ptNode)
-{
-#line 75
-	D2ASSERT(ptNode);
-	return ptNode->field_00;
-}
-
-PTINVLISTNODE __stdcall INVENTORYListFindNode(void *ptContainer, HUNIT hItem)
-{
-	PTINVLISTNODE ptNode;
-
-	ptNode = (PTINVLISTNODE)INVENTORYGetCategoryListHead((PTINVENTORY)ptContainer);
-	while (ptNode != NULL)
-	{
-		if (ptNode->hItem == hItem)
-			return ptNode;
-		ptNode = ptNode->ptNext;
-	}
-	return NULL;
-}
-
-HUNIT __stdcall INVENTORYNodeGetKeyB(PTINVLISTNODE ptNode)
-{
-#line 100
-	D2ASSERT(ptNode);
-	return ptNode->hItem;
-}
-
-DWORD __stdcall INVENTORYNodeGetDeltaItemId(PTINVLISTNODE ptNode)
-{
-#line 110
-	D2ASSERT(ptNode);
-	return ptNode->field_00;
-}
-
-DWORD __stdcall INVENTORYNodeGetTrackedNext(PTINVLISTNODE ptNode)
-{
-#line 120
-	D2ASSERT(ptNode);
-	return ptNode->field_0c;
-}
-
-HUNIT __stdcall INVENTORYNodeGetTrackedKey(PTINVLISTNODE ptNode)
-{
-#line 130
-	D2ASSERT(ptNode);
-	return ptNode->hItem;
-}
-
-DWORD __stdcall INVENTORYNodeGetTrackedData(PTINVLISTNODE ptNode)
-{
-#line 140
-	D2ASSERT(ptNode);
-	return ptNode->field_08;
-}
-
-DWORD __stdcall INVENTORYNodeGetTrackedFlag(PTINVLISTNODE ptNode)
-{
-#line 150
-	D2ASSERT(ptNode);
-	return ptNode->field_00;
-}
+#include "../GameNumbers.h"
+#include "Macros.h"
+#include "../DATATBLS/DataTbls.h"
 
 void __stdcall LoggingUnpackDword(int nPacked, DWORD *pdwLow, int *pnHigh)
 {
-	*pdwLow = (DWORD)nPacked & 511;
+	*pdwLow = nPacked & 511;
 	*pnHigh = (nPacked >> 9) & 31;
 }
 
@@ -132,17 +19,6 @@ void __stdcall ITEMSUnpackCharges(int nPacked, int *pnSkill, int *pnLevel, int *
 	*pnMaxCharges = (nPacked >> 22) & 255;
 }
 
-BOOL __stdcall ITEMSSetCharges(HUNIT hItem, int nStatId, int nPacked, int nCharges, DWORD dwState, DWORD dwFlags)
-{
-	PTSTATLIST ptStatList;
-
-	ptStatList = StatsGetListWithStateOrFlag(hItem, dwState, dwFlags);
-	if (ptStatList == NULL)
-		return FALSE;
-	StatsListSetValueB(ptStatList, nStatId, nPacked & ~(255 << 14) | nCharges << 14);
-	return TRUE;
-}
-
 static __inline int ITEMSAbs(int nValue)
 {
 	if (nValue < 0)
@@ -150,23 +26,119 @@ static __inline int ITEMSAbs(int nValue)
 	return nValue;
 }
 
-int __stdcall ITEMSUnpackByTime(int nPacked, int nPeriod, int *pnPeriod, int *pnMin, int *pnMax)
+static __inline int ITEMSClamp(int nValue, int nMin, int nMax)
+{
+	nValue = nValue > nMin ? nValue : nMin;
+	if (nValue >= nMax)
+		return nMax;
+	return nValue;
+}
+
+#define STATLIST_CHARGES 0x40
+
+BOOL __stdcall ITEMSGetCharges(HUNIT hItem, int nSkill, int nLevel, int *pnCharges, PTSTATLIST *pptStatList)
+{
+	PTSTATLIST ptStatList;
+	PTINVLISTNODE ptNode;
+	HUNIT hChild;
+	int nLayer;
+	int nValue;
+
+	if (pnCharges != NULL)
+		*pnCharges = 0;
+	if (pptStatList != NULL)
+		*pptStatList = NULL;
+	if (hItem == NULL || hItem->eType != UNIT_ITEM)
+		return FALSE;
+	if (nSkill < 0 || nSkill >= sgptDataTables->nNumSkills)
+		return FALSE;
+	if (nLevel <= 0 || nLevel > 63)
+		return FALSE;
+	nLayer = (nSkill << sgptDataTables->nStuffBits) + (nLevel & sgptDataTables->nStuffMask);
+	for (ptStatList = StatsFindListByMask(hItem, STATLIST_CHARGES); ptStatList != NULL; ptStatList = StatsGetNextListWithFlag(ptStatList, STATLIST_CHARGES))
+	{
+		nValue = StatsListGetValueA(ptStatList, STATS_CHARGEDSKILL_FIRST, nLayer);
+		if (nValue != 0)
+		{
+			if (pnCharges != NULL)
+				*pnCharges = nValue & 255;
+			if (pptStatList != NULL)
+				*pptStatList = ptStatList;
+			return TRUE;
+		}
+	}
+	if (hItem->ptInventory != 0)
+	{
+		for (ptNode = INVENTORYGetCategoryListHead(hItem->ptInventory); ptNode != NULL; ptNode = INVENTORYNodeGetNext(ptNode))
+		{
+			hChild = INVENTORYNodeGetKeyA(ptNode);
+			if (ITEMSGetCharges(hChild, nSkill, nLevel, pnCharges, pptStatList))
+				return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+BOOL __stdcall ITEMSSetCharges(HUNIT hItem, int nSkill, int nLevel, int nCharges)
+{
+	PTSTATLIST ptStatList;
+	PTINVLISTNODE ptNode;
+	HUNIT hChild;
+	int nLayer;
+	int nMaxCharges;
+
+	if (hItem == NULL)
+		return FALSE;
+	if (hItem->eType != UNIT_ITEM)
+		return FALSE;
+	nLayer = (nSkill << sgptDataTables->nStuffBits) + (nLevel & sgptDataTables->nStuffMask);
+	for (ptStatList = StatsFindListByMask(hItem, STATLIST_CHARGES); ptStatList != NULL; ptStatList = StatsGetNextListWithFlag(ptStatList, STATLIST_CHARGES))
+	{
+		nMaxCharges = StatsListGetValueA(ptStatList, STATS_CHARGEDSKILL_FIRST, nLayer);
+		if (nMaxCharges != 0)
+		{
+			nMaxCharges >>= 8;
+			if (nMaxCharges > 0 && nMaxCharges <= 255)
+			{
+				nCharges = nCharges <= 0 ? 0 : nCharges;
+				if (nCharges >= nMaxCharges)
+					nCharges = nMaxCharges;
+				StatsListSetValueForUnitB(ptStatList, STATS_CHARGEDSKILL_FIRST, (nMaxCharges << 8) + (nCharges & 255), nLayer, hItem);
+				return TRUE;
+			}
+			return FALSE;
+		}
+	}
+	if (hItem->ptInventory != 0)
+	{
+		for (ptNode = INVENTORYGetCategoryListHead(hItem->ptInventory); ptNode != NULL; ptNode = INVENTORYNodeGetNext(ptNode))
+		{
+			hChild = INVENTORYNodeGetKeyA(ptNode);
+			if (ITEMSSetCharges(hChild, nSkill, nLevel, nCharges))
+				return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+int __stdcall ITEMSUnpackByTime(int nPacked, int nPeriod, int nTime, int *pnPeriod, int *pnMin, int *pnMax)
 {
 	int nStatPeriod, nMin, nMax, nDistance;
 
 	nStatPeriod = nPacked & 3;
 	nMin = ((nPacked >> 2) & 1023) - 256;
 	nMax = ((nPacked >> 12) & 1023) - 256;
-	nDistance = ITEMSAbs(nPeriod - nStatPeriod);
-	if (nDistance > 2)
-		nDistance = 1;
 	if (pnPeriod)
 		*pnPeriod = nStatPeriod;
 	if (pnMin)
 		*pnMin = nMin;
 	if (pnMax)
 		*pnMax = nMax;
-	return nMax - (nMax - nMin) * nDistance / 2;
+	nDistance = (ITEMSAbs(nTime - nStatPeriod * 90) + 7) / 15 * 15;
+	nDistance = ITEMSClamp(nDistance, 0, 359);
+	if (nDistance > 180)
+		nDistance = 360 - nDistance;
+	return nMax - (nMax - nMin) * nDistance / 180;
 }
 
 int __stdcall ITEMSPackSkill(int nSkill, int nLevel)

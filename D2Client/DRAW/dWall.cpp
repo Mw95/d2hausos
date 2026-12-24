@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Draw\\dWall.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Draw\\dWall.cpp"
 #include "D2Client.h"
 #define D2UNITINFO		D2CMPUNITINFO_
 #define D2CELCONTEXT	D2CMPCELCONTEXT_
-#include "D2Cmp.h"
+#include "D2CmpTypes.h"
 #undef D2UNITINFO
 #undef D2CELCONTEXT
 #include "D2Macros.h"
@@ -40,7 +40,6 @@ static struct
 };
 #define sgaatWallPlace	sgtWallPlaceBlock.aatWallPlace
 #define sgaatWallPlaceAlt	sgtWallPlaceBlock.aatWallPlaceAlt
-DWORD sgdwCoverEndTick = 0;
 static struct
 {
 	BYTE b1012eaa0;
@@ -62,7 +61,7 @@ static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadow
 	(((DWORD)(bBlue) << 24) | ((DWORD)(bGreen) << 16) | ((DWORD)(bRed) << 8) \
 	| (DWORD)(bLight))
 
-static const DWORD sgadwWallLights[10] =
+static const DWORD sgadwWallLights[10] =   /* STAND-IN: trimmed table */
 {
 	0,
 	6,
@@ -84,50 +83,10 @@ static const WALLPLACE *DWallGetLightPlaces(D2TILE *ptLib, DWORD *pdwCount, BOOL
 	return sgaatWallPlace[ptLib->field_00];
 }
 
-void __fastcall DWallStartCover(void)
-{
-	sgdwCoverEndTick = GetTickCount() + 500;
-}
-
-void __fastcall DWallDrawCover(void)
-{
-	DWORD dwTick;
-	DWORD dwLeft;
-	int nLeft, nRight, nBottom;
-
-	if (!sgdwCoverEndTick)
-		return;
-	dwTick = GetTickCount();
-	if (dwTick > sgdwCoverEndTick)
-	{
-		sgdwCoverEndTick = 0;
-		return;
-	}
-	dwLeft = sgdwCoverEndTick - dwTick;
-	nLeft = 0;
-	nRight = gnScreenWidth;
-	nBottom = gnScreenHeight - 47;
-	switch (ScrollGetSplit())
-	{
-	case 1:
-		nRight -= gnScreenWidth / 2;
-		break;
-	case 2:
-		nLeft = gnScreenWidth / 2;
-		break;
-	}
-	D2GfxScaleFillSpanSelect(nLeft, 0, nRight, nBottom, 0, (int)((dwLeft << 8) - dwLeft) / 500);
-}
-
-void __fastcall DWallStopCover(void)
-{
-	sgdwCoverEndTick = 0;
-}
-
 void __fastcall DWallUpdateFrameLight(void)
 {
 	UNIT *ptPlayer;
-	DWORD hRoom;
+	GAMEROOM *hRoom;
 	BYTE bLight;
 	BYTE bRed, bGreen, bBlue;
 
@@ -149,23 +108,23 @@ void __fastcall DWallUpdateFrameLight(void)
 	}
 }
 
-static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadowLayer, DWORD dwView);
+static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadowLayer, DWORD hView);
 
-void __fastcall DWallDrawWallsAndUnits(DWORD dwView)
+void __fastcall DWallDrawWallsAndUnits(DWORD hView)
 {
-	CLIENTVIEW *hView = (CLIENTVIEW *)dwView;
+	CLIENTVIEW *ptView = (CLIENTVIEW *)hView;
 	VIEWCELL *ptCell;
 	VIEWNODE *ptNode;
 	BYTE bLight;
 	BYTE bRed, bGreen, bBlue;
 	int nLeft;
 
-	ptCell = hView->tFrame.pSquares;
-	nLeft = hView->tFrame.dwSquareSide * hView->tFrame.dwSquareSide;
+	ptCell = ptView->tFrame.pSquares;
+	nLeft = ptView->tFrame.dwSquareSide * ptView->tFrame.dwSquareSide;
 	for (; nLeft--; ptCell++)
 	{
 		if (ptCell->ptWallNodes)
-			DWallDrawCellWalls(ptCell, FALSE, dwView);
+			DWallDrawCellWalls(ptCell, FALSE, hView);
 		for (ptNode = ptCell->ptUnitNodes; ptNode; ptNode = ptNode->ptNext)
 		{
 			DLightMapGetLightAt(ptNode->nX, ptNode->nY, &bLight, &bRed, &bGreen, &bBlue);
@@ -174,9 +133,9 @@ void __fastcall DWallDrawWallsAndUnits(DWORD dwView)
 	}
 }
 
-static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadowLayer, DWORD dwView)
+static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadowLayer, DWORD hView)
 {
-	CLIENTVIEW *hView = (CLIENTVIEW *)dwView;
+	CLIENTVIEW *ptView = (CLIENTVIEW *)hView;
 	DWORD adwLight[8];
 	VIEWNODE *ptNode;
 	DRLGTILE *ptTile;
@@ -215,7 +174,7 @@ static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadow
 				ptTile->bAlpha = ptTile->bFadeToAlpha;
 			}
 			else if (dwTick < ptTile->dwFadeEndTick)
-				ptTile->bAlpha = (BYTE)((int)(ptTile->bFadeToAlpha - ptTile->bFadeFromAlpha) * (int)(dwTick - ptTile->dwFadeEndTick + 500) / 500 + ptTile->bFadeFromAlpha);
+				ptTile->bAlpha = (BYTE)((ptTile->bFadeToAlpha - ptTile->bFadeFromAlpha) * (int)(dwTick - ptTile->dwFadeEndTick + 500) / 500 + ptTile->bFadeFromAlpha);
 			else
 			{
 				ptTile->dwFadeFlags &= ~2;
@@ -238,11 +197,10 @@ static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadow
 		ptPlace = DWallGetLightPlaces((D2TILE *)ptTile->pTile, &dwCount, ptTile->dwFadeFlags & 1);
 		for (i = 0; i < dwCount; i++)
 		{
-			DLightMapGetLightAt(ptNode->nX + ptPlace->nX * 8, ptNode->nY + ptPlace->nY * 8, &bLight, &bRed, &bGreen, &bBlue);
+			DLightMapGetLightAt(ptNode->nX + ptPlace[i].nX * 8, ptNode->nY + ptPlace[i].nY * 8, &bLight, &bRed, &bGreen, &bBlue);
 			nLight = bLight;
-			bLight = nLight > 0 ? nLight : 0;
+			bLight = ClientMax(nLight, 0);
 			adwLight[i] = WALL_LIGHT(bLight, bRed, bGreen, bBlue);
-			ptPlace++;
 		}
 		bAlpha = ptTile->bAlpha;
 		if (fPerspective)
@@ -252,21 +210,21 @@ static void __fastcall DWallDrawCellWalls(VIEWCELL *ptCell, BOOL fOnlyDrawShadow
 		}
 		else
 		{
-			nX = hView->tRect.left - hView->nX + ptTile->nScreenX;
-			nY = ptTile->nScreenY - hView->nY + hView->tRect.top;
+			nX = ptView->tRect.left - ptView->nX + ptTile->nScreenX;
+			nY = ptTile->nScreenY - ptView->nY + ptView->tRect.top;
 		}
 		if (bAlpha != 255)
-			dwResult = D2GfxWindowDrawWallAlpha(ptTile->pTile, nX, nY, adwLight, nSplit, bAlpha);
+			dwResult = D2GfxWindowDrawWallAlpha((D2TILE *)ptTile->pTile, nX, nY, adwLight, nSplit, bAlpha);
 		else
-			dwResult = D2GfxWindowDrawWallOpaque(ptTile->pTile, nX, nY, adwLight, nSplit);
+			dwResult = D2GfxWindowDrawWallOpaque((D2TILE *)ptTile->pTile, nX, nY, adwLight, nSplit);
 		if (dwResult)
 			ptTile->dwFlags |= 131072;
 	}
 }
 
-void __fastcall DWallDrawBeforeFloor(DWORD dwView)
+void __fastcall DWallDrawBeforeFloor(DWORD hView)
 {
-	CLIENTVIEW *hView = (CLIENTVIEW *)dwView;
+	CLIENTVIEW *ptView = (CLIENTVIEW *)hView;
 	DWORD adwLight[8];
 	VIEWCELL *ptCell;
 	VIEWNODE *ptNode;
@@ -285,8 +243,8 @@ void __fastcall DWallDrawBeforeFloor(DWORD dwView)
 	int nX, nY;
 	DWORD i;
 
-	ptCell = hView->tFrame.pSquares;
-	for (nLeft = hView->tFrame.dwSquareSide * hView->tFrame.dwSquareSide; nLeft--; ptCell++)
+	nLeft = ptView->tFrame.dwSquareSide * ptView->tFrame.dwSquareSide;
+	for (ptCell = ptView->tFrame.pSquares; nLeft--; ptCell++)
 	{
 		if (!ptCell->ptBeforeFloorNodes)
 			continue;
@@ -308,7 +266,7 @@ void __fastcall DWallDrawBeforeFloor(DWORD dwView)
 			{
 				DLightMapGetLightAt(ptNode->nX + ptPlace[i].nX * 8, ptNode->nY + ptPlace[i].nY * 8, &bLight, &bRed, &bGreen, &bBlue);
 				nLight = bLight;
-				bLight = nLight > 0 ? nLight : 0;
+				bLight = ClientMax(nLight, 0);
 				adwLight[i] = WALL_LIGHT(bLight, bRed, bGreen, bBlue);
 			}
 			bAlpha = ptTile->bAlpha;
@@ -319,22 +277,22 @@ void __fastcall DWallDrawBeforeFloor(DWORD dwView)
 			}
 			else
 			{
-				nX = hView->tRect.left - hView->nX + ptTile->nScreenX;
-				nY = ptTile->nScreenY - hView->nY + hView->tRect.top;
+				nX = ptView->tRect.left - ptView->nX + ptTile->nScreenX;
+				nY = ptTile->nScreenY - ptView->nY + ptView->tRect.top;
 			}
 			if (bAlpha != 255)
-				dwResult = D2GfxWindowDrawWallAlpha(ptTile->pTile, nX, nY, adwLight, nSplit, bAlpha);
+				dwResult = D2GfxWindowDrawWallAlpha((D2TILE *)ptTile->pTile, nX, nY, adwLight, nSplit, bAlpha);
 			else
-				dwResult = D2GfxWindowDrawWallOpaque(ptTile->pTile, nX, nY, adwLight, nSplit);
+				dwResult = D2GfxWindowDrawWallOpaque((D2TILE *)ptTile->pTile, nX, nY, adwLight, nSplit);
 			if (dwResult)
 				ptTile->dwFlags |= 131072;
 		}
 	}
 }
 
-void __fastcall DWallDrawUnitsAndShadows(DWORD dwView)
+void __fastcall DWallDrawUnitsAndShadows(DWORD hView)
 {
-	CLIENTVIEW *hView = (CLIENTVIEW *)dwView;
+	CLIENTVIEW *ptView = (CLIENTVIEW *)hView;
 	VIEWCELL *ptCell;
 	VIEWNODE *ptNode;
 	DRLGTILE *ptTile;
@@ -344,8 +302,8 @@ void __fastcall DWallDrawUnitsAndShadows(DWORD dwView)
 	int nSplit;
 	int nLeft;
 
-	nLeft = hView->tFrame.dwSquareSide * hView->tFrame.dwSquareSide;
-	ptCell = hView->tFrame.pSquares;
+	nLeft = ptView->tFrame.dwSquareSide * ptView->tFrame.dwSquareSide;
+	ptCell = ptView->tFrame.pSquares;
 	nSplit = ScrollGetSplit();
 	for (; nLeft--; ptCell++)
 	{
@@ -363,18 +321,18 @@ void __fastcall DWallDrawUnitsAndShadows(DWORD dwView)
 				if (fPerspective)
 				{
 					ptTile = (DRLGTILE *)ptNode->pTileOrUnit;
-					D2GfxWindowDrawWallOneLight(ptTile->pTile, ptNode->nX, ptNode->nY, 4, nSplit);
+					D2GfxWindowDrawWallOneLight((D2TILE *)ptTile->pTile, ptNode->nX, ptNode->nY, 4, nSplit);
 				}
 				else
 				{
 					ptTile = (DRLGTILE *)ptNode->pTileOrUnit;
-					D2GfxWindowDrawWallOneLight(ptTile->pTile, hView->tRect.left - hView->nX + ptTile->nScreenX, ptTile->nScreenY - hView->nY + hView->tRect.top, 4, nSplit);
+					D2GfxWindowDrawWallOneLight((D2TILE *)ptTile->pTile, ptView->tRect.left - ptView->nX + ptTile->nScreenX, ptTile->nScreenY - ptView->nY + ptView->tRect.top, 4, nSplit);
 				}
 			}
 			else if (ptNode->dwFlags & 2)
 				GfxUnitDrawShadow((UNIT *)ptNode->pTileOrUnit);
 		}
 		if (ptCell->ptWallNodes)
-			DWallDrawCellWalls(ptCell, TRUE, dwView);
+			DWallDrawCellWalls(ptCell, TRUE, hView);
 	}
 }

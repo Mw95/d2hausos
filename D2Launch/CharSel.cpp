@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Launch\\Src\\CharSel.cpp"
+/* The statement logic of CharSelDaysLeft, the days and ladder lines of both Fill functions, CharSelRequestFailed, CharSelAdd and CharSelOnOk follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Launch\\Src\\CharSel.cpp"
 #include "D2Launch.h"
 #include "Macros.h"
 #include <time.h>
-
-static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, const BYTE *pbSummary, FILETIME tTime);
+static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, const BYTE *pbSummary, DWORD dwExpires, FILETIME tTime);
 static void __fastcall CharSelFill(void);
 static void __fastcall CharSelFreeSelected(void);
 void __fastcall CharSelFromList(const char *pszRealm, const BYTE *pbData, BOOL fCache);
@@ -46,6 +46,7 @@ static bool sgfRefusedRealms = false;
 static int sgnRequestState = 0;
 static char * sgpszRequestRealm = 0;
 static DWORD sgdwRequestTime = 0;
+static BOOL sgfListFailed = 0;
 static D2CHARSELENTRY * sgptCharList = 0;
 static D2CHARSELENTRY * sgptSelected = 0;
 static int sgnCharEntries = 0;
@@ -101,7 +102,7 @@ void __fastcall CharSelCacheAdd(const char *pszRealm, const BYTE *pbData, int nS
 	{
 		if (ptCache->dwHash == dwHash)
 		{
-#line 237
+#line 241
 			SMemFree(ptCache->pbData, D2_THIS_FILE, __LINE__, 0);
 			ptCache->pbData = (BYTE *)SMemAlloc(nSize, D2_THIS_FILE, __LINE__, 0);
 			memcpy(ptCache->pbData, pbData, nSize);
@@ -109,7 +110,7 @@ void __fastcall CharSelCacheAdd(const char *pszRealm, const BYTE *pbData, int nS
 			return;
 		}
 	}
-#line 246
+#line 250
 	ptCache = (D2CHARCACHE *)SMemAlloc(sizeof(D2CHARCACHE), D2_THIS_FILE, __LINE__, 0);
 	ptCache->dwHash = dwHash;
 	ptCache->pbData = (BYTE *)SMemAlloc(nSize, D2_THIS_FILE, __LINE__, 0);
@@ -128,7 +129,7 @@ void __fastcall CharSelCacheFree(void)
 	while (ptCache)
 	{
 		ptNext = ptCache->pNext;
-#line 264
+#line 268
 		SMemFree(ptCache->pbData, D2_THIS_FILE, __LINE__, 0);
 		SMemFree(ptCache, D2_THIS_FILE, __LINE__, 0);
 		ptCache = ptNext;
@@ -150,7 +151,7 @@ static __inline void __fastcall CharSelCloseGateway(void)
 		if (FogIsExpansion())
 		{
 			D2WinChildSetEnabled(sgptConvert, TRUE);
-			D2WinChildSetEnabled(sgptNewImage, TRUE);
+			D2WinChildSetEnabled(sgptNewImage, !sgfListFailed);
 		}
 		sgnSelected = 0;
 		CharSelShowSelected();
@@ -175,10 +176,10 @@ static __inline void __fastcall CharSelAddNew(const Unicode *pwszName)
 	CharSelAddEntry(pwszName, pwszRealm, eNewCharacter, 12);
 }
 
-static __inline void __fastcall CharSelAddMore(const Unicode *pwszName)
+void __fastcall CharSelAddMore(const Unicode *pwszName)
 {
 	sgnMoreEntry = sgnCharEntries;
-	CharSelAddEntry(pwszName, &Unicode(0), eMoreCharacters, 16);
+	CharSelAddEntry(pwszName, &Unicode(0), eMoreCharacters, 18);
 }
 
 static __inline void __fastcall CharSelLoadBattleNet(char *pszRealm)
@@ -188,6 +189,8 @@ static __inline void __fastcall CharSelLoadBattleNet(char *pszRealm)
 	D2WinClearTextBox(sgptRealmLabel);
 	D2WinTextBoxAddColorLineUTF(sgptRealmLabel, pszRealm, 0);
 	CharSelFree();
+	sgfListFailed = FALSE;
+	D2WinChildSetEnabled(sgptNewImage, TRUE);
 	pbData = CharSelCacheFind(pszRealm);
 	if (!pbData)
 	{
@@ -274,38 +277,37 @@ BOOL __stdcall CharSelOnGateway(_PARAMS *ptMsg)
 	{
 		if (FogIsExpansion())
 		{
-			sgptGatewayCanvas = MainMenusCreateBoxChild(108);
+			sgptGatewayCanvas = MainMenusCreateBoxChild(109);
 			D2WinSetInputChild(sgptGatewayCanvas, TRUE);
 			D2WinChildSetOnTop(sgptGatewayCanvas, TRUE);
-			sgptGatewayTitle = MainMenusCreateBoxChild(109);
+			sgptGatewayTitle = MainMenusCreateBoxChild(110);
 			D2WinChildSetOnTop(sgptGatewayTitle, TRUE);
-			sgptGatewayText = MainMenusCreateBoxChild(110);
+			sgptGatewayText = MainMenusCreateBoxChild(111);
 			D2WinChildSetOnTop(sgptGatewayText, TRUE);
-			sgptGatewayList = MainMenusCreateBoxChild(111);
+			sgptGatewayList = MainMenusCreateBoxChild(112);
 			D2WinChildSetOnTop(sgptGatewayList, TRUE);
-			sgptGatewayOkButton = MainMenusCreateBoxChild(112);
+			sgptGatewayOkButton = MainMenusCreateBoxChild(113);
 			D2WinChildSetOnTop(sgptGatewayOkButton, TRUE);
-			sgptGatewayCancel = MainMenusCreateBoxChild(113);
+			sgptGatewayCancel = MainMenusCreateBoxChild(114);
 			D2WinChildSetOnTop(sgptGatewayCancel, TRUE);
 		}
 		else
 		{
-			sgptGatewayCanvas = MainMenusCreateBoxChild(114);
+			sgptGatewayCanvas = MainMenusCreateBoxChild(115);
 			D2WinSetInputChild(sgptGatewayCanvas, TRUE);
 			D2WinChildSetOnTop(sgptGatewayCanvas, TRUE);
-			sgptGatewayTitle = MainMenusCreateBoxChild(115);
+			sgptGatewayTitle = MainMenusCreateBoxChild(116);
 			D2WinChildSetOnTop(sgptGatewayTitle, TRUE);
-			sgptGatewayText = MainMenusCreateBoxChild(116);
+			sgptGatewayText = MainMenusCreateBoxChild(117);
 			D2WinChildSetOnTop(sgptGatewayText, TRUE);
-			sgptGatewayList = MainMenusCreateBoxChild(117);
+			sgptGatewayList = MainMenusCreateBoxChild(118);
 			D2WinChildSetOnTop(sgptGatewayList, TRUE);
-			sgptGatewayOkButton = MainMenusCreateBoxChild(118);
+			sgptGatewayOkButton = MainMenusCreateBoxChild(119);
 			D2WinChildSetOnTop(sgptGatewayOkButton, TRUE);
-			sgptGatewayCancel = MainMenusCreateBoxChild(119);
+			sgptGatewayCancel = MainMenusCreateBoxChild(120);
 			D2WinChildSetOnTop(sgptGatewayCancel, TRUE);
 		}
-		D2WinTextBoxAddColorLineUnicode(sgptGatewayTitle, StrGetStringByIndex(10970), 0, 0);
-		D2WinTextBoxAddLineUnicode(sgptGatewayText, StrGetStringByIndex(5300));
+		D2WinTextBoxAddColorLineUnicode(sgptGatewayTitle, StrGetStringByIndex(11057), 0, 0, 0);
 		D2WinTextBoxSetLineSpacing(sgptGatewayText, -6, 0);
 		i = 0;
 		while (TRUE)
@@ -337,61 +339,64 @@ static void __fastcall CharSelFreeSelected(void)
 	{
 		if (sgptSelected->eType == eCharacter)
 			D2CompFree(sgptSelected->hUnit, TRUE);
-#line 669
+#line 673
 		D2FREE2(sgptSelected);
 		sgptSelected = NULL;
 	}
 }
 
-static __inline void __fastcall CharSelGetClassName(Unicode *pwszDest, int eClass)	/* FIT: the braces and the default case for the inline size */
+static __inline void __fastcall CharSelGetClassName(Unicode *pwszDest, int eClass)
 {
 	switch (eClass)
 	{
 	case LAUNCHCLASS_AMAZON:
-	{
 		Unicode::strcpy(pwszDest, StrGetStringByIndex(4011));
 		return;
-	}
 	case LAUNCHCLASS_SORCERESS:
-	{
 		Unicode::strcpy(pwszDest, StrGetStringByIndex(4010));
 		return;
-	}
 	case LAUNCHCLASS_NECROMANCER:
-	{
 		Unicode::strcpy(pwszDest, StrGetStringByIndex(4009));
 		return;
-	}
 	case LAUNCHCLASS_PALADIN:
-	{
 		Unicode::strcpy(pwszDest, StrGetStringByIndex(4008));
 		return;
-	}
 	case LAUNCHCLASS_BARBARIAN:
-	{
 		Unicode::strcpy(pwszDest, StrGetStringByIndex(4007));
 		return;
-	}
 	case LAUNCHCLASS_DRUID:
-	{
 		Unicode::strcpy(pwszDest, StrGetStringByIndex(10097));
 		return;
-	}
 	case LAUNCHCLASS_ASSASSIN:
-	{
 		Unicode::strcpy(pwszDest, StrGetStringByIndex(10098));
 		return;
 	}
-	default:
-	{
-		Unicode::strcpy(pwszDest, StrGetStringByIndex(5383));
-		return;
-	}
-	}
+	Unicode::strcpy(pwszDest, StrGetStringByIndex(5383));
+}
+
+static DWORD __fastcall CharSelDaysLeft(DWORD dwExpires)
+{
+	time_t tNow;
+	DWORD dwNow;
+	DWORD dwDays;
+
+	dwNow = time(&tNow);
+	if (dwExpires <= dwNow)
+		dwDays = 0;
+	else
+		dwDays = (dwExpires - dwNow) / 86400;
+	return dwDays;
+}
+
+static __inline void __fastcall CharSelClearStatus(void)
+{
+	if (sgptRequestStatus)
+		D2WinClearTextBox(sgptRequestStatus);
 }
 
 static void __fastcall CharSelFillExpansion(void)
 {
+	DWORD nDays;
 	D2CHARSELENTRY *ptCurr;
 	const char *pszTitle;
 	DWORD dwFlags;
@@ -406,9 +411,21 @@ static void __fastcall CharSelFillExpansion(void)
 	nY = sganSlotTop[0] - 13;
 	i = 0;
 	for (nSlot = 0; nSlot < sgnSlots; nSlot++)
+	{
 		D2WinClearTextBox(sgaptSlot[nSlot]);
-	if (sgptRequestStatus)
-		D2WinClearTextBox(sgptRequestStatus);
+		switch (StrGetUseLanguage())
+		{
+		case 7:
+			D2WinTextBoxSetLineSpacing(sgaptSlot[nSlot], -1, -7);
+			break;
+		case 6:
+		case 9:
+		case 10:
+			D2WinTextBoxSetLineSpacing(sgaptSlot[nSlot], -1, -2);
+			break;
+		}
+	}
+	CharSelClearStatus();
 	if (geMode == LAUNCHMODE_BATTLENET && sgnRequestState)
 		return;
 	for (; ptCurr; ptCurr = ptCurr->ptNext, i++)
@@ -434,7 +451,7 @@ static void __fastcall CharSelFillExpansion(void)
 			dwFlags &= gdwInvBitMasks[5];
 		D2CompSetFlags(ptCurr->hUnit, dwFlags);
 		if (ptCurr->eType == eMoreCharacters)
-			D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(10980), 1, 0);
+			D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(11067), 1, 0, 0);
 		else if (ptCurr->eType == eCharacter)
 		{
 			Unicode wszClass[100];
@@ -454,9 +471,31 @@ static void __fastcall CharSelFillExpansion(void)
 			Unicode::strcpy(wszLine, StrGetStringByIndex(4057));
 			Unicode::strcat(wszLine, wszLevel);
 			Unicode::strcat(wszLine, wszClass);
-			D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], wszLine, 0, 0);
+			D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], wszLine, 0, 0, 0);
 			if (ptCurr->wFlags & 32)
-				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(22731), 2, 0);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(22731), 2, 0, 0);
+			if (ptCurr->bLadder)
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(10927), 4, 0, 0);
+			nDays = CharSelDaysLeft(ptCurr->dwExpires);
+			if (geMode == LAUNCHMODE_BATTLENET && nDays <= 60)
+			{
+				DWORD dwColor;
+				int nText;
+
+				dwColor = 1;
+				if (!nDays)
+					nText = 11134;
+				else if (nDays < 2)
+					nText = 11132;
+				else
+				{
+					nText = 11133;
+					if (nDays >= 15)
+						dwColor = 0;
+				}
+				Unicode::sprintf(100, wszLine, StrGetStringByIndex(nText), nDays);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], wszLine, dwColor, 0, 0);
+			}
 		}
 		if (nX == 37)
 			nX = 309;
@@ -470,6 +509,7 @@ static void __fastcall CharSelFillExpansion(void)
 
 static void __fastcall CharSelFill(void)
 {
+	DWORD nDays;
 	char szNew[256];
 	D2CHARSELENTRY *ptCurr;
 	const char *pszTitle;
@@ -490,9 +530,12 @@ static void __fastcall CharSelFill(void)
 	Unicode::toUtf(szNew, StrGetStringByIndex(5145), 256);
 	D2WinChildSetVisible(sgptNewImage, FALSE);
 	for (nSlot = 0; nSlot < sgnSlots; nSlot++)
+	{
 		D2WinClearTextBox(sgaptSlot[nSlot]);
-	if (sgptRequestStatus)
-		D2WinClearTextBox(sgptRequestStatus);
+		if (StrGetUseLanguage() == 7)
+			D2WinTextBoxSetLineSpacing(sgaptSlot[nSlot], -1, -5);
+	}
+	CharSelClearStatus();
 	if (geMode == LAUNCHMODE_BATTLENET && sgnRequestState)
 		return;
 	for (; ptCurr; ptCurr = ptCurr->ptNext, i++)
@@ -512,16 +555,16 @@ static void __fastcall CharSelFill(void)
 			D2CompSetFlags(ptCurr->hUnit, 0);
 			D2WinImageSetPosition(sgptNewImage, 512, sganSlotTop[nSlot] - 3);
 			D2WinChildSetVisible(sgptNewImage, TRUE);
-			D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5145), 1, 0);
+			D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5145), 1, 0, 0);
 			if (geMode == LAUNCHMODE_BATTLENET && sgfNoFreeSlots)
 			{
-				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5142), 0, 0);
-				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5143), 0, 0);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5142), 0, 0, 0);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5143), 0, 0, 0);
 			}
 			else
 			{
-				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5144), 0, 0);
-				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], ptCurr->wszRealm, 0, 0);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(5144), 0, 0, 0);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], ptCurr->wszRealm, 0, 0, 0);
 			}
 		}
 		else
@@ -537,10 +580,10 @@ static void __fastcall CharSelFill(void)
 				dwFlags &= gdwInvBitMasks[5];
 			D2CompSetFlags(ptCurr->hUnit, dwFlags);
 			if (ptCurr->eType == eMoreCharacters)
-				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(10980), 1, 0);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(11067), 1, 0, 0);
 			else
 			{
-#line 868
+#line 965
 				D2ASSERT(ptCurr->eType == eCharacter);
 				Unicode wszClass[100];
 				szText[0] = '\0';
@@ -559,9 +602,31 @@ static void __fastcall CharSelFill(void)
 				Unicode::strcpy(wszLine, StrGetStringByIndex(4057));
 				Unicode::strcat(wszLine, wszLevel);
 				Unicode::strcat(wszLine, wszClass);
-				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], wszLine, 0, 0);
+				D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], wszLine, 0, 0, 0);
 				if (ptCurr->wFlags & 32)
-					D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(10990), 2, 0);
+					D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(11077), 2, 0, 0);
+				if (ptCurr->bLadder)
+					D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], StrGetStringByIndex(10927), 4, 0, 0);
+				nDays = CharSelDaysLeft(ptCurr->dwExpires);
+				if (geMode == LAUNCHMODE_BATTLENET && nDays <= 60)
+				{
+					DWORD dwColor;
+					int nText;
+
+					dwColor = 1;
+					if (!nDays)
+						nText = 11134;
+					else if (nDays < 2)
+						nText = 11132;
+					else
+					{
+						nText = 11133;
+						if (nDays >= 15)
+							dwColor = 0;
+					}
+					Unicode::sprintf(100, wszLine, StrGetStringByIndex(nText), nDays);
+					D2WinTextBoxAddColorLineUnicode(sgaptSlot[nSlot], wszLine, dwColor, 0, 0);
+				}
 			}
 		}
 		nY += 93;
@@ -582,28 +647,31 @@ static __inline BOOL __cdecl CharSelClassTest(int nClass)
 	}
 }
 
-static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, const BYTE *pbSummary, FILETIME tTime)
+static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, const BYTE *pbSummary, DWORD dwExpires, FILETIME tTime)
 {
+	const BYTE *pb;
 	char szText[256];
 	D2CHARSELENTRY *ptNode;
 	D2CHARSELENTRY *ptLast;
 	D2CHARSELENTRY *ptPrev;
 	DWORD eMode;
 	BYTE bClass;
-	WORD wFlags;
-	WORD wTitle;
+	BYTE bTitle;
 	int i;
 
-#line 927
+#line 1065
 	ptNode = (D2CHARSELENTRY *)D2ALLOC2(sizeof(D2CHARSELENTRY));
-	memcpy(&ptNode->uTime, &tTime, sizeof(tTime));
+	ptNode->uTime.LowPart = tTime.dwLowDateTime;
+	ptNode->uTime.HighPart = tTime.dwHighDateTime;
+	ptNode->dwExpires = dwExpires;
 	SStrCopy(ptNode->szName, pszName, 2147483647);
 	if (pszRealm)
 		Unicode::win2Unicode(ptNode->wszRealm, pszRealm, 255);
 	else
 		ptNode->wszRealm[0] = 0;
-	ptNode->wField126 = (WORD)D2QSSocketReadSevenBitPair(pbSummary);
-	pbSummary += 2;
+	pb = pbSummary;
+	ptNode->wField126 = (WORD)D2QSSocketReadSevenBitPair(pb);
+	pb += 2;
 	if (!sgfRefusedRealms)
 	{
 		sgfRefusedRealms = true;
@@ -626,52 +694,47 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 	{
 		if (Unicode::strcmp(ptNode->wszRealm, gawszRefusedRealm[i]) == 0)
 		{
-			char szCharName[256];
 			Unicode::unicode2Win(szText, ptNode->wszRealm, 255);
-			sprintf(szCharName, "%s,%s", szText, ptNode->szName);
-			gptComInt->pfnDeleteCharacter(szCharName);
 			SaveLoadDelete(ptNode->szName, szText);
 			return FALSE;
 		}
 	}
 	for (i = 0; i < 11; i++)
-		ptNode->abGfx[i] = *pbSummary++;
+		ptNode->abGfx[i] = *pb++;
 	for (; i < 16; i++)
 		ptNode->abGfx[i] = 255;
-	ptNode->bClass = (BYTE)(*pbSummary++ - 1);
+	ptNode->bClass = (BYTE)(*pb++ - 1);
 	for (i = 0; i < 11; i++)
-		ptNode->abColors[i] = *pbSummary++;
+		ptNode->abColors[i] = *pb++;
 	for (; i < 16; i++)
 		ptNode->abColors[i] = 255;
 	ptNode->ptNext = NULL;
-	ptNode->wLevel = *pbSummary++;
-	ptNode->wFlags = (WORD)D2QSSocketReadSevenBitPair(pbSummary);
-	pbSummary += 2;
-	ptNode->wGuildFlags = (WORD)D2QSSocketReadSevenBitPair(pbSummary);
-	pbSummary += 2;
-	ptNode->bEmblemIcon = *pbSummary++;
-	ptNode->bEmblemIcon = ptNode->bEmblemIcon == 255 ? 0 : ptNode->bEmblemIcon;
-	ptNode->bEmblemColor1 = *pbSummary++;
+	ptNode->wLevel = *pb++;
+	ptNode->wFlags = (WORD)D2QSSocketReadSevenBitPair(pb);
+	pb += 2;
+	ptNode->wGuildFlags = (WORD)D2QSSocketReadSevenBitPair(pb);
+	pb += 2;
+	ptNode->bLadder = *pb++;
+	ptNode->bLadder = ptNode->bLadder == 255 ? 0 : ptNode->bLadder;
+	ptNode->bEmblemColor1 = *pb++;
 	ptNode->bEmblemColor1 = ptNode->bEmblemColor1 == 255 ? 0 : ptNode->bEmblemColor1;
-	ptNode->bEmblemColor2 = *pbSummary++;
+	ptNode->bEmblemColor2 = *pb++;
 	ptNode->bEmblemColor2 = ptNode->bEmblemColor2 == 255 ? 0 : ptNode->bEmblemColor2;
-	strncpy(ptNode->szGuildTag, (const char *)pbSummary, 3);
+	strncpy(ptNode->szGuildTag, (const char *)pb, 3);
 
 	bClass = ptNode->bClass;
-	wFlags = ptNode->wFlags;
-	if (wFlags & 4)
+	eMode = 5;
+	if (ptNode->wFlags & 4)
 	{
-		if (wFlags & 8)
+		if (ptNode->wFlags & 8)
 		{
 			bClass = CharSelClassTest(ptNode->bClass) ? 9 : 8;
 			eMode = 5;
 		}
-		else
+		else if (FogIsExpansion() || ptNode->bClass < 5)
 			eMode = 1;
 	}
-	else
-		eMode = 5;
-	ptNode->hUnit = (D2COMPOSITEUNIT *)D2CompCreate(bClass, eMode, ptNode->abGfx, ptNode->abColors);
+	ptNode->hUnit = D2CompCreate(bClass, eMode, ptNode->abGfx, ptNode->abColors);
 	if (!ptNode->hUnit)
 	{
 		for (i = 0; i < 16; i++)
@@ -680,13 +743,11 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 			ptNode->abColors[i] = 255;
 		}
 		ptNode->abGfx[1] = 1;
-		ptNode->hUnit = (D2COMPOSITEUNIT *)D2CompCreate(7, 5, ptNode->abGfx, ptNode->abColors);
+		ptNode->hUnit = D2CompCreate(7, 5, ptNode->abGfx, ptNode->abColors);
 	}
-#line 1086
+#line 1235
 	D2ASSERT(ptNode->hUnit);
 	ptNode->eType = eCharacter;
-	if (ptNode->bEmblemIcon)
-		D2CompSetEmblem(ptNode->hUnit, ptNode->bEmblemIcon, ptNode->bEmblemColor1, ptNode->bEmblemColor2);
 	D2CompSetDirection(ptNode->hUnit, 0);
 	D2CompSetFrame(ptNode->hUnit, 0);
 	D2CompSetMode(ptNode->hUnit, 5);
@@ -725,9 +786,13 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 		sgptCharList = ptNode;
 	sgnCharEntries++;
 	CharSelFill();
-	wTitle = (WORD)(ptNode->wFlags & 7936);
-	if ((wTitle >= 1024 && !(ptNode->wFlags & 32)) || wTitle >= 1280 || (ptNode->wFlags & 4))
+	bTitle = (BYTE)((ptNode->wFlags >> 8) & 31);
+	if ((bTitle >= 4 && !(ptNode->wFlags & 32)) || bTitle >= 5 || (ptNode->wFlags & 4))
+	{
+		if (!gfHardcoreAvailable)
+			SRegSaveValue("Diablo II", "AllowHardcore", 0, 1);
 		gfHardcoreAvailable = TRUE;
+	}
 	return TRUE;
 }
 
@@ -760,7 +825,7 @@ void __fastcall CharSelFree(void)
 		hUnit = ptEntry->hUnit;
 		ptNext = ptEntry->ptNext;
 		D2CompFree(hUnit, TRUE);
-#line 1165
+#line 1322
 		D2FREE2(ptEntry);
 		ptEntry = ptNext;
 	}
@@ -800,7 +865,7 @@ BOOL __fastcall CharSelScan(void)
 			CharSelNameOfFile(tFind.cFileName);
 			if (CharSelNameValid(sgszName) && SaveLoadSummary(sgszName, abSummary))
 			{
-				CharSelAdd(sgszName, NULL, abSummary, tFind.ftLastWriteTime);
+				CharSelAdd(sgszName, NULL, abSummary, 0, tFind.ftLastWriteTime);
 				sgnScanned++;
 			}
 		} while (FindNextFileA(hFind, &tFind));
@@ -834,17 +899,19 @@ static BOOL __fastcall CharSelShowSelectedExpansion(void)
 		ptNode = ptNode->ptNext;
 	}
 	D2WinChildSetEnabled(sgptDelete, TRUE);
+	D2WinChildSetEnabled(sgptOk, TRUE);
 	if (!ptNode)
 	{
 		D2WinChildSetEnabled(sgptConvert, FALSE);
 		D2WinChildSetEnabled(sgptDelete, FALSE);
+		D2WinChildSetEnabled(sgptOk, FALSE);
 		D2WinChildSetVisible(sgptFrame, FALSE);
 		return TRUE;
 	}
 	D2WinChildSetEnabled(sgptConvert, TRUE);
 	if (ptNode->wFlags & 32)
 		D2WinChildSetEnabled(sgptConvert, FALSE);
-	D2WinChildSetEnabled(sgptNewImage, TRUE);
+	D2WinChildSetEnabled(sgptNewImage, !sgfListFailed);
 	if (geMode == LAUNCHMODE_BATTLENET && sgfNoFreeSlots)
 		D2WinChildSetEnabled(sgptNewImage, FALSE);
 	D2WinClearTextBox(sgptSelName);
@@ -905,18 +972,18 @@ BOOL __fastcall CharSelShowSelected(void)
 	{
 		if (sgptSelected->eType == eCharacter)
 			D2CompFree(sgptSelected->hUnit, TRUE);
-#line 1359
+#line 1520
 		D2FREE2(sgptSelected);
 		sgptSelected = NULL;
 	}
-#line 1363
+#line 1524
 	sgptSelected = (D2CHARSELENTRY *)D2ALLOC2(sizeof(D2CHARSELENTRY));
 	SMemCopy(sgptSelected, ptNode, sizeof(D2CHARSELENTRY));
 	sgptSelected->ptNext = NULL;
 	if (ptNode->eType == eNewCharacter)
 	{
 		D2WinClearTextBox(sgptSelName);
-		D2WinTextBoxAddColorLineUnicode(sgptSelName, StrGetStringByIndex(5145), 1, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptSelName, StrGetStringByIndex(5145), 1, 0, 0);
 		D2WinClearTextBox(sgptSelClass);
 		D2WinClearTextBox(sgptSelRealm);
 		return TRUE;
@@ -924,13 +991,14 @@ BOOL __fastcall CharSelShowSelected(void)
 	else if (ptNode->eType == eMoreCharacters)
 	{
 		D2WinClearTextBox(sgptSelName);
-		D2WinTextBoxAddColorLineUnicode(sgptSelName, StrGetStringByIndex(10980), 1, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptSelName, StrGetStringByIndex(11067), 1, 0, 0);
 		D2WinClearTextBox(sgptSelClass);
 		D2WinClearTextBox(sgptSelRealm);
 	}
 	else
 	{
 	bClass = sgptSelected->bClass;
+	eMode = 5;
 	if (sgptSelected->wFlags & 4)
 	{
 		if (sgptSelected->wFlags & 8)
@@ -938,12 +1006,10 @@ BOOL __fastcall CharSelShowSelected(void)
 			bClass = CharSelClassTest(bClass) ? 9 : 8;
 			eMode = 5;
 		}
-		else
+		else if (FogIsExpansion() || sgptSelected->bClass < 5)
 			eMode = 1;
 	}
-	else
-		eMode = 5;
-	sgptSelected->hUnit = (D2COMPOSITEUNIT *)D2CompCreate(bClass, eMode, sgptSelected->abGfx, sgptSelected->abColors);
+	sgptSelected->hUnit = D2CompCreate(bClass, eMode, sgptSelected->abGfx, sgptSelected->abColors);
 	if (!sgptSelected->hUnit)
 	{
 		for (i = 0; i < 16; i++)
@@ -952,12 +1018,10 @@ BOOL __fastcall CharSelShowSelected(void)
 			sgptSelected->abColors[i] = 255;
 		}
 		sgptSelected->abGfx[1] = 1;
-		sgptSelected->hUnit = (D2COMPOSITEUNIT *)D2CompCreate(7, 5, sgptSelected->abGfx, sgptSelected->abColors);
+		sgptSelected->hUnit = D2CompCreate(7, 5, sgptSelected->abGfx, sgptSelected->abColors);
 	}
-#line 1414
+#line 1579
 	D2ASSERT(sgptSelected->hUnit);
-	if (sgptSelected->bEmblemIcon)
-		D2CompSetEmblem(sgptSelected->hUnit, sgptSelected->bEmblemIcon, sgptSelected->bEmblemColor1, sgptSelected->bEmblemColor2);
 	D2CompSetDirection(sgptSelected->hUnit, 0);
 	D2CompSetFrame(sgptSelected->hUnit, 0);
 	D2CompSetMode(sgptSelected->hUnit, 5);
@@ -994,12 +1058,12 @@ BOOL __fastcall CharSelShowSelected(void)
 	Unicode::strcpy(wszLine, StrGetStringByIndex(4057));
 	Unicode::strcat(wszLine, wszLevel);
 	Unicode::strcat(wszLine, wszClass);
-	D2WinTextBoxAddColorLineUnicode(sgptSelClass, wszLine, 0, 0);
+	D2WinTextBoxAddColorLineUnicode(sgptSelClass, wszLine, 0, 0, 0);
 	D2WinClearTextBox(sgptSelRealm);
 	if (sgptSelected->wszRealm[0].wUnit != 0)
-		D2WinTextBoxAddColorLineUnicode(sgptSelRealm, sgptSelected->wszRealm, 0, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptSelRealm, sgptSelected->wszRealm, 0, 0, 0);
 	else
-		D2WinTextBoxAddColorLineUnicode(sgptSelRealm, StrGetStringByIndex(5164), 0, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptSelRealm, StrGetStringByIndex(5164), 0, 0, 0);
 	if (ptNode->wFlags & 32)
 		D2WinChildSetEnabled(sgptOk, FALSE);
 	}
@@ -1048,25 +1112,25 @@ BOOL __stdcall CharSelOnSlot(_PARAMS *ptMsg)
 
 D2WINCONTROL * __fastcall CharSelDifficultyBox(int nTitle, BOOL fExpansion)
 {
-	void *ptChild;
+	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(171);
+	ptChild = MainMenusCreateBoxChild(172);
 	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(170);
-	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(10019), 7, 0);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(167);
+	ptChild = MainMenusCreateBoxChild(171);
+	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(10019), 7, 0, 0);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	ptChild = MainMenusCreateBoxChild(168);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	ptChild = MainMenusCreateBoxChild(169);
+	D2WinChildSetOnTop(ptChild, TRUE);
+	ptChild = MainMenusCreateBoxChild(170);
 	D2WinChildSetEnabled(ptChild, FALSE);
 	D2WinChildSetOnTop(ptChild, TRUE);
 	if ((!fExpansion && nTitle >= 8) || nTitle >= 10)
 		D2WinChildSetEnabled(ptChild, TRUE);
-	return MainMenusCreateBoxChild(172);
+	return MainMenusCreateBoxChild(173);
 }
 
 BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
@@ -1092,8 +1156,8 @@ BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
 	else if (sgnSelected == sgnMoreEntry)
 	{
 		D2WinClearTextBox(sgptMoreNote);
-		D2WinTextBoxAddColorLineUnicode(sgptMoreNote, StrGetStringByIndex(10981), 0, 0);
-		D2WinTextBoxAddColorLineUnicode(sgptMoreNote, StrGetStringByIndex(10982), 0, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptMoreNote, StrGetStringByIndex(11068), 0, 0, 0);
+		D2WinTextBoxAddColorLineUnicode(sgptMoreNote, StrGetStringByIndex(11069), 0, 0, 0);
 	}
 	else if (sgnSelected != -1)
 	{
@@ -1106,6 +1170,14 @@ BOOL __stdcall CharSelOnOk(_PARAMS *ptMsg)
 			i++;
 		}
 		if (!ptNode) return TRUE;
+		if (geMode == LAUNCHMODE_BATTLENET || geMode == LAUNCHMODE_OPENBATTLENET)
+		{
+			memcpy(gptParams->abCharGfx, ptNode->abGfx, sizeof(gptParams->abCharGfx));
+			memcpy(gptParams->abCharColors, ptNode->abColors, sizeof(gptParams->abCharColors));
+			gptParams->bCharLevel = (BYTE)ptNode->wLevel;
+			gptParams->bCharLadder = ptNode->bLadder;
+			gptParams->wCharSaveFlags = ptNode->wFlags;
+		}
 		if ((ptNode->wFlags & 32) && !FogIsExpansion())
 			return FALSE;
 		if ((ptNode->wFlags & 4) && (ptNode->wFlags & 8) && (geMode == LAUNCHMODE_SINGLE || geMode == LAUNCHMODE_TCPIP))
@@ -1173,23 +1245,23 @@ BOOL __stdcall CharSelOnDifficultyHell(_PARAMS *ptMsg)
 
 BOOL __stdcall CharSelOnConvert(_PARAMS *ptMsg)
 {
-	void *ptChild;
+	D2WINCONTROL *ptChild;
 
 	if (FogIsExpansion())
 	{
 		MainMenusDestroyBoxChildren();
-		ptChild = MainMenusCreateBoxChild(211);
+		ptChild = MainMenusCreateBoxChild(218);
 		D2WinSetInputChild(ptChild, TRUE);
 		D2WinChildSetOnTop(ptChild, TRUE);
-		ptChild = MainMenusCreateBoxChild(212);
+		ptChild = MainMenusCreateBoxChild(219);
 		D2WinChildSetOnTop(ptChild, TRUE);
-		ptChild = MainMenusCreateBoxChild(213);
+		ptChild = MainMenusCreateBoxChild(220);
 		D2WinChildSetOnTop(ptChild, TRUE);
-		ptChild = MainMenusCreateBoxChild(214);
+		ptChild = MainMenusCreateBoxChild(221);
 		D2WinChildSetOnTop(ptChild, TRUE);
-		D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(22734), 0, 0);
-		D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(22735), 0, 0);
-		D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(22736), 0, 0);
+		D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(22734), 0, 0, 0);
+		D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(22735), 0, 0, 0);
+		D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(22736), 0, 0, 0);
 	}
 	return TRUE;
 }
@@ -1269,25 +1341,24 @@ BOOL __stdcall CharSelOnDeleteNo(_PARAMS *ptMsg)
 
 BOOL __stdcall CharSelOnDelete(_PARAMS *ptMsg)
 {
-	void *ptChild;
+	D2WINCONTROL *ptChild;
 
 	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(207);
+	ptChild = MainMenusCreateBoxChild(214);
 	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(208);
+	ptChild = MainMenusCreateBoxChild(215);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(209);
+	ptChild = MainMenusCreateBoxChild(216);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(210);
+	ptChild = MainMenusCreateBoxChild(217);
 	D2WinChildSetOnTop(ptChild, TRUE);
-	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(5163), 0, 0);
+	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(5163), 0, 0, 0);
 	return TRUE;
 }
 
 BOOL __stdcall CharSelOnDeleteYes(_PARAMS *ptMsg)
 {
-	char szText[256];
 	D2CHARSELENTRY *ptNode;
 	const Unicode *pwszRealm;
 	int i;
@@ -1311,8 +1382,6 @@ BOOL __stdcall CharSelOnDeleteYes(_PARAMS *ptMsg)
 			Unicode::unicode2Win(szRealm, pwszRealm, 255);
 			if (MainMenusEnterRealm(ptNode->szName, szRealm))
 			{
-				sprintf(szText, "%s,%s", szRealm, ptNode->szName);
-				gptComInt->pfnDeleteCharacter(szText);
 				sgfNoFreeSlots = FALSE;
 				sgnFreeSlots++;
 				SaveLoadDelete(ptNode->szName, szRealm);
@@ -1469,7 +1538,6 @@ BOOL __stdcall CharSelOnKey(_PARAMS *ptMsg)
 {
 	if (FogIsExpansion())
 		return CharSelOnKeyExpansion(ptMsg);
-	/* 1.05: Page Up / Page Down (and the Ctrl test) are gone */
 	if (!(ptMsg->dwMessage == WM_CHAR))
 	{
 		switch (ptMsg->dwWParam)
@@ -1511,49 +1579,9 @@ BOOL __stdcall CharSelOnKey(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-int CharSelRealmList(void)	/* FIT: external, by the number of dropped addresses */
-{
-	char *pszName;
-	char *pszSummary;
-	char *pszText;
-	D2LAUNCHERRINFO tState;
-	int nMax;
-	int nLeft;
-	int nFree;
-	FILETIME tTime = { 0 };
-
-	if (gptComInt->pfnIsConnected())
-	{
-		pszText = (char *)gptComInt->pfnRequestCharacterList(0);
-		gptComInt->pfnGetError(&tState);
-		if (gptComInt->pfnIsConnected() && tState.dwReason == 0)
-		{
-			if (!pszText)
-				return 0;
-			pszText += 4;
-			nMax = *(DWORD *)pszText;
-			pszText += 4;
-			nLeft = *(DWORD *)pszText;
-			pszText += 4;
-			nFree = nMax - nLeft;
-			while (nLeft--)
-			{
-				pszName = pszText;
-				pszText += strlen(pszText) + 1;
-				pszSummary = pszText;
-				pszText += strlen(pszText) + 1;
-				if (!CharSelAdd(pszName, NULL, (const BYTE *)pszSummary, tTime))
-					nFree++;
-			}
-			return nFree;
-		}
-	}
-	MainMenusOkBox(StrGetStringByIndex(5347), MainMenusOpen);
-	return 0;
-}
-
 void __fastcall CharSelFromList(const char *pszRealm, const BYTE *pbData, BOOL fCache)
 {
+	BYTE bType;
 	const char *pszText;
 	const char *pszName;
 	const char *pszSummary;
@@ -1561,22 +1589,30 @@ void __fastcall CharSelFromList(const char *pszRealm, const BYTE *pbData, BOOL f
 	int nShown;
 	DWORD i;
 
+	bType = *pbData;
 	pszText = (const char *)pbData + 9;
 	nCount = *(const WORD *)(pbData + 7);
 	if (!FogIsExpansion())
-		CharSelAddNew((const Unicode *)StrGetStringByIndex(5145));
+		CharSelAddNew(StrGetStringByIndex(5145));
 	nShown = *(const WORD *)(pbData + 3);
 	if (nCount < nShown)
 		nShown = nCount;
 	for (i = 0; i < (DWORD)nShown; i++)
 	{
 		FILETIME tTime = { 0, 0 };
+		DWORD dwExpires;
 
+		dwExpires = 0;
+		if (bType == 25)
+		{
+			dwExpires = *(const DWORD *)pszText;
+			pszText += sizeof(DWORD);
+		}
 		pszName = pszText;
 		pszText += strlen(pszText) + 1;
 		pszSummary = pszText;
 		pszText += strlen(pszText) + 1;
-		if (!CharSelAdd(pszName, pszRealm, (const BYTE *)pszSummary, tTime))
+		if (!CharSelAdd(pszName, pszRealm, (const BYTE *)pszSummary, dwExpires, tTime))
 		{
 			nCount--;
 			CharSelCacheFree();
@@ -1588,8 +1624,28 @@ void __fastcall CharSelFromList(const char *pszRealm, const BYTE *pbData, BOOL f
 	if ((DWORD)nCount >= *(const WORD *)(pbData + 1))
 		sgfNoFreeSlots = TRUE;
 	if (*(const WORD *)(pbData + 3) > *(const WORD *)(pbData + 7))
-		CharSelAddMore((const Unicode *)StrGetStringByIndex(10980));
+		CharSelAddMore(StrGetStringByIndex(11067));
 	CharSelShowSelected();
+}
+
+/* 1.05 (name ours): the realm request shows a waiting line after one second; a function of its own in 1.14d, too. FIT: that it is external is chosen for the size of .reloc */
+void __fastcall CharSelShowWaiting(void)
+{
+	D2WinClearTextBox(sgptRequestStatus);
+	if (GetTickCount() - sgdwRequestTime > 1000)
+		D2WinTextBoxAddColorLineUnicode(sgptRequestStatus, StrGetStringByIndex(11065), 4, 0, 0);
+}
+
+/* 1.10 (names ours): without a character list no new character can be made. FIT: `static` is chosen for the size of .reloc */
+static void __fastcall CharSelRequestFailed(void)
+{
+	sgfListFailed = TRUE;
+	sgnRequestState = 0;
+	D2WinClearTextBox(sgptRequestStatus);
+	D2WinTextBoxAddColorLineUnicode(sgptRequestStatus, StrGetStringByIndex(11066), 4, 0, 0);
+	D2WinChildSetEnabled(sgptNewImage, FALSE);
+	if (sgfGatewayBox)
+		D2WinTextBoxSetLineColor(sgptGatewayList, -1, 4);
 }
 
 BOOL __stdcall CharSelOnTimer(_PARAMS *ptMsg)
@@ -1625,37 +1681,22 @@ BOOL __stdcall CharSelOnTimer(_PARAMS *ptMsg)
 		sgdwRequestTime = GetTickCount();
 		break;
 	case 2:
-		D2WinClearTextBox(sgptRequestStatus);
-		if (GetTickCount() - sgdwRequestTime > 1000)
-			D2WinTextBoxAddColorLineUnicode(sgptRequestStatus, StrGetStringByIndex(10978), 4, 0);
+		CharSelShowWaiting();
 		switch (MainMenusRealmState())
 		{
+		case 2:
+			CharSelRequestFailed();
+			break;
 		case 0:
 			D2MCPSetLastCharacterData(NULL, 0);
 			sgnRequestState = 3;
 			if (!ToMCPSendCharacterDataRequest())
-			{
-				sgnRequestState = 0;
-				D2WinClearTextBox(sgptRequestStatus);
-				D2WinTextBoxAddColorLineUnicode(sgptRequestStatus, StrGetStringByIndex(10979), 4, 0);
-				if (sgfGatewayBox)
-					D2WinTextBoxSetLineColor(sgptGatewayList, -1, 4);
-				return TRUE;
-			}
+				CharSelRequestFailed();
 			break;
-		case 2:
-			sgnRequestState = 0;
-			D2WinClearTextBox(sgptRequestStatus);
-			D2WinTextBoxAddColorLineUnicode(sgptRequestStatus, StrGetStringByIndex(10979), 4, 0);
-			if (sgfGatewayBox)
-				D2WinTextBoxSetLineColor(sgptGatewayList, -1, 4);
-			return TRUE;
 		}
-		return TRUE;
+		break;
 	case 3:
-		D2WinClearTextBox(sgptRequestStatus);
-		if (GetTickCount() - sgdwRequestTime > 1000)
-			D2WinTextBoxAddColorLineUnicode(sgptRequestStatus, StrGetStringByIndex(10978), 4, 0);
+		CharSelShowWaiting();
 		D2MCPPoll();
 		pbData = D2MCPGetLastCharacterData();
 		if (pbData)
@@ -1671,7 +1712,7 @@ BOOL __stdcall CharSelOnTimer(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-static __inline BOOL __fastcall CharSelIsShard(const char *pszRealm)
+BOOL __fastcall CharSelIsShard(const char *pszRealm)
 {
 	const char *pszName;
 	int i;
@@ -1712,15 +1753,15 @@ BOOL __fastcall CharSelOpenRealms(void)
 			MainMenusOkBox(StrGetStringByIndex(5290), MainMenusOpen);
 			return FALSE;
 		}
-		ptTimer = MainMenusCreateChild(121);
+		ptTimer = MainMenusCreateChild(122);
 		D2WinTimerDisableKey(ptTimer);
 		D2WinTimerSetPeriodic(ptTimer);
-		sgptRequestStatus = MainMenusCreateChild(147);
-		sgptMoreNote = MainMenusCreateChild(148);
-		MainMenusCreateChild(104);
-		sgptRealmButton = MainMenusCreateChild(106);
-		sgptRealmLabel = MainMenusCreateChild(107);
-		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(105), StrGetStringByIndex(10971), 4, 0);
+		sgptRequestStatus = MainMenusCreateChild(148);
+		sgptMoreNote = MainMenusCreateChild(149);
+		MainMenusCreateChild(105);
+		sgptRealmButton = MainMenusCreateChild(107);
+		sgptRealmLabel = MainMenusCreateChild(108);
+		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(106), StrGetStringByIndex(11058), 4, 0, 0);
 		if (!SRegLoadString("Diablo II", "Preferred Realm", 0, sgszCurrentRealm, 256) || !CharSelIsShard(sgszCurrentRealm))
 		{
 			ptGateways = gptComInt->pfnGetGateways();
@@ -1739,6 +1780,7 @@ BOOL __fastcall CharSelOpenRealms(void)
 
 void __fastcall CharSelOpenExpansion(void)
 {
+	DWORD dwAllow;
 	int nMore;
 	int i;
 
@@ -1747,23 +1789,25 @@ void __fastcall CharSelOpenExpansion(void)
 	sgnCharEntries = 0;
 	sgnTop = 0;
 	sgnSelected = 0;
-	gfHardcoreAvailable = FALSE;
+	dwAllow = FALSE;
+	SRegLoadValue("Diablo II", "AllowHardcore", 0, &dwAllow);
+	gfHardcoreAvailable = dwAllow;
 	sgfGatewayBox = FALSE;
 	sgptMoreNote = NULL;
 	sgptRequestStatus = NULL;
 	sgnScroll = 0;
 	gptParams->bDifficulty = 0;
-	MainMenusCreateChild(160);
-	sgptOk = MainMenusCreateChild(161);
-	sgptExit = MainMenusCreateChild(162);
-	sgptNewImage = MainMenusCreateChild(163);
-	sgptConvert = MainMenusCreateChild(164);
-	sgptDelete = MainMenusCreateChild(165);
-	sgptSelName = MainMenusCreateChild(155);
+	MainMenusCreateChild(161);
+	sgptOk = MainMenusCreateChild(162);
+	sgptExit = MainMenusCreateChild(163);
+	sgptNewImage = MainMenusCreateChild(164);
+	sgptConvert = MainMenusCreateChild(165);
+	sgptDelete = MainMenusCreateChild(166);
+	sgptSelName = MainMenusCreateChild(156);
 	D2WinButtonSetSecondText(sgptNewImage, 21796);
 	D2WinButtonSetSecondText(sgptConvert, 22730);
 	D2WinButtonSetSecondText(sgptDelete, 21796);
-	sgptScroll = MainMenusCreateChild(166);
+	sgptScroll = MainMenusCreateChild(167);
 	D2WinTextBoxScrollbarSetTextBox(sgptScroll, 0);
 	D2WinTextBoxScrollbarSetScrollProc(sgptScroll, CharSelOnScroll);
 	memset(sgaptSlot, 0, sizeof(sgaptSlot));
@@ -1772,13 +1816,15 @@ void __fastcall CharSelOpenExpansion(void)
 	{
 		if (FogIsExpansion())
 		{
-			sgaptSlotFigure[i] = MainMenusCreateChild(i + 139);
+			sgaptSlotFigure[i] = MainMenusCreateChild(i + 140);
 			D2WinTextBoxAddLineUTF(sgaptSlotFigure[i], " ");
 		}
-		sgaptSlot[i] = MainMenusCreateChild(i + 131);
+		D2WinTextBoxSetNarrowLineGap(TRUE);
+		sgaptSlot[i] = MainMenusCreateChild(i + 132);
+		D2WinTextBoxSetNarrowLineGap(FALSE);
 		sganSlotTop[i] = i / 2 * 93 + 178;
 	}
-	sgptFrame = MainMenusCreateChild(149);
+	sgptFrame = MainMenusCreateChild(150);
 	if (!CharSelOpenRealms())
 		return;
 	D2WinChildSetEnabled(sgptExit, FALSE);
@@ -1793,6 +1839,7 @@ void __fastcall CharSelOpenExpansion(void)
 
 void __fastcall CharSelOpen(void)
 {
+	DWORD dwAllow;
 	void *ptTimer;
 	BNGatewayAccess *ptGateways;
 	int nGateway;
@@ -1823,46 +1870,50 @@ void __fastcall CharSelOpen(void)
 			return;
 		}
 	}
+	dwAllow = FALSE;
+	SRegLoadValue("Diablo II", "AllowHardcore", 0, &dwAllow);
 	sgnCharEntries = 0;
 	sgnTop = 0;
+	gfHardcoreAvailable = dwAllow;
 	sgnSelected = 0;
-	gfHardcoreAvailable = FALSE;
 	sgfGatewayBox = FALSE;
 	sgptMoreNote = NULL;
 	sgptRequestStatus = NULL;
 	sgnRequestState = 0;
-	ptTimer = MainMenusCreateChild(121);
+	ptTimer = MainMenusCreateChild(122);
 	D2WinTimerDisableKey(ptTimer);
 	D2WinTimerSetPeriodic(ptTimer);
 	gptParams->bDifficulty = 0;
-	sgptExit = MainMenusCreateChild(123);
-	sgptDelete = MainMenusCreateChild(124);
+	sgptExit = MainMenusCreateChild(124);
+	sgptDelete = MainMenusCreateChild(125);
 	D2WinChildSetEnabled(sgptDelete, FALSE);
-	sgptOk = MainMenusCreateChild(125);
-	sgptUp = MainMenusCreateChild(152);
-	sgptDown = MainMenusCreateChild(153);
+	sgptOk = MainMenusCreateChild(126);
+	sgptUp = MainMenusCreateChild(153);
+	sgptDown = MainMenusCreateChild(154);
 	D2WinChildSetVisible(sgptUp, FALSE);
 	D2WinChildSetVisible(sgptDown, FALSE);
-	sgptSelName = MainMenusCreateChild(154);
-	sgptSelClass = MainMenusCreateChild(156);
-	sgptSelRealm = MainMenusCreateChild(157);
-	sgptNewImage = MainMenusCreateChild(158);
+	sgptSelName = MainMenusCreateChild(155);
+	sgptSelClass = MainMenusCreateChild(157);
+	sgptSelRealm = MainMenusCreateChild(158);
+	sgptNewImage = MainMenusCreateChild(159);
 	memset(sgaptSlot, 0, sizeof(sgaptSlot));
 	if (geMode == LAUNCHMODE_BATTLENET)
 	{
 		sgnSlots = 4;
 		for (i = 0; i < sgnSlots; i++)
 		{
-			sgaptSlot[i] = MainMenusCreateChild(i + 127);
+			D2WinTextBoxSetNarrowLineGap(TRUE);
+			sgaptSlot[i] = MainMenusCreateChild(i + 128);
+			D2WinTextBoxSetNarrowLineGap(FALSE);
 			sganSlotTop[i] = i * 93 + 246;
 		}
-		sgptRequestStatus = MainMenusCreateChild(151);
-		sgptMoreNote = MainMenusCreateChild(120);
+		sgptRequestStatus = MainMenusCreateChild(152);
+		sgptMoreNote = MainMenusCreateChild(121);
 		D2WinButtonSetRect(sgptUp, 634, 143, 29, 20);
-		MainMenusCreateChild(100);
-		sgptRealmButton = MainMenusCreateChild(102);
-		sgptRealmLabel = MainMenusCreateChild(103);
-		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(101), StrGetStringByIndex(10971), 4, 0);
+		MainMenusCreateChild(101);
+		sgptRealmButton = MainMenusCreateChild(103);
+		sgptRealmLabel = MainMenusCreateChild(104);
+		D2WinTextBoxAddColorLineUnicode(MainMenusCreateChild(102), StrGetStringByIndex(11058), 4, 0, 0);
 		if (!SRegLoadString("Diablo II", "Preferred Realm", 0, sgszCurrentRealm, 256) || !CharSelIsShard(sgszCurrentRealm))
 		{
 			ptGateways = gptComInt->pfnGetGateways();
@@ -1881,13 +1932,15 @@ void __fastcall CharSelOpen(void)
 		sgnSlots = 5;
 		for (i = 0; i < sgnSlots; i++)
 		{
-			sgaptSlot[i] = MainMenusCreateChild(i + 126);
+			D2WinTextBoxSetNarrowLineGap(TRUE);
+			sgaptSlot[i] = MainMenusCreateChild(i + 127);
+			D2WinTextBoxSetNarrowLineGap(FALSE);
 			sganSlotTop[i] = i * 93 + 153;
 		}
 		D2WinButtonSetRect(sgptUp, 634, 50, 29, 20);
 	}
-	sgptFrame = MainMenusCreateChild(149);
-	sgptFrameNew = MainMenusCreateChild(150);
+	sgptFrame = MainMenusCreateChild(150);
+	sgptFrameNew = MainMenusCreateChild(151);
 	D2WinChildSetVisible(sgptFrameNew, FALSE);
 	D2WinChildSetEnabled(sgptExit, FALSE);
 	CharSelLoadRealm(sgszCurrentRealm);
@@ -1902,7 +1955,7 @@ BOOL __fastcall CharSelAddEntry(const Unicode *pwszName, const Unicode *pwszReal
 	D2CHARSELENTRY *ptLast;
 	int i;
 
-#line 2782
+#line 2986
 	ptNode = (D2CHARSELENTRY *)D2ALLOC2(sizeof(D2CHARSELENTRY));
 	Unicode::toUtf(ptNode->szName, pwszName, 256);
 	Unicode::strcpy(ptNode->wszRealm, pwszRealm);
@@ -1914,7 +1967,7 @@ BOOL __fastcall CharSelAddEntry(const Unicode *pwszName, const Unicode *pwszReal
 	ptNode->wFlags = 0;
 	ptNode->wField126 = 0;
 	ptNode->wGuildFlags = 0;
-	ptNode->bEmblemIcon = 0;
+	ptNode->bLadder = 0;
 	ptNode->bEmblemColor1 = 0;
 	ptNode->bEmblemColor2 = 0;
 	ptNode->hUnit = NULL;

@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Ui\\CmdTbl.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Ui\\CmdTbl.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 #include "D2Common.imports.h"
-#include "D2Lang.imports.h"
+#include "D2Lang.h"
 #define VK_OEM_1 186
 #define VK_OEM_PLUS 187
 #define VK_OEM_COMMA 188
@@ -152,7 +152,7 @@ static CMDMAPPING sgatCmdDefaults[NUM_CMD_MAPPINGS] =
 	{ 56, VK_ESCAPE, 1 },
 	{ 56, 65535 },
 };
-static DWORD sgdwCmdDefaultsUnused = 114;
+static int sgnCmdUnused = 114;	/* STAND-IN: dead data: 114, the number of the default keys in front of it; nothing reads it: the count for a sort with UICmdTblCompareMappings */
 static PFNCMDKEY sgpfnMouse5LiftFn;
 static Unicode sgwszCmdKeyName[4];
 static PFNCMDKEY sgpfnMouse5DownFn = NULL;
@@ -170,7 +170,6 @@ static BOOL sgfCmdLiftRegistered = 0;
 
 static void __fastcall UICmdTblSetMouseFunctions(void);
 static HANDLE __fastcall UICmdTblOpenKeyFile(DWORD dwDesiredAccess, DWORD dwCreationDisposition);
-void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved);
 
 static void __cdecl UICmdTblOnCharacter(void)
 {
@@ -184,7 +183,7 @@ static void __cdecl UICmdTblOnInventory(void)
 
 static void __cdecl UICmdTblOnParty(void)
 {
-	if (GameGetGameType())
+	if (GameGetGameType() != 0)
 		UIChangeState(22, 2, 1);
 }
 
@@ -195,13 +194,13 @@ static void __cdecl UICmdTblOnMessageLog(void)
 
 static void __cdecl UICmdTblOnQuestLog(void)
 {
-	if (!GameGetLeave() && !UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() == FALSE && UnitTestNoControlUnitOrDead() == FALSE)
 		UIQuestLogTogglePanel(1);
 }
 
 static void __cdecl UICmdTblOnChat(void)
 {
-	if (!GameGetLeave())
+	if (GameGetLeave() == FALSE)
 		UIChangeState(5, 2, 0);
 }
 
@@ -209,10 +208,10 @@ static void __cdecl UICmdTblOnHelp(void)
 {
 	DWORD dwHelp;
 
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
 	UIChangeState(33, 2, 0);
-	if (!SRegLoadValue("Diablo II", "Help Menu", 1, &dwHelp) || !dwHelp)
+	if (SRegLoadValue("Diablo II", "Help Menu", 1, &dwHelp) == FALSE || dwHelp == 0)
 	{
 		dwHelp = 1;
 		SRegSaveValue("Diablo II", "Help Menu", 1, 1);
@@ -222,7 +221,7 @@ static void __cdecl UICmdTblOnHelp(void)
 static void __cdecl UICmdTblOnAutoMap(void)
 {
 	UIChangeState(10, 2, 0);
-	if (!UIGetState(10))
+	if (UIGetState(10) == 0)
 		UIAutomapResetOffset(0);
 }
 
@@ -264,9 +263,9 @@ static void __cdecl UICmdTblOnSkillPick(void)
 
 static void __cdecl UICmdTblOnSkillOne(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(0);
 	else
 		UISpellselUseKey(0);
@@ -274,9 +273,9 @@ static void __cdecl UICmdTblOnSkillOne(void)
 
 static void __cdecl UICmdTblOnSkillTwo(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(1);
 	else
 		UISpellselUseKey(1);
@@ -284,9 +283,9 @@ static void __cdecl UICmdTblOnSkillTwo(void)
 
 static void __cdecl UICmdTblOnSkillThree(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(2);
 	else
 		UISpellselUseKey(2);
@@ -294,9 +293,9 @@ static void __cdecl UICmdTblOnSkillThree(void)
 
 static void __cdecl UICmdTblOnSkillFour(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(3);
 	else
 		UISpellselUseKey(3);
@@ -304,9 +303,9 @@ static void __cdecl UICmdTblOnSkillFour(void)
 
 static void __cdecl UICmdTblOnSkillFive(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(4);
 	else
 		UISpellselUseKey(4);
@@ -314,9 +313,9 @@ static void __cdecl UICmdTblOnSkillFive(void)
 
 static void __cdecl UICmdTblOnSkillSix(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(5);
 	else
 		UISpellselUseKey(5);
@@ -324,9 +323,9 @@ static void __cdecl UICmdTblOnSkillSix(void)
 
 static void __cdecl UICmdTblOnSkillSeven(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(6);
 	else
 		UISpellselUseKey(6);
@@ -334,9 +333,9 @@ static void __cdecl UICmdTblOnSkillSeven(void)
 
 static void __cdecl UICmdTblOnSkillEight(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(7);
 	else
 		UISpellselUseKey(7);
@@ -344,9 +343,9 @@ static void __cdecl UICmdTblOnSkillEight(void)
 
 static void __cdecl UICmdTblOnSkillNine(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(8);
 	else
 		UISpellselUseKey(8);
@@ -354,9 +353,9 @@ static void __cdecl UICmdTblOnSkillNine(void)
 
 static void __cdecl UICmdTblOnSkillTen(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE || GameIsExpansion() == FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(9);
 	else
 		UISpellselUseKey(9);
@@ -364,9 +363,9 @@ static void __cdecl UICmdTblOnSkillTen(void)
 
 static void __cdecl UICmdTblOnSkillEleven(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE || GameIsExpansion() == FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(10);
 	else
 		UISpellselUseKey(10);
@@ -374,9 +373,9 @@ static void __cdecl UICmdTblOnSkillEleven(void)
 
 static void __cdecl UICmdTblOnSkillTwelve(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE || GameIsExpansion() == FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(11);
 	else
 		UISpellselUseKey(11);
@@ -384,9 +383,9 @@ static void __cdecl UICmdTblOnSkillTwelve(void)
 
 static void __cdecl UICmdTblOnSkillThirteen(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE || GameIsExpansion() == FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(12);
 	else
 		UISpellselUseKey(12);
@@ -394,9 +393,9 @@ static void __cdecl UICmdTblOnSkillThirteen(void)
 
 static void __cdecl UICmdTblOnSkillFourteen(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE || GameIsExpansion() == FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(13);
 	else
 		UISpellselUseKey(13);
@@ -404,9 +403,9 @@ static void __cdecl UICmdTblOnSkillFourteen(void)
 
 static void __cdecl UICmdTblOnSkillFifteen(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE || GameIsExpansion() == FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(14);
 	else
 		UISpellselUseKey(14);
@@ -414,9 +413,9 @@ static void __cdecl UICmdTblOnSkillFifteen(void)
 
 static void __cdecl UICmdTblOnSkillSixteen(void)
 {
-	if (GameGetLeave() || UnitTestNoControlUnitOrDead() || !GameIsExpansion())
+	if (GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE || GameIsExpansion() == FALSE)
 		return;
-	if (UIGetState(3))
+	if (UIGetState(3) != 0)
 		UISpellselBindKeyAtPointer(15);
 	else
 		UISpellselUseKey(15);
@@ -425,13 +424,13 @@ static void __cdecl UICmdTblOnSkillSixteen(void)
 void __cdecl UICmdTblOnBeltShow(void)
 {
 	UNIT *ptPlayer;
-	DWORD hItem;
+	UNIT *hItem;
 
 	ptPlayer = UnitGetPlayer();
-	if (!ptPlayer)
+	if (ptPlayer == NULL)
 		return;
 	hItem = INVENTORYGetLocSlot(ptPlayer->ptInventory, 8);
-	if (hItem && D2CommonITEMSIsA(hItem, 19))
+	if (hItem != NULL && ITEMSIsA(hItem, 19) != FALSE)
 		UIChangeState(31, 2, 0);
 }
 
@@ -457,42 +456,42 @@ static void __cdecl UICmdTblOnBeltBoxFour(void)
 
 static void __cdecl UICmdTblOnSayHelp(void)
 {
-	MsgSendCommandWord(63, 24);
+	MsgSendCommandWord(63, 25);
 }
 
 static void __cdecl UICmdTblOnSayFollowMe(void)
 {
-	MsgSendCommandWord(63, 25);
+	MsgSendCommandWord(63, 26);
 }
 
 static void __cdecl UICmdTblOnSayThisIsForYou(void)
 {
-	MsgSendCommandWord(63, 26);
+	MsgSendCommandWord(63, 27);
 }
 
 static void __cdecl UICmdTblOnSayThanks(void)
 {
-	MsgSendCommandWord(63, 27);
+	MsgSendCommandWord(63, 28);
 }
 
 static void __cdecl UICmdTblOnSaySorry(void)
 {
-	MsgSendCommandWord(63, 28);
+	MsgSendCommandWord(63, 29);
 }
 
 static void __cdecl UICmdTblOnSayBye(void)
 {
-	MsgSendCommandWord(63, 29);
+	MsgSendCommandWord(63, 30);
 }
 
 static void __cdecl UICmdTblOnSayNowYouDie(void)
 {
-	MsgSendCommandWord(63, 30);
+	MsgSendCommandWord(63, 31);
 }
 
 static void __cdecl UICmdTblOnSayRetreat(void)
 {
-	MsgSendCommandWord(63, 31);
+	MsgSendCommandWord(63, 32);
 }
 
 static void __cdecl UICmdTblOnRun(void)
@@ -501,11 +500,11 @@ static void __cdecl UICmdTblOnRun(void)
 
 	GameSetRunKeyHeld(TRUE);
 	ptPlayer = UnitGetPlayer();
-	if (!ptPlayer || GameGetLeave() || UnitTestNoControlUnitOrDead())
+	if (ptPlayer == NULL || GameGetLeave() != FALSE || UnitTestNoControlUnitOrDead() != FALSE)
 		return;
-	if (ptPlayer->eType == 0 && ptPlayer->dwMode == 2 && StatsUnitGetValue(ptPlayer, 10))
+	if (ptPlayer->eType == 0 && ptPlayer->dwMode == 2 && StatsUnitGetValue(ptPlayer, 10, 0) != 0)
 	{
-		UnitSndChangeMode(ptPlayer, 3);
+		UnitModeChange(ptPlayer, 3);
 		MsgSendCommand(83);
 	}
 }
@@ -532,37 +531,35 @@ static void __cdecl UICmdTblOnClearScreen(void)
 
 static void __cdecl UICmdTblOnGameMenu(void)
 {
-	if (UINPCMenuTestDialogUp() || UITextIsScrollUp())
+	if (UINPCMenuTestDialogUp() != FALSE || UITextIsScrollUp() != FALSE)
 		return;
-	if (UIGetState(9))
+	if (UIGetState(9) != 0)
 		UIRestartCloseMenu(1);
-	else if (!UICloseOpenPanels(0, 1))
+	else if (UICloseOpenPanels(0, 1) == FALSE)
 		UIRestartOpenMenu(1, 0);
 }
 
 static void __cdecl UICmdTblOnSkillUp(void)
 {
-	if (!GameGetLeave() && !UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() == FALSE && UnitTestNoControlUnitOrDead() == FALSE)
 		UISpellselCycleKey(-1);
 }
 
 static void __cdecl UICmdTblOnSkillDown(void)
 {
-	if (!GameGetLeave() && !UnitTestNoControlUnitOrDead())
+	if (GameGetLeave() == FALSE && UnitTestNoControlUnitOrDead() == FALSE)
 		UISpellselCycleKey(1);
 }
 
-void __fastcall UIInvSwapWeapons(void);
-
 static void __cdecl UICmdTblOnSwapWeapons(void)
 {
-	if (!UIGetState(12) && !UIGetState(23) && !UIGetState(25))
+	if (UIGetState(12) == 0 && UIGetState(23) == 0 && UIGetState(25) == 0)
 		UIInvSwapWeapons();
 }
 
 static void __cdecl UICmdTblOnHirelingInventory(void)
 {
-	if (GameIsExpansion() && RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, 0) != -1 && FogIsExpansion())
+	if (GameIsExpansion() != FALSE && RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, 0) != -1 && FogIsExpansion() != FALSE)
 		UIChangeState(36, 2, 1);
 }
 
@@ -577,11 +574,11 @@ static void __cdecl UICmdTblOnRunLift(void)
 
 	GameSetRunKeyHeld(FALSE);
 	ptPlayer = UnitGetPlayer();
-	if (!ptPlayer || GameGetAlwaysRun())
+	if (ptPlayer == NULL || GameGetAlwaysRun() != FALSE)
 		return;
 	if (ptPlayer->eType == 0 && ptPlayer->dwMode == 3)
 	{
-		UnitSndChangeMode(ptPlayer, 2);
+		UnitModeChange(ptPlayer, 2);
 		MsgSendCommand(84);
 	}
 }
@@ -684,60 +681,60 @@ static CLIENTMSGHANDLER sgatCmdLiftHandlers[2] =
 
 void __fastcall UICmdTblOnMouseThirdDown(void)
 {
-	if (sgpfnMouse3DownFn)
+	if (sgpfnMouse3DownFn != NULL)
 	{
-#line 822
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3DownFn), "sgpfnMouse3DownFn");
+#line 825
+		D2ASSERTCODE(sgpfnMouse3DownFn);
 		sgpfnMouse3DownFn();
 	}
 }
 
 void __fastcall UICmdTblOnMouseThirdLift(void)
 {
-	if (sgpfnMouse3LiftFn)
+	if (sgpfnMouse3LiftFn != NULL)
 	{
-#line 834
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse3LiftFn), "sgpfnMouse3LiftFn");
+#line 837
+		D2ASSERTCODE(sgpfnMouse3LiftFn);
 		sgpfnMouse3LiftFn();
 	}
 }
 
 void __fastcall UICmdTblOnMouseFourthDown(void)
 {
-	if (sgpfnMouse4DownFn)
+	if (sgpfnMouse4DownFn != NULL)
 	{
-#line 845
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4DownFn), "sgpfnMouse4DownFn");
+#line 848
+		D2ASSERTCODE(sgpfnMouse4DownFn);
 		sgpfnMouse4DownFn();
 	}
 }
 
 void __fastcall UICmdTblOnMouseFourthLift(void)
 {
-	if (sgpfnMouse4LiftFn)
+	if (sgpfnMouse4LiftFn != NULL)
 	{
-#line 858
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse4LiftFn), "sgpfnMouse4LiftFn");
+#line 861
+		D2ASSERTCODE(sgpfnMouse4LiftFn);
 		sgpfnMouse4LiftFn();
 	}
 }
 
 void __fastcall UICmdTblOnMouseFifthDown(void)
 {
-	if (sgpfnMouse5DownFn)
+	if (sgpfnMouse5DownFn != NULL)
 	{
-#line 870
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5DownFn), "sgpfnMouse5DownFn");
+#line 873
+		D2ASSERTCODE(sgpfnMouse5DownFn);
 		sgpfnMouse5DownFn();
 	}
 }
 
 void __fastcall UICmdTblOnMouseFifthLift(void)
 {
-	if (sgpfnMouse5LiftFn)
+	if (sgpfnMouse5LiftFn != NULL)
 	{
-#line 882
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouse5LiftFn), "sgpfnMouse5LiftFn");
+#line 885
+		D2ASSERTCODE(sgpfnMouse5LiftFn);
 		sgpfnMouse5LiftFn();
 	}
 }
@@ -746,19 +743,19 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 {
 	if (nNotches > 0)
 	{
-		if (sgpfnMouseWheelUpFn)
+		if (sgpfnMouseWheelUpFn != NULL)
 		{
-#line 896
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelUpFn), "sgpfnMouseWheelUpFn");
+#line 899
+			D2ASSERTCODE(sgpfnMouseWheelUpFn);
 			sgpfnMouseWheelUpFn();
 		}
 	}
 	else if (nNotches < 0)
 	{
-		if (sgpfnMouseWheelDownFn)
+		if (sgpfnMouseWheelDownFn != NULL)
 		{
-#line 904
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnMouseWheelDownFn), "sgpfnMouseWheelDownFn");
+#line 907
+			D2ASSERTCODE(sgpfnMouseWheelDownFn);
 			sgpfnMouseWheelDownFn();
 		}
 	}
@@ -766,6 +763,7 @@ void __fastcall UICmdTblOnMouseWheel(int nNotches)
 
 static void __fastcall UICmdTblWriteKeyFile(void);
 
+/* 1.07: UICmdTblInit expands this copy of UICmdTblLoadDefaultKeys (0x6fafe1e0); MiscCmdKeys calls the out-of-line one (natural: __inline FIT copy) */
 static __inline void UICmdTblLoadDefaultKeysInline(BOOL fSaved)
 {
 	char szLanguage[4];
@@ -778,44 +776,44 @@ static __inline void UICmdTblLoadDefaultKeysInline(BOOL fSaved)
 
 	StrGetLanguageName(szLanguage, 0);
 	fRead = FALSE;
-	if (fSaved)
+	if (fSaved != FALSE)
 	{
-		DWORD hFile;
+		HANDLE hFile;
 
 		SafesockGetInstallPath(szPath, 220);
 		strcat(szPath, "default.key");
-		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-		if (hFile != (DWORD)-1)
+		hFile = SafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+		if (hFile != INVALID_HANDLE_VALUE)
 		{
 			SafesockReadFile(hFile, &tFile, sizeof(tFile), &dwRead, 0);
 			SafesockCloseHandle(hFile);
 			if (dwRead == sizeof(tFile))
 			{
-#line 1279
+#line 1319
 				ptFile = (CMDDEFAULTSFILE *)D2ALLOCPOOL(NULL, sizeof(tFile));
 				memcpy(ptFile, &tFile, sizeof(tFile));
 				fRead = TRUE;
 			}
 		}
 	}
-	if (!fRead)
+	if (fRead == FALSE)
 	{
 		sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
 		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
-#line 1294
+#line 1334
 			szPath, NULL, D2_THIS_FILE, __LINE__);
 	}
-	if (ptFile)
+	if (ptFile != NULL)
 	{
 		if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
 		{
 			memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
-#line 1308
+#line 1348
 			D2FREE2(ptFile);
 		}
 		else
 		{
-#line 1313
+#line 1353
 			D2FREE2(ptFile);
 		}
 	}
@@ -827,13 +825,13 @@ static __inline void UICmdTblLoadDefaultKeysInline(BOOL fSaved)
 
 void __fastcall UICmdTblInit(void)
 {
-	DWORD hFile;
+	HANDLE hFile;
 	BOOL fFound;
 	BOOL fBad;
 	int i, j;
 
-	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_READ, OPEN_EXISTING);
-	if (hFile != (DWORD)-1)
+	hFile = UICmdTblOpenKeyFile(GENERIC_READ, OPEN_EXISTING);
+	if (hFile != INVALID_HANDLE_VALUE)
 	{
 		DWORD dwRead;
 		CMDKEYFILE tFile;
@@ -851,18 +849,18 @@ void __fastcall UICmdTblInit(void)
 				fFound = FALSE;
 				for (j = 0; j < NUM_CMD_MAPPINGS; j++)
 				{
-					if (fFound)
+					if (fFound != FALSE)
 						break;
 					if (tFile.atMappings[j].eCmd == i)
 						fFound = TRUE;
 				}
-				if (!fFound)
+				if (fFound == FALSE)
 				{
 					fBad = TRUE;
 					break;
 				}
 			}
-			if (!fBad)
+			if (fBad == FALSE)
 			{
 				for (i = 0; i < NUM_CMD_MAPPINGS; i++)
 				{
@@ -874,46 +872,61 @@ void __fastcall UICmdTblInit(void)
 							break;
 						}
 					}
-					if (fBad)
+					if (fBad != FALSE)
 						break;
 				}
 			}
-			if (!fBad)
+			if (fBad == FALSE)
 			{
 				for (i = 0; i < NUM_CMD_MAPPINGS; i++)
 					sgCurrCmdMapping[i].wKey = CMD_KEY_NONE;
 				memcpy(sgCurrCmdMapping, tFile.atMappings, sizeof(sgCurrCmdMapping));
 				UICmdTblSetMouseFunctions();
-				UICmdTblRegisterKeyHandlers(1, 0);
-				return;
+				goto lRegister;
 			}
 		}
 	}
 	UICmdTblLoadDefaultKeysInline(TRUE);
 	UICmdTblWriteKeyFile();
+lRegister:
 	UICmdTblRegisterKeyHandlers(1, 0);
 }
 
-static __inline BOOL UICmdTblTestMouseKey(DWORD dwCommand, WORD wKey)
+BOOL UICmdTblTestMouseKey(DWORD dwCommand, WORD wKey)	/* FIT: external and not inline, so that an uncalled copy is there; chosen for the fold order, no witness in 1.10 */
 {
 	switch (wKey)
 	{
 	case 256:
-		if (!GameHasMButton())
+		if (GameHasMButton() == FALSE)
 			return FALSE;
 		break;
 	case 257:
 	case 258:
-		if (!GameHasXButton())
+		if (GameHasXButton() == FALSE)
 			return FALSE;
 		break;
 	case 259:
 	case 260:
-		if ((!GameHasMsWheel() && !GameHasWheel()) || sgtKeyFunctions[dwCommand].FKeyLift)
+		if ((GameHasMsWheel() == FALSE && GameHasWheel() == FALSE) || sgtKeyFunctions[dwCommand].FKeyLift != 0)
 			return FALSE;
 		break;
 	}
 	return TRUE;
+}
+
+/* STAND-IN: dead function: 1.14d has it without a caller (00469450, exact by its compiler). In 1.10 the count 114 behind the default keys is left of such a sort */
+int __cdecl UICmdTblCompareMappings(const void *pFirst, const void *pSecond)
+{
+	const CMDMAPPING *ptFirst = (const CMDMAPPING *)pFirst;
+	const CMDMAPPING *ptSecond = (const CMDMAPPING *)pSecond;
+
+	if (ptFirst->eCmd < ptSecond->eCmd)
+		return -1;
+	if (ptFirst->eCmd > ptSecond->eCmd)
+		return 1;
+	if (ptFirst->dwBinding != 0)
+		return ptSecond->dwBinding ? 0 : -1;
+	return ptSecond->dwBinding ? 1 : 0;
 }
 
 static void __fastcall UICmdTblSetMouseFunctions(void)
@@ -937,7 +950,7 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 		switch (ptMapping->wKey)
 		{
 		case 256:
-			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
+			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey) != FALSE)
 			{
 				sgpfnMouse3DownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
 				sgpfnMouse3LiftFn = sgtKeyFunctions[ptMapping->eCmd].FKeyLift;
@@ -946,7 +959,7 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 				ptMapping->wKey = CMD_KEY_NONE;
 			break;
 		case 257:
-			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
+			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey) != FALSE)
 			{
 				sgpfnMouse4DownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
 				sgpfnMouse4LiftFn = sgtKeyFunctions[ptMapping->eCmd].FKeyLift;
@@ -955,7 +968,7 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 				ptMapping->wKey = CMD_KEY_NONE;
 			break;
 		case 258:
-			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
+			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey) != FALSE)
 			{
 				sgpfnMouse5DownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
 				sgpfnMouse5LiftFn = sgtKeyFunctions[ptMapping->eCmd].FKeyLift;
@@ -964,7 +977,7 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 				ptMapping->wKey = CMD_KEY_NONE;
 			break;
 		case 259:
-			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
+			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey) != FALSE)
 			{
 				sgpfnMouseWheelUpFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
 			}
@@ -972,7 +985,7 @@ static void __fastcall UICmdTblSetMouseFunctions(void)
 				ptMapping->wKey = CMD_KEY_NONE;
 			break;
 		case 260:
-			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey))
+			if (UICmdTblTestMouseKey(ptMapping->eCmd, ptMapping->wKey) != FALSE)
 			{
 				sgpfnMouseWheelDownFn = sgtKeyFunctions[ptMapping->eCmd].FKeyDown;
 			}
@@ -991,7 +1004,7 @@ static HANDLE __fastcall UICmdTblOpenKeyFile(DWORD dwDesiredAccess, DWORD dwCrea
 	HANDLE hFile;
 
 	SafesockGetSavePath(szDirectory, MAX_PATH);
-	if (gszRealm[0])
+	if (gszRealm[0] != 0)
 	{
 		SStrPrintf(szRealmDirectory, MAX_PATH, "%s%s\\", szDirectory, gszRealm);
 		SafesockCreateDirectories(szRealmDirectory);
@@ -1008,11 +1021,11 @@ static void __fastcall UICmdTblWriteKeyFile(void)
 {
 	CMDKEYFILE tFile;
 	DWORD dwWritten;
-	DWORD hFile;
+	HANDLE hFile;
 	int i;
 
-	hFile = (DWORD)UICmdTblOpenKeyFile(GENERIC_WRITE, CREATE_ALWAYS);
-	if (hFile == (DWORD)-1)
+	hFile = UICmdTblOpenKeyFile(GENERIC_WRITE, CREATE_ALWAYS);
+	if (hFile == INVALID_HANDLE_VALUE)
 		return;
 	memset(tFile.atMappings, 0, sizeof(tFile.atMappings));
 	dwWritten = 0;
@@ -1027,9 +1040,9 @@ static void __fastcall UICmdTblWriteKeyFile(void)
 
 		SafesockGetInstallPath(szPath, 220);
 		strcat(szPath, "default.key");
-		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+		hFile = SafesockCreateFile(szPath, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 	}
-	if (hFile == (DWORD)-1)
+	if (hFile == INVALID_HANDLE_VALUE)
 		return;
 	{
 		WORD awHeader[3];
@@ -1060,44 +1073,44 @@ void __fastcall UICmdTblLoadDefaultKeys(BOOL fSaved)
 
 	StrGetLanguageName(szLanguage, 0);
 	fRead = FALSE;
-	if (fSaved)
+	if (fSaved != FALSE)
 	{
-		DWORD hFile;
+		HANDLE hFile;
 
 		SafesockGetInstallPath(szPath, 220);
 		strcat(szPath, "default.key");
-		hFile = (DWORD)SafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-		if (hFile != (DWORD)-1)
+		hFile = SafesockCreateFile(szPath, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+		if (hFile != INVALID_HANDLE_VALUE)
 		{
 			SafesockReadFile(hFile, &tFile, sizeof(tFile), &dwRead, 0);
 			SafesockCloseHandle(hFile);
 			if (dwRead == sizeof(tFile))
 			{
-#line 1279
+#line 1319
 				ptFile = (CMDDEFAULTSFILE *)D2ALLOCPOOL(NULL, sizeof(tFile));
 				memcpy(ptFile, &tFile, sizeof(tFile));
 				fRead = TRUE;
 			}
 		}
 	}
-	if (!fRead)
+	if (fRead == FALSE)
 	{
 		sprintf(szPath, "%s\\CMD\\%s\\default.key", "DATA\\LOCAL", szLanguage);
 		ptFile = (CMDDEFAULTSFILE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
-#line 1294
+#line 1334
 			szPath, NULL, D2_THIS_FILE, __LINE__);
 	}
-	if (ptFile)
+	if (ptFile != NULL)
 	{
 		if (ptFile->wMagic == CMD_DEFAULTS_MAGIC && ptFile->wVersion == CMD_KEYFILE_VERSION && ptFile->wSize == CMD_DEFAULTS_SIZE)
 		{
 			memcpy(sgatCmdDefaults, ptFile->atMappings, sizeof(sgatCmdDefaults));
-#line 1308
+#line 1348
 			D2FREE2(ptFile);
 		}
 		else
 		{
-#line 1313
+#line 1353
 			D2FREE2(ptFile);
 		}
 	}
@@ -1113,7 +1126,7 @@ WORD __fastcall UICmdTblFindKey(DWORD dwCommand, DWORD dwBinding)
 
 	for (i = 0; i < NUM_CMD_MAPPINGS; i++)
 	{
-		if (dwCommand == (DWORD)sgCurrCmdMapping[i].eCmd && dwBinding == sgCurrCmdMapping[i].dwBinding)
+		if ((DWORD)sgCurrCmdMapping[i].eCmd == dwCommand && sgCurrCmdMapping[i].dwBinding == dwBinding)
 			return sgCurrCmdMapping[i].wKey;
 	}
 	return CMD_KEY_NONE;
@@ -1141,7 +1154,7 @@ BOOL __fastcall UICmdTblTestKeyBindable(WORD wKey)
 	case VK_OEM_5: case VK_OEM_6: case VK_OEM_7: case 256: case 257: case 258: case 259: case 260:
 		return TRUE;
 	}
-	if (isalpha(wKey) || isdigit(wKey))
+	if (isalpha(wKey) != 0 || isdigit(wKey) != 0)
 		return TRUE;
 	return FALSE;
 }
@@ -1150,48 +1163,48 @@ BOOL __fastcall UICmdTblSetKey(DWORD dwCommand, DWORD dwBinding, WORD wKey, WORD
 {
 	int nOld;
 	int i;
-	if (pwMessage)
+	if (pwMessage != 0)
 		*pwMessage = 0;
 	if ((int)dwCommand <= 56 && dwCommand != 56)
 	{
-		if (!UICmdTblTestKeyBindable(wKey))
+		if (UICmdTblTestKeyBindable(wKey) == FALSE)
 		{
-			if (pwMessage)
+			if (pwMessage != 0)
 				*pwMessage = 3979;
 			return FALSE;
 		}
 		switch (wKey)
 		{
 		case 256:
-			if (!GameHasMButton())
+			if (GameHasMButton() == FALSE)
 			{
-				if (pwMessage)
+				if (pwMessage != 0)
 					*pwMessage = 3977;
 				return FALSE;
 			}
 			break;
 		case 257:
 		case 258:
-			if (!GameHasXButton())
+			if (GameHasXButton() == FALSE)
 			{
-				if (pwMessage)
+				if (pwMessage != 0)
 					*pwMessage = 3977;
 				return FALSE;
 			}
 			break;
 		case 259:
 		case 260:
-			if ((!GameHasMsWheel() && !GameHasWheel()) || sgtKeyFunctions[dwCommand].FKeyLift)
+			if ((GameHasMsWheel() == FALSE && GameHasWheel() == FALSE) || sgtKeyFunctions[dwCommand].FKeyLift != 0)
 			{
-				if (pwMessage)
+				if (pwMessage != 0)
 					*pwMessage = 3978;
 				return FALSE;
 			}
 			break;
 		}
-		if (wKey == VK_SNAPSHOT && sgtKeyFunctions[dwCommand].FKeyDown)
+		if (wKey == VK_SNAPSHOT && sgtKeyFunctions[dwCommand].FKeyDown != 0)
 		{
-			if (pwMessage)
+			if (pwMessage != 0)
 				*pwMessage = 3979;
 			return FALSE;
 		}
@@ -1251,12 +1264,12 @@ BOOL __fastcall UICmdTblHasKey(DWORD dwCommand, DWORD dwBinding)
 	return UICmdTblFindKey(dwCommand, dwBinding) != CMD_KEY_NONE;
 }
 
-const WORD * __fastcall UICmdTblFormatKeyName(DWORD dwCommand, DWORD dwBinding)
+const Unicode * __fastcall UICmdTblFormatKeyName(DWORD dwCommand, DWORD dwBinding)
 {
 	WORD wKey;
 	wKey = UICmdTblFindKey(dwCommand, dwBinding);
 	if (wKey == CMD_KEY_NONE)
-		return (const WORD *)D2LangStrGetStringByIndex(3762);
+		return StrGetStringByIndex(3762);
 	else
 	{
 		if (wKey > 223)
@@ -1264,215 +1277,215 @@ const WORD * __fastcall UICmdTblFormatKeyName(DWORD dwCommand, DWORD dwBinding)
 			switch (wKey)
 			{
 			case 259:
-				return (const WORD *)D2LangStrGetStringByIndex(3769);
+				return StrGetStringByIndex(3769);
 			case 260:
-				return (const WORD *)D2LangStrGetStringByIndex(3770);
+				return StrGetStringByIndex(3770);
 			case 256:
-				return (const WORD *)D2LangStrGetStringByIndex(3766);
+				return StrGetStringByIndex(3766);
 			case 257:
-				return (const WORD *)D2LangStrGetStringByIndex(3767);
+				return StrGetStringByIndex(3767);
 			case 258:
-				return (const WORD *)D2LangStrGetStringByIndex(3768);
+				return StrGetStringByIndex(3768);
 			}
 		}
 		else switch (wKey)
 		{
 		case VK_LBUTTON:
-			return (const WORD *)D2LangStrGetStringByIndex(3763);
+			return StrGetStringByIndex(3763);
 		case VK_RBUTTON:
-			return (const WORD *)D2LangStrGetStringByIndex(3764);
+			return StrGetStringByIndex(3764);
 		case VK_CANCEL:
-			return (const WORD *)D2LangStrGetStringByIndex(3765);
+			return StrGetStringByIndex(3765);
 		case VK_MBUTTON:
-			return (const WORD *)D2LangStrGetStringByIndex(3766);
+			return StrGetStringByIndex(3766);
 		case VK_KANA:
-			return (const WORD *)D2LangStrGetStringByIndex(3771);
+			return StrGetStringByIndex(3771);
 		case VK_JUNJA:
-			return (const WORD *)D2LangStrGetStringByIndex(3772);
+			return StrGetStringByIndex(3772);
 		case VK_FINAL:
-			return (const WORD *)D2LangStrGetStringByIndex(3773);
+			return StrGetStringByIndex(3773);
 		case VK_KANJI:
-			return (const WORD *)D2LangStrGetStringByIndex(3774);
+			return StrGetStringByIndex(3774);
 		case VK_ESCAPE:
-			return (const WORD *)D2LangStrGetStringByIndex(3775);
+			return StrGetStringByIndex(3775);
 		case VK_CONVERT:
-			return (const WORD *)D2LangStrGetStringByIndex(3776);
+			return StrGetStringByIndex(3776);
 		case VK_NONCONVERT:
-			return (const WORD *)D2LangStrGetStringByIndex(3777);
+			return StrGetStringByIndex(3777);
 		case VK_ACCEPT:
-			return (const WORD *)D2LangStrGetStringByIndex(3778);
+			return StrGetStringByIndex(3778);
 		case VK_MODECHANGE:
-			return (const WORD *)D2LangStrGetStringByIndex(3779);
+			return StrGetStringByIndex(3779);
 		case VK_LEFT:
-			return (const WORD *)D2LangStrGetStringByIndex(3780);
+			return StrGetStringByIndex(3780);
 		case VK_UP:
-			return (const WORD *)D2LangStrGetStringByIndex(3781);
+			return StrGetStringByIndex(3781);
 		case VK_RIGHT:
-			return (const WORD *)D2LangStrGetStringByIndex(3782);
+			return StrGetStringByIndex(3782);
 		case VK_DOWN:
-			return (const WORD *)D2LangStrGetStringByIndex(3783);
+			return StrGetStringByIndex(3783);
 		case VK_SELECT:
-			return (const WORD *)D2LangStrGetStringByIndex(3784);
+			return StrGetStringByIndex(3784);
 		case VK_EXECUTE:
-			return (const WORD *)D2LangStrGetStringByIndex(3785);
+			return StrGetStringByIndex(3785);
 		case VK_LWIN:
-			return (const WORD *)D2LangStrGetStringByIndex(3786);
+			return StrGetStringByIndex(3786);
 		case VK_RWIN:
-			return (const WORD *)D2LangStrGetStringByIndex(3787);
+			return StrGetStringByIndex(3787);
 		case VK_APPS:
-			return (const WORD *)D2LangStrGetStringByIndex(3788);
+			return StrGetStringByIndex(3788);
 		case VK_NUMLOCK:
-			return (const WORD *)D2LangStrGetStringByIndex(3789);
+			return StrGetStringByIndex(3789);
 		case VK_BACK:
-			return (const WORD *)D2LangStrGetStringByIndex(3790);
+			return StrGetStringByIndex(3790);
 		case VK_TAB:
-			return (const WORD *)D2LangStrGetStringByIndex(3791);
+			return StrGetStringByIndex(3791);
 		case VK_CLEAR:
-			return (const WORD *)D2LangStrGetStringByIndex(3792);
+			return StrGetStringByIndex(3792);
 		case VK_RETURN:
-			return (const WORD *)D2LangStrGetStringByIndex(3793);
+			return StrGetStringByIndex(3793);
 		case VK_SHIFT:
-			return (const WORD *)D2LangStrGetStringByIndex(3794);
+			return StrGetStringByIndex(3794);
 		case VK_CONTROL:
-			return (const WORD *)D2LangStrGetStringByIndex(3795);
+			return StrGetStringByIndex(3795);
 		case VK_MENU:
-			return (const WORD *)D2LangStrGetStringByIndex(3796);
+			return StrGetStringByIndex(3796);
 		case VK_PAUSE:
-			return (const WORD *)D2LangStrGetStringByIndex(3797);
+			return StrGetStringByIndex(3797);
 		case VK_CAPITAL:
-			return (const WORD *)D2LangStrGetStringByIndex(3798);
+			return StrGetStringByIndex(3798);
 		case VK_SPACE:
-			return (const WORD *)D2LangStrGetStringByIndex(3799);
+			return StrGetStringByIndex(3799);
 		case VK_PRIOR:
-			return (const WORD *)D2LangStrGetStringByIndex(3800);
+			return StrGetStringByIndex(3800);
 		case VK_NEXT:
-			return (const WORD *)D2LangStrGetStringByIndex(3801);
+			return StrGetStringByIndex(3801);
 		case VK_END:
-			return (const WORD *)D2LangStrGetStringByIndex(3802);
+			return StrGetStringByIndex(3802);
 		case VK_HOME:
-			return (const WORD *)D2LangStrGetStringByIndex(3803);
+			return StrGetStringByIndex(3803);
 		case VK_PRINT:
-			return (const WORD *)D2LangStrGetStringByIndex(3804);
+			return StrGetStringByIndex(3804);
 		case VK_SNAPSHOT:
-			return (const WORD *)D2LangStrGetStringByIndex(3805);
+			return StrGetStringByIndex(3805);
 		case VK_INSERT:
-			return (const WORD *)D2LangStrGetStringByIndex(3806);
+			return StrGetStringByIndex(3806);
 		case VK_DELETE:
-			return (const WORD *)D2LangStrGetStringByIndex(3807);
+			return StrGetStringByIndex(3807);
 		case VK_HELP:
-			return (const WORD *)D2LangStrGetStringByIndex(3808);
+			return StrGetStringByIndex(3808);
 		case VK_NUMPAD0:
-			return (const WORD *)D2LangStrGetStringByIndex(3809);
+			return StrGetStringByIndex(3809);
 		case VK_NUMPAD1:
-			return (const WORD *)D2LangStrGetStringByIndex(3810);
+			return StrGetStringByIndex(3810);
 		case VK_NUMPAD2:
-			return (const WORD *)D2LangStrGetStringByIndex(3811);
+			return StrGetStringByIndex(3811);
 		case VK_NUMPAD3:
-			return (const WORD *)D2LangStrGetStringByIndex(3812);
+			return StrGetStringByIndex(3812);
 		case VK_NUMPAD4:
-			return (const WORD *)D2LangStrGetStringByIndex(3813);
+			return StrGetStringByIndex(3813);
 		case VK_NUMPAD5:
-			return (const WORD *)D2LangStrGetStringByIndex(3814);
+			return StrGetStringByIndex(3814);
 		case VK_NUMPAD6:
-			return (const WORD *)D2LangStrGetStringByIndex(3815);
+			return StrGetStringByIndex(3815);
 		case VK_NUMPAD7:
-			return (const WORD *)D2LangStrGetStringByIndex(3816);
+			return StrGetStringByIndex(3816);
 		case VK_NUMPAD8:
-			return (const WORD *)D2LangStrGetStringByIndex(3817);
+			return StrGetStringByIndex(3817);
 		case VK_NUMPAD9:
-			return (const WORD *)D2LangStrGetStringByIndex(3818);
+			return StrGetStringByIndex(3818);
 		case VK_MULTIPLY:
-			return (const WORD *)D2LangStrGetStringByIndex(3819);
+			return StrGetStringByIndex(3819);
 		case VK_ADD:
-			return (const WORD *)D2LangStrGetStringByIndex(3820);
+			return StrGetStringByIndex(3820);
 		case VK_SEPARATOR:
-			return (const WORD *)D2LangStrGetStringByIndex(3821);
+			return StrGetStringByIndex(3821);
 		case VK_SUBTRACT:
-			return (const WORD *)D2LangStrGetStringByIndex(3822);
+			return StrGetStringByIndex(3822);
 		case VK_DECIMAL:
-			return (const WORD *)D2LangStrGetStringByIndex(3823);
+			return StrGetStringByIndex(3823);
 		case VK_DIVIDE:
-			return (const WORD *)D2LangStrGetStringByIndex(3824);
+			return StrGetStringByIndex(3824);
 		case VK_F1:
-			return (const WORD *)D2LangStrGetStringByIndex(3825);
+			return StrGetStringByIndex(3825);
 		case VK_F2:
-			return (const WORD *)D2LangStrGetStringByIndex(3826);
+			return StrGetStringByIndex(3826);
 		case VK_F3:
-			return (const WORD *)D2LangStrGetStringByIndex(3827);
+			return StrGetStringByIndex(3827);
 		case VK_F4:
-			return (const WORD *)D2LangStrGetStringByIndex(3828);
+			return StrGetStringByIndex(3828);
 		case VK_F5:
-			return (const WORD *)D2LangStrGetStringByIndex(3829);
+			return StrGetStringByIndex(3829);
 		case VK_F6:
-			return (const WORD *)D2LangStrGetStringByIndex(3830);
+			return StrGetStringByIndex(3830);
 		case VK_F7:
-			return (const WORD *)D2LangStrGetStringByIndex(3831);
+			return StrGetStringByIndex(3831);
 		case VK_F8:
-			return (const WORD *)D2LangStrGetStringByIndex(3832);
+			return StrGetStringByIndex(3832);
 		case VK_F9:
-			return (const WORD *)D2LangStrGetStringByIndex(3833);
+			return StrGetStringByIndex(3833);
 		case VK_F10:
-			return (const WORD *)D2LangStrGetStringByIndex(3834);
+			return StrGetStringByIndex(3834);
 		case VK_F11:
-			return (const WORD *)D2LangStrGetStringByIndex(3835);
+			return StrGetStringByIndex(3835);
 		case VK_F12:
-			return (const WORD *)D2LangStrGetStringByIndex(3836);
+			return StrGetStringByIndex(3836);
 		case VK_F13:
-			return (const WORD *)D2LangStrGetStringByIndex(3837);
+			return StrGetStringByIndex(3837);
 		case VK_F14:
-			return (const WORD *)D2LangStrGetStringByIndex(3838);
+			return StrGetStringByIndex(3838);
 		case VK_F15:
-			return (const WORD *)D2LangStrGetStringByIndex(3839);
+			return StrGetStringByIndex(3839);
 		case VK_F16:
-			return (const WORD *)D2LangStrGetStringByIndex(3840);
+			return StrGetStringByIndex(3840);
 		case VK_F17:
-			return (const WORD *)D2LangStrGetStringByIndex(3841);
+			return StrGetStringByIndex(3841);
 		case VK_F18:
-			return (const WORD *)D2LangStrGetStringByIndex(3842);
+			return StrGetStringByIndex(3842);
 		case VK_F19:
-			return (const WORD *)D2LangStrGetStringByIndex(3843);
+			return StrGetStringByIndex(3843);
 		case VK_F20:
-			return (const WORD *)D2LangStrGetStringByIndex(3844);
+			return StrGetStringByIndex(3844);
 		case VK_F21:
-			return (const WORD *)D2LangStrGetStringByIndex(3845);
+			return StrGetStringByIndex(3845);
 		case VK_F22:
-			return (const WORD *)D2LangStrGetStringByIndex(3846);
+			return StrGetStringByIndex(3846);
 		case VK_F23:
-			return (const WORD *)D2LangStrGetStringByIndex(3847);
+			return StrGetStringByIndex(3847);
 		case VK_F24:
-			return (const WORD *)D2LangStrGetStringByIndex(3848);
+			return StrGetStringByIndex(3848);
 		case VK_SCROLL:
-			return (const WORD *)D2LangStrGetStringByIndex(3849);
+			return StrGetStringByIndex(3849);
 		case VK_OEM_1:
-			return (const WORD *)D2LangStrGetStringByIndex(3850);
+			return StrGetStringByIndex(3850);
 		case VK_OEM_PLUS:
-			return (const WORD *)D2LangStrGetStringByIndex(3851);
+			return StrGetStringByIndex(3851);
 		case VK_OEM_COMMA:
-			return (const WORD *)D2LangStrGetStringByIndex(3852);
+			return StrGetStringByIndex(3852);
 		case VK_OEM_MINUS:
-			return (const WORD *)D2LangStrGetStringByIndex(3853);
+			return StrGetStringByIndex(3853);
 		case VK_OEM_PERIOD:
-			return (const WORD *)D2LangStrGetStringByIndex(3854);
+			return StrGetStringByIndex(3854);
 		case VK_OEM_2:
-			return (const WORD *)D2LangStrGetStringByIndex(3855);
+			return StrGetStringByIndex(3855);
 		case VK_OEM_3:
-			return (const WORD *)D2LangStrGetStringByIndex(3856);
+			return StrGetStringByIndex(3856);
 		case VK_OEM_4:
-			return (const WORD *)D2LangStrGetStringByIndex(3857);
+			return StrGetStringByIndex(3857);
 		case VK_OEM_5:
-			return (const WORD *)D2LangStrGetStringByIndex(3858);
+			return StrGetStringByIndex(3858);
 		case VK_OEM_6:
-			return (const WORD *)D2LangStrGetStringByIndex(3859);
+			return StrGetStringByIndex(3859);
 		case VK_OEM_7:
-			return (const WORD *)D2LangStrGetStringByIndex(3860);
+			return StrGetStringByIndex(3860);
 		}
 		memset(sgwszCmdKeyName, 0, sizeof(sgwszCmdKeyName));
 		sgwszCmdKeyName[0] = (BYTE)wKey;
-		return (const WORD *)sgwszCmdKeyName;
+		return sgwszCmdKeyName;
 	}
 }
 
-const WORD * __fastcall UICmdTblFormatKeyShortName(DWORD dwCommand, DWORD dwBinding)
+const Unicode * __fastcall UICmdTblFormatKeyShortName(DWORD dwCommand, DWORD dwBinding)
 {
 	WORD wKey;
 
@@ -1480,67 +1493,67 @@ const WORD * __fastcall UICmdTblFormatKeyShortName(DWORD dwCommand, DWORD dwBind
 	switch (wKey)
 	{
 	case 256:
-		return (const WORD *)D2LangStrGetStringByIndex(3861);
+		return StrGetStringByIndex(3861);
 	case 257:
-		return (const WORD *)D2LangStrGetStringByIndex(3862);
+		return StrGetStringByIndex(3862);
 	case 258:
-		return (const WORD *)D2LangStrGetStringByIndex(3863);
+		return StrGetStringByIndex(3863);
 	case 259:
-		return (const WORD *)D2LangStrGetStringByIndex(3864);
+		return StrGetStringByIndex(3864);
 	case 260:
-		return (const WORD *)D2LangStrGetStringByIndex(3865);
+		return StrGetStringByIndex(3865);
 	case VK_CONTROL:
-		return (const WORD *)D2LangStrGetStringByIndex(3888);
+		return StrGetStringByIndex(3888);
 	case VK_PRIOR:
-		return (const WORD *)D2LangStrGetStringByIndex(3892);
+		return StrGetStringByIndex(3892);
 	case VK_NEXT:
-		return (const WORD *)D2LangStrGetStringByIndex(3893);
+		return StrGetStringByIndex(3893);
 	case VK_ESCAPE:
-		return (const WORD *)D2LangStrGetStringByIndex(3870);
+		return StrGetStringByIndex(3870);
 	case VK_NUMLOCK:
-		return (const WORD *)D2LangStrGetStringByIndex(3883);
+		return StrGetStringByIndex(3883);
 	case VK_BACK:
-		return (const WORD *)D2LangStrGetStringByIndex(3884);
+		return StrGetStringByIndex(3884);
 	case VK_SHIFT:
-		return (const WORD *)D2LangStrGetStringByIndex(3887);
+		return StrGetStringByIndex(3887);
 	case VK_NUMPAD0:
-		return (const WORD *)D2LangStrGetStringByIndex(3899);
+		return StrGetStringByIndex(3899);
 	case VK_NUMPAD1:
-		return (const WORD *)D2LangStrGetStringByIndex(3900);
+		return StrGetStringByIndex(3900);
 	case VK_NUMPAD2:
-		return (const WORD *)D2LangStrGetStringByIndex(3901);
+		return StrGetStringByIndex(3901);
 	case VK_NUMPAD3:
-		return (const WORD *)D2LangStrGetStringByIndex(3902);
+		return StrGetStringByIndex(3902);
 	case VK_NUMPAD4:
-		return (const WORD *)D2LangStrGetStringByIndex(3903);
+		return StrGetStringByIndex(3903);
 	case VK_NUMPAD5:
-		return (const WORD *)D2LangStrGetStringByIndex(3904);
+		return StrGetStringByIndex(3904);
 	case VK_NUMPAD6:
-		return (const WORD *)D2LangStrGetStringByIndex(3905);
+		return StrGetStringByIndex(3905);
 	case VK_NUMPAD7:
-		return (const WORD *)D2LangStrGetStringByIndex(3906);
+		return StrGetStringByIndex(3906);
 	case VK_NUMPAD8:
-		return (const WORD *)D2LangStrGetStringByIndex(3907);
+		return StrGetStringByIndex(3907);
 	case VK_NUMPAD9:
-		return (const WORD *)D2LangStrGetStringByIndex(3908);
+		return StrGetStringByIndex(3908);
 	case VK_MULTIPLY:
-		return (const WORD *)D2LangStrGetStringByIndex(3909);
+		return StrGetStringByIndex(3909);
 	case VK_ADD:
-		return (const WORD *)D2LangStrGetStringByIndex(3910);
+		return StrGetStringByIndex(3910);
 	case VK_SEPARATOR:
-		return (const WORD *)D2LangStrGetStringByIndex(3912);
+		return StrGetStringByIndex(3912);
 	case VK_SUBTRACT:
-		return (const WORD *)D2LangStrGetStringByIndex(3911);
+		return StrGetStringByIndex(3911);
 	case VK_DIVIDE:
-		return (const WORD *)D2LangStrGetStringByIndex(3913);
+		return StrGetStringByIndex(3913);
 	case VK_SCROLL:
-		return (const WORD *)D2LangStrGetStringByIndex(3914);
+		return StrGetStringByIndex(3914);
 	case VK_SNAPSHOT:
-		return (const WORD *)D2LangStrGetStringByIndex(3895);
+		return StrGetStringByIndex(3895);
 	case VK_INSERT:
-		return (const WORD *)D2LangStrGetStringByIndex(3896);
+		return StrGetStringByIndex(3896);
 	case VK_DELETE:
-		return (const WORD *)D2LangStrGetStringByIndex(3897);
+		return StrGetStringByIndex(3897);
 	}
 	return UICmdTblFormatKeyName(dwCommand, dwBinding);
 }
@@ -1554,19 +1567,19 @@ static void __stdcall UICmdTblOnKeyDown(_PARAMS *ptMsg)
 		return;
 	for (idx = 0; idx < NUM_CMD_MAPPINGS; idx++)
 	{
-		if ((DWORD)sgCurrCmdMapping[idx].wKey != ptMsg->dwWParam)
+		if (sgCurrCmdMapping[idx].wKey != ptMsg->dwWParam)
 			continue;
 		if (sgCurrCmdMapping[idx].eCmd == CMD_KEY_NONE || sgCurrCmdMapping[idx].eCmd >= NUM_CMDS || sgCurrCmdMapping[idx].eCmd > 223)
 			continue;
 		pfnFound = sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown;
-		if (pfnFound)
+		if (pfnFound != NULL)
 		{
 			if (sgCurrCmdMapping[idx].wKey == VK_F4 && (GetKeyState(VK_MENU) & 32768))
 				return;
-			if (sgdwCmdRegisterArg == 2 && !sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].fAnyMode)
+			if (sgdwCmdRegisterArg == 2 && sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].fAnyMode == FALSE)
 				return;
-#line 2000
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown), "sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown");
+#line 2062
+			D2ASSERTCODE(sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown);
 			sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyDown();
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
@@ -1583,17 +1596,17 @@ static void __stdcall UICmdTblOnKeyLift(_PARAMS *ptMsg)
 
 	for (idx = 0; idx < NUM_CMD_MAPPINGS; idx++)
 	{
-		if ((DWORD)sgCurrCmdMapping[idx].wKey != ptMsg->dwWParam)
+		if (sgCurrCmdMapping[idx].wKey != ptMsg->dwWParam)
 			continue;
 		if (sgCurrCmdMapping[idx].eCmd == CMD_KEY_NONE || sgCurrCmdMapping[idx].eCmd >= NUM_CMDS || sgCurrCmdMapping[idx].eCmd > 223)
 			continue;
 		pfnFound = sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift;
-		if (pfnFound)
+		if (pfnFound != NULL)
 		{
-			if (sgdwCmdRegisterArg == 2 && !sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].fAnyMode)
+			if (sgdwCmdRegisterArg == 2 && sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].fAnyMode == FALSE)
 				return;
-#line 2038
-			D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift), "sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift");
+#line 2100
+			D2ASSERTCODE(sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift);
 			sgtKeyFunctions[sgCurrCmdMapping[idx].eCmd].FKeyLift();
 			ptMsg->dwHandled = 1;
 			ptMsg->dwResult = 0;
@@ -1609,16 +1622,14 @@ void __fastcall UICmdTblRegisterKeyHandlers(DWORD dwRegister, DWORD dwLift)
 
 	fRegistered = sgfCmdRegistered;
 	sgdwCmdRegisterArg = dwRegister;
-	if (dwRegister != FALSE)
+	if (dwRegister != 0)
 	{
 		if (fRegistered != FALSE)
-		{
 			return;
-		}
 		sgfCmdRegistered = TRUE;
-		if (dwLift != FALSE)
+		if (dwLift != 0)
 		{
-			if (sgfCmdLiftRegistered != FALSE)
+			if (sgfCmdLiftRegistered != FALSE)	/* FIT: inline size: nested and not `&&`: UICmdTblInit and UICmdTblShutdown call this function, so it counts 175 or more */
 			{
 				WndProcUnregister(D2GfxWindowGetHandle(), sgatCmdLiftHandlers, 2);
 				sgfCmdLiftRegistered = FALSE;
@@ -1628,12 +1639,10 @@ void __fastcall UICmdTblRegisterKeyHandlers(DWORD dwRegister, DWORD dwLift)
 		return;
 	}
 	if (fRegistered != TRUE)
-	{
 		return;
-	}
 	sgfCmdRegistered = FALSE;
 	WndProcUnregister(D2GfxWindowGetHandle(), sgatCmdHandlers, 4);
-	if (dwLift != FALSE)
+	if (dwLift != 0)
 	{
 		if (sgfCmdLiftRegistered == FALSE)
 		{

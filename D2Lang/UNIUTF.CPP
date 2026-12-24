@@ -63,32 +63,20 @@ static __inline int UnisysDecodeUtf(Unicode *pszOut, const char *pszSrc, int nBy
 
 Unicode * __fastcall Unicode::toUnicode(Unicode *pszDst, const char *pszSrc, int nCount)
 {
-	Unicode *pszCur;
-	int nSrcLen;
 	int nUnits = 0;
-	int nOffset;
+	int nSrcLen = ::strlen(pszSrc);
+	int nOffset = 0;
 	int nLen;
-	int nLimit;
 
-	nSrcLen = ::strlen(pszSrc);
-	nOffset = 0;
-	if (pszSrc[0])
+	while (pszSrc[nOffset])
 	{
-		nLimit = nCount - 1;
-		pszCur = pszDst;
-		while (1)
-		{
-			if (nUnits >= nLimit)
-				break;
-			nLen = UnisysDecodeUtf(pszCur, pszSrc + nOffset, nSrcLen - nOffset);
-			nUnits++;
-			pszCur++;
-			if (nLen == -1)
-				break;
-			nOffset += nLen;
-			if (!pszSrc[nOffset])
-				break;
-		}
+		if (nUnits >= nCount - 1)
+			break;
+		nLen = UnisysDecodeUtf(&pszDst[nUnits], pszSrc + nOffset, nSrcLen - nOffset);
+		nUnits++;
+		if (nLen == -1)
+			break;
+		nOffset += nLen;
 	}
 	pszDst[nUnits].wUnit = 0;
 	return pszDst;

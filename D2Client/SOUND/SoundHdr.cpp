@@ -1,9 +1,15 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Sound\\SoundHdr.cpp"
+/* The statement logic of SoundHdrLoadTables, SoundHdrShutdown, SoundHdrMakeRoom, SoundHdrGetNumSounds and SoundHdrGetNumEnvirons follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Sound\\SoundHdr.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "D2Macros.h"
+static int *sgpnSoundHdrSongs = 0;
 SOUNDHEADER *sgptSoundHeaderTable = 0;
+static int sgnSoundHdrSounds = 0;
 SOUNDENVIRON *sgptSoundEnvironTable = 0;
+static int sgnSoundHdrEnvirons = 0;
+static int sgnSoundHdrFirstSong = 0;
+static int sgnSoundHdrLastSong = 0;
 static SOUNDHDRNODE *sgptSoundHdrLoaded = 0;
 DWORD sgdwSoundHdrTick = 0;
 DWORD sgdwSoundHdr10145f08 = 0;
@@ -16,21 +22,20 @@ void __fastcall SoundHdrUpdateWaves(DWORD dwTick);
 void __fastcall SoundHdrUnloadWave(int eSound);
 
 #define ESOUNDENVIRON_NONE		0
-#define NUM_ESOUNDENVIRONS		50
 #define ESOUNDDATASTATE_NONE	0
 #define ESOUND_FIRST_LOCAL		2934
-#define ESOUND_LAST_LOCAL		4655
-#define ESOUND_FIRST_MUSIC		4656
-#define ESOUND_LAST_MUSIC		4697
+#define ESOUND_LAST_LOCAL		4656
+#define ESOUND_FIRST_MUSIC		4657
+#define ESOUND_LAST_MUSIC		4698
 
 static void __fastcall SoundHdrLoadTables(void);
 
 static void SoundHdrAsyncDone(SOUNDHEADER *ptHeader)
 {
-#line 59
+#line 64
 	D2ASSERT(ptHeader->eDataState == ESOUNDDATASTATE_ASYNCLOADING);
-	ptHeader->pbWaveData = (void *)FogAsyncDataGetBuffer(ptHeader->dwAsyncHandle);
-	ptHeader->dwWaveSize = FogAsyncDataGetSize(ptHeader->dwAsyncHandle);
+	ptHeader->pbWaveData = AsyncDataGetBuffer(ptHeader->ptAsyncData);
+	ptHeader->dwWaveSize = AsyncDataGetSize(ptHeader->ptAsyncData);
 	ptHeader->eDataState = ESOUNDDATASTATE_LOADED;
 	SoundChanReadHeaderWave(ptHeader);
 	sgdwSoundHdrAsyncCount--;
@@ -40,8 +45,8 @@ SOUNDHEADER * __fastcall SoundHdrGet(int eSound)
 {
 	if (!sgptSoundHeaderTable)
 		return NULL;
-#line 92
-	D2ASSERT(eSound >= ESOUND_NONE && eSound < NUM_SOUNDS);
+	if (eSound < ESOUND_NONE || eSound >= sgnSoundHdrSounds)
+		return NULL;
 	return &sgptSoundHeaderTable[eSound];
 }
 
@@ -69,7 +74,7 @@ DWORD __fastcall SoundHdrGetLoop(int eSound)
 DWORD __fastcall SoundHdrGetPlayerLevelId(void)
 {
 	UNIT *ptPlayer;
-	DWORD hRoom;
+	GAMEROOM *hRoom;
 
 	ptPlayer = UnitGetPlayer();
 	if (!ptPlayer)
@@ -77,13 +82,13 @@ DWORD __fastcall SoundHdrGetPlayerLevelId(void)
 	hRoom = UnitGetPathRoom(ptPlayer);
 	if (!hRoom)
 		return 0;
-	return D2CommonDungeonRoomGetLevelId(hRoom);
+	return DungeonRoomGetLevelId(hRoom);
 }
 
 DWORD __fastcall SoundHdrGetPlayerSoundEnv(void)
 {
 	UNIT *ptPlayer;
-	DWORD hRoom;
+	GAMEROOM *hRoom;
 	DWORD dwLevel;
 
 	dwLevel = 0;
@@ -92,20 +97,44 @@ DWORD __fastcall SoundHdrGetPlayerSoundEnv(void)
 	{
 		hRoom = UnitGetPathRoom(ptPlayer);
 		if (hRoom)
-			dwLevel = D2CommonDungeonRoomGetLevelId(hRoom);
+			dwLevel = DungeonRoomGetLevelId(hRoom);
 	}
 	if (!dwLevel)
 		return 0;
-	return ((LEVELDATAREC *)LvlTblsGetLevelData(dwLevel))->SoundEnv;
+	return (LvlTblsGetLevelData(dwLevel))->SoundEnv;
+}
+
+/* STAND-IN: dead functions: without a caller in 1.14d; the lines 64 - 252 around them are the same in 1.10 */
+int __fastcall SoundHdrGetNumSounds(void)
+{
+	return sgnSoundHdrSounds;
+}
+
+int __fastcall SoundHdrGetNumEnvirons(void)
+{
+	return sgnSoundHdrEnvirons;
 }
 
 SOUNDENVIRON * __fastcall SoundHdrGetEnviron(int eSoundEnviron)
 {
-#line 161
-	D2ASSERT(eSoundEnviron >= ESOUNDENVIRON_NONE && eSoundEnviron < NUM_ESOUNDENVIRONS);
-	if (!sgptSoundEnvironTable)
-		return NULL;
-	return &sgptSoundEnvironTable[eSoundEnviron];
+	if (sgptSoundEnvironTable && eSoundEnviron >= ESOUNDENVIRON_NONE && eSoundEnviron < sgnSoundHdrEnvirons)
+		return &sgptSoundEnvironTable[eSoundEnviron];
+	return NULL;
+}
+
+int __fastcall SoundHdrGetFirstSong(void)
+{
+	return sgnSoundHdrFirstSong;
+}
+
+int __fastcall SoundHdrGetLastSong(void)
+{
+	return sgnSoundHdrLastSong;
+}
+
+int * __fastcall SoundHdrGetSongs(void)
+{
+	return sgpnSoundHdrSongs;
 }
 
 void __fastcall SoundHdrInit(void)
@@ -126,7 +155,7 @@ void __fastcall SoundHdrInit(void)
 
 static void __fastcall SoundHdrLoadTables(void)
 {
-	EXCELCOLDESC atSoundCols[] =
+	EXCELFIELD atSoundCols[] =
 	{
 		{ "Filename",       EXCEL_TYPE_STRING, 59, 0 },
 		{ "Volume",         EXCEL_TYPE_BYTE,   0,    60 },
@@ -153,7 +182,7 @@ static void __fastcall SoundHdrLoadTables(void)
 		{ "Block 3",        EXCEL_TYPE_DWORD,  0,    92 },
 		{ "end",            EXCEL_TYPE_END,    0,    0 },
 	};
-	EXCELCOLDESC atEnvironCols[] =
+	EXCELFIELD atEnvironCols[] =
 	{
 		{ "Song",               EXCEL_TYPE_DWORD,  0,    0 },
 		{ "Day Ambience",       EXCEL_TYPE_DWORD,  0,    4 },
@@ -181,56 +210,47 @@ static void __fastcall SoundHdrLoadTables(void)
 	};
 	char szPath[MAX_PATH];
 	DWORD dwSize;
-	void *pBuffer;
-	DWORD hFile;
-	int nSize;
-	DWORD *pdwClear;
+	char *pBuffer;
+	EXCELFILE *hFile;
 	int i;
 	int eSound;
 	int nFirst;
 	int nGroup;
+	int nSong;
+	int nSongs;
+	SOUNDENVIRON *ptEnviron;
 	SOUNDHEADER *ptHeader;
 	BYTE nBlock;
 
-#line 231
+#line 252
 	D2ASSERT(sgptSoundHeaderTable == NULL);
 	D2ASSERT(sgptSoundEnvironTable == NULL);
 
 	wsprintfA(szPath, "%s\\sounds.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
+	pBuffer = (char *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = ExcelOpen(pBuffer, dwSize);
-	nSize = (int)ExcelGetRowCount(hFile);
-	if (nSize != NUM_SOUNDS)
-	{
-		char szError[256];
-
-		wsprintfA(szError, "Sounds.txt does not match code: %d in txt %d in code", nSize, NUM_SOUNDS);
-		ErrorManagerLog(szError);
-	}
-	sgptSoundHeaderTable = (SOUNDHEADER *)D2ALLOC2(nSize * sizeof(SOUNDHEADER));
-	memset(sgptSoundHeaderTable, 0, nSize * sizeof(SOUNDHEADER));
-	ExcelReadRecords(hFile, atSoundCols, sgptSoundHeaderTable, nSize, sizeof(SOUNDHEADER));
+	sgnSoundHdrSounds = ExcelGetRowCount(hFile);
+#line 262
+	sgptSoundHeaderTable = (SOUNDHEADER *)D2ALLOC2(sgnSoundHdrSounds * sizeof(SOUNDHEADER));
+	memset(sgptSoundHeaderTable, 0, sgnSoundHdrSounds * sizeof(SOUNDHEADER));
+	ExcelReadRecords(hFile, atSoundCols, sgptSoundHeaderTable, sgnSoundHdrSounds, sizeof(SOUNDHEADER));
 	ExcelClose(hFile);
 
 	wsprintfA(szPath, "%s\\soundenviron.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
+	pBuffer = (char *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = ExcelOpen(pBuffer, dwSize);
-	nSize = (int)ExcelGetRowCount(hFile);
-#line 257
-	D2ASSERT(nSize == NUM_ESOUNDENVIRONS);
-#line 259
-	sgptSoundEnvironTable = (SOUNDENVIRON *)D2ALLOC2(NUM_ESOUNDENVIRONS * sizeof(SOUNDENVIRON));
-	pdwClear = (DWORD *)sgptSoundEnvironTable;
-	for (i = 0; i < NUM_ESOUNDENVIRONS * (int)sizeof(SOUNDENVIRON) / 4; i++)
-		pdwClear[i] = 0;
-	ExcelReadRecords(hFile, atEnvironCols, sgptSoundEnvironTable, NUM_ESOUNDENVIRONS, sizeof(SOUNDENVIRON));
+	sgnSoundHdrEnvirons = ExcelGetRowCount(hFile);
+#line 274
+	sgptSoundEnvironTable = (SOUNDENVIRON *)D2ALLOC2(sgnSoundHdrEnvirons * sizeof(SOUNDENVIRON));
+	memset(sgptSoundEnvironTable, 0, sgnSoundHdrEnvirons * sizeof(SOUNDENVIRON));
+	ExcelReadRecords(hFile, atEnvironCols, sgptSoundEnvironTable, sgnSoundHdrEnvirons, sizeof(SOUNDENVIRON));
 	ExcelClose(hFile);
 
-	nGroup = 1;
 	nFirst = 0;
-	for (eSound = 1; eSound < NUM_SOUNDS; eSound++)
+	nGroup = 1;
+	for (eSound = 1; eSound < sgnSoundHdrSounds; eSound++)
 	{
 		ptHeader = &sgptSoundHeaderTable[eSound];
 		if (nFirst != 0 && eSound >= nFirst && eSound < nFirst + nGroup)
@@ -246,11 +266,30 @@ static void __fastcall SoundHdrLoadTables(void)
 			ptHeader->GroupSize = 1;
 		for (nBlock = 0; nBlock < 3; nBlock++)
 		{
-			if (ptHeader->adwBlocks[nBlock] == (DWORD)-1)
+			if (ptHeader->adwBlocks[nBlock] == -1)
 				break;
 		}
 		ptHeader->bNumBlocks = nBlock;
 	}
+
+	sgnSoundHdrFirstSong = sgnSoundHdrSounds;
+	sgnSoundHdrLastSong = 0;
+	ptEnviron = sgptSoundEnvironTable;
+	for (i = 0; i < sgnSoundHdrEnvirons; i++, ptEnviron++)
+	{
+		nSong = ptEnviron->nSong;
+		if (nSong > 0)
+		{
+			if (nSong < sgnSoundHdrFirstSong)
+				sgnSoundHdrFirstSong = nSong;
+			if (nSong > sgnSoundHdrLastSong)
+				sgnSoundHdrLastSong = nSong;
+		}
+	}
+	nSongs = sgnSoundHdrLastSong - sgnSoundHdrFirstSong + 1;
+#line 327
+	sgpnSoundHdrSongs = (int *)D2ALLOC2(nSongs * sizeof(int));
+	memset(sgpnSoundHdrSongs, 0, nSongs * sizeof(int));
 }
 
 void __fastcall SoundHdrShutdown(void)
@@ -265,17 +304,22 @@ void __fastcall SoundHdrShutdown(void)
 	SoundChanShutdownForHdr();
 	if (sgptSoundEnvironTable)
 	{
-#line 317
+#line 385
 		D2FREE2(sgptSoundEnvironTable);
 		sgptSoundEnvironTable = NULL;
+		sgnSoundHdrEnvirons = 0;
 	}
-	if (!sgptSoundHeaderTable)
-		return;
-	for (eSound = 1; eSound < NUM_SOUNDS; eSound++)
-		SoundHdrUnloadWave(eSound);
-#line 328
-	D2FREE2(sgptSoundHeaderTable);
-	sgptSoundHeaderTable = NULL;
+	if (sgptSoundHeaderTable)
+	{
+		for (eSound = 1; eSound < sgnSoundHdrSounds; eSound++)
+			SoundHdrUnloadWave(eSound);
+#line 398
+		D2FREE2(sgptSoundHeaderTable);
+		sgptSoundHeaderTable = NULL;
+		sgnSoundHdrSounds = 0;
+	}
+	sgnSoundHdrFirstSong = 0;
+	sgnSoundHdrLastSong = 0;
 }
 
 void __fastcall SoundHdrChangeRefCount(int eSound, int nDelta)
@@ -294,7 +338,7 @@ void __fastcall SoundHdrChangeRefCount(int eSound, int nDelta)
 	for (eMember = ptFirst->nGroupFirst; eMember < ptFirst->nGroupFirst + ptFirst->GroupSize; eMember++)
 	{
 		ptHeader = SoundHdrGet(eMember);
-#line 402
+#line 476
 		D2ASSERT(ptHeader->dwRefCount > 0 || nDelta != -1);
 		ptHeader->dwRefCount += nDelta;
 	}
@@ -305,7 +349,7 @@ void __fastcall SoundHdrClearRefCount(int eSound)
 	SOUNDHEADER *ptHeader;
 	int eMember;
 
-	if (!eSound || !sgptSoundHeaderTable)
+	if (!eSound)
 		return;
 	ptHeader = SoundHdrGet(eSound);
 	if (!ptHeader)
@@ -334,7 +378,7 @@ void __fastcall SoundHdrUpdateWaves(DWORD dwTick)
 				continue;
 			SoundHdrLoadWave(eSound, fFirst, TRUE);
 		}
-		if (ptHeader->eDataState == ESOUNDDATASTATE_ASYNCLOADING && FogAsyncDataIsLoaded(ptHeader->dwAsyncHandle))
+		if (ptHeader->eDataState == ESOUNDDATASTATE_ASYNCLOADING && AsyncDataIsLoaded(ptHeader->ptAsyncData))
 			SoundHdrAsyncDone(ptHeader);
 	}
 	sgdwSoundHdr10145f08 = dwTick;
@@ -370,45 +414,63 @@ void __fastcall SoundHdrUnloadWave(int eSound)
 	ptHeader = SoundHdrGet(eSound);
 	if (ptHeader->eDataState == ESOUNDDATASTATE_NONE)
 		return;
-#line 524
+#line 601
 	D2ASSERT(!SoundChannelFind(eSound));
 	sgdwSoundHdrBytes -= ptHeader->dwWaveSize;
-	D2SoundUtilListRemove(&sgptSoundHdrLoaded, eSound);
+	D2SoundUtilListRemove((D2SOUNDLISTNODE **)&sgptSoundHdrLoaded, (void *)eSound);
 	ptHeader->dwLastUseTick = 0;
-	if (ptHeader->dwAsyncHandle)
+	if (ptHeader->ptAsyncData)
 	{
-		AsyncDataFree(ptHeader->dwAsyncHandle);
-		ptHeader->dwAsyncHandle = 0;
+		AsyncDataFree(ptHeader->ptAsyncData);
+		ptHeader->ptAsyncData = 0;
 	}
 	else
 	{
-#line 549
+#line 626
 		D2FREE2(ptHeader->pbWaveData);
 	}
 	ptHeader->pbWaveData = NULL;
 	ptHeader->eDataState = ESOUNDDATASTATE_NONE;
 }
 
-static BOOL SoundHdrUnloadOldest(int nPass, BOOL fRecent, DWORD dwNow)
+static BOOL SoundHdrMakeRoom(DWORD dwSize, BOOL fAll, BOOL fRecent)
 {
 	SOUNDHDRNODE *ptNode;
 	SOUNDHEADER *ptOther;
 	int eOther;
+	DWORD dwLimit;
+	DWORD dwNow;
+	BOOL fFreed;
+	int nPass;
 
-	for (ptNode = sgptSoundHdrLoaded; ptNode; ptNode = ptNode->ptNext)
+	dwLimit = sgdwSoundHdrBytes - dwSize;
+	dwNow = sgdwSoundHdrTick;
+	while (sgdwSoundHdrBytes > dwLimit)
 	{
-		eOther = ptNode->eSound;
-		ptOther = SoundHdrGet(eOther);
-		if (nPass == 0 && (ptOther->dwRefCount || ptOther->Cache))
-			continue;
-		if (fRecent && dwNow - ptOther->dwLastUseTick < 750)
-			continue;
-		if (SoundChannelFind(eOther))
-			continue;
-		SoundHdrUnloadWave(eOther);
-		return TRUE;
+		fFreed = FALSE;
+		for (nPass = 0; nPass <= 1; nPass++)
+		{
+			for (ptNode = sgptSoundHdrLoaded; ptNode; ptNode = ptNode->ptNext)
+			{
+				eOther = ptNode->eSound;
+				ptOther = SoundHdrGet(eOther);
+				if (nPass == 0 && (ptOther->dwRefCount || ptOther->Cache))
+					continue;
+				if (fRecent && dwNow - ptOther->dwLastUseTick < 750)
+					continue;
+				if (SoundChannelFind(eOther))
+					continue;
+				SoundHdrUnloadWave(eOther);
+				fFreed = TRUE;
+				break;
+			}
+			if (!fAll)
+				break;
+		}
+		if (!fFreed)
+			return FALSE;
 	}
-	return FALSE;
+	return TRUE;
 }
 
 void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
@@ -418,13 +480,10 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 	DWORD dwNow2;
 	DWORD dwLimit;
 	DWORD dwSize;
-	BOOL fFreed;
-	int nPass;
 	char szFilename[MAX_SOUND_PATH];
-	DWORD hArchive;
 	DWORD *pdwSize;
-	DWORD hAsync;
-	DWORD hFile;
+	ASYNCDATA *hAsync;
+	HANDLE hFile;
 
 	ptHeader = SoundHdrGet(eSound);
 	dwNow = sgdwSoundHdrTick;
@@ -451,26 +510,10 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 	SafesockCloseStormFile(hFile);
 	if (sgdwSoundHdrBytes + dwSize > sgdwSoundHdrBudget)
 	{
-		dwLimit = sgdwSoundHdrBudget - dwSize;
-		dwNow2 = sgdwSoundHdrTick;
-		while (sgdwSoundHdrBytes > dwLimit)
+		if (!SoundHdrMakeRoom(sgdwSoundHdrBytes + dwSize - sgdwSoundHdrBudget, fWait, fRecent))
 		{
-			fFreed = FALSE;
-			nPass = 0;
-			do
-			{
-				if (SoundHdrUnloadOldest(nPass, fRecent, dwNow2))
-					fFreed = TRUE;
-				if (!fWait)
-					break;
-				nPass++;
-			}
-			while (nPass <= 1);
-			if (!fFreed)
-			{
-				sgdwSoundHdr10145f0c = dwNow;
-				return;
-			}
+			sgdwSoundHdr10145f0c = dwNow;
+			return;
 		}
 	}
 	if (fWait)
@@ -478,7 +521,7 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 
 		pdwSize = &ptHeader->dwWaveSize;
 		ptHeader->pbWaveData = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
-#line 692
+#line 769
 			szFilename, pdwSize, D2_THIS_FILE, __LINE__);
 		D2ASSERT(ptHeader->pbWaveData && ptHeader->dwWaveSize);
 		sgdwSoundHdrBytes += ptHeader->dwWaveSize;
@@ -487,12 +530,12 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 		SoundChanReadHeaderWave(ptHeader);
 		return;
 	}
-#line 718
-	hAsync = (DWORD)AsyncDataLoad(0, szFilename, 1, 0, -1, 0, 0, -2, D2_THIS_FILE, __LINE__);
-	ptHeader->dwAsyncHandle = hAsync;
-	if (!ptHeader->dwAsyncHandle)
+#line 795
+	hAsync = AsyncDataLoad(0, szFilename, 1, 0, -1, 0, 0, -2, D2_THIS_FILE, __LINE__);
+	ptHeader->ptAsyncData = hAsync;
+	if (!ptHeader->ptAsyncData)
 		return;
-	ptHeader->dwWaveSize = FogAsyncDataGetSize(ptHeader->dwAsyncHandle);
+	ptHeader->dwWaveSize = AsyncDataGetSize(ptHeader->ptAsyncData);
 	sgdwSoundHdrBytes += ptHeader->dwWaveSize;
 	SoundHdrMarkWaveUsed(eSound);
 	ptHeader->eDataState = ESOUNDDATASTATE_ASYNCLOADING;
@@ -501,7 +544,7 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 
 float __fastcall SoundHdrGetFalloffNear(int eSound)
 {
-	switch ((DWORD)SoundHdrGet(eSound)->Falloff)
+	switch (SoundHdrGet(eSound)->Falloff)
 	{
 	case 0:
 		return 60.0f;
@@ -520,7 +563,7 @@ float __fastcall SoundHdrGetFalloffNear(int eSound)
 
 float __fastcall SoundHdrGetFalloffFar(int eSound)
 {
-	switch ((DWORD)SoundHdrGet(eSound)->Falloff)
+	switch (SoundHdrGet(eSound)->Falloff)
 	{
 	case 0:
 		return 400.0f;
@@ -556,7 +599,7 @@ int __fastcall SoundHdrRollGroupSound(int eSound)
 		nAvoid--;
 	do
 	{
-		nSound = (int)SoundSongRollBelow(ptHeader->GroupSize) + eSound;
+		nSound = SoundSongRollBelow(ptHeader->GroupSize) + eSound;
 		fPlayed = FALSE;
 		for (i = 0; i < nAvoid; i++)
 		{
@@ -589,7 +632,7 @@ void __fastcall SoundHdrWriteFilename(int eSound, char *szFilename)
 		strcat(szFilename, "\\MUSIC\\");
 	else
 		strcat(szFilename, "\\SFX\\");
-#line 862
+#line 939
 	D2ASSERT(strlen(szFilename) + strlen(ptHeader->szFilename) < MAX_SOUND_PATH);
 	strcat(szFilename, ptHeader->szFilename);
 }
@@ -597,8 +640,8 @@ void __fastcall SoundHdrWriteFilename(int eSound, char *szFilename)
 void __fastcall SoundHdrMarkWaveUsed(int eSound)
 {
 	SoundHdrGet(eSound)->dwLastUseTick = sgdwSoundHdrTick;
-	D2SoundUtilListRemove(&sgptSoundHdrLoaded, eSound);
-	(void)D2SoundUtilListAppend(&sgptSoundHdrLoaded, eSound);
+	D2SoundUtilListRemove((D2SOUNDLISTNODE **)&sgptSoundHdrLoaded, (void *)eSound);
+	D2SoundUtilListAppend((D2SOUNDLISTNODE **)&sgptSoundHdrLoaded, (void *)eSound);
 }
 
 void __fastcall SoundHdrNothing(void)

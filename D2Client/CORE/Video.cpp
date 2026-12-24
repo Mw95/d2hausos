@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Core\\Video.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Core\\Video.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -112,12 +112,7 @@ void __fastcall VideoRaiseAuxBattleNet(int nVideo)
 	}
 }
 
-BOOL __fastcall DiscAskPlayAgain(void);
-void __fastcall DiscSetExpansion(BOOL fExpansion);
-void __fastcall GameSetVideoLeave(BOOL fValue);
-void __fastcall GameSetLeaveAfterVideo(void);
-
-BOOL VideoFileExists(char *szPath)
+static BOOL VideoFileExists(char *szPath)
 {
 	HANDLE hFile;
 
@@ -298,7 +293,7 @@ void __fastcall VideoPlay(int VideoId)
 	}
 	else if (VideoId == 7)
 	{
-	leave:
+leave:
 		GameSetVideoLeave(FALSE);
 		sgbLeaveAfterVideo = FALSE;
 		GameSetLeaveAfterVideo();
@@ -308,4 +303,27 @@ void __fastcall VideoPlay(int VideoId)
 	D2WinArchiveOpenPlayDisc(DiscAskPlay, DiscAskPlayAgain, FALSE, sgptInitParams);
 	sgbVideoBusy = FALSE;
 	ErrorManagerLog("switch to play cd %d\n", GetTickCount());
+}
+
+void __fastcall ClientSetLeaveAfterVideo(void)
+{
+	sgbLeaveAfterVideo = 1;
+}
+
+void __fastcall ClientResetVideoState(void)
+{
+	sgbLeaveAfterVideo = 0;
+	sgbFastCpu = CpuIsSlow() == 0;
+	sgbPlaySecondVideo = 0;
+	sgbVideoBusy = 0;
+}
+
+void __fastcall ClientSetPlaySecondVideo(void)
+{
+	sgbPlaySecondVideo = 1;
+}
+
+BYTE __fastcall ClientGetVideoBusy(void)
+{
+	return sgbVideoBusy;
 }

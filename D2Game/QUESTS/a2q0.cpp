@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a2q0.cpp"
+#define D2_THIS_FILE "..\\D2Game/Quests/a2q0.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../PLAYER/PlrIntro.h"
@@ -6,9 +6,6 @@
 #include "a1q4.h"
 #include "a2q0.h"
 #include "a2q1.h"
-#include "a2q8.h"
-#include "a3q0.h"
-#include "a5q1.h"
 
 static QUESTNPCTABLE sgtA2IntroNpcs[3] =
 {
@@ -18,19 +15,20 @@ static QUESTNPCTABLE sgtA2IntroNpcs[3] =
 	{ { { 199, 204, { 0, 0 }, 0 }, { 198, 190, { 0, 0 }, 0 }, { 176, 221, { 0, 0 }, 0 },
 		{ 200, 231, { 0, 0 }, 0 }, { 210, 242, { 0, 0 }, 0 }, { 178, 264, { 0, 0 }, 0 },
 		{ 175, 215, { 0, 0 }, 0 }, { 202, 274, { 0, 0 }, 0 }, { 177, 286, { 0, 0 }, 0 } }, 9 },
-	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { -1, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static QUESTNPCTABLE sgtA2Q0Npcs[3] =
 {
 	{ { { 201, 253, { 0, 0 }, 0 } }, 1 },
 	{ { { 244, 125, { 0, 0 }, 0 } }, 1 },
-	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { -1, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 void __fastcall A2Q0Met(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A2Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A2Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
+BYTE __fastcall A2Q0IntroStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
 void __fastcall A1Q6IntroInit(QUEST *pQuest  )
 {
@@ -46,7 +44,7 @@ void __fastcall A1Q6IntroInit(QUEST *pQuest  )
 	pQuest->bStatus = 0;
 	pQuest->pQuestRecord = NULL;
 	pQuest->eFilter = 41;
-	pQuest->pStatusFilter = A3Q0IntroStatusFilter;   /* FIT: names A3Q0IntroStatusFilter, the right function is A2Q0IntroStatusFilter */
+	pQuest->pStatusFilter = A2Q0IntroStatusFilter;
 	pQuest->pActiveFilter = A2Q0IntroActive;
 }
 
@@ -55,39 +53,39 @@ void __fastcall A2Q0IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam )
 	int nNpcClass;
 	WORD wMessage;
 
-	nNpcClass = pqParam->field_14;
-	wMessage = (WORD)pqParam->field_18;
+	nNpcClass = pqParam->dwNpcClass;
+	wMessage = (WORD)pqParam->dwMessage;
 	switch (nNpcClass)
 	{
-	case 199:
+	case MONSTER_ELZIX:
 		if (wMessage == 204 || wMessage == 203)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
-	case 200:
+	case MONSTER_GEGLASH:
 		if (wMessage == 231 || wMessage == 230)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
-	case 210:
+	case MONSTER_MESHIF:
 		if (wMessage == 242 || wMessage == 241)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
-	case 178:
+	case MONSTER_FARA:
 		if (wMessage == 264 || wMessage == 263)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
-	case 177:
+	case MONSTER_DROGNAN:
 		if (wMessage == 286 || wMessage == 285)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
-	case 198:
+	case MONSTER_GREIZ:
 		if (wMessage == 190)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
-	case 175:
+	case MONSTER_WARRIV_175:
 		if (wMessage == 215)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
-	case 202:
+	case MONSTER_LYSANDER:
 		if (wMessage == 274)
 			PlrIntroSetMet(pqParam->hPlayer, pqParam->ptGame, nNpcClass);
 		break;
@@ -101,30 +99,30 @@ void __fastcall A2Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	int nPlayerClass;
 	int nFavoured;
 
+	nNpcClass = UnitGetClass(pqParam->hEventUnit);
 	hPlayer = pqParam->hPlayer;
+	nPlayerClass = UnitGetClass(hPlayer);
 	nFavoured = 7;
-	nNpcClass = pqParam->hEventUnit->dwClassId;
-	nPlayerClass = hPlayer->dwClassId;
 	switch (nNpcClass)
 	{
-	case 199:
+	case MONSTER_ELZIX:
 		nFavoured = 2;
 		break;
-	case 200:
+	case MONSTER_GEGLASH:
 		nFavoured = 4;
 		break;
-	case 210:
+	case MONSTER_MESHIF:
 		nFavoured = 0;
 		break;
-	case 178:
+	case MONSTER_FARA:
 		nFavoured = 3;
 		break;
-	case 177:
+	case MONSTER_DROGNAN:
 		nFavoured = 1;
 		break;
-	case 175:
-	case 198:
-	case 202:
+	case MONSTER_WARRIV_175:
+	case MONSTER_GREIZ:
+	case MONSTER_LYSANDER:
 		break;
 	default:
 		return;
@@ -132,10 +130,23 @@ void __fastcall A2Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	if (PlrIntroTestMet(hPlayer, pqParam->ptGame, nNpcClass))
 		return;
 	if (nPlayerClass == nFavoured)
-		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 1);
+		QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 1);
 	else
-		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
+		QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 0);
 }
+
+BYTE __fastcall A2Q0IntroStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	*pbStatus = 0;
+	return FALSE;
+}
+
+BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+{
+	return FALSE;
+}
+
+BYTE __fastcall A2Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
 void __fastcall A2Q0Init(QUEST *pQuest  )
 {
@@ -154,71 +165,74 @@ void __fastcall A2Q0Init(QUEST *pQuest  )
 	pQuest->ptNpcTables = sgtA2Q0Npcs;
 	pQuest->bCallbacksEnabled = 1;
 	pQuest->eFilter = 8;
-	pQuest->pStatusFilter = A2Q8StatusFilter;   /* FIT: names A2Q8StatusFilter, the right function is A2Q0StatusFilter */
+	pQuest->pStatusFilter = A2Q0StatusFilter;
 	pQuest->pActiveFilter = A2Q0Active;
 #line 172
 	pPlayers = (QUESTPLAYERS *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(QUESTPLAYERS));
-	pQuest->pQuestRecord = (QUESTBITARRAY *)pPlayers;
+	pQuest->pQuestRecord = pPlayers;
 	QuestsPlayersClear(pPlayers);
 }
 
 void __fastcall A2Q0Met(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	GAME *ptGame;
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	WORD wNpcClass;
 	WORD wMessage;
+	QUESTPLAYERS *pPlayers;
 
-	wNpcClass = (WORD)pqParam->field_14;
-	wMessage = (WORD)pqParam->field_18;
-	if (wNpcClass == 201)
+	wNpcClass = (WORD)pqParam->dwNpcClass;
+	wMessage = (WORD)pqParam->dwMessage;
+	if (wNpcClass == MONSTER_JERHYN)
 	{
 		if (wMessage != 253)
 			return;
 		ptGame = pqParam->ptGame;
-		pRecord = ((PLRINFO *)UnitGetPlrInfo(pqParam->hPlayer))
-			->apQuestRecords[ptGame->bDifficultyLevel];
+		pRecord = PlayerReadQuestRecord(ptGame, pqParam->hPlayer);
 		QuestRecordSetBit(pRecord, 8, 0);
 		QuestsSetRecordBit(pqParam->ptGame, 8, 13);
 		return;
 	}
-	if (wNpcClass == 244 && wMessage == 125)
-		QuestsPlayersAdd((QUESTPLAYERS *)pQuest->pQuestRecord, pqParam->hPlayer->dwId);
+	if (wNpcClass == MONSTER_DECKARDCAIN_244 && wMessage == 125)
+	{
+		pPlayers = (QUESTPLAYERS *)pQuest->pQuestRecord;
+		QuestsPlayersAdd(pPlayers, UnitGetId(pqParam->hPlayer));
+	}
 }
 
 void __fastcall A2Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
-	GAME *ptGame;
 	int nNpcClass;
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	QUESTPLAYERS *pPlayers;
-	UNIT *hPlayer;
 
-	ptGame = pqParam->ptGame;
-	nNpcClass = pqParam->hEventUnit->dwClassId;
-	hPlayer = pqParam->hPlayer;
-	pRecord
-		= ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
-	if (nNpcClass == 201)
+	nNpcClass = UnitGetClass(pqParam->hEventUnit);
+	pRecord = PlayerReadQuestRecord(pqParam->ptGame, pqParam->hPlayer);
+	if (nNpcClass == MONSTER_JERHYN)
 	{
 		if (!StepTestGridBit(pRecord, 8, 0))
-			QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 0);
+			QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 0);
 		return;
 	}
-	if (nNpcClass != 244)
+	if (nNpcClass != MONSTER_DECKARDCAIN_244)
 		return;
 	pPlayers = (QUESTPLAYERS *)pQuest->pQuestRecord;
 	if (StepTestGridBit(pRecord, 4, 14) != 1)
 		return;
-	if (QuestsPlayersFind(pPlayers, pqParam->hPlayer->dwId))
+	if (QuestsPlayersFind(pPlayers, UnitGetId(pqParam->hPlayer)))
 		return;
-	QuestsNpcTable(pQuest, (void *)pqParam->field_14, 244, 1);
+	QuestsNpcTable(pQuest, pqParam->pTextList, 244, 1);
 	A1Q4RemovePlayer(pQuest->ptGame, pqParam->hPlayer);
+}
+
+BYTE __fastcall A2Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+{
+	return FALSE;
 }
 
 BYTE __fastcall A2Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
 {
-	if (nNpcClass == 201 && !StepTestGridBit((QUESTBITARRAY *)pPlayerRecord, 8, 0))
+	if (nNpcClass == MONSTER_JERHYN && !StepTestGridBit(pPlayerRecord, 8, 0))
 		return TRUE;
 	return FALSE;
 }

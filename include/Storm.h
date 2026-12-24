@@ -1,10 +1,7 @@
 #ifndef STORM_IMPORTS_H
 #define STORM_IMPORTS_H
 
-/* The functions Storm.dll exports, in the order of its ordinals; types from Storm/, names from Storm's own messages where it has them. Not here: the three SBig functions that take a TSGrowableArray */
 #include <windows.h>
-
-struct BIGBYTES;
 
 struct BIGDATA;
 struct IDirectSound;
@@ -52,7 +49,6 @@ typedef BOOL (__stdcall *SNETENUMGAMESEXPROC)(SNETGAMEINFO *ptInfo);
 typedef BOOL (__stdcall *SNETENUMGAMESPROC)(DWORD dwId, const char *pszName, const char *pszDescription);
 typedef BOOL (__stdcall *SNETENUMPROVIDERSPROC)(DWORD dwId, const char *pszName, const char *pszDescription, SNETCAPS *ptCaps);
 
-/* C linkage: D2CMP's CelCmp.cpp is built with /GX, and 1.10 has no unwind state for its calls of SMemFree */
 extern "C"
 {
 BOOL __stdcall SNetCreateGame(const char *pszGameName, const char *pszGamePassword, const char *pszGameDescription, DWORD dwGameCategory, void *pGameData, DWORD dwGameDataBytes, DWORD dwMaxPlayers, const char *pszPlayerName, const char *pszPlayerDescription, DWORD *pdwPlayerId);
@@ -354,6 +350,7 @@ int __cdecl SStrPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, 
 void __stdcall SStrLower(char *pszString);
 unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsigned __int64 qwSeed);
 int __cdecl SStrVPrintf(char *pszDest, DWORD dwMaxLength, const char *pszFormat, va_list pArgs);
+DWORD __stdcall SStrHashPath(const char *pszString);
 void __stdcall SBigAdd(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
 void __stdcall SBigAnd(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
 int __stdcall SBigCompare(BIGDATA *ptA, BIGDATA *ptB);
@@ -390,16 +387,28 @@ void __stdcall SBigShl(BIGDATA *ptDest, BIGDATA *ptSource, DWORD dwBits);
 void __stdcall SBigShr(BIGDATA *ptDest, BIGDATA *ptSource, DWORD dwBits);
 void __stdcall SBigSquare(BIGDATA *ptDest, BIGDATA *ptA);
 void __stdcall SBigSubtract(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
-void __stdcall SBigToBinaryArray(BIGDATA *ptBig, BIGBYTES *ptOut, BOOL fAppend);
 void __stdcall SBigToBinaryBuffer(BIGDATA *ptBig, BYTE *pbOut, DWORD dwMax, DWORD *pdwBytes);
 void __stdcall SBigToBinaryPtr(BIGDATA *ptBig, BYTE **ppbData, DWORD *pdwBytes);
 DWORD __stdcall SBigToStrBuffer(BIGDATA *ptBig, char *pszOut, DWORD dwMax);
 void __stdcall SBigToStrPtr(BIGDATA *ptBig, char **ppszOut);
-void __stdcall SBigToStuffedArray(BIGDATA *ptBig, BIGBYTES *ptOut, BOOL fAppend);
 void __stdcall SBigToStuffedBuffer(BIGDATA *ptBig, BYTE *pbOut, DWORD dwMax, DWORD *pdwBytes);
 void __stdcall SBigToStuffedPtr(BIGDATA *ptBig, BYTE **ppbData, DWORD *pdwBytes);
 void __stdcall SBigToUnsigned(BIGDATA *ptBig, DWORD *pdwValue);
 void __stdcall SBigXor(BIGDATA *ptDest, BIGDATA *ptA, BIGDATA *ptB);
+int __stdcall SUniUtf16ToUtf8Length(const WCHAR *pwszSource, DWORD dwMaxLength, DWORD *pdwRead);
+int __stdcall SUniUtf16ToUtf8(char *pszDest, DWORD dwDestLength, const WCHAR *pwszSource, DWORD dwMaxLength, DWORD *pdwWritten, DWORD *pdwRead);
+int __stdcall SUniUtf8ToUtf16Length(const char *pszSource, DWORD dwMaxLength, DWORD *pdwRead);
+int __stdcall SUniUtf8ToUtf16(WCHAR *pwszDest, DWORD dwDestLength, const char *pszSource, DWORD dwMaxLength, DWORD *pdwWritten, DWORD *pdwRead);
+DWORD __stdcall SUniGetUtf8Char(const BYTE *pbString, int *pnBytes);
+char *__stdcall SUniPutUtf8Char(DWORD dwChar, char *pszDest);
+int __stdcall SUniUtf8CharStart(const char *pszString, int nPos);
+int __stdcall SUniUtf8CharNext(const char *pszString, int nPos);
+int __stdcall SUniToWindows1252(char *pszDest, const WCHAR *pwszSource, DWORD dwMaxLength);
+int __stdcall SUniToMacRoman(char *pszDest, const WCHAR *pwszSource, DWORD dwMaxLength);
+int __stdcall SUniToOem437(char *pszDest, const WCHAR *pwszSource, DWORD dwMaxLength);
+int __stdcall SUniFromWindows1252(WCHAR *pwszDest, const char *pszSource, DWORD dwMaxLength);
+int __stdcall SUniFromMacRoman(WCHAR *pwszDest, const char *pszSource, DWORD dwMaxLength);
+int __stdcall SUniFromOem437(WCHAR *pwszDest, const char *pszSource, DWORD dwMaxLength);
 
 }
 

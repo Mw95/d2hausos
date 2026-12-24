@@ -1,41 +1,43 @@
 LIBRARY D2Win
 EXPORTS
-    @D2WinOrdinal10199@12 @10199 NONAME
-    @D2WinOrdinal10200@4 @10200 NONAME
+    ?D2WinFontBreakText@@YIPAUD2WINFONTLINE@@PBUUnicode@@PAHH@Z @10199 NONAME
+    ?D2WinFontFreeLines@@YIXPAUD2WINFONTLINE@@@Z @10200 NONAME
+    ?D2WinFontGetSetHoverText@@YIP6IXPBUUnicode@@HHKH@ZXZ @10206 NONAME
+    ?D2WinFontGetGetTextSize@@YIP6IXPBUUnicode@@PAH1@ZXZ @10207 NONAME
     ?D2WinArchiveGetArchive@@YIPAUHD2ARCHIVE__@@XZ @10038 NONAME
-    @D2WinOrdinal10171@16 @10171 NONAME
+    ?D2WinArchiveOpenPlayDisc@@YIHP6AHXZ0HPAUINIT_PARAMS@@@Z @10171 NONAME
     D2WinCutsceneCloseWindow@4 @10004 NONAME
-    @D2WinCutsceneCreateWindow@0 @10003 NONAME
-    ?D2WinArchiveOpenCinematicsDisc@@YIHP6IHXZHH@Z @10172 NONAME
+    D2WinCutsceneCreateWindow@0 @10003 NONAME
+    ?D2WinArchiveOpenCinematicsDisc@@YIHP6AHXZHH@Z @10172 NONAME
     ?D2WinArchiveCloseDiscs@@YIXXZ @10173 NONAME
     ?D2WinCloseParent@@YIHXZ @10016 NONAME
     ?D2WinResizeWindow@@YGHH@Z @10005 NONAME
     ?D2WinSetWindowProc@@YGHP6GJPAUHWND__@@IIJ@Z@Z @10014 NONAME
     ?D2WinCreateParent@@YAHXZ @10015 NONAME
-    D2WinOrdinal10034@12 @10034 NONAME
+    ?D2WinPaletteGetColor@@YGEEEE@Z @10034 NONAME
     ?D2WinPaletteRefresh@@YIKH@Z @10176 NONAME
     ?D2WinMainDraw@@YIXXZ @10019 NONAME
-    @D2WinOrdinal10179@0 @10179 NONAME
+    ?D2WinPaletteUpdate@@YIXXZ @10179 NONAME
     ?D2WinFontGetHeight@@YIKXZ @10125 NONAME
-    @D2WinOrdinal10117@20 @10117 NONAME
-    @D2WinOrdinal10121@4 @10121 NONAME
-    @D2WinOrdinal10127@4 @10127 NONAME
-    @D2WinOrdinal10177@4 @10177 NONAME
+    ?D2WinFontDrawText@@YIXPBUUnicode@@HHKH@Z @10117 NONAME
+    ?D2WinFontGetTextWidth@@YIHPBUUnicode@@@Z @10121 NONAME
+    ?D2WinFontSet@@YIKK@Z @10127 NONAME
+    ?D2WinPaletteSetAct@@YIHE@Z @10177 NONAME
     ?D2CompGetTitleOf@@YGPBDHHHH@Z @10161 NONAME
     ?D2WinPaletteLoad@@YGHPBD0@Z @10028 NONAME
-    @D2WinNukeCaches@0 @10006 NONAME
-    @D2WinOrdinal10178@4 @10178 NONAME
-    @D2WinOrdinal10131@12 @10131 NONAME
-    @D2WinOrdinal10129@20 @10129 NONAME
+    D2WinNukeCaches@0 @10006 NONAME
+    ?D2WinPaletteCopyPL2Tables@@YIXPAE@Z @10178 NONAME
+    ?D2WinFontGetTextSize@@YIXPBUUnicode@@PAH1@Z @10131 NONAME
+    ?D2WinFontSetHoverText@@YIXPBUUnicode@@HHKH@Z @10129 NONAME
     ?D2WinFontIsValidChar@@YIHD@Z @10128 NONAME
     ?D2WinScreenshot@@YIXXZ @10168 NONAME
     @D2WinOrdinal10118@24 @10118 NONAME
-    ?D2WinFontDrawCelFile@@YIXPAUHCELFILE__@@HHHKK@Z @10134 NONAME
-    ?D2WinFontDrawBoxedText@@YIXPBGHHKKK@Z @10132 NONAME
-    @D2WinOrdinal10123@8 @10123 NONAME
-    ?D2WinFontDrawTextRows@@YIXPBGHHKHH@Z @10119 NONAME
+    ?D2WinFontDrawCelFile@@YIXPAUD2CELFILE@@HHHKK@Z @10134 NONAME
+    ?D2WinFontDrawBoxedText@@YIXPBUUnicode@@HHKKK@Z @10132 NONAME
+    ?D2WinFontGetTextWidthNoCodes@@YIHPBUUnicode@@K@Z @10123 NONAME
+    ?D2WinFontDrawTextRows@@YIXPBUUnicode@@HHKHH@Z @10119 NONAME
     ?D2WinFontDestroy@@YIXXZ @10116 NONAME
-    @D2WinOrdinal10130@24 @10130 NONAME
+    ?D2WinFontSetHoverTextBar@@YIXPBUUnicode@@HHKHH@Z @10130 NONAME
     ?D2WinFontDrawHoverText@@YIXXZ @10124 NONAME
     ?D2WinArchiveNeedPlayDisc@@YIHXZ @10185 NONAME
-    @D2WinOrdinal10175@4 @10175 NONAME
+    ?D2WinPaletteGetHueRamp@@YIPAEK@Z @10175 NONAME

@@ -1,7 +1,6 @@
 #include "D2Client.h"
-
-extern int gnUiPanelX;
-extern int gnUiPanelY;
+#include "CmnItems.h"	/* FIT: nothing here uses it nor the next; WpDraw needs 20 to 22 names more (a numbering tie) */
+#include "MinMax.h"	/* FIT: see above */
 
 static struct
 {
@@ -38,44 +37,31 @@ static struct WPBSS
 	HCELFILE hWpTabs;
 	HCELFILE hWpIcons;
 	DWORD dwWpUnitId;
-	DWORD dwWpHistory;
+	WORD *dwWpHistory;
 	BYTE fWpSent;
 	int nWpTab;
 	int nWpEntries;
 	int nWpActive;
-	DWORD dw10143976;
 } sgtWpBss = { 0 };
 #pragma pack(pop)
-typedef BYTE T_sgfWpClose;
 #define sgfWpClose (sgtWpBss.fWpClose)
-typedef int T_sgnWpPressed;
 #define sgnWpPressed (sgtWpBss.nWpPressed)
-typedef HCELFILE T_sghWpBackground;
 #define sghWpBackground (sgtWpBss.hWpBackground)
-typedef HCELFILE T_sghWpTabs;
 #define sghWpTabs (sgtWpBss.hWpTabs)
-typedef HCELFILE T_sghWpIcons;
 #define sghWpIcons (sgtWpBss.hWpIcons)
-typedef DWORD T_sgdwWpUnitId;
 #define sgdwWpUnitId (sgtWpBss.dwWpUnitId)
-typedef DWORD T_sgdwWpHistory;
 #define sgdwWpHistory (sgtWpBss.dwWpHistory)
-typedef BYTE T_sgfWpSent;
 #define sgfWpSent (sgtWpBss.fWpSent)
-typedef int T_sgnWpTab;
 #define sgnWpTab (sgtWpBss.nWpTab)
-typedef int T_sgnWpEntries;
 #define sgnWpEntries (sgtWpBss.nWpEntries)
-typedef int T_sgnWpActive;
 #define sgnWpActive (sgtWpBss.nWpActive)
 static WPENTRY sgatWpEntry[9] = { 0 };
-void __fastcall WpSendClose(void);
 static void __fastcall WpSetTab(int nTab);
 static void __cdecl WpFill(void);
 
 void __fastcall WpInit(void)
 {
-	sgdwWpHistory = (DWORD)WaypointNewHistory(0);
+	sgdwWpHistory = WaypointNewHistory(0);
 	sgfWpSent = 0;
 }
 
@@ -106,7 +92,6 @@ void __fastcall WpShutdown(void)
 	}
 }
 
-typedef int WpDrawPad00; typedef int WpDrawPad01; typedef int WpDrawPad02; typedef int WpDrawPad03; typedef int WpDrawPad04; typedef int WpDrawPad05; typedef int WpDrawPad06; typedef int WpDrawPad07; typedef int WpDrawPad08; typedef int WpDrawPad09; typedef int WpDrawPad10; typedef int WpDrawPad11; typedef int WpDrawPad12; typedef int WpDrawPad13; typedef int WpDrawPad14; typedef int WpDrawPad15; typedef int WpDrawPad16; typedef int WpDrawPad17; typedef int WpDrawPad18; typedef int WpDrawPad19; typedef int WpDrawPad20; typedef int WpDrawPad21; typedef int WpDrawPad22; typedef int WpDrawPad23; typedef int WpDrawPad24; typedef int WpDrawPad25; typedef int WpDrawPad26; typedef int WpDrawPad27; typedef int WpDrawPad28; typedef int WpDrawPad29; typedef int WpDrawPad30; typedef int WpDrawPad31; typedef int WpDrawPad32; typedef int WpDrawPad33;
 void __fastcall WpDraw(void)
 {
 	D2CELCONTEXT tCelContext;
@@ -118,7 +103,7 @@ void __fastcall WpDraw(void)
 	int nTabY;
 	BYTE bOpen;
 	DWORD dwLevel;
-	const WORD *pwszText;
+	const Unicode *pwszText;
 	DWORD dwColor;
 	int nTextWidth;
 	int nWidth;
@@ -163,8 +148,8 @@ void __fastcall WpDraw(void)
 	D2GfxScaleDrawCel(&tCelContext, gnUiPanelX, gnScreenHeight + gnUiPanelY - 48, -1, 5, 0);
 	tCelContext.dwFrame = 3;
 	D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 256, gnScreenHeight + gnUiPanelY - 48, -1, 5, 0);
-	nCursorX = (int)CursorGetX();
-	nCursorY = (int)CursorGetY();
+	nCursorX = CursorGetX();
+	nCursorY = CursorGetY();
 	nCursorX -= gnUiPanelX;
 	nCursorY += gnUiPanelY;
 	tCelContext.hCelFile = sghWpTabs;
@@ -228,7 +213,7 @@ void __fastcall WpDraw(void)
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwFrame = (sgfWpClose != 0) + 10;
 	D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 273, 417 - gnUiPanelY, -1, 5, 0);
-	dwLevel = D2CommonDungeonRoomGetLevelId(UnitGetPathRoom(UnitGetPlayer()));
+	dwLevel = DungeonRoomGetLevelId(UnitGetPathRoom(UnitGetPlayer()));
 	tCelContext.hCelFile = sghWpIcons;
 	for (i = 0; i < sgnWpEntries; i++)
 	{
@@ -255,20 +240,20 @@ void __fastcall WpDraw(void)
 	}
 	if (nCursorX >= 273 && nCursorX <= 308 && nCursorY >= 387 && nCursorY <= 420)
 	{
-		pwszText = (const WORD *)D2LangStrGetStringByIndex(4130);
+		pwszText = StrGetStringByIndex(4130);
 		nTextWidth = D2WinFontGetTextWidth(pwszText);
 		D2GfxScaleFillSpan(gnUiPanelX - nTextWidth / 2 + 287, 370 - gnUiPanelY, nTextWidth / 2 + gnUiPanelX + 294, 387 - gnUiPanelY, 0, 2);
 		D2WinFontDrawText(pwszText, gnUiPanelX - nTextWidth / 2 + 292, 385 - gnUiPanelY, 0, 0);
 	}
 	if (!sgnWpActive)
 	{
-		pwszText = (const WORD *)D2LangStrGetStringByIndex(3991);
+		pwszText = StrGetStringByIndex(3991);
 		nWidth = D2WinFontGetTextWidth(pwszText);
 		D2WinFontDrawText(pwszText, gnUiPanelX - nWidth / 2 + 160, 48 - gnUiPanelY, 0, 0);
 	}
 	else
 	{
-		pwszText = (const WORD *)D2LangStrGetStringByIndex(3990);
+		pwszText = StrGetStringByIndex(3990);
 		nWidth = D2WinFontGetTextWidth(pwszText);
 		D2WinFontDrawText(pwszText, gnUiPanelX - nWidth / 2 + 160, 48 - gnUiPanelY, 0, 0);
 	}
@@ -297,20 +282,20 @@ void __fastcall WpSendClose(void)
 void __fastcall WpOpenPanel(SCMD_5C *ptCmd)
 {
 	UNIT *ptPlayer;
-	DWORD hRoom;
+	GAMEROOM *hRoom;
 	DWORD dwLevel;
 
 	if (UIChangeState(20, 0, 1) != 1)
 		return;
 	GameButtonsRelease();
 	ptPlayer = UnitGetPlayer();
-	if (ptPlayer && (hRoom = UnitGetPathRoom(ptPlayer)) != 0 && (dwLevel = D2CommonDungeonRoomGetLevelId(hRoom)) != 0)
-		WpSetTab(DrlgGetActNum(0, dwLevel));
+	if (ptPlayer && (hRoom = UnitGetPathRoom(ptPlayer)) != 0 && (dwLevel = DungeonRoomGetLevelId(hRoom)) != 0)
+		WpSetTab(DrlgGetActNum(dwLevel));
 	else
 		WpSetTab(0);
 	WpFill();
 	sgdwWpUnitId = ptCmd->dwObjectId;
-	(void)WaypointCopyAndResetHistory(sgdwWpHistory, ptCmd->abWaypointHistory);
+	WaypointCopyAndResetHistory(sgdwWpHistory, ptCmd->awWaypointHistory);
 	sgfWpSent = FALSE;
 	WpFill();
 }
@@ -367,7 +352,7 @@ static void __cdecl WpFill(void)
 
 	sgnWpEntries = 0;
 	sgnWpActive = 0;
-	dwPlayerLevel = D2CommonDungeonRoomGetLevelId(UnitGetPathRoom(UnitGetPlayer()));
+	dwPlayerLevel = DungeonRoomGetLevelId(UnitGetPathRoom(UnitGetPlayer()));
 	for (i = 0; i < 9; i++)
 	{
 		sgatWpEntry[i].dwLevel = 0;
@@ -383,7 +368,7 @@ static void __cdecl WpFill(void)
 		sgatWpTab[sgnWpTab].fInit = TRUE;
 		for (nLevel = sgatWpTab[sgnWpTab].nFirst; nLevel <= sgatWpTab[sgnWpTab].nLast; nLevel++)
 		{
-			if (WaypointGetLevelIndex(nLevel, &dwWp))
+			if (WaypointGetLevelIndex(nLevel, (WORD *)&dwWp))
 			{
 				bWp = (BYTE)dwWp;
 				if (sgatWpTab[sgnWpTab].bMin == 255)
@@ -395,7 +380,7 @@ static void __cdecl WpFill(void)
 			}
 		}
 	}
-	for (nWp = sgatWpTab[sgnWpTab].bMin; nWp <= (int)sgatWpTab[sgnWpTab].bMax; nWp++)
+	for (nWp = sgatWpTab[sgnWpTab].bMin; nWp <= sgatWpTab[sgnWpTab].bMax; nWp++)
 	{
 		if (WaypointTestField(sgdwWpHistory, nWp))
 		{
@@ -435,8 +420,6 @@ static __inline int WpEntryAt(int nX, int nY)
 	}
 	return -1;
 }
-
-BOOL __fastcall UIRestartTestCursorOnMiniButtons(void);
 
 void __stdcall WpMouseUp(_PARAMS *ptMsg)
 {
@@ -546,7 +529,7 @@ SetTab:
 		if (nEntry != -1)
 			SoundInstCreateOrReuse(4, NULL, 0, 0, 0);
 	}
-	if ((int)(WORD)ptMsg->dwLParam > gnScreenWidth || (int)(ptMsg->dwLParam >> 16) > gnScreenHeight - 49)
+	if ((WORD)ptMsg->dwLParam > gnScreenWidth || (int)(ptMsg->dwLParam >> 16) > gnScreenHeight - 49)
 		return;
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;

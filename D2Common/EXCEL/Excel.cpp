@@ -1,22 +1,3 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Excel\\Excel.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Excel\\Excel.cpp"
 #include "../D2Common.h"
-#include "D2Macros.h"
-
-extern "C" int SkillGetClass(void)
-{
-	return 5;
-}
-
-void *__stdcall DataTablesGetItemTypeStatsByIndex(int nIndex)
-{
-	return NULL;
-}
-
-void *DataTablesGetItemTypeStatsTblDesc(void)
-{
-	return NULL;
-}
-
-void __stdcall ITEMMODSCalcEtherealMods(HUNIT hItem)
-{
-}
+#include "Macros.h"

@@ -1,10 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\GAME\\MsgConn.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\MsgConn.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
-extern char sgszServer[260];
-extern char sgszServerType4[260];
-extern DWORD sgdwGameList;
 DWORD sgdwConnectFailed = 0;
 DWORD sgdwConnectTick = 0;
 DWORD sgdwLeaveTick = 0;
@@ -81,21 +78,21 @@ int __fastcall ClientJoinMode(void)
 	sgfServerSessionOpen = FALSE;
 	if (gnGameType == 0)
 	{
-		(void)D2NetServerInit(1, 1);
+		D2NetServerInit(1, 1);
 		D2NetClientInit(1, 0);
 		ClientPump(MsgUpdateConnect);
 		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtDatTbl, &sgdwGameList);
+		GameSetDataTable(&sgtDatTbl, &sgdwGameList);
 		sgfLocalServer = TRUE;
 		GameServerInit();
 	}
 	else if (gnGameType == 1)
 	{
-		(void)D2NetServerInit(2, 1);
+		D2NetServerInit(2, 1);
 		D2NetClientInit(2, 0);
 		ClientPump(MsgUpdateConnect);
 		D2NetServerSetBlocking(0);
-		D2gameGameSetDataTable(&sgtDatTbl, &sgdwGameList);
+		GameSetDataTable(&sgtDatTbl, &sgdwGameList);
 		sgfLocalServer = TRUE;
 		GameServerInit();
 	}
@@ -111,12 +108,12 @@ int __fastcall ClientJoinMode(void)
 	}
 	else
 	{
-		(void)D2NetServerInit(0, 1);
+		D2NetServerInit(0, 1);
 		D2NetServerSetMaxConnections(8);
 		D2NetServerSetBlocking(0);
 		D2NetClientInit(0, sgszServer);
 		ClientPump(MsgUpdateConnect);
-		D2gameGameSetDataTable(&sgtDatTbl, &sgdwGameList);
+		GameSetDataTable(&sgtDatTbl, &sgdwGameList);
 		sgfLocalServer = TRUE;
 		GameServerInit();
 	}

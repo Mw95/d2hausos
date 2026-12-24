@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\DEBUG\\Debug.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\DEBUG\\Debug.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Game.h"
@@ -12,8 +12,8 @@ UNIT *__stdcall DebugFindUnit(DWORD eType, DWORD dwId)
 	UNIT *hUnit;
 
 	ptGame = GameLockFirst();
-#line 108
-	D2ASSERT(ptGame);
+	if (ptGame == NULL)
+		return NULL;
 	hUnit = SUnitFind(ptGame, eType, dwId);
 	GameUnlockFirst();
 	return hUnit;
@@ -25,7 +25,7 @@ struct ACT *__stdcall DebugGetAct(int nAct)
 	struct ACT *ptAct;
 
 	ptGame = GameLockFirst();
-#line 120
+#line 100
 	D2ASSERT(ptGame);
 	ptAct = ptGame->ptAct[nAct];
 	GameUnlockFirst();
@@ -40,7 +40,7 @@ int __cdecl DebugCountMonsters(void)
 	int i;
 
 	ptGame = GameLockFirst();
-#line 138
+#line 118
 	D2ASSERT(ptGame);
 	nCount = 0;
 	for (i = 0; i < 128; i++)
@@ -58,9 +58,9 @@ GAMEROOM *__stdcall DebugFindRoom(BYTE bAct  , int nX, int nY )
 	GAMEROOM *hRoom;
 
 	ptGame = GameLockFirst();
-#line 156
+#line 136
 	D2ASSERT(bAct < NUM_ACTS);
-	hRoom = (GAMEROOM *)DungeonActFindRoomByPoint(ptGame->ptAct[bAct], nX, nY);
+	hRoom = DungeonActFindRoomByPoint(ptGame->ptAct[bAct], nX, nY);
 	GameUnlockFirst();
 	return hRoom;
 }
@@ -70,7 +70,11 @@ void __cdecl DebugQuestsClearGate(void)
 	QuestsClearGate();
 }
 
-void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nChance, int nRoll, char *pszName)
+void __fastcall DebugHitRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nChance, int nRoll)
+{
+}
+
+void __fastcall DebugRoll(GAME *ptGame, UNIT *hAttacker, UNIT *hTarget, int nChance, int nRoll, const char *pszName)
 {
 }
 

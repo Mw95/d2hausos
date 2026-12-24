@@ -16,7 +16,7 @@ struct MISSILEDAMAGE
 	int nPoisonMin;
 	int nPoisonMax;
 	int nPoisonLength;
-	int unobserved_40;
+	int nPoisonCount;
 	int nLifeMin;
 	int nLifeMax;
 	int nManaMin;

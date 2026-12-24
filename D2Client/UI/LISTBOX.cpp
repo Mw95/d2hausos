@@ -1,19 +1,20 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\LISTBOX.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\LISTBOX.CPP"
 #include "D2Client.h"
 #include "D2Macros.h"
 
-#define LISTBOX_MAX_ENTRIES		32
+#define LISTBOX_MAX_ENTRIES		128
+#define LISTBOX_MAX_TEXT		1024
 
 #pragma pack(push, 2)
 
 struct LISTBOXLINE
 {
- 	Unicode		wszText1[200];
- 	Unicode		wszText2[200];
- 	Unicode		wszText3[200];
- 	Unicode		wszText4[200];
- 	Unicode		wszText5[200];
- 	Unicode		wszText6[200];
+ 	Unicode		wszText1[LISTBOX_MAX_TEXT];
+ 	Unicode		wszText2[LISTBOX_MAX_TEXT];
+ 	Unicode		wszText3[LISTBOX_MAX_TEXT];
+ 	Unicode		wszText4[LISTBOX_MAX_TEXT];
+ 	Unicode		wszText5[LISTBOX_MAX_TEXT];
+ 	Unicode		wszText6[LISTBOX_MAX_TEXT];
  	WORD		field_960;
  	DWORD		dwValue;
  	DWORD		dwColour;
@@ -33,6 +34,7 @@ struct ListBoxImplementation : UIWIDGET
 	int LineAt(_PARAMS *ptMsg);
 	DWORD GetEntryValue(int Selection);
 	int DrawTrack(D2CELCONTEXT *ptCelContext);
+	void DrawLine(const Unicode *pwszLine, int nX, int nY, DWORD dwColour);
 	virtual ~ListBoxImplementation();
 	virtual void Draw(void);
 	virtual DWORD OnMouseWheel(_PARAMS *ptMsg);
@@ -48,7 +50,7 @@ struct ListBoxImplementation : UIWIDGET
 	virtual void DrawThumb(void);
 	virtual DWORD GetNumEntries(void);
 	virtual void RemoveAllEntries(void);
-	virtual void AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont);
+	virtual void AddEntry(const Unicode *pwszText1, const Unicode *pwszText2, const Unicode *pwszText3, const Unicode *pwszText4, const Unicode *pwszText5, const Unicode *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont);
  	DWORD		field_04;
  	LISTBOXLINE	atLines[LISTBOX_MAX_ENTRIES];
  	int			nBoxX;
@@ -148,8 +150,13 @@ ListBoxImplementation::ListBoxImplementation(int nX, int nY, int nWidth, int nHe
 	else
 		nTrackPieces = (nBoxHeight - 16) / 12 - 1;
 	nLinesShown = 1;
-	if (D2GfxGetResolution() == 2 && bScaled)
-		nThumbRange = 28;
+	if (D2GfxGetResolution() == 2)
+	{
+		if (bScaled)
+			nThumbRange = 28;
+		else
+			nThumbRange = 18;
+	}
 	else
 		nThumbRange = 18;
 }
@@ -167,7 +174,7 @@ void ListBoxImplementation::RemoveAllEntries(void)
 {
 	int i;
 
-	for (i = 0; i < (int)mNumEntries; i++)
+	for (i = 0; i < mNumEntries; i++)
 	{
 		atLines[i].wszText1[0] = 0;
 		atLines[i].wszText2[0] = 0;
@@ -203,17 +210,17 @@ void ListBoxImplementation::DrawThumb(void)
 	{
 		for (i = nTop; i < nCount; i++)
 		{
-			if (atLines[i].wszText1[0].wChar)
+			if (atLines[i].wszText1[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText2[0].wChar)
+			if (atLines[i].wszText2[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText3[0].wChar)
+			if (atLines[i].wszText3[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText4[0].wChar)
+			if (atLines[i].wszText4[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText5[0].wChar)
+			if (atLines[i].wszText5[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText6[0].wChar)
+			if (atLines[i].wszText6[0].wUnit)
 				nHeight += nTextHeight;
 			nHeight += nLineSpacing;
 			if (nHeight < nBoxHeight - 20)
@@ -226,23 +233,24 @@ void ListBoxImplementation::DrawThumb(void)
 	if (nTop == 0)
 	{
 		nFrom = 0;
-		nTo = (int)((DWORD)(nShare * nThumbRange) >> 7);
+		nTo = ((DWORD)(nShare * nThumbRange) >> 7);
 	}
 	else if (nTop >= nCount - nLinesShown)
 	{
-		nFrom = nThumbRange < nThumbRange - (int)((DWORD)(nShare * nThumbRange) >> 7) ? nThumbRange : nThumbRange - (int)((DWORD)(nShare * nThumbRange) >> 7);
+		nFrom = nThumbRange < nThumbRange - (int)((DWORD)(nShare * nThumbRange) >> 7) ? nThumbRange : nThumbRange - ((DWORD)(nShare * nThumbRange) >> 7);
 		nTo = nThumbRange;
 	}
 	else
 	{
-		nLength = (int)((DWORD)(nShare * nThumbRange) >> 7);
+		nLength = ((DWORD)(nShare * nThumbRange) >> 7);
 		nFrom = nTop * nThumbRange / nCount;
 		nFrom = nFrom < 0 ? 0 : nFrom;
 		nTo = nThumbRange < nFrom + nLength ? nThumbRange : nFrom + nLength;
 	}
 	nY = nSliderY + 13;
 	nX = nSliderX - 1;
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.hCelFile = sghListboxSlider;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 16;
@@ -268,17 +276,17 @@ int ListBoxImplementation::LinesShown(void)
 	{
 		if (i >= nTopIndex && i < nCount)
 		{
-			if (atLines[i].wszText1[0].wChar)
+			if (atLines[i].wszText1[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText2[0].wChar)
+			if (atLines[i].wszText2[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText3[0].wChar)
+			if (atLines[i].wszText3[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText4[0].wChar)
+			if (atLines[i].wszText4[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText5[0].wChar)
+			if (atLines[i].wszText5[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[i].wszText6[0].wChar)
+			if (atLines[i].wszText6[0].wUnit)
 				nHeight += nTextHeight;
 			nHeight += nLineSpacing;
 		}
@@ -305,22 +313,20 @@ inline int ListBoxImplementation::DrawTrack(D2CELCONTEXT *ptCelContext)
 	return i;
 }
 
-#define LISTBOX_DRAWTEXT(pwszLine) \
-	{ \
-		int nY = nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25; \
-		int nX = nBoxX + 32; \
-		Unicode wszText[200]; \
- \
-		Unicode::strcpy(wszText, pwszLine); \
-		if (D2WinFontGetTextWidth(wszText) < nBoxWidth - 50) \
-			D2WinFontDrawText(wszText, nX, nY, dwColour, 0); \
-		else \
-		{ \
-			while (D2WinFontGetTextWidth(wszText) > nBoxWidth - 50) \
-				wszText[Unicode::strlen(wszText) - 1] = 0; \
-			D2WinFontDrawText(wszText, nX, nY, dwColour, 0); \
-		} \
+void ListBoxImplementation::DrawLine(const Unicode *pwszLine, int nX, int nY, DWORD dwColour)
+{
+	Unicode wszText[LISTBOX_MAX_TEXT];
+
+	Unicode::strcpy(wszText, pwszLine);
+	if (D2WinFontGetTextWidthNoCodes(wszText, Unicode::strlen(wszText)) < nBoxWidth - 50)
+		D2WinFontDrawText(wszText, nX, nY, dwColour, 0);
+	else
+	{
+		while (D2WinFontGetTextWidthNoCodes(wszText, Unicode::strlen(wszText)) > nBoxWidth - 50)
+			wszText[Unicode::strlen(wszText) - 1] = 0;
+		D2WinFontDrawText(wszText, nX, nY, dwColour, 0);
 	}
+}
 
 void ListBoxImplementation::Draw(void)
 {
@@ -341,7 +347,8 @@ void ListBoxImplementation::Draw(void)
 	tRect.bottom = nBoxHeight + nBoxY - 1;
 	UIDrawBoxFrame(&tRect);
 	dwOldFont = D2WinFontSet(dwListFont);
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.hCelFile = sghListboxSlider;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwUpHeld ? 11 : 9;
@@ -361,34 +368,34 @@ void ListBoxImplementation::Draw(void)
 		else
 			dwColour = atLines[nLine].dwColour;
 		D2WinFontSet(atLines[nLine].dwFont != 14 ? atLines[nLine].dwFont : dwListFont);
-		if (atLines[nLine].wszText1[0].wChar)
+		if (atLines[nLine].wszText1[0].wUnit)
 		{
-			LISTBOX_DRAWTEXT(atLines[nLine].wszText1);
+			DrawLine(atLines[nLine].wszText1, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour);
 			nTexts++;
 		}
-		if (atLines[nLine].wszText2[0].wChar)
+		if (atLines[nLine].wszText2[0].wUnit)
 		{
-			LISTBOX_DRAWTEXT(atLines[nLine].wszText2);
+			DrawLine(atLines[nLine].wszText2, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour);
 			nTexts++;
 		}
-		if (atLines[nLine].wszText3[0].wChar)
+		if (atLines[nLine].wszText3[0].wUnit)
 		{
-			LISTBOX_DRAWTEXT(atLines[nLine].wszText3);
+			DrawLine(atLines[nLine].wszText3, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour);
 			nTexts++;
 		}
-		if (atLines[nLine].wszText4[0].wChar)
+		if (atLines[nLine].wszText4[0].wUnit)
 		{
-			LISTBOX_DRAWTEXT(atLines[nLine].wszText4);
+			DrawLine(atLines[nLine].wszText4, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour);
 			nTexts++;
 		}
-		if (atLines[nLine].wszText5[0].wChar)
+		if (atLines[nLine].wszText5[0].wUnit)
 		{
-			LISTBOX_DRAWTEXT(atLines[nLine].wszText5);
+			DrawLine(atLines[nLine].wszText5, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour);
 			nTexts++;
 		}
-		if (atLines[nLine].wszText6[0].wChar)
+		if (atLines[nLine].wszText6[0].wUnit)
 		{
-			LISTBOX_DRAWTEXT(atLines[nLine].wszText6);
+			DrawLine(atLines[nLine].wszText6, nBoxX + 32, nLineSpacing * nLinesDrawn + nTextHeight * nTexts + nBoxY + 25, dwColour);
 			nTexts++;
 		}
 		nLinesDrawn++;
@@ -409,7 +416,7 @@ void ListBoxImplementation::Draw(void)
 	D2WinFontSet(dwOldFont);
 }
 
-void ListBoxImplementation::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
+void ListBoxImplementation::AddEntry(const Unicode *pwszText1, const Unicode *pwszText2, const Unicode *pwszText3, const Unicode *pwszText4, const Unicode *pwszText5, const Unicode *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
 {
 	if (mNumEntries >= LISTBOX_MAX_ENTRIES)
 		return;
@@ -418,38 +425,38 @@ void ListBoxImplementation::AddEntry(const WORD *pwszText1, const WORD *pwszText
 		nSelectedIndex = 0;
 	if (pwszText1)
 	{
-		Unicode::strncpy(atLines[mNumEntries].wszText1, pwszText1, 199);
-		atLines[mNumEntries].wszText1[199] = 0;
+		Unicode::strncpy(atLines[mNumEntries].wszText1, pwszText1, LISTBOX_MAX_TEXT - 1);
+		atLines[mNumEntries].wszText1[LISTBOX_MAX_TEXT - 1] = 0;
 		field_12df8++;
 	}
 	if (pwszText2)
 	{
-		Unicode::strncpy(atLines[mNumEntries].wszText2, pwszText2, 199);
-		atLines[mNumEntries].wszText2[199] = 0;
+		Unicode::strncpy(atLines[mNumEntries].wszText2, pwszText2, LISTBOX_MAX_TEXT - 1);
+		atLines[mNumEntries].wszText2[LISTBOX_MAX_TEXT - 1] = 0;
 		field_12df8++;
 	}
 	if (pwszText3)
 	{
-		Unicode::strncpy(atLines[mNumEntries].wszText3, pwszText3, 199);
-		atLines[mNumEntries].wszText3[199] = 0;
+		Unicode::strncpy(atLines[mNumEntries].wszText3, pwszText3, LISTBOX_MAX_TEXT - 1);
+		atLines[mNumEntries].wszText3[LISTBOX_MAX_TEXT - 1] = 0;
 		field_12df8++;
 	}
 	if (pwszText4)
 	{
-		Unicode::strncpy(atLines[mNumEntries].wszText4, pwszText4, 199);
-		atLines[mNumEntries].wszText4[199] = 0;
+		Unicode::strncpy(atLines[mNumEntries].wszText4, pwszText4, LISTBOX_MAX_TEXT - 1);
+		atLines[mNumEntries].wszText4[LISTBOX_MAX_TEXT - 1] = 0;
 		field_12df8++;
 	}
 	if (pwszText5)
 	{
-		Unicode::strncpy(atLines[mNumEntries].wszText5, pwszText5, 199);
-		atLines[mNumEntries].wszText5[199] = 0;
+		Unicode::strncpy(atLines[mNumEntries].wszText5, pwszText5, LISTBOX_MAX_TEXT - 1);
+		atLines[mNumEntries].wszText5[LISTBOX_MAX_TEXT - 1] = 0;
 		field_12df8++;
 	}
 	if (pwszText6)
 	{
-		Unicode::strncpy(atLines[mNumEntries].wszText6, pwszText6, 199);
-		atLines[mNumEntries].wszText6[199] = 0;
+		Unicode::strncpy(atLines[mNumEntries].wszText6, pwszText6, LISTBOX_MAX_TEXT - 1);
+		atLines[mNumEntries].wszText6[LISTBOX_MAX_TEXT - 1] = 0;
 		field_12df8++;
 	}
 	if (fListColour)
@@ -463,7 +470,7 @@ void ListBoxImplementation::AddEntry(const WORD *pwszText1, const WORD *pwszText
 BOOL ListBoxImplementation::OnUpArrow(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
+	int nY = (ptMsg->dwLParam >> 16);
 
 	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY - 12 && nY < nSliderY)
 		return TRUE;
@@ -473,7 +480,7 @@ BOOL ListBoxImplementation::OnUpArrow(_PARAMS *ptMsg)
 BOOL ListBoxImplementation::OnDownArrow(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
+	int nY = (ptMsg->dwLParam >> 16);
 
 	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY + nTrackPieces * 12 - 12 && nY < nSliderY + nTrackPieces * 12)
 		return TRUE;
@@ -483,7 +490,7 @@ BOOL ListBoxImplementation::OnDownArrow(_PARAMS *ptMsg)
 BOOL ListBoxImplementation::OnTrack(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
+	int nY = (ptMsg->dwLParam >> 16);
 
 	if (nX > nSliderX && nX < nSliderX + 16 && nY < nSliderY + nTrackPieces * 12 - 12 && nY > nSliderY)
 		return TRUE;
@@ -497,7 +504,7 @@ BOOL ListBoxImplementation::Page(_PARAMS *ptMsg)
 	int nBarY;
 	int nLine;
 
-	nY = (int)(ptMsg->dwLParam >> 16);
+	nY = (ptMsg->dwLParam >> 16);
 	nCount = mNumEntries;
 	nBarY = nSliderY;
 	if (nCount)
@@ -543,7 +550,7 @@ BOOL ListBoxImplementation::Page(_PARAMS *ptMsg)
 BOOL ListBoxImplementation::InBox(_PARAMS *ptMsg)
 {
 	int nX = (WORD)ptMsg->dwLParam;
-	int nY = (int)(ptMsg->dwLParam >> 16);
+	int nY = (ptMsg->dwLParam >> 16);
 
 	if (nX > nBoxX && nX < nBoxX + nBoxWidth && nY > nBoxY && nY < nBoxY + nBoxHeight)
 		return TRUE;
@@ -579,7 +586,7 @@ int ListBoxImplementation::OnMouseDown(_PARAMS *ptMsg)
 		return 0;
 	dwMouseDown = 1;
 	nX = (WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
+	nY = (ptMsg->dwLParam >> 16);
 	if (nX > nSliderX && nX < nSliderX + 16 && nY > nSliderY - 12 && nY < nSliderY)
 	{
 		dwUpHeld = 1;
@@ -646,16 +653,16 @@ int ListBoxImplementation::OnMouseUp(_PARAMS *ptMsg)
 
 void ListBoxImplementation::KeepInView(void)
 {
-	int nLine = nSelectedIndex;
-
-	if (nLine < nTopIndex)
-		nTopIndex = nLine;
-	if (nLine >= nLinesShown + nTopIndex)
+	if (nSelectedIndex < nTopIndex)
+		nTopIndex = nSelectedIndex;
+	if (nSelectedIndex >= nLinesShown + nTopIndex)
 		nTopIndex++;
 }
 
 int ListBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
 {
+	if (!pfnCallback)
+		nSelectedIndex = nTopIndex;
 	if (nSelectedIndex > 0)
 	{
 		nSelectedIndex--;
@@ -667,7 +674,13 @@ int ListBoxImplementation::OnArrowUp(_PARAMS *ptMsg)
 
 int ListBoxImplementation::OnArrowDown(_PARAMS *ptMsg)
 {
-	if (nSelectedIndex < (int)mNumEntries - 1)
+	if (!pfnCallback)
+	{
+		nSelectedIndex = nLinesShown + nTopIndex - 1;
+		if (nSelectedIndex >= mNumEntries)
+			nSelectedIndex = mNumEntries - 1;
+	}
+	if (nSelectedIndex < mNumEntries - 1)
 	{
 		nSelectedIndex++;
 		SoundInstCreateOrReuse(1, NULL, 0, 0, 0);
@@ -690,7 +703,6 @@ int ListBoxImplementation::LineAt(_PARAMS *ptMsg)
 {
 	int nX;
 	int nY;
-	int nCount;
 	int nHeight;
 	int nAbove;
 	int nLine;
@@ -698,23 +710,22 @@ int ListBoxImplementation::LineAt(_PARAMS *ptMsg)
 	nX = (WORD)ptMsg->dwLParam;
 	if (nX <= nSliderX - 15 && pfnCallback)
 	{
-		nY = (int)(ptMsg->dwLParam >> 16);
-		nCount = mNumEntries;
+		nY = (ptMsg->dwLParam >> 16);
 		nHeight = 0;
-		for (nLine = nTopIndex; nLine < nCount; nLine++)
+		for (nLine = nTopIndex; nLine < mNumEntries; nLine++)
 		{
 			nAbove = nHeight;
-			if (atLines[nLine].wszText1[0].wChar)
+			if (atLines[nLine].wszText1[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[nLine].wszText2[0].wChar)
+			if (atLines[nLine].wszText2[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[nLine].wszText3[0].wChar)
+			if (atLines[nLine].wszText3[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[nLine].wszText4[0].wChar)
+			if (atLines[nLine].wszText4[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[nLine].wszText5[0].wChar)
+			if (atLines[nLine].wszText5[0].wUnit)
 				nHeight += nTextHeight;
-			if (atLines[nLine].wszText6[0].wChar)
+			if (atLines[nLine].wszText6[0].wUnit)
 				nHeight += nTextHeight;
 			if (nY > nBoxY + nAbove + 12 && nY < nBoxY + nHeight + 12)
 			{
@@ -754,14 +765,14 @@ DWORD ListBoxImplementation::OnChar(_PARAMS *ptMsg)
 
 int ListBoxImplementation::GetSelection(void)
 {
-	return (DWORD)nSelectedIndex;
+	return nSelectedIndex;
 }
 
 DWORD ListBoxImplementation::GetEntryValue(int Selection)
 {
-	if (Selection >= 0 && Selection < (int)mNumEntries && Selection < LISTBOX_MAX_ENTRIES)
+	if (Selection >= 0 && Selection < mNumEntries && Selection < LISTBOX_MAX_ENTRIES)
 		return atLines[Selection].dwValue;
-#line 1117
+#line 1132
 	D2ASSERT(mNumEntries < LISTBOX_MAX_ENTRIES);
 	D2ASSERT(mNumEntries < Selection);
 	D2ASSERT(Selection >= 0);
@@ -829,14 +840,14 @@ void ListBoxWrapper::Draw(void)
 	ptInner->Draw();
 }
 
-void ListBoxWrapper::AddEntry(const WORD *pwszText1, const WORD *pwszText2, const WORD *pwszText3, const WORD *pwszText4, const WORD *pwszText5, const WORD *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
+void ListBoxWrapper::AddEntry(const Unicode *pwszText1, const Unicode *pwszText2, const Unicode *pwszText3, const Unicode *pwszText4, const Unicode *pwszText5, const Unicode *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont)
 {
 	ptInner->AddEntry(pwszText1, pwszText2, pwszText3, pwszText4, pwszText5, pwszText6, dwValue, dwColour, fListColour, dwFont);
 }
 
 DWORD ListBoxWrapper::GetEntryValue(DWORD dwLine)
 {
-	return ptInner->GetEntryValue((int)dwLine);
+	return ptInner->GetEntryValue(dwLine);
 }
 
 DWORD ListBoxWrapper::GetNumEntries(void)

@@ -1,8 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\charbutton.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\charbutton.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "D2Macros.h"
-#include "D2Lang.imports.h"
+#include "D2Lang.h"
 #include "UI/char.h"
 
 #pragma pack(push, 1)
@@ -46,10 +46,12 @@ ButtonImplementation::ButtonImplementation(int nX, int nY, DWORD dwKind, PFNUIWI
 {
 	D2CELCONTEXT tCelContext;
 	D2CEL *hCel;
+	int i;
 
 	wFrame = sgatCharButtonKinds[dwKind].wFrame;
 	dwButtonKind = dwKind;
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	pfnCallback = pfnAnswer;
 	dwPressed = 0;
 	field_2c = 0;
@@ -60,8 +62,8 @@ ButtonImplementation::ButtonImplementation(int nX, int nY, DWORD dwKind, PFNUIWI
 	nButtonX = nX;
 	nButtonY = nY;
 	dwEnterKey = 0;
-	nCelHeight = (int)D2CMPCelGetHeight(hCel);
-	nCelWidth = (int)D2CMPCelGetWidth(hCel);
+	nCelHeight = D2CMPCelGetHeight(hCel);
+	nCelWidth = D2CMPCelGetWidth(hCel);
 }
 
 ButtonImplementation::~ButtonImplementation()
@@ -71,27 +73,27 @@ ButtonImplementation::~ButtonImplementation()
 void ButtonImplementation::Draw(void)
 {
 	D2CELCONTEXT tCelContext;
-	DWORD dwX;
-	DWORD dwPos;
+	_PARAMS tMsg;
 	int nCursorX;
 	int nCursorY;
 	DWORD dwFont;
-	const WORD *pwszText;
+	const Unicode *pwszText;
 	int nWidth;
+	int i;
 
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.hCelFile = UILoadBuySellFile();
-	tCelContext.dwFrame = (DWORD)wFrame + dwPressed;
+	tCelContext.dwFrame = wFrame + dwPressed;
 	tCelContext.dwDirection = 0;
 	D2GfxScaleDrawCel(&tCelContext, nButtonX, nButtonY, -1, 5, 0);
-	dwX = CursorGetX();
-	dwPos = ((DWORD)(WORD)CursorGetY() << 16) | (dwX & 65535);
-	nCursorX = (int)(dwPos & 65535);
-	nCursorY = (int)(dwPos >> 16);
-	if (nCursorX >= nButtonX && nCursorX <= nCelWidth + nButtonX && nCursorY >= nButtonY - nCelHeight && nCursorY <= nButtonY)
+	nCursorX = CursorGetX();
+	nCursorY = CursorGetY();
+	tMsg.dwLParam = MAKELONG(nCursorX, nCursorY);
+	if (IsOver(&tMsg))
 	{
 		dwFont = D2WinFontSet(1);
-		pwszText = (const WORD *)D2LangStrGetStringByIndex(sgatCharButtonKinds[dwButtonKind].wString);
+		pwszText = StrGetStringByIndex(sgatCharButtonKinds[dwButtonKind].wString);
 		nWidth = D2WinFontGetTextWidth(pwszText);
 		D2WinFontDrawText(pwszText, (nCelWidth - nWidth) / 2 + nButtonX, nButtonY - nCelHeight - 5, 0, 0);
 		D2WinFontSet(dwFont);
@@ -103,8 +105,8 @@ BOOL ButtonImplementation::IsOver(_PARAMS *ptMsg)
 	int nX;
 	int nY;
 
-	nX = (int)(WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
+	nX = (WORD)ptMsg->dwLParam;
+	nY = (ptMsg->dwLParam >> 16);
 	if (nX >= nButtonX && nX <= nCelWidth + nButtonX && nY >= nButtonY - nCelHeight && nY <= nButtonY)
 		return TRUE;
 	return FALSE;
@@ -139,7 +141,7 @@ int ButtonImplementation::OnMouseUp(_PARAMS *ptMsg)
 		if (IsOver(ptMsg))
 		{
 			dwPressed = 0;
-			return (DWORD)pfnCallback();
+			return pfnCallback();
 		}
 		field_2c = 0;
 		dwPressed = 0;
@@ -150,7 +152,7 @@ int ButtonImplementation::OnMouseUp(_PARAMS *ptMsg)
 DWORD ButtonImplementation::OnChar(_PARAMS *ptMsg)
 {
 	if (dwEnterKey && !(ptMsg->dwLParam & 1073741824) && ptMsg->dwWParam == VK_RETURN)
-		return (DWORD)pfnCallback();
+		return pfnCallback();
 	return 0;
 }
 

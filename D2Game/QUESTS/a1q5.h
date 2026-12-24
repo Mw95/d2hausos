@@ -50,6 +50,5 @@ void __fastcall A1Q5ObjectEvent(QUEST *pQuest, UNIT *hObject);
 void __fastcall A1Q5Init(QUEST *pQuest);
 void __fastcall A1Q5ObjInit(OBJINIT *ptInit);
 void __fastcall A1Q5AddObject(OBJINIT *ptInit);
-void __fastcall A1Q6PartyJoined(GAME *ptGame, UNIT *hUnit, void *pArg);
 
 #endif

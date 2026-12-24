@@ -1,44 +1,41 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glWall.cpp"
+/* The statement logic of GlideDrawWallLit (its place as an inner function) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Glide\\Src\\glWall.cpp"
 #include "glCore.h"
 #include "glCaches.h"
-#include "Storm.h"
 #include "D2GlideImports.h"
 #include "Macros.h"
-#include "D2gfx.h"   /* FIT: only the number of names it declares counts; nothing of it is used */
 
-#define NUMBER_OF_SUPPORTED_TILE_TYPES	10
+#define NUMBER_OF_SUPPORTED_TILE_TYPES 10
 
-static GLVERTEX sgatWallGrid[15] = { 0 };
-static GLVERTEX sgatWallQuad[4] = { 0 };
+static GLVERTEX sgatWallGrid[15] = {0};
+static GLVERTEX sgatWallQuad[4] = {0};
 static BOOL sgfWallCornersReady = 0;
 static GLVERTEX *sgaptWallStrip0[10] =
-{
-	&sgatWallGrid[0], &sgatWallGrid[1], &sgatWallGrid[3], &sgatWallGrid[4], &sgatWallGrid[6],
-	&sgatWallGrid[7], &sgatWallGrid[9], &sgatWallGrid[10], &sgatWallGrid[12], &sgatWallGrid[13]
-};
+	{
+		&sgatWallGrid[0], &sgatWallGrid[1], &sgatWallGrid[3], &sgatWallGrid[4], &sgatWallGrid[6],
+		&sgatWallGrid[7], &sgatWallGrid[9], &sgatWallGrid[10], &sgatWallGrid[12], &sgatWallGrid[13]};
 static GLVERTEX *sgaptWallStrip1[10] =
-{
-	&sgatWallGrid[1], &sgatWallGrid[2], &sgatWallGrid[4], &sgatWallGrid[5], &sgatWallGrid[7],
-	&sgatWallGrid[8], &sgatWallGrid[10], &sgatWallGrid[11], &sgatWallGrid[13], &sgatWallGrid[14]
-};
+	{
+		&sgatWallGrid[1], &sgatWallGrid[2], &sgatWallGrid[4], &sgatWallGrid[5], &sgatWallGrid[7],
+		&sgatWallGrid[8], &sgatWallGrid[10], &sgatWallGrid[11], &sgatWallGrid[13], &sgatWallGrid[14]};
 struct GLWALLCORNER
 {
-	int			nX;
-	int			nY;
-	int			nHeight;
+	int nX;
+	int nY;
+	int nHeight;
 };
 static GLWALLCORNER sgatWallCorner[NUMBER_OF_SUPPORTED_TILE_TYPES][6] =
-{
-	{ { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } },
-	{ { 0, 5, -40 }, { 0, 3, -56 }, { 0, 1, -72 }, { 0, -1, -88 }, { 0, -3, -104 }, { 0, -5, -120 } },
-	{ { -5, 0, -120 }, { -3, 0, -104 }, { -1, 0, -88 }, { 1, 0, -72 }, { 3, 0, -56 }, { 5, 0, -40 } },
-	{ { 0, 5, -40 }, { 0, 3, -56 }, { 0, 1, -72 }, { 1, 0, -72 }, { 3, 0, -56 }, { 5, 0, -40 } },
-	{ { -5, 0, -120 }, { -3, 0, -104 }, { -1, 0, -88 }, { 0, -1, -88 }, { 0, -3, -104 }, { 0, -5, -120 } },
-	{ { 0, 5, -40 }, { 0, 3, -56 }, { 0, 1, -72 }, { 1, 0, -72 }, { 3, 0, -56 }, { 5, 0, -40 } },
-	{ { 5, 10, 40 }, { 5, 8, 24 }, { 5, 6, 8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
-	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 6, 5, 8 }, { 8, 5, 24 }, { 10, 5, 40 } },
-	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
-	{ { 0, 5, -40 }, { 2, 5, -24 }, { 4, 5, -8 }, { 5, 4, -8 }, { 5, 2, -24 }, { 5, 0, -40 } },
+	{
+		{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}},
+		{{0, 5, -40}, {0, 3, -56}, {0, 1, -72}, {0, -1, -88}, {0, -3, -104}, {0, -5, -120}},
+		{{-5, 0, -120}, {-3, 0, -104}, {-1, 0, -88}, {1, 0, -72}, {3, 0, -56}, {5, 0, -40}},
+		{{0, 5, -40}, {0, 3, -56}, {0, 1, -72}, {1, 0, -72}, {3, 0, -56}, {5, 0, -40}},
+		{{-5, 0, -120}, {-3, 0, -104}, {-1, 0, -88}, {0, -1, -88}, {0, -3, -104}, {0, -5, -120}},
+		{{0, 5, -40}, {0, 3, -56}, {0, 1, -72}, {1, 0, -72}, {3, 0, -56}, {5, 0, -40}},
+		{{5, 10, 40}, {5, 8, 24}, {5, 6, 8}, {5, 4, -8}, {5, 2, -24}, {5, 0, -40}},
+		{{0, 5, -40}, {2, 5, -24}, {4, 5, -8}, {6, 5, 8}, {8, 5, 24}, {10, 5, 40}},
+		{{0, 5, -40}, {2, 5, -24}, {4, 5, -8}, {5, 4, -8}, {5, 2, -24}, {5, 0, -40}},
+		{{0, 5, -40}, {2, 5, -24}, {4, 5, -8}, {5, 4, -8}, {5, 2, -24}, {5, 0, -40}},
 };
 
 void __fastcall GlideWallStartup(void)
@@ -265,13 +262,15 @@ BOOL __fastcall GlideDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, i
 		{
 			GlideSetAlphaMode(4);
 			grConstantColorValue(192);
-		} else
+		}
+		else
 			GlideSetAlphaMode(1);
 		GlideSetFilterMode(1);
 		if (GlideGetPerspective())
 			fDrawn = GlideWallDrawFlatPerspective(pTile, nX, nY, bLight, nBoundary);
 		else
-			fDrawn = GlideWallDrawFlat(pTile, nX, nY, bLight, nBoundary); }
+			fDrawn = GlideWallDrawFlat(pTile, nX, nY, bLight, nBoundary);
+	}
 	return fDrawn;
 }
 
@@ -292,7 +291,8 @@ static inline BOOL GlideWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *
 	nY += 32;
 	for (i = 0; i < pTile->nCompCount; i++)
 	{
-		nPartX = pTile->ptCompArray[i].sOffsetX + nX;
+		nPartX = nX;
+		nPartX += pTile->ptCompArray[i].sOffsetX;
 		nPartY = pTile->ptCompArray[i].sOffsetY + nY;
 		if (nPartX < tClip.left || nPartX >= tClip.right || nPartY < tClip.top || nPartY >= tClip.bottom)
 			continue;
@@ -314,7 +314,7 @@ static inline BOOL GlideWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *
 
 static BOOL __fastcall GlideWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary);
 
-BOOL __fastcall GlideDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+static inline BOOL GlideWallDraw(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
 {
 	BOOL fDrawn;
 
@@ -338,6 +338,10 @@ BOOL __fastcall GlideDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdw
 	return fDrawn;
 }
 
+BOOL __fastcall GlideDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+{
+	return GlideWallDraw(pTile, nX, nY, pdwLight, nBoundary, bAlpha);
+}
 
 static BOOL __fastcall GlideWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
@@ -444,18 +448,8 @@ static BOOL __fastcall GlideWallDrawLitPerspective(D2TILE *pTile, int nX, int nY
 
 BOOL __fastcall GlideDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
-	BOOL fDrawn;
+	BYTE bAlpha;
 
-	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
-	{
-		GlideSetColorCombine(1);
-		GlideSetAlphaMode(1);
-		GlideSetFilterMode(1);
-		if (GlideGetPerspective())
-			fDrawn = GlideWallDrawLitPerspective(pTile, nX, nY, pdwLight, nBoundary);
-		else
-			fDrawn = GlideWallDrawLit(pTile, nX, nY, pdwLight, nBoundary);
-	}
-	return fDrawn;
+	bAlpha = 255;
+	return GlideWallDraw(pTile, nX, nY, pdwLight, nBoundary, bAlpha);
 }

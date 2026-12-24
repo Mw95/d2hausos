@@ -27,7 +27,7 @@ struct A1Q4RECORD
 	BYTE bInvisibleObjectPresent;
 	BYTE bOrderDrawn;
 	BYTE bScrollItemIdSet;
-	BYTE field_4c;
+	BYTE bDoneBefore;
 	BYTE bStonesOpenOnStart;
 	BYTE bScrollDeciphered;
 	BYTE bStonesDone;
@@ -42,7 +42,7 @@ struct A1Q4RECORD
 	BYTE bCainNotCreated;
 	BYTE bCreditedPlayerSeen;
 	BYTE bStatus3Pending;
-	BYTE unobserved_65;
+	BYTE bDoneSet;
 	BYTE bTownPortalOpened;
 	BYTE bCainPortalSpotSet;
 	DWORD dwTownCainId;
@@ -58,8 +58,8 @@ struct A1Q4RECORD
 	int nCainStartY;
 	int nWirtDropsLeft;
 	BYTE bWirtDropsDrawn;
-	BYTE field_91;
-	BYTE field_92;
+	BYTE bCainArrived;
+	BYTE bTownCainArrived;
 	BYTE bCainActivated;
 	BYTE unobserved_94;
 	BYTE bCainPortalMade;
@@ -69,13 +69,12 @@ struct A1Q4RECORD
 	GAMECOORD tCainPortalSpot;
 	DWORD dwTownCainPortalId;
 	GAMECOORD tCainWalkSpot;
-	BYTE unobserved_b0[4];
+	DWORD field_b0;
 	QUESTPLAYERS tPlayers1;
 	QUESTPLAYERS tPlayers2;
 };
 typedef struct A1Q4RECORD A1Q4RECORD;
 
-void __fastcall A1Q4SetDone(QUEST *pQuest, BYTE bTimer, BYTE bNotify);
 BOOL __fastcall A1Q4FreeCain(GAME *ptGame, UNIT *hUnit, void *pArg);
 BYTE __fastcall A1Q4CainTimer(GAME *ptGame, QUEST *pQuest);
 void __fastcall A1Q4UnitAttached(GAME *ptGame, QUEST *pQuest, UNIT *hUnit);

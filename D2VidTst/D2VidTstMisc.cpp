@@ -5,7 +5,6 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include "Storm.h"
-#include "D2sound.h"   /* FIT: only the number of names it declares counts; nothing of it is used */
 
 #define IDS_DXOLDCORRUPT	3
 #define IDS_DXOLDER			4
@@ -69,7 +68,7 @@ const char *gpszVideoConfig =
 char gszEnumClass[] = "Enumeration Class";
 
 VIDEOSLOT gatVideoSlots[VIDTST_SLOTS] = { 0 };
-static DWORD sgadwUnread415170[2] = { 0 };
+static DWORD sgadwUnread415170[2] = { 0 };   /* STAND-IN: unread data of the original */
 static DWORD sgdwTestGlide = 0;
 static DWORD sgdw41517c = 0;
 static BYTE sgb415180 = 0;
@@ -151,11 +150,6 @@ static inline LONG VidTstRegKeySetString(HKEY hKey, const char *pszText, const c
 	return RegSetValueExA(hKey, pszValue, 0, REG_SZ, (const BYTE *)pszText, lstrlenA(pszText) + 1);
 }
 
-static inline BOOL VidTstIsWin9xHelp(const VIDTSTSYSINFO *ptInfo)
-{
-	return ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 3 || (ptInfo->dwOsType == 4 && ptInfo->fVersion >= 5.0f) || ptInfo->dwOsType == 5 || ptInfo->dwOsType == 6;
-}
-
 struct VIDTSTREGKEY
 {
 	HKEY hKey;
@@ -187,13 +181,13 @@ BOOL __fastcall VidTstOsDetect(HINSTANCE hInstance)
 	ErrorManagerLog("Detecting Operating System and DirectX...");
 	sgnDirectXState = DXSTATE_UNKNOWN;
 	ErrorManagerLog("\tosDetect()");
-	if (ptInfo->dwOsType == 4 && ptInfo->fVersion >= 4.0f && ptInfo->fVersion < 5.0f)
+	if (ptInfo->dwOsType == 4)
 	{
 		ErrorManagerLog("\tAutomatically passed NT 4 version %f.", (double)ptInfo->fVersion);
 		fResult = TRUE;
 		sgnDirectXState = DXSTATE_OK;
 	}
-	else if (ptInfo->dwOsType == 1 || ptInfo->dwOsType == 2 || ptInfo->dwOsType == 3 || (ptInfo->dwOsType == 4 && ptInfo->fVersion >= 5.0f) || ptInfo->dwOsType == 5 || ptInfo->dwOsType == 6)
+	else
 	{
 		if (VidTstRegKeyCreate(&tKey.hKey, HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", KEY_QUERY_VALUE) == ERROR_SUCCESS)
 		{
@@ -228,10 +222,6 @@ BOOL __fastcall VidTstOsDetect(HINSTANCE hInstance)
 		}
 		else
 			ErrorManagerLog("*** DirectX registry key not found!");
-	}
-	else
-	{
-		ErrorManagerLog("*** Unknown or unhandled OS type! (type= %d, version= %f)", ptInfo->dwOsType, (double)ptInfo->fVersion);
 	}
 	if (fResult)
 		ErrorManagerLog("...Done Detecting Operating System and DirectX: Success");
@@ -579,7 +569,7 @@ BOOL CALLBACK VidTstResultDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			hItem = GetDlgItem(hDlg, IDC_INFO);
 			LocaleLoadString(ghInstance, IDS_TWOLINES, tFrame.szText, sizeof tFrame.szText);
 			ptInfo = (VIDTSTSYSINFO *)ErrorManagerGetSysInfo();
-			if (!VidTstIsWin9xHelp(ptInfo))
+			if (ptInfo->dwOsType == 4)
 				sprintf(tFrame.szMsg, tFrame.szText, sgszNt4Help, sgszRebootHelp);
 			else
 				sprintf(tFrame.szMsg, tFrame.szText, sgszWin9xHelp, sgszRebootHelp);
@@ -593,7 +583,7 @@ BOOL CALLBACK VidTstResultDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			hItem = GetDlgItem(hDlg, IDC_INFO);
 			LocaleLoadString(ghInstance, IDS_SELECTMODE, tFrame.szText, sizeof tFrame.szText);
 			ptInfo = (VIDTSTSYSINFO *)ErrorManagerGetSysInfo();
-			if (!VidTstIsWin9xHelp(ptInfo))
+			if (ptInfo->dwOsType == 4)
 				sprintf(tFrame.szMsg, tFrame.szText, sgszNt4Help, sgszRebootHelp);
 			else
 				sprintf(tFrame.szMsg, tFrame.szText, sgszWin9xHelp, sgszRebootHelp);
@@ -632,19 +622,19 @@ BOOL CALLBACK VidTstResultDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 			}
 		}
 		hItem = GetDlgItem(hDlg, IDC_DDRAW0);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED)
+		if (SendMessageA(hItem, BM_GETCHECK, 0, 0) == BST_CHECKED)
 			VidTstWriteRender(RENDER_DDRAW, 0);
 		hItem = GetDlgItem(hDlg, IDC_DDRAW1);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED)
+		if (SendMessageA(hItem, BM_GETCHECK, 0, 0) == BST_CHECKED)
 			VidTstWriteRender(RENDER_DDRAW, 1);
 		hItem = GetDlgItem(hDlg, IDC_D3D0);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED)
+		if (SendMessageA(hItem, BM_GETCHECK, 0, 0) == BST_CHECKED)
 			VidTstWriteRender(RENDER_D3D, 2);
 		hItem = GetDlgItem(hDlg, IDC_D3D1);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED)
+		if (SendMessageA(hItem, BM_GETCHECK, 0, 0) == BST_CHECKED)
 			VidTstWriteRender(RENDER_D3D, 3);
 		hItem = GetDlgItem(hDlg, IDC_GLIDE);
-		if (SendMessageA(hItem, BM_GETSTATE, 0, 0) == BST_CHECKED)
+		if (SendMessageA(hItem, BM_GETCHECK, 0, 0) == BST_CHECKED)
 			VidTstWriteRender(RENDER_GLIDE, 4);
 		bRet = TRUE;
 		ErrorManagerLog("Ending final dialog for IDOK.");
@@ -684,7 +674,7 @@ BOOL CALLBACK VidTstCrashDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPa
 		ErrorManagerLog("Displaying info message in crash dialog.");
 		hItem = GetDlgItem(hDlg, IDC_CRASHTEXT);
 		LocaleLoadString(ghInstance, IDS_CRASH, tFrame.szText, sizeof tFrame.szText);
-		if (!VidTstIsWin9xHelp((VIDTSTSYSINFO *)ErrorManagerGetSysInfo()))
+		if (((VIDTSTSYSINFO *)ErrorManagerGetSysInfo())->dwOsType == 4)
 			sprintf(tFrame.szMsg, tFrame.szText, sgszNt4Help, sgszRebootHelp);
 		else
 			sprintf(tFrame.szMsg, tFrame.szText, sgszWin9xHelp, sgszRebootHelp);

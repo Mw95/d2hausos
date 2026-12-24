@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SBMP.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SBMP.CPP"
 #include "Storm.h"
 extern "C" void *__cdecl memset(void *, int, size_t);
 #pragma intrinsic(memset)
@@ -187,7 +187,7 @@ BOOL __stdcall SBmpDecodeImage(DWORD dwType, const BYTE *pbData, DWORD dwSize, P
 	VALIDATEBEGIN;
 	VALIDATE(pbData);
 	VALIDATE(dwSize);
-	if (!(__nValid & ((dwDestSize || !pbDest) ? -1 : 0))) { SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
+	if (!(__nValid & ((dwDestSize || !pbDest) ? -1 : 0))) { SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } } while (0);   /* STAND-IN: validate flag */
 	if (!dwType && dwSize >= 2)
 		dwType = SBmpGetType(*(const WORD *)pbData);
 	switch (dwType)
@@ -319,9 +319,9 @@ BOOL __fastcall SBmpTgaPixels(const TGAHEADER *ptHeader, const BYTE *pbSource, i
 	nPixelBytes = (ptHeader->bBitDepth + 7) / 8;
 	pbOut = pbDest;
 	nBytes = min(nDestBytes, nPixelBytes * nHeight * nWidth);
-	fRightToLeft = ptHeader->bImageDescriptor & 16;
+	fRightToLeft = (ptHeader->bImageDescriptor >> 4) & 1;
 	nStep = fRightToLeft ? -nPixelBytes : nPixelBytes;
-	fTopFirst = ptHeader->bImageDescriptor & 32;
+	fTopFirst = (ptHeader->bImageDescriptor >> 5) & 1;
 	if (fTopFirst)
 		nRowSkip = (nPixelBytes - nStep) * nWidth;
 	else
@@ -452,7 +452,6 @@ void __fastcall SBmpCopyRows(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestSiz
 {
 	BYTE *pbEnd;
 	int nBytes;
-	int nRow;
 
 	VALIDATEBEGIN;
 	VALIDATE(pbDest);
@@ -464,16 +463,16 @@ void __fastcall SBmpCopyRows(BYTE *pbDest, const BYTE *pbSource, DWORD dwDestSiz
 	VALIDATEENDVOID;
 	pbSource += (nRows - 1) * nStride;
 	pbEnd = pbDest + dwDestSize;
-	nRow = nRows - 1;
 	do
 	{
+		nRows--;
 		nBytes = min(nRowBytes, pbEnd - pbDest);
 		if (!nBytes)
 			return;
 		SMemCopy(pbDest, pbSource, nBytes);
 		pbDest += nBytes;
 		pbSource -= nStride;
-	} while (nRow--);
+	} while (nRows);
 }
 
 BOOL __fastcall SBmpDecodePcx(const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
@@ -658,7 +657,7 @@ BOOL __stdcall SBmpLoadImage(const char *pszName, PALETTEENTRY *pPalette, BYTE *
 	VALIDATEBEGIN;
 	VALIDATE(pszName != NULL);
 	VALIDATE(*pszName);
-	if (!(__nValid & ((dwDestSize != 0 || !pbDest) ? -1 : 0))) { SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
+	if (!(__nValid & ((dwDestSize != 0 || !pbDest) ? -1 : 0))) { SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } } while (0);   /* STAND-IN: validate flag */
 	if (!SFileOpenFile(pszName, &hFile))
 		return FALSE;
 	dwType = 0;
@@ -800,7 +799,6 @@ BOOL __fastcall SBmpLoadBmp(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, 
 	return TRUE;
 }
 
-#line 515
 BOOL __fastcall SBmpLoadPcx(HANDLE hFile, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth)
 {
 	PCXHEADER tHeader;
@@ -860,8 +858,6 @@ BOOL __stdcall SBmpSaveImage(const char *pszName, const PALETTEENTRY *pPalette, 
 	return SBmpSaveImageStride(pszName, pPalette, pbBuffer, nWidth, nHeight, dwBitDepth, 0);
 }
 
-#line 505
-#line 1112
 BOOL __stdcall SBmpSaveImageStride(const char *pszName, const PALETTEENTRY *pPalette, const BYTE *pbBuffer, int nWidth, int nHeight, DWORD dwBitDepth, DWORD dwStride)
 {
 	const char *pszExt;
@@ -872,7 +868,7 @@ BOOL __stdcall SBmpSaveImageStride(const char *pszName, const PALETTEENTRY *pPal
 	VALIDATE(pszName != NULL);
 	VALIDATE(*pszName);
 	*__pnValid &= ((dwBitDepth != 8 || pPalette != NULL) ? -1 : 0)
-		& ((pbBuffer != NULL) ? -1 : 0);
+		& ((pbBuffer != NULL) ? -1 : 0);   /* STAND-IN: validate flag */
 	VALIDATE(nWidth > 0);
 	VALIDATE(nHeight > 0);
 	VALIDATEEND;

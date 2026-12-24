@@ -1,7 +1,7 @@
 #ifndef D2RE_D2GAME_STORMNEW_H
 #define D2RE_D2GAME_STORMNEW_H
 
-#include "Storm.imports.h"
+#include "Storm.h"
 
 inline void __cdecl operator delete(void *pMemory)
 {

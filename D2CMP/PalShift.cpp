@@ -1,12 +1,11 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\PalShift.cpp"
+/* The statement logic of PalShiftLoadClass follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\PalShift.cpp"
 #include "D2Cmp.h"
 #include "Macros.h"
-#line 9
 
 #define NUM_ICLASSES 9
 #define NUM_ITRANSFORMS 21
 
-static DWORD sgdwPalShiftUnused;
 static BYTE sgabItemTransforms[NUM_ICLASSES][5 * NUM_ITRANSFORMS][256];
 
 static void __fastcall PalShiftLoadClass(const char *pszName, int eClass);
@@ -23,25 +22,31 @@ void __fastcall D2CMPPalShiftLoad(void)
 	PalShiftLoadClass("invgreybrown", 8);
 }
 
+#pragma optimize("", off)
 static void __fastcall PalShiftLoadClass(const char *pszName, int eClass)
 {
 	char szPath[256];
+	DWORD dwSize;
 	HANDLE hFile;
 
-	D2ASSERT(sizeof(sgabItemTransforms[0]) >= NUM_ITRANSFORMS * 256);
 	strcpy(szPath, "Data\\Global\\Items\\Palette\\");
 	strcat(szPath, pszName);
 	strcat(szPath, ".dat");
+	dwSize = NUM_ITRANSFORMS * 256;
 	if (!ArchiveOpenFile(NULL, szPath, &hFile, TRUE))
 	{
-#line 56
+#line 57
 		D2WARN(0);
-		memset(sgabItemTransforms[eClass], 0, NUM_ITRANSFORMS * 256);
-		return;
+		memset(sgabItemTransforms[eClass], 0, dwSize);
 	}
-	ArchiveReadFile(NULL, hFile, sgabItemTransforms[eClass], NUM_ITRANSFORMS * 256);
-	ArchiveCloseFile(NULL, hFile);
+	else
+	{
+		ArchiveReadFile(NULL, hFile, sgabItemTransforms[eClass], dwSize);
+		ArchiveCloseFile(NULL, hFile);
+	}
 }
+
+#pragma optimize("", on)
 
 static int sgnPalShiftLevel = 1;
 
@@ -53,8 +58,8 @@ void WINAPI D2CMPPalShiftSetLevel(int nLevel)
 
 BYTE *WINAPI D2CMPPalShiftGetTransform(int eClass, int eTransform)
 {
-#line 100
-	D2ASSERT(eClass < NUM_ICLASSES && eTransform < NUM_ITRANSFORMS);
+	if (eClass >= NUM_ICLASSES || eTransform >= NUM_ITRANSFORMS)
+		return NULL;
 	if (!eClass || (eClass > 2 && eClass <= 4))
 		return NULL;
 	return sgabItemTransforms[eClass][eTransform];

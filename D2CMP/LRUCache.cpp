@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\LRUCache.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\LRUCache.cpp"
 #include "D2Cmp.h"
 #include "Macros.h"
 
@@ -12,7 +12,7 @@ void __fastcall LRUCacheInit(D2LRUCACHE *ptCache, D2POOLSYSTEM *pPool, DWORD dwM
 	ptCache->dwAllocated = 0;
 	ptCache->field_28 = pfnFree;
 	ptCache->dwMaxBlocks = dwMaxBlocks;
-#line 47
+#line 48
 	ptCache->ptBlocks = (D2LRUBLOCK *)D2ALLOCPOOL(ptCache->pMemPool, ptCache->dwMaxBlocks * sizeof(D2LRUBLOCK));
 	memset(ptCache->ptBlocks, 0, dwMaxBlocks * sizeof(D2LRUBLOCK));
 	for (i = 0; i < ptCache->dwMaxBlocks; i++)
@@ -43,7 +43,7 @@ void __fastcall LRUCacheDestroy(D2LRUCACHE *ptCache)
 		LRUCacheFree(ptCache, NULL);
 	if (ptCache->ptBlocks)
 	{
-#line 98
+#line 99
 		D2FREEPOOL(ptCache->pMemPool, ptCache->ptBlocks);
 		ptCache->ptBlocks = NULL;
 	}
@@ -87,7 +87,7 @@ static __inline D2LRUBLOCK *LRUCacheUseFree(D2LRUCACHE *ptCache, DWORD dwSize)
 		return NULL;
 	ptBlock = LRUCacheTakeFree(ptCache);
 	LRUCacheAppendUsed(ptCache, ptBlock);
-#line 158
+#line 159
 	D2ASSERT(ptBlock);
 	ptCache->dwNumUsedBlocks++;
 	ptCache->dwAllocated += dwSize;
@@ -98,7 +98,7 @@ D2LRUBLOCK * __fastcall LRUCacheAlloc(D2LRUCACHE *ptCache, DWORD dwSize, void *p
 {
 	D2LRUBLOCK *ptBlock;
 
-#line 117
+#line 118
 	D2ASSERT(dwSize < ptCache->dwMaxAllocated);
 	ptCache->dwNumAllocs++;
 	ptCache->dwNumUses++;
@@ -108,9 +108,9 @@ D2LRUBLOCK * __fastcall LRUCacheAlloc(D2LRUCACHE *ptCache, DWORD dwSize, void *p
 		LRUCacheFree(ptCache, NULL);
 		ptBlock = LRUCacheUseFree(ptCache, dwSize);
 	}
-#line 131
-	ptBlock->lpData = D2ALLOCPOOL(ptCache->pMemPool, dwSize);
 #line 132
+	ptBlock->lpData = D2ALLOCPOOL(ptCache->pMemPool, dwSize);
+#line 133
 	D2ASSERT(ptBlock->lpData);
 	ptBlock->dwSize = dwSize;
 	ptBlock->pOwner = pOwner;
@@ -183,7 +183,7 @@ void __fastcall LRUCacheFree(D2LRUCACHE *ptCache, D2LRUBLOCK *ptBlock)
 			ptCache->field_28(ptBlock);
 		if (ptBlock->lpData)
 		{
-#line 199
+#line 200
 			D2FREEPOOL(ptCache->pMemPool, ptBlock->lpData);
 			ptBlock->lpData = NULL;
 			ptBlock->dwSize = 0;
@@ -209,7 +209,7 @@ void __fastcall LRUCacheTouch(D2LRUCACHE *ptCache, D2LRUBLOCK *ptBlock)
 	if (!ptCache->dwNumUsedBlocks)
 		return;
 	ptCache->dwNumUses++;
-#line 232
+#line 233
 	D2ASSERT(ptBlock);
 	LRUCacheUnlink(ptCache, ptBlock);
 	LRUCacheAppendUsed(ptCache, ptBlock);
@@ -219,7 +219,7 @@ void __fastcall LRUCacheForEach(D2LRUCACHE *ptCache, BOOL (__fastcall *pfnVisit)
 {
 	D2LRUBLOCK *ptBlock;
 
-#line 411
+#line 412
 	D2ASSERT(ptCache);
 	for (ptBlock = ptCache->ptUsedHead; ptBlock; ptBlock = ptBlock->ptNext)
 	{

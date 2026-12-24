@@ -18,9 +18,9 @@ BOOL __fastcall ErrorManagerPoolFree(D2POOLSYSTEM *pPool, void *pMemory, const c
 	ErrorManagerError((int)(nLevel), (const char *)(pszMessage), (const char *)(pszFile), (int)(nLine))
 void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 #define FogErrorManagerLog ErrorManagerLog
-#define ErrorManagerPoolAllocRaw(pPool, nSize, pszFile, nLine, nUnused) \
+#define FogErrorManagerPoolAllocRaw(pPool, nSize, pszFile, nLine, nUnused) \
 	ErrorManagerPoolAlloc((D2POOLSYSTEM *)(pPool), (int)(nSize), (const char *)(pszFile), (int)(nLine), (int)(nUnused))
-#define ErrorManagerPoolFreeRaw(pPool, pMemory, pszFile, nLine, nUnused) \
+#define FogErrorManagerPoolFreeRaw(pPool, pMemory, pszFile, nLine, nUnused) \
 	ErrorManagerPoolFree((D2POOLSYSTEM *)(pPool), (void *)(pMemory), (const char *)(pszFile), (int)(nLine), (int)(nUnused))
 
 #endif

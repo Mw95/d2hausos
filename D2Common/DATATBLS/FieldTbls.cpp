@@ -1,8 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\FieldTbls.cpp"
+/* The statement logic of FieldTblsAllocPair follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\FieldTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "DataTbls.h"
 
 #pragma pack(push, 1)
@@ -41,7 +40,7 @@ void __fastcall FieldTblsLoadFile(HD2ARCHIVE hArchive)
 	int nSize;
 
 	wsprintfA(szPath, "%s\\expfield.d2", "DATA\\GLOBAL");
-#line 39
+#line 40
 	pBuffer = ArchiveAllocBufferAndRead(hArchive, szPath, (DWORD *)&nSize, D2_THIS_FILE, __LINE__);
 	FieldTblsLoad(pBuffer, nSize);
 }
@@ -62,9 +61,9 @@ BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize)
 	nWidth = *(int *)pBuffer;
 	pBuffer = (BYTE *)pBuffer + 4;
 	nSize = nWidth * nHeight;
-#line 61
+#line 62
 	pbField = (BYTE *)D2ALLOCPOOL(NULL, nSize);
-#line 63
+#line 64
 	D2ASSERT(pbField);
 	memcpy(pbField, pBuffer, nSize);
 	sgpbField = pbField;
@@ -75,7 +74,7 @@ BOOL __stdcall FieldTblsLoad(void *pBuffer, int nBufferSize)
 	sgnFieldCenterY = nHeight >> 1;
 	for (i = 0; i < 9; i++)
 		sgnFieldStepOffsets[i] = sgcnFieldStepY[i] * nWidth + sgcnFieldStepX[i];
-#line 79
+#line 80
 	D2FREE2(pFile);
 	return TRUE;
 }
@@ -84,7 +83,7 @@ BOOL __fastcall FieldTblsFree(void)
 {
 	if (sgpbField)
 	{
-#line 90
+#line 91
 		D2FREEPOOL(NULL, sgpbField);
 	}
 	sgpbField = NULL;
@@ -112,58 +111,56 @@ int __fastcall FieldTblsGetHeight(void)
 	return sgnFieldHeight;
 }
 
-DWORD * __fastcall FieldTblsAllocPair(void)
+PTCOLPOINT __fastcall FieldTblsAllocPair(void)
 {
-	DWORD *tField;
-	DWORD i;
+	PTCOLPOINT tField;
 
-#line 134
-	tField = (DWORD *)D2ALLOCPOOL(NULL, 8);
 #line 135
+	tField = (PTCOLPOINT)D2ALLOCPOOL(NULL, sizeof(COLPOINT));
+#line 136
 	D2ASSERT(tField);
-	for (i = 0; i < 2; i++)
-		tField[i] = 0;
+	memset(tField, 0, sizeof(COLPOINT));
 	return tField;
 }
 
-void __stdcall FieldTblsFreePair(DWORD *tField)
+void __stdcall FieldTblsFreePair(PTCOLPOINT tField)
 {
-#line 146
-	D2ASSERT(tField);
 #line 147
+	D2ASSERT(tField);
+#line 148
 	D2FREEPOOL(NULL, tField);
 }
 
-void __stdcall FieldTblsSetPair(DWORD *tField, DWORD dwA, DWORD dwB)
+void __stdcall FieldTblsSetPair(PTCOLPOINT tField, int nX, int nY)
 {
-#line 160
+#line 161
 	D2ASSERT(tField);
-	tField[0] = dwA;
-	tField[1] = dwB;
+	tField->nX = nX;
+	tField->nY = nY;
 }
 
-int __stdcall FieldTblsGetAt(DWORD *tField, int nX, int nY)
+int __stdcall FieldTblsGetAt(PTCOLPOINT tField, int nX, int nY)
 {
 	int nOffset;
 
-#line 175
+#line 176
 	D2ASSERT(tField);
-	nOffset = ((nY - (int)tField[1]) << 8) - (int)tField[0] + nX;
+	nOffset = ((nY - tField->nY) << 8) - tField->nX + nX;
 	return sgpbField[nOffset];
 }
 
-BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
+BOOL __stdcall FieldTblsStep(PTCOLPOINT tField, int *pnX, int *pnY)
 {
 	int nFieldOffset;
 	int nDir;
 
-#line 190
+#line 191
 	D2ASSERT(tField);
-	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
+	nFieldOffset = ((*pnY - tField->nY + sgnFieldCenterY) << 8) - tField->nX + *pnX + sgnFieldCenterX;
 	nDir = sgpbField[nFieldOffset];
 	*pnX = sgcnFieldStepX[nDir] + *pnX;
 	*pnY = sgcnFieldStepY[nDir] + *pnY;
-	nFieldOffset = ((*pnY - (int)tField[1] + sgnFieldCenterY) << 8) - (int)tField[0] + *pnX + sgnFieldCenterX;
+	nFieldOffset = ((*pnY - tField->nY + sgnFieldCenterY) << 8) - tField->nX + *pnX + sgnFieldCenterX;
 	nDir = sgpbField[nFieldOffset];
 	if (nDir == 8)
 		return FALSE;
@@ -171,15 +168,15 @@ BOOL __stdcall FieldTblsStep(DWORD *tField, int *pnX, int *pnY)
 		return TRUE;
 }
 
-BOOL __stdcall FieldTblsFindCandidate(DWORD dwField, DWORD dwCount, DWORD dwA, DWORD dwB, DWORD dwPattern)
+BOOL __stdcall FieldTblsFindCandidate(PTCOLPOINT tField, PTGAMEROOM hRoom, int nX, int nY, DWORD dwPattern)
 {
-	if (dwCount == 0)
+	if (hRoom == NULL)
 		return FALSE;
-	if (CollisnTestPoint((PTGAMEROOM)dwCount, dwA, dwB, dwPattern) != 0)
+	if (CollisnTestPoint(hRoom, nX, nY, dwPattern) != 0)
 		return TRUE;
-	while (FieldTblsStep((DWORD *)dwField, (int *)&dwA, (int *)&dwB))
+	while (FieldTblsStep(tField, &nX, &nY))
 	{
-		if (CollisnTestPoint((PTGAMEROOM)dwCount, dwA, dwB, dwPattern) != 0)
+		if (CollisnTestPoint(hRoom, nX, nY, dwPattern) != 0)
 			return TRUE;
 	}
 	return FALSE;

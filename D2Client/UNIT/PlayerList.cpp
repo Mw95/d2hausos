@@ -1,20 +1,17 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UNIT\\PlayerList.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\PlayerList.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
-PLAYERLISTINFO *__fastcall PlayerListCreate(void);
-void __fastcall PlayerListDestroy(PLAYERLISTINFO *ptInfo);
 void __fastcall PlayerListRemovePlayer(DWORD dwId, DWORD dwId2);
 WORD __fastcall PlayerListGetFlagsWord(DWORD dwId, DWORD dwId2);
-void __fastcall PlayerListSetFlagsWord(DWORD dwId, DWORD dwId2, DWORD dwValue);
 
 PLAYERLISTINFO *__fastcall PlayerListCreate(void)
 {
 	PLAYERLISTINFO *ptInfo;
 
-#line 36
+#line 37
 	ptInfo = (PLAYERLISTINFO *)D2ALLOC2(sizeof(PLAYERLISTINFO));
-#line 38
+#line 39
 	D2ASSERT(ptInfo);
 	ptInfo->ptFirst = NULL;
 	return ptInfo;
@@ -31,11 +28,11 @@ void __fastcall PlayerListDestroy(PLAYERLISTINFO *ptInfo)
 	while (ptNode)
 	{
 		ptNext = ptNode->ptNext;
-#line 59
+#line 60
 		D2FREE2(ptNode);
 		ptNode = ptNext;
 	}
-#line 63
+#line 64
 	D2FREE2(ptInfo);
 }
 
@@ -75,7 +72,7 @@ void __fastcall PlayerListAddPlayer(DWORD dwId, DWORD dwId2)
 		if (ptNode)
 			return;
 	}
-#line 115
+#line 116
 	ptNode = (PLAYERLISTNODE *)D2ALLOC2(sizeof(PLAYERLISTNODE));
 	memset(ptNode, 0, sizeof(PLAYERLISTNODE));
 	ptNode->dwId = dwId2;
@@ -99,7 +96,7 @@ void __fastcall PlayerListRemovePlayer(DWORD dwId, DWORD dwId2)
 				ptPrev->ptNext = ptNode->ptNext;
 			else
 				ptInfo->ptFirst = ptNode->ptNext;
-#line 150
+#line 151
 			D2FREE2(ptNode);
 			return;
 		}
@@ -159,5 +156,6 @@ void __fastcall PlayerListSetFlagsWord(DWORD dwId, DWORD dwId2, DWORD dwValue)
 
 	if (!ptNode)
 		return;
-	ptNode->dwFlags = (ptNode->dwFlags & 0xFFFF0000) | dwValue;
+	ptNode->dwFlags &= 0xFFFF0000;
+	ptNode->dwFlags |= dwValue;
 }

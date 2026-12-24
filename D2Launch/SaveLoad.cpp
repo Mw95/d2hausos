@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Launch\\Src\\SaveLoad.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Launch\\Src\\SaveLoad.cpp"
 #include "D2Launch.h"
 #include "SaveHeader.h"
 #include "Macros.h"
@@ -22,7 +22,7 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 
 	memset(&sgtSaveHeader, 0, sizeof(sgtSaveHeader));
 	sgtSaveHeader.dwMagic = 0xAA55AA55;
-	sgtSaveHeader.dwVersion = 92;
+	sgtSaveHeader.dwVersion = 96;
 	SStrCopy(sgtSaveHeader.szName, pszName, 2147483647);
 	sgtSaveHeader.bClass = bClass;
 	sgtSaveHeader.bLevel = 1;
@@ -34,7 +34,7 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 	if (bClass == 6 || bClass == 5)
 		sgtSaveHeader.dwFlags |= 32;
 	pb = pbSummary;
-	D2QSSocketWriteSevenBitPair(pb, 9);
+	D2QSSocketWriteSevenBitPair(pb, 10);
 	pb += 2;
 	memcpy(sgtSaveHeader.abComponentGfx, sgabNewGfx, sizeof(sgtSaveHeader.abComponentGfx));
 	for (i = 0; i < 11; i++)
@@ -42,7 +42,7 @@ void __fastcall SaveLoadNew(const char *pszName, BYTE bClass, BYTE *pbSummary, W
 	bClass++;
 	*pb++ = bClass;
 	memset(sgtSaveHeader.abComponentColors, 255, sizeof(sgtSaveHeader.abComponentColors));
-	for (i = 0; i < 11; i++)	/* FIT: a loop as in 1.10; memset gives the same bytes here */
+	for (i = 0; i < 11; i++)
 		*pb++ = 255;
 	dwFlags = sgtSaveHeader.dwFlags;
 	*pb++ = 1;
@@ -89,7 +89,7 @@ void __fastcall SaveLoadDelete(const char *pszFileName, const char *pszRealm)
 	char szSave[MAX_PATH];
 	HANDLE hFind;
 
-#line 197
+#line 191
 	D2ASSERT(*pszFileName != '\0');
 	SafesockGetSavePath(szSave, MAX_PATH);
 	if (pszRealm && *pszRealm)
@@ -137,7 +137,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 
 	fRead = FALSE;
 	pb = pbSummary;
-#line 255
+#line 249
 	D2ASSERT(*pszFileName != '\0');
 	SafesockGetSavePath(szSave, 1024);
 	sprintf(szPath, "%s%s.d2s", szSave, pszFileName);
@@ -161,7 +161,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 		}
 		else
 		{
-			if (nRead < sizeof(SAVEHEADER92) || ptHeader->dwVersion > 92)
+			if (nRead < sizeof(SAVEHEADER92) || ptHeader->dwVersion > 96)
 				goto Done;
 			bClass = ptHeader->bClass;
 			pbGfx = ptHeader->abComponentGfx;
@@ -169,7 +169,7 @@ BOOL __fastcall SaveLoadSummary(const char *pszFileName, BYTE *pbSummary)
 			bLevel = ptHeader->bLevel;
 			dwFlags = ptHeader->dwFlags;
 		}
-		D2QSSocketWriteSevenBitPair(pb, 9);
+		D2QSSocketWriteSevenBitPair(pb, 10);
 		pb += 2;
 		if (pbGfx[0] == 0)
 		{

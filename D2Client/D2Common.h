@@ -2,6 +2,7 @@
 #define D2RE_D2COMMON_H
 
 #include <windows.h>
+#include "D2Common.imports.h"
 
 struct D2SEED
 {
@@ -11,7 +12,7 @@ struct D2SEED
 
 struct SKILL;
 struct SKILLHEAD;
-struct SKILLTYPEINFO;
+struct SKILLSTXT;
 struct D2POOLSYSTEM;
 struct INVENTORY;
 typedef struct INVENTORY *PTINVENTORY;
@@ -37,58 +38,43 @@ struct OBJECTUNITDATA
 typedef struct OBJECTUNITDATA OBJECTUNITDATA, *PTOBJECTUNITDATA;
 struct OBJECTCLASSINFO
 {
- 	BYTE		unobserved_0[208];
- 	DWORD		SizeX;
- 	DWORD		SizeY;
- 	DWORD		FrameCnt0;
- 	BYTE		unobserved_dc[248 - 220];
- 	DWORD		FrameDelta[8];
- 	BYTE		unobserved_118[304 - 280];
- 	BYTE		HasCollision0;
- 	BYTE		unobserved_131[313 - 305];
- 	BYTE		Start[8];
- 	BYTE		unobserved_141[330 - 321];
- 	BYTE		IsDoor;
- 	BYTE		BlocksVis;
- 	BYTE		Orientation;
- 	BYTE		unobserved_14d[375 - 333];
- 	BYTE		SubClass;
- 	DWORD		NameOffset;
- 	BYTE		unobserved_17c[389 - 380];
- 	BYTE		Sync;
- 	BYTE		unobserved_186[454 - 390];
- 	BYTE		BlockMissile;
+	BYTE unobserved_0[208];
+	int SizeX;
+	int SizeY;
+	int FrameCnt0;
+	BYTE unobserved_dc[28];
+	WORD FrameDelta[8];
+	BYTE unobserved_108[24];
+	BYTE HasCollision0;
+	BYTE unobserved_121[8];
+	BYTE Start[8];
+	BYTE unobserved_131[9];
+	BYTE IsDoor;
+	BYTE BlocksVis;
+	BYTE Orientation;
+	BYTE unobserved_13d[42];
+	BYTE SubClass;
+	int NameOffset;
+	BYTE unobserved_16c[9];
+	BYTE Sync;
+	BYTE unobserved_176[64];
+	BYTE BlockMissile;
+	BYTE unobserved_1b7[9];
 };
 typedef struct OBJECTCLASSINFO OBJECTCLASSINFO, *PTOBJECTCLASSINFO;
-struct UNITAUXBLOCK
-{
- 	BYTE		unobserved_0[36];
-};
-typedef struct UNITAUXBLOCK UNITAUXBLOCK, *PTUNITAUXBLOCK;
 
 struct UNITLOOKUPREC
 {
  	BYTE		unobserved_0[64];
  	BYTE		WalkVelocity;
  	BYTE		RunVelocity;
- 	BYTE		unobserved_42[164 - 66];
+ 	BYTE		unobserved_42[196 - 66];
 };
 typedef struct UNITLOOKUPREC UNITLOOKUPREC, *PTUNITLOOKUPREC;
 
 struct MONSTERTBLREC
 {
- 	BYTE		unobserved_0[410];
- 	BYTE		OverlayHeight;
- 	BYTE		unobserved_19b[80];
- 	BYTE		bModeW;
- 	BYTE		unobserved_1ec[268];
- 	BYTE		eBoss;
- 	BYTE		unobserved_2f9[4];
- 	BYTE		bSoft;
- 	BYTE		unobserved_2fe[60];
- 	BYTE		bSwitch;
- 	BYTE		unobserved_33b[2];
- 	BYTE		HitClass;
+	BYTE unobserved_0[424];
 };
 typedef struct MONSTERTBLREC MONSTERTBLREC, *PTMONSTERTBLREC;
 struct PLRINFO
@@ -96,11 +82,11 @@ struct PLRINFO
  	char		szName[16];
  	DWORD		apQuestRecords[3];
  	DWORD		apwWaypoints[3];
-	BYTE unobserved_28[2340 - 40];
+	BYTE unobserved_28[44 - 40];
  	DWORD		dwPortalLevelBits;
-	BYTE unobserved_928[2372 - 2344];
+	BYTE unobserved_30[76 - 48];
  	DWORD		bBusy;
-	BYTE unobserved_948[2408 - 2376];
+	BYTE unobserved_50[112 - 80];
  	DWORD		dwRightSkillId;
  	DWORD		dwLeftSkillId;
 	int nRightSkillItem;
@@ -111,7 +97,13 @@ struct PLRINFO
 	int nSwapLeftSkillItem;
  	DWORD		dwWeaponId;
 	DWORD field_98c;
-	BYTE unobserved_990[2632 - 2448];
+	BYTE unobserved_98[336 - 152];
+	DWORD dwKeptCmdPending;
+	DWORD nKeptCmd;
+	DWORD dwKeptTargetType;
+	DWORD dwKeptTargetId;
+	DWORD dwLastHostileTick;
+	BYTE unobserved_164[364 - 356];
 };
 typedef struct PLRINFO PLRINFO, *PTPLRINFO;
 #define MAX_FRAMES	144
@@ -128,30 +120,30 @@ struct UNIT
 {
  	DWORD		eType;
  	DWORD		dwClassId;
+ 	struct D2POOLSYSTEM		*ptMemPool;
  	DWORD		dwId;
  	DWORD		dwMode;
- 	DWORD		dwMemPool;
+ 	void		*pTypeData;
  	BYTE		bAct;
  	BYTE		unobserved_15[3];
  	struct ACT	*ptAct;
- 	DWORD		dwKeptCmdPending;
- 	DWORD		nKeptCmd;
- 	DWORD		dwKeptTargetType;
- 	DWORD		dwKeptTargetId;
- 	DWORD		tSeed;
- 	BYTE		unobserved_2[4];
+ 	D2SEED		tSeed;
  	DWORD		dwInitSeed;
- 	struct PATH	*ptPath;
+	union
+	{
+		struct PATH	*ptPath;
+		struct UNITAUXBLOCK	*ptStaticPath;
+	};
  	void		*hAnimSequence;
  	DWORD		nSeqLength;
  	DWORD		nSeqPos;
  	DWORD		nSeqRate;
  	DWORD		dwSeqMode;
- 	int		nAnimPos;
+ 	int			nAnimPos;
  	int			nAnimLength;
- 	DWORD		nAnimRate;
+ 	short		nAnimRate;
  	BYTE		bAnimEvent;
- 	BYTE		unobserved_5d[3];
+	BYTE		unobserved_4f[1];
  	BYTE		*ptAnimRecord;
  	union
 	{
@@ -159,9 +151,7 @@ struct UNIT
 	}			uGfx;
  	DWORD		dwDrawColorCount;
  	struct STATS_STRUCT	*ptStats;
- 	DWORD		uTypeData;
- 	BYTE		abComponentVariations[16];
- 	DWORD		ptInventory;
+ 	struct INVENTORY	*ptInventory;
  	DWORD		field_84;
  	DWORD		field_88;
  	DWORD		field_8c;
@@ -173,13 +163,14 @@ struct UNIT
  	DWORD		field_a0;
  	DWORD		dwLastStepTick;
  	DWORD		dwSoundsPaused;
- 	DWORD		dwServerX;
- 	DWORD		dwServerY;
+	WORD		wServerX;
+	WORD		wServerY;
+	void *ptEventHandlers;
  	DWORD		dwLinkedUnitType;
  	DWORD		dwLinkedUnitId;
  	DWORD		dwLastAttackerType;
  	DWORD		dwLastAttackerId;
- 	DWORD		ptChatNode;
+ 	struct CHATNODE	*ptChatNode;
  	struct SKILLHEAD	*field_c8;
  	BYTE		unobserved_5[4];
  	DWORD		dwHitClass;
@@ -201,9 +192,55 @@ struct UNIT
 };
 typedef struct UNIT UNIT, *PTUNIT;
 typedef UNIT *HUNIT;
-#define UnitGetType(hUnit)	((hUnit)->eType)
 
 #define UnitGetStats(hUnit)	((hUnit)->ptStats)
+
+struct INVITEMNODE
+{
+	struct INVENTORY *ptInventory;
+	struct UNIT *ptPrev;
+	struct UNIT *ptNext;
+	char nGrid;
+	char nCategory;
+	BYTE unobserved_e[2];
+	struct UNIT *ptGridPrev;
+	struct UNIT *ptGridNext;
+};
+typedef struct INVITEMNODE INVITEMNODE, *PTINVITEMNODE;
+
+struct INVENTORYGRID
+{
+	struct UNIT *ptFirst;
+	struct UNIT *ptLast;
+	BYTE bCols;
+	BYTE bRows;
+	BYTE unobserved_a[2];
+	struct UNIT **pptCells;
+};
+typedef struct INVENTORYGRID INVENTORYGRID, *PTINVENTORYGRID;
+
+#define INVENTORY_MAGIC 16909060
+
+struct INVENTORY
+{
+	DWORD dwMagic;
+	void *pPool;
+	struct UNIT *ptOwner;
+	struct UNIT *ptFirstItem;
+	struct UNIT *ptLastItem;
+	PTINVENTORYGRID ptGrids;
+	int nGrids;
+	DWORD dwWeaponItemId;
+	struct UNIT *ptCursorItem;
+	DWORD dwOwnerId;
+	int nItems;
+	struct INVFREECHAINB *ptFirstDeltaNode;
+	struct INVFREECHAINB *ptLastDeltaNode;
+	struct INVFREECHAINC *ptFirstTrackedNode;
+	struct INVFREECHAINC *ptLastTrackedNode;
+	int nTracked;
+};
+typedef struct INVENTORY INVENTORY, *PTINVENTORY;
 
 struct ITEMDATA
 {
@@ -214,6 +251,7 @@ struct ITEMDATA
  	DWORD		dwCmdFlags;
  	DWORD		dwFlags;
 	DWORD adwRealmData[2];
+	int nDespawnFrame;
  	DWORD		dwUniqueOrSetRow;
  	DWORD		nLevelId;
  	WORD		wVersion;
@@ -229,62 +267,66 @@ struct ITEMDATA
  	BYTE		bEarLevel;
  	BYTE		bGfxIndex;
  	char		achBuf[18];
+	INVITEMNODE tNode;
 };
 typedef struct ITEMDATA ITEMDATA, *PTITEMDATA;
 struct ITEMTYPEDATA
 {
-	BYTE unobserved_0[324];
+	BYTE unobserved_0[128];
 	DWORD code;
-	BYTE unobserved_148[12];
+	BYTE unobserved_84[12];
 	DWORD alternategfx;
+	BYTE unobserved_94[44];
 	DWORD wclass;
 	DWORD dwTwoHandedWClass;
-	BYTE unobserved_160[20];
-	DWORD bitfield1;
-	BYTE unobserved_178[4];
-	DWORD minstack;
-	DWORD maxstack;
-	DWORD spawnstack;
-	BYTE unobserved_188[12];
+	BYTE unobserved_c8[20];
+	int bitfield1;
+	BYTE unobserved_e0[4];
+	int minstack;
+	int maxstack;
+	int spawnstack;
+	BYTE unobserved_f0[10];
 	WORD missiletype;
-	BYTE unobserved_196[1];
+	BYTE unobserved_fc[1];
 	BYTE level;
-	BYTE unobserved_198[6];
+	BYTE unobserved_fe[6];
 	BYTE rangeadder;
-	BYTE strbonus;
-	BYTE dexbonus;
-	BYTE reqstr;
-	BYTE reqdex;
-	BYTE unobserved_1a3[1];
+	BYTE unobserved_105[1];
+	WORD strbonus;
+	WORD dexbonus;
+	WORD reqstr;
+	WORD reqdex;
+	BYTE unobserved_10e[1];
 	BYTE invwidth;
 	BYTE invheight;
-	BYTE unobserved_1a6[1];
+	BYTE unobserved_111[1];
 	BYTE durability;
 	BYTE nodurability;
-	BYTE unobserved_1a9[1];
+	BYTE unobserved_114[1];
 	BYTE component;
-	BYTE unobserved_1ab[6];
+	BYTE unobserved_116[6];
 	BYTE bTwoHanded;
 	BYTE useable;
-	BYTE type;
-	BYTE unobserved_1b4[3];
+	short type;
+	BYTE unobserved_120[9];
 	BYTE unique;
 	BYTE quest;
-	BYTE unobserved_1b9[4];
+	BYTE unobserved_12b[5];
 	BYTE belt;
 	BYTE autobelt;
 	BYTE stackable;
-	BYTE unobserved_1c0[2];
+	BYTE unobserved_133[2];
 	BYTE durwarning;
 	BYTE qntwarning;
 	BYTE hasinv;
 	BYTE gemsockets;
 	BYTE Transmogrify;
-	BYTE unobserved_1c7[2];
-	BYTE bHitClass;
+	BYTE unobserved_13a[2];
+	char bHitClass;
 	BYTE bOneOrTwoHanded;
 	BYTE gemapplytype;
 	BYTE levelreq;
+	BYTE unobserved_140[104];
 };
 typedef struct ITEMTYPEDATA ITEMTYPEDATA, *PTITEMTYPEDATA;
 struct ITEMSTXT;
@@ -306,7 +348,7 @@ typedef struct ITEMTRANSLATEREC ITEMTRANSLATEREC;
 #define NUM_ITEM_TRANSLATE_ENTRIES	44
 struct SKILL
 {
- 	struct SKILLTYPEINFO	*ptType;
+ 	struct SKILLSTXT	*ptType;
 
  	struct SKILL	*ptNext;
  	DWORD		dwAnimMode;
@@ -335,73 +377,6 @@ struct SKILLHEAD
  	struct SKILL	*ptSelected;
 };
 typedef struct SKILLHEAD SKILLHEAD, *PTSKILLHEAD;
-struct SKILLTYPEINFO
-{
- 	DWORD		id;
- 	BYTE		unobserved_4[16];
- 	BYTE		charclass;
- 	BYTE		unobserved_15[7];
-	DWORD enhanceable;
-	BYTE unobserved_20[16];
- 	DWORD		itemclass[6];
- 	BYTE		unobserved_48[16];
- 	DWORD		dwAnimMode;
- 	DWORD		dwMonAnimMode;
- 	BYTE		seqnum;
- 	BYTE		unobserved_61[1];
- 	BYTE		Shiver;
- 	BYTE		unobserved_63[25];
- 	DWORD		SelectDead;
- 	BYTE		unobserved_80[16];
- 	DWORD		dwRangeType;
- 	BYTE		unobserved_94[4];
- 	BYTE		reqlevel;
- 	BYTE		reqstr;
- 	BYTE		reqdex;
- 	BYTE		reqint;
- 	BYTE		reqvit;
- 	BYTE		unobserved_9d[27];
- 	struct SKILLTYPEINFO		*ptReqSkill1;
- 	struct SKILLTYPEINFO		*ptReqSkill2;
- 	struct SKILLTYPEINFO		*ptReqSkill3;
- 	DWORD		state[3];
-	DWORD Delay;
-	BYTE unobserved_d4[8];
- 	DWORD		manashift;
- 	DWORD		mana;
- 	DWORD		lvlmana;
- 	BYTE		unobserved_e8[2];
- 	BYTE		Periodic;
- 	BYTE		unobserved_eb[1];
- 	BYTE		Passive;
- 	BYTE		unobserved_ed[3];
- 	DWORD		Param1;
- 	DWORD		Param2;
- 	DWORD		Param3;
- 	DWORD		Param4;
- 	DWORD		Param5;
- 	DWORD		Param6;
- 	DWORD		InGame;
- 	BYTE		unobserved_10c[8];
- 	DWORD		dwNeedsShield;
- 	DWORD		dwNotBow;
- 	BYTE		unobserved_11c[4];
- 	DWORD		ToHit;
- 	DWORD		LevToHit;
- 	BYTE		HitShift;
- 	BYTE		SrcDam;
- 	BYTE		unobserved_12a[2];
- 	DWORD		MinDam;
- 	DWORD		MaxDam;
- 	DWORD		LevDam[3];
- 	BYTE		unobserved_140[4];
- 	DWORD		EMin;
- 	DWORD		EMax;
- 	DWORD		ELev[3];
- 	DWORD		ELen;
- 	DWORD		ELevLen[3];
-};
-typedef struct SKILLTYPEINFO SKILLTYPEINFO, *PTSKILLTYPEINFO;
 struct GAMECOORD
 {
  	DWORD		dwX;
@@ -422,7 +397,24 @@ struct TARGETCOORD
 #define PATH_TEST_FLAG(ptPath, mask)	((ptPath)->dwFlags & (mask))
 #define PATH_SAVE_STEPS_MASK	131072
 #define UNIT_MONSTER	1
+struct UNITAUXBLOCK
+{
+	DWORD dwRoom;
+	struct GAMECOORD tGameCoord;
+	struct GAMECOORD tRoomTileCoord;
+	BYTE unobserved_14[8];
+	BYTE bPathFlag;
+	BYTE bRoomChanged;
+	BYTE unobserved_1e[2];
+};
+typedef struct UNITAUXBLOCK UNITAUXBLOCK, *PTUNITAUXBLOCK;
 #pragma pack(push, 1)
+struct PATHVECTOR
+{
+ 	int			nX;
+ 	int			nY;
+};
+
 struct PATH
 {
  	struct GAMECOORD	tGameCoord;
@@ -455,10 +447,8 @@ struct PATH
  	BYTE		field_67;
  	BYTE		bTargetOffset;
  	BYTE		unobserved_69;
- 	int			nStepVectorX;
- 	int			nStepVectorY;
- 	int			dwVelocityX;
- 	int			dwVelocityY;
+ 	struct PATHVECTOR	tStepVector;
+ 	struct PATHVECTOR	tVelocity;
  	BYTE		unobserved_7a[2];
  	int			dwVelocity;
  	DWORD		dwSavedVelocity;
@@ -498,54 +488,72 @@ struct PATHINFO
 typedef struct PATHINFO PATHINFO, *PTPATHINFO;
 struct STATENTRY
 {
- 	DWORD		dwStatId;
- 	DWORD		dwValue;
+	union
+	{
+		struct
+		{
+			WORD wLayer;
+			WORD wStatId;
+		};
+		int nKey;
+	};
+	int nValue;
 };
-struct STATBLOCK
+typedef struct STATENTRY STATENTRY, *PTSTATENTRY;
+struct STATARRAY
 {
- 	int			nNum;
- 	struct STATENTRY	atEntries[15];
- 	struct STATBLOCK	*ptNext;
+	PTSTATENTRY ptEntries;
+	short nEntries;
+	short nMaxEntries;
 };
+typedef struct STATARRAY STATARRAY, *PTSTATARRAY;
+struct STATKEYARRAY
+{
+	int *pnKeys;
+	short nKeys;
+	short nMaxKeys;
+};
+typedef struct STATKEYARRAY STATKEYARRAY, *PTSTATKEYARRAY;
 struct STATS_STRUCT;
 
-typedef void (__fastcall *PFNSTATLISTREMOVED)(HUNIT hUnit, DWORD dwState);
+typedef void (__fastcall *PFNSTATLISTREMOVED)(HUNIT hUnit, DWORD dwState, struct STATLIST *ptList);
+typedef void (__fastcall *PFNSTATCHANGED)(void *pContext, HUNIT hOwner, HUNIT hUnit, int nKey, int nOld, int nNew);
+
+#define STATLIST_FLAG_EXPIRES 2
+#define STATLIST_FLAG_SECOND 8192
+#define STATLIST_FLAG_OPS 536870912
+#define STATLIST_FLAG_OFF 1073741824
+#define STATLIST_FLAG_OWNER 0x80000000
 
 struct STATLIST
 {
- 	DWORD			dwMemPool;
- 	DWORD			dwFlags;
- 	DWORD			dwState;
- 	DWORD			dwPresenceBits[11];
- 	DWORD			dwSourceType;
- 	DWORD			dwSourceId;
- 	DWORD			dwExpiry;
- 	struct STATS_STRUCT	*ptStats;
- 	PFNSTATLISTREMOVED	pfnRemoveCallback;
- 	struct STATBLOCK	tBlock0;
- 	struct STATLIST		*ptNext;
+	void *pMemPool;
+	HUNIT hUnit;
+	DWORD dwSourceType;
+	DWORD dwSourceId;
+	DWORD dwFlags;
+	DWORD dwState;
+	DWORD dwExpiry;
+	DWORD dwSkill;
+	DWORD dwSkillLevel;
+	STATARRAY tStats;
+	struct STATLIST *ptNext;
+	struct STATLIST *ptPrev;
+	struct STATS_STRUCT *ptStats;
+	PFNSTATLISTREMOVED pfnRemoveCallback;
 };
 typedef struct STATLIST STATLIST, *PTSTATLIST;
 struct STATS_STRUCT
 {
- 	DWORD			dwFlags;
- 	struct STATLIST		*ptList;
- 	struct STATLIST		tGlobalList;
- 	DWORD			dwChangedStates0;
- 	DWORD			dwChangedStates1;
- 	DWORD			dwChangedStates2;
- 	DWORD			dwChangedStates3;
- 	DWORD			dwChangedStates4;
- 	DWORD			dwStates0;
- 	DWORD			dwStates1;
- 	DWORD			dwStates2;
- 	DWORD			dwStates3;
- 	DWORD			dwStates4;
- 	DWORD			adwChangedStats[11];
- 	struct STATLIST		*ptExportList;
- 	struct STATLIST		*ptListsEx;
- 	struct UNIT		*hCloth;
- 	DWORD			dwChangedStatsFlag;
+	struct STATLIST tGlobalList;
+	struct STATLIST *ptList;
+	struct STATLIST *ptListsEx;
+	HUNIT hOwner;
+	STATARRAY tFullStats;
+	STATKEYARRAY tChangedStats;
+	DWORD *pdwStates;
+	PFNSTATCHANGED pfnChanged;
+	void *pContext;
 };
 typedef struct STATS_STRUCT STATS_STRUCT, *PTSTATS;
 #define UNIT_STATE_NUM_STATES	138
@@ -743,6 +751,7 @@ struct ENV
  	int			nCycleTime;
  	int			nCycleTimeIndex;
  	BOOL		fAltCycle;
+	int nLastPosition;
 };
 typedef struct ENV ENV, *PTENV;
 
@@ -811,10 +820,9 @@ struct COLCOORDS
 typedef struct COLCOORDS COLCOORDS, *PTCOLCOORDS;
 struct COL
 {
- 	WORD		*pwGrid;
- 	DWORD		*pdwRowOffset;
  	struct COLCOORDS	tCoords;
  	struct COLCOORDS	tTileCoords;
+ 	WORD		*pwGrid;
 };
 typedef struct COL COL, *PTCOL;
 struct GAMEROOM
@@ -844,39 +852,6 @@ struct GAMEROOM
  	struct GAMEROOM	*ptActNext;
 };
 typedef struct GAMEROOM GAMEROOM, *PTGAMEROOM;
-GAMEROOM * __stdcall DungeonFindRoomGame(GAMEROOM *hRoomDest, int nX, int nY);
-struct COL * __fastcall DungeonRoomGetCollision(GAMEROOM *ptRoom);
-void __stdcall DungeonRoomGetNear(GAMEROOM *ptRoom, GAMEROOM ***pppNear, DWORD *pdwNumNear);
-void __fastcall DungeonRoomSetCollision(GAMEROOM *ptRoom, struct COL *ptCol);
-PTENV __fastcall EnvNew(void *pPool);
-DWORD __fastcall EnvFree(void *pPool, PTENV ptEnv);
-PTENV __fastcall DungeonActGetEnv(PTACT ptAct);
-DWORD __stdcall DungeonRoomGetLevelId(struct DUNGEONROOM *ptRoom);
-void __fastcall CollisnFree(void *pPool, GAMEROOM *ptRoom);
-void __fastcall CollisnNew(void *pPool, GAMEROOM *ptRoom);
-void __fastcall CollisnReplaceTile(struct DUNGEONROOM *ptRoom, struct DRLGTILE *ptTile, void *hNewTile);
-BOOL __fastcall DungeonCoordsContain(PTCOLCOORDS ptCoords, int nX, int nY);
-DWORD __stdcall DungeonRoomGetFirstTileArray(GAMEROOM *ptRoom, DWORD *pdwOut);
-DWORD __stdcall DungeonRoomGetSecondTileArray(GAMEROOM *ptRoom, DWORD *pdwOut);
-DWORD __stdcall DungeonRoomGetThirdTileArray(GAMEROOM *ptRoom, DWORD *pdwOut);
-WORD __fastcall CollisnMoveSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int nSize, DWORD dwPattern, DWORD dwTestPattern);
-WORD __fastcall CollisnPlaceSizeRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int nSize, DWORD dwPattern);
-DWORD __fastcall CollisnMovePatternRooms(GAMEROOM *hRoom, int nX, int nY, GAMEROOM *hRoomNew, int nNewX, int nNewY, int ePattern, DWORD dwPattern, DWORD dwTestPattern);
-void __fastcall PathUtilClampStep(int *pnX, int *pnY);
-void __fastcall PathUtilGetDirections(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnOut);
-
-void __fastcall PathUtilOffsetTarget(PTPATH ptPath);
-void __fastcall PathUtilGetTargetCoord(struct TARGETCOORD *ptCoord, PTPATH ptPath);
-BOOL __fastcall UnitDoorOpensAlongY(HUNIT hUnit);
-BOOL __fastcall MonsterRegionMayEnterTown(HUNIT hUnit);
-int __stdcall StepGetDirection(struct GAMECOORD tFrom, struct GAMECOORD tTo);
-BOOL __fastcall StepAimAtStep(PTPATH ptPath, BOOL fFaceOnArrive, BOOL fFace);
-void __fastcall PathSetFacing(PTPATH ptPath, BYTE bDir);
-void __stdcall DungeonRoomCopyRects(GAMEROOM *ptRoom, void *ptCoords);
-DWORD * __fastcall FieldTblsAllocPair(void);
-void __stdcall FieldTblsFreePair(DWORD *tField);
-void __stdcall FieldTblsSetPair(DWORD *tField, DWORD dwA, DWORD dwB);
-BOOL __stdcall FieldTblsFindCandidate(DWORD dwField, DWORD dwCount, DWORD dwA, DWORD dwB, DWORD dwPattern);
 
 struct DUNGEONROOM
 {
@@ -899,195 +874,151 @@ struct DUNGEONROOM
  	BYTE		unobserved_7c[128 - 124];
 };
 typedef struct DUNGEONROOM DUNGEONROOM, *PTDUNGEONROOM;
-PTUNIT * __fastcall DungeonRoomGetUnitListHead(PTDUNGEONROOM ptRoom);
-PTUNIT * __fastcall DungeonRoomGetChangedListHead(PTDUNGEONROOM ptRoom, DWORD fMarkDirty);
 
 struct MONSTATS
 {
- 	char		Class[60];
- 	WORD		awName[60];
- 	char		Descriptor[60];
- 	WORD		awDescriptor[60];
- 	int			nBaseId;
- 	BYTE		Spawned;
- 	char		Code[5];
- 	BYTE		unobserved_172[2];
- 	int			anMinHP[3];
- 	int			MaxHP[3];
- 	BYTE		NoMap;
- 	BYTE		unobserved_18d[3];
- 	DWORD		dwSizeX;
- 	DWORD		SizeY;
- 	BYTE		Height;
-	BYTE NoOverlays;
-	BYTE OverlayHeight;
-	BYTE unobserved_19b[1];
- 	int			nVelocity;
- 	int			Run;
-	int nWalkAnimRate;
-	int nRunAnimRate;
- 	int			AC[3];
- 	int			Exp[3];
- 	BYTE		Level[3];
-	BYTE CanStealFrom;
-	BYTE ColdEffect;
-	BYTE bMeleeRng;
- 	BYTE		Rarity;
- 	BYTE		bMinGrp;
- 	BYTE		bMaxGrp;
- 	BYTE		HD;
- 	BYTE		TR;
- 	BYTE		LG;
- 	BYTE		RA;
- 	BYTE		LA;
- 	BYTE		RH;
- 	BYTE		LH;
- 	BYTE		SH;
- 	BYTE		S[8];
- 	BYTE		TotalPieces;
- 	DWORD		BaseW;
- 	BYTE		AIParam[5];
- 	BYTE		ModeDH;
- 	BYTE		ModeN;
- 	BYTE		bModeW;
- 	BYTE		bModeGH;
- 	BYTE		bModeA1;
- 	BYTE		ModeA2;
- 	BYTE		ModeB;
- 	BYTE		ModeC;
- 	BYTE		bModeS1;
- 	BYTE		bModeS2;
- 	BYTE		ModeS3;
- 	BYTE		ModeS4;
- 	BYTE		ModeDD;
- 	BYTE		bModeKB;
- 	BYTE		ModeSQ;
- 	BYTE		bModeRN;
- 	BYTE		ElMode;
- 	BYTE		ElType;
- 	BYTE		ElPct;
-	int ElMinD;
-	int ElMaxD;
-	int ElDur;
- 	DWORD		MissA1;
- 	DWORD		MissA2;
- 	DWORD		dwMissS1;
- 	DWORD		MissS2;
- 	DWORD		MissS3;
- 	DWORD		MissS4;
- 	DWORD		MissC;
- 	DWORD		MissSQ;
- 	BYTE		A1Move;
- 	BYTE		unobserved_219[3];
- 	int			pnAttack1MinDamage[3];
- 	int			pnAttack1MaxDamage[3];
- 	int			A1ToHit[3];
- 	BYTE		A2Move;
- 	BYTE		unobserved_241[3];
- 	int			A2MinD[3];
- 	int			A2MaxD[3];
- 	int			A2ToHit[3];
- 	BYTE		S1Move;
- 	BYTE		unobserved_269[3];
- 	int			S1MinD[3];
- 	int			S1MaxD[3];
- 	int			S1ToHit[3];
- 	BYTE		S2Move;
- 	BYTE		S3Move;
- 	BYTE		S4Move;
- 	BYTE		bToBlock;
- 	BYTE		bCMove;
- 	BYTE		bAlign;
- 	BYTE		bIsMelee;
- 	BYTE		IsSel;
- 	BYTE		IsSel2;
- 	BYTE		NeverSel;
- 	BYTE		CorpseSel;
- 	BYTE		bIsAtt;
- 	BYTE		bPetIgnore;
- 	BYTE		bIsNPC;
- 	BYTE		bIsCritter;
- 	BYTE		bInTown;
- 	BYTE		Bleed;
- 	BYTE		Shadow;
- 	BYTE		Light;
- 	BYTE		NoUniqueShift;
- 	BYTE		CompositeDeath;
- 	BYTE		unobserved_2a5[3];
- 	DWORD		Skill1;
- 	DWORD		Skill2;
- 	DWORD		Skill3;
- 	DWORD		Skill4;
- 	DWORD		Skill5;
- 	BYTE		Skill1Seq;
- 	BYTE		Skill2Seq;
- 	BYTE		Skill3Seq;
- 	BYTE		Skill4Seq;
- 	BYTE		Skill5Seq;
- 	BYTE		Skill1Lvl;
- 	BYTE		Skill2Lvl;
- 	BYTE		Skill3Lvl;
- 	BYTE		Skill4Lvl;
- 	BYTE		Skill5Lvl;
- 	BYTE		LightR;
- 	BYTE		LightG;
- 	BYTE		LightB;
- 	char		DamageResist[3];
- 	char		MagicResist[3];
- 	char		FireResist[3];
- 	char		LightResist[3];
- 	char		ColdResist[3];
- 	char		PoisonResist[3];
- 	BYTE		unobserved_2db[1];
- 	int			nDamageRegen;
- 	BYTE		bLUndead;
- 	BYTE		bHUndead;
- 	BYTE		eDemon;
- 	BYTE		eMagicUsing;
- 	BYTE		eLarge;
- 	BYTE		eSmall;
- 	BYTE		bFlying;
- 	BYTE		bOpenDoors;
- 	BYTE		eBoss;
- 	BYTE		bSpawnCol;
- 	BYTE		PixHeight;
- 	BYTE		bInteract;
- 	BYTE		bSpawnComponents;
- 	BYTE		bSoft;
- 	BYTE		unobserved_2ee[2];
- 	DWORD		Heart;
- 	DWORD		BodyPart;
-	int TreasureClass[3][4];
- 	BYTE		bSpawnPctBonus;
- 	BYTE		bKillable;
- 	BYTE		bSwitch;
- 	BYTE		bRestore;
- 	BYTE		bNeverCount;
- 	BYTE		HitClass;
- 	BYTE		SplEndDeath;
- 	BYTE		SplGetModeChart;
- 	BYTE		SplEndGeneric;
- 	BYTE		SplClientEnd;
- 	BYTE		bDeadCollision;
- 	BYTE		UnflatDead;
- 	BYTE		BloodLocal;
- 	BYTE		bDeathDamage;
- 	BYTE		NoGfxHitTest;
- 	BYTE		unobserved_313[1];
- 	int			HitTestTop;
- 	int			HitTestLeft;
- 	BYTE		HitTestWidth;
- 	BYTE		HitTestHeight;
-	BYTE unobserved_352[2];
-	int AutomapCel;
-	BYTE GenericSpawn;
+	short Id;
+	short nBaseId;
+	short NextInClass;
+	WORD NameStr;
+	WORD DescStr;
+	BYTE unobserved_a[2];
+	BYTE abFlags[4];
+	DWORD Code;
+	short MonSound;
+	short UMonSound;
+	short MonStatsEx;
+	short MonProp;
+	short MonType;
+	short AI;
+	short spawn;
+	char spawnx;
+	char spawny;
+	char spawnmode;
+	BYTE unobserved_25[1];
+	short minion[2];
+	WORD wMonEquipRow;
+	BYTE PartyMin;
+	BYTE PartyMax;
+	BYTE Rarity;
+	BYTE bMinGrp;
+	BYTE bMaxGrp;
 	BYTE SparsePopulate;
-	BYTE Zoo;
-	BYTE ObjectCollision;
-	BYTE Inert;
-	BYTE unobserved_35d[3];
+	short nVelocity;
+	short Run;
+	short nWalkAnimSpeed;
+	short nRunAnimSpeed;
+	short MissA1;
+	short MissA2;
+	short MissS[4];
+	short MissC;
+	short MissSQ;
+	BYTE bChainLength;
+	BYTE bChainIndex;
+	BYTE bAlign;
+	BYTE TransLvl;
+	BYTE threat;
+	BYTE aidel[3];
+	BYTE aidist[3];
+	BYTE unobserved_55[1];
+	short aip1[3];
+	short aip2[3];
+	short aip3[3];
+	short aip4[3];
+	short aip5[3];
+	short aip6[3];
+	short aip7[3];
+	short aip8[3];
+	short TreasureClass[3][4];
+	BYTE TCQuestId;
+	BYTE TCQuestCP;
+	BYTE Drain[3];
+	BYTE ToBlock[3];
+	BYTE Crit;
+	BYTE unobserved_a7[1];
+	short SkillDamage;
+	short Level[3];
+	short MinHP[3];
+	short MaxHP[3];
+	short AC[3];
+	short A1TH[3];
+	short A2TH[3];
+	short S1TH[3];
+	short Exp[3];
+	short A1MinD[3];
+	short A1MaxD[3];
+	short A2MinD[3];
+	short A2MaxD[3];
+	short S1MinD[3];
+	short S1MaxD[3];
+	char El1Mode;
+	char El2Mode;
+	char El3Mode;
+	char El1Type;
+	char El2Type;
+	char El3Type;
+	BYTE El1Pct[3];
+	BYTE El2Pct[3];
+	BYTE El3Pct[3];
+	BYTE unobserved_10d[1];
+	short El1MinD[3];
+	short El2MinD[3];
+	short El3MinD[3];
+	short El1MaxD[3];
+	short El2MaxD[3];
+	short El3MaxD[3];
+	short El1Dur[3];
+	short El2Dur[3];
+	short El3Dur[3];
+	short ResDm[3];
+	short ResMa[3];
+	short ResFi[3];
+	short ResLi[3];
+	short ResCo[3];
+	short ResPo[3];
+	char ColdEffect[3];
+	BYTE unobserved_16b[1];
+	int SendSkills;
+	short Skill[8];
+	char Skmode[8];
+	short anSkSequence[8];
+	char Sklvl[8];
+	int nDamageRegen;
+	BYTE SplEndDeath;
+	BYTE SplGetModeChart;
+	BYTE SplEndGeneric;
+	BYTE SplClientEnd;
 };
 typedef struct MONSTATS MONSTATS, *PTMONSTATS;
+#define MONSTATS_FLAG_enabled 25
+#define MONSTATS_FLAG_rangedtype 28
+#define MONSTATS_FLAG_placespawn 23
+#define MONSTATS_FLAG_isSpawn 0
+#define MONSTATS_FLAG_isMelee 1
+#define MONSTATS_FLAG_noRatio 2
+#define MONSTATS_FLAG_SetBoss 4
+#define MONSTATS_FLAG_BossXfer 5
+#define MONSTATS_FLAG_boss 6
+#define MONSTATS_FLAG_primeevil 7
+#define MONSTATS_FLAG_opendoors 3
+#define MONSTATS_FLAG_npc 8
+#define MONSTATS_FLAG_interact 9
+#define MONSTATS_FLAG_inventory 24
+#define MONSTATS_FLAG_inTown 10
+#define MONSTATS_FLAG_lUndead 11
+#define MONSTATS_FLAG_hUndead 12
+#define MONSTATS_FLAG_demon 13
+#define MONSTATS_FLAG_flying 14
+#define MONSTATS_FLAG_killable 15
+#define MONSTATS_FLAG_switchai 16
+#define MONSTATS_FLAG_noaura 27
+#define MONSTATS_FLAG_nomultishot 17
+#define MONSTATS_FLAG_neverCount 18
+#define MONSTATS_FLAG_petIgnore 19
+#define MONSTATS_FLAG_deathDmg 20
+#define MONSTATS_FLAG_genericSpawn 21
+#define MONSTATS_FLAG_zoo 22
+#define MONSTATS_FLAG_NoShldBlock 26
 struct MONPOPSLOT
 {
  	int		nClass;
@@ -1132,6 +1063,7 @@ struct QUESTBITARRAY
  	DWORD		dwBitCount;
  	DWORD		dwCurByte;
  	DWORD		dwCurBit;
+	BOOL fFull;
 };
 typedef struct QUESTBITARRAY QUESTBITARRAY, *PTQUESTBITARRAY;
 #define NUM_QUEST_WORDS	48
@@ -1220,9 +1152,6 @@ struct VISINFO
 typedef struct VISINFO VISINFO, *PTVISINFO;
 #define LEVEL_ID_NONE		0
 #define LEVEL_VIS_MAX		8
-
-typedef void (__stdcall *PFNDRLGROOMBUILT)(struct DUNGEONROOM *ptRoom);
-typedef void (__stdcall *PFNDRLGTOWNPLACED)(int nLevelId, int nFile, int nX, int nY);
 
 struct DRLGROOMWARP
 {
@@ -1357,6 +1286,8 @@ struct DRLGACTCTX
  	DWORD		dwNumRoomsBuilt;
  	DWORD		dwNumRoomsUnloaded;
  	DWORD		field_3e8;
+	BYTE bDifficulty;
+	BYTE unobserved_3ed[3];
  	PFNDRLGROOMBUILT	pfnRoomBuilt;
  	PFNDRLGTOWNPLACED	pfnTownPlaced;
  	int			nTombLevelIdA;
@@ -1404,75 +1335,80 @@ typedef struct DRLGACTCTX DRLGACTCTX, *PTDRLGACTCTX;
 typedef struct ROOM ROOM, *PTROOM;
 struct LEVELSREC
 {
- 	int			Layer;
- 	int			SizeX;
- 	int			SizeY;
- 	int			OffsetX;
- 	int			OffsetY;
- 	int			Depend;
- 	int			DrlgType;
- 	DWORD		LevelType;
- 	int			SubType;
- 	int			SubTheme;
- 	int			SubWaypoint;
- 	int			SubShrine;
- 	int			Vis[8];
- 	int			Warp[8];
- 	BYTE		Intensity;
- 	BYTE		Red;
- 	BYTE		Green;
- 	BYTE		Blue;
- 	int			Portal;
- 	int			Position;
- 	DWORD		SaveMonsters;
- 	DWORD		LOSDraw;
+	int QuestFlag;
+	int QuestFlagEx;
+	int Layer;
+	int SizeX[3];
+	int SizeY[3];
+	int OffsetX;
+	int OffsetY;
+	int Depend;
+	int DrlgType;
+	int LevelType;
+	int SubType;
+	int SubTheme;
+	int SubWaypoint;
+	int SubShrine;
+	int Vis[8];
+	int Warp[8];
+	BYTE Intensity;
+	BYTE Red;
+	BYTE Green;
+	BYTE Blue;
+	int Portal;
+	int Position;
+	int SaveMonsters;
+	int LOSDraw;
 };
 typedef struct LEVELSREC LEVELSREC, *PTLEVELSREC;
 struct LEVELDATAREC
 {
- 	BYTE		Id;
- 	BYTE		Pal;
- 	BYTE		Act;
- 	BYTE		Rain;
- 	BYTE		Mud;
- 	BYTE		NoPer;
- 	BYTE		IsInside;
+	BYTE Id;
+	BYTE unobserved_1[1];
+	BYTE Pal;
+	BYTE Act;
+	BYTE Teleport;
+	BYTE Rain;
+	BYTE Mud;
+	BYTE NoPer;
+	BYTE IsInside;
 	BYTE DrawEdges;
- 	int			WarpDist;
- 	BYTE		MonLvl[3];
- 	BYTE		MonLvlEx[3];
- 	BYTE		unobserved_12[2];
- 	int			MonDen;
- 	BYTE		MonUMin;
- 	BYTE		MonUMax;
- 	BYTE		MonWndr;
- 	BYTE		MonSpcWalk;
- 	BYTE		Quest;
- 	BYTE		Mtot;
- 	BYTE		unobserved_1e[32 - 30];
- 	DWORD		M[25];
- 	int			S[25];
- 	BYTE		Utot;
- 	BYTE		unobserved_e9[3];
- 	int			U[25];
- 	int			C[5];
- 	int			CA[5];
- 	int			CD[5];
- 	BYTE		Waypoint;
- 	BYTE		ObjGrp[8];
- 	BYTE		ObjPrb[8];
- 	char		LevelName[40];
- 	char		LevelWarp[40];
- 	char		EntryFile[40];
- 	BYTE		unobserved_215[1];
- 	WORD		wszLevelName[40];
- 	WORD		wszLevelWarp[40];
- 	BYTE		unobserved_2b6[2];
+	BYTE unobserved_a[2];
+	int WarpDist;
+	short MonLvl[3];
+	short MonLvlEx[3];
+	int MonDen[3];
+	BYTE MonUMin[3];
+	BYTE MonUMax[3];
+	BYTE MonWndr;
+	BYTE MonSpcWalk;
+	BYTE Quest;
+	BYTE rangedspawn;
+	BYTE NumMon;
+	BYTE bNumMon;
+	BYTE bNumNMon;
+	BYTE bNumUMon;
+	short mon[25];
+	short nmon[25];
+	short umon[25];
+	short cmon[4];
+	WORD cpct[4];
+	WORD camt[4];
+	BYTE Waypoint;
+	BYTE ObjGrp[8];
+	BYTE ObjPrb[8];
+	char LevelName[40];
+	char LevelWarp[40];
+	char EntryFile[40];
+	BYTE unobserved_16d[1];
+	Unicode wszLevelName[40];
+	Unicode wszLevelWarp[40];
+	BYTE unobserved_20e[2];
 	int Themes;
 	int FloorFilter;
 	int BlankScreen;
- 	BYTE		SoundEnv;
- 	BYTE		unobserved_2bd[3];
+	BYTE SoundEnv;
+	BYTE unobserved_21d[3];
 };
 typedef struct LEVELDATAREC LEVELDATAREC, *PTLEVELDATAREC;
 struct PRESETDS1;
@@ -1558,8 +1494,6 @@ struct PRESETUNIT
 };
 typedef struct PRESETUNIT PRESETUNIT, *PTPRESETUNIT;
 
-PTPRESETUNIT __fastcall DrlgRoomNewPresetUnit(ROOM *ptRoom, void *pPool, int nType, int nId, int nMode, int nX, int nY);
-
 struct PRESETCLUSTER
 {
  	int			nX;
@@ -1591,9 +1525,6 @@ struct PRESETDS1
  	BYTE		unobserved_58[4];
 };
 typedef struct PRESETDS1 PRESETDS1, *PTPRESETDS1;
-
-void __fastcall PresetLoadFile(PTPRESETDS1 *pptFile, struct HD2ARCHIVE__ *hArchive, const char *pszFileName);
-void __fastcall PresetFreeFile(PTPRESETDS1 *pptFile);
 
 #define GUILD_POST_BUFFER_SIZE	1024
 struct GUILDDATA
@@ -1651,86 +1582,36 @@ struct GUILDLISTNODE
 typedef struct GUILDLISTNODE GUILDLISTNODE, *PTGUILDLISTNODE;
 struct MISSILEDATA
 {
- 	BYTE		unobserved_0[4];
+	BYTE unobserved_0[4];
+	short nSpawnClass;
+	short nSpawnRadius;
+	short nActivateAt;
+	short nSkill;
+	short nLevel;
+	short nRange;
+	short nRangeLeft;
+	BYTE unobserved_12[2];
 	DWORD dwFlags;
 	DWORD dwLastCollideType;
- 	DWORD		dwLastCollideId;
- 	DWORD		field_0c;
- 	DWORD		field_10;
- 	DWORD		dwSpawnClass;
- 	DWORD		dwSpawnRadius;
- 	DWORD		field_1c;
- 	DWORD		field_20;
- 	DWORD		dwRange;
- 	DWORD		dwRangeLeft;
- 	DWORD		dwLevel;
- 	BYTE		field_30[4];
- 	DWORD		dwActivateAt;
+	DWORD dwLastCollideId;
+	DWORD field_0c;
+	DWORD field_10;
+	DWORD field_1c;
+	DWORD field_20;
 	void *ptStream;
 };
 typedef struct MISSILEDATA MISSILEDATA, *PTMISSILEDATA;
 
 struct MISSILETBLREC
 {
- 	BYTE		unobserved_0[88];
- 	BYTE		AnimLen;
- 	BYTE		unobserved_59[15];
- 	BYTE		LastCollide;
- 	BYTE		unobserved_69[4];
- 	BYTE		Size;
- 	BYTE		unobserved_6e[2];
- 	BYTE		Explosion;
- 	BYTE		unobserved_71[99];
- 	DWORD		HitClass;
+	BYTE unobserved_0[148];
+	BYTE HitClass;
+	BYTE unobserved_95[227];
+	BYTE AnimLen;
+	BYTE unobserved_179[17];
+	BYTE Size;
+	BYTE unobserved_18b[25];
 };
 typedef struct MISSILETBLREC MISSILETBLREC, *PTMISSILETBLREC;
-
-DWORD __stdcall INVENTORYTestItemFits(PTINVENTORY ptInventory, HUNIT hItem);
-void __stdcall INVENTORYCheckDebug(PTINVENTORY ptInventory, const char *pszFile, int nLine);
-void __stdcall INVENTORYClearGridLocationSafe(PTINVENTORY ptInventory, HUNIT hUnit, HUNIT hItem, int nX, int nY, int nRecord, DWORD dwClient, BYTE bPage, const char *pszFile, int nLine);
-DWORD __stdcall ITEMSTestTypeGroupMatch(HUNIT hItem1, HUNIT hItem2);
-
-DWORD __stdcall ITEMSDataGetModType(HUNIT hItem);
-DWORD __stdcall ITEMSDataGetUniqueOrSetRow(HUNIT hItem);
-DWORD __stdcall ITEMSGetType(HUNIT hItem);
-BYTE __stdcall ITEMSDataGetPage(HUNIT hItem);
-DWORD __stdcall ITEMSGetTypeTwoHanded(HUNIT hItem);
-BOOL __stdcall ITEMSTestOneOrTwoHanded(HUNIT hPlayer, HUNIT hItem);
-DWORD __stdcall ITEMSIsWeapon(HUNIT hItem);
-BYTE __stdcall ITEMSGetCategory(HUNIT hItem);
-PTINVLISTNODE __stdcall INVENTORYListFindNode(void *ptContainer, HUNIT hItem);
-
-void __stdcall ITEMSGetTypeInvWidthHeight(HUNIT hItem, BYTE *pbInvWidth, BYTE *pbInvHeight);
-BYTE __stdcall ITEMSGetTypeComponent(HUNIT hItem);
-DWORD __stdcall ITEMSTestTypeBodyLocEqual(HUNIT hItem, DWORD dwValue);
-DWORD __stdcall ITEMSTestFitsInventorySpace(HUNIT hItem, HUNIT hOwner, int *pnFitsWidth, int *pnFitsHeight, int *pnFitsCount);
-DWORD __stdcall ITEMSIsArmor(HUNIT hItem);
-BOOL __stdcall ITEMSTestEffectsActive(HUNIT hItem);
-DWORD __stdcall ITEMSGetTypeBelt(HUNIT hItem);
-DWORD __stdcall UnitGetX(PTUNIT ptUnit);
-void __stdcall UnitSetX(PTUNIT ptUnit, DWORD dwX);
-DWORD __stdcall UnitGetY(PTUNIT ptUnit);
-void __stdcall UnitSetY(PTUNIT ptUnit, DWORD dwY);
-int __stdcall UnitGetInvRecordIndex(HUNIT hUnit, BYTE bPage);
-DWORD __stdcall UnitGetItemCodeValue(HUNIT hItem);
-BOOL __stdcall COMPOSITTestSlotMember(int nSlot);
-DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWORD dwIndexOut, DWORD dwMode, DWORD dwTranslateMode);
-PTINVLISTNODE __stdcall INVENTORYNodeGetNext(PTINVLISTNODE ptNode);
-HUNIT __stdcall INVENTORYNodeGetKeyA(PTINVLISTNODE ptNode);
-
-void __cdecl LoggingWrite(int nArg1, int nArg2, int nArg3, DWORD dwFlags, const char *pszFile, int nLine, const char *pszFormat, ...);
-
-PTSKILL __fastcall SkillsHeadGetLeftSkill(PTSKILLHEAD ptInfo);
-PTSKILL __fastcall SkillsHeadGetRightSkill(PTSKILLHEAD ptInfo);
-PTSKILL __fastcall SkillsHeadGetThirdCached(PTSKILLHEAD ptInfo);
-void __fastcall SkillsHeadSetThirdCached(PTSKILLHEAD ptInfo, PTSKILL ptSkill);
-DWORD __stdcall SkillsGetNodeType(HSKILL hSkill, const char *pszFile, int nLine);
-
-BOOL __fastcall StatsUnitTestFalse(HUNIT hUnit);
-
-BOOL __fastcall StatsTestStateInSet(int nShift, DWORD dwFlagBlock0, DWORD dwFlagBlock1, DWORD dwFlagBlock2, DWORD dwFlagBlock3, DWORD dwFlagBlock4);
-
-void __stdcall StatsUnitSetActiveStateBit(HUNIT hUnit, int nShift, BOOL fSet);
-void __stdcall StepLeaveRoom(PTPATH ptPath);
 
 #endif

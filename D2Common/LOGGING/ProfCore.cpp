@@ -1,8 +1,6 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
 PROFZONE sgatProfZones[NUM_PROF_ZONES] =
 	{
@@ -31,7 +29,6 @@ PROFZONE sgatProfZones[NUM_PROF_ZONES] =
 		{"Com Path Step"},
 };
 
-#pragma auto_inline(off)
 void __fastcall ProfZoneAccumulate(int nZoneIndex, unsigned __int64 qwStart)
 {
 	LARGE_INTEGER tNow;
@@ -40,7 +37,6 @@ void __fastcall ProfZoneAccumulate(int nZoneIndex, unsigned __int64 qwStart)
 	sgatProfZones[nZoneIndex].qwTime += tNow.QuadPart - (__int64)qwStart;
 	sgatProfZones[nZoneIndex].nCount++;
 }
-#pragma auto_inline(on)
 
 void __fastcall ProfDump(void)
 {
@@ -48,10 +44,10 @@ void __fastcall ProfDump(void)
 	int i;
 
 	QueryPerformanceFrequency(&tFreq);
-	LoggingWrite(1, 2, 1, 524288, "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", (int)tFreq.LowPart, (int)tFreq.HighPart);
+	LoggingWrite(1, 2, 1, 524288, "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", tFreq.LowPart, tFreq.HighPart);
 	for (i = 0; i < NUM_PROF_ZONES; i++)
 	{
-		LoggingWrite(1, 2, 1, 524288, "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
+		LoggingWrite(1, 2, 1, 524288, "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
 	}
 }
 
@@ -61,35 +57,14 @@ void __fastcall ProfDumpAndReset(void)
 	int i;
 
 	QueryPerformanceFrequency(&tFreq);
-	LoggingWrite(1, 2, 1, 524288, "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", (int)tFreq.LowPart, (int)tFreq.HighPart);
+	LoggingWrite(1, 2, 1, 524288, "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 78, "PROFILING DUMP FREQUENCY %d:\n", tFreq.LowPart, tFreq.HighPart);
 	for (i = 0; i < NUM_PROF_ZONES; i++)
 	{
-		LoggingWrite(1, 2, 1, 524288, "C:\\Src\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
+		LoggingWrite(1, 2, 1, 524288, "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Logging\\ProfCore.cpp", 84, "FUNCTION: %30s, TIME %12d, COUNT %5d", sgatProfZones[i].szName, (int)sgatProfZones[i].qwTime, sgatProfZones[i].nCount);
 	}
 	for (i = 0; i < NUM_PROF_ZONES; i++)
 	{
 		sgatProfZones[i].qwTime = 0;
 		sgatProfZones[i].nCount = 0;
 	}
-}
-
-struct PROFACCUMARGS
-{
-	LARGE_INTEGER tStart;
-	DWORD dwZoneIndex;
-	struct PROFACCUMARGS *ProfZoneStart(DWORD dwZoneIndex);
-};
-
-struct PROFACCUMARGS *PROFACCUMARGS::ProfZoneStart(DWORD dwZoneIndex)
-{
-	struct PROFACCUMARGS *ptArgs = this;
-
-	QueryPerformanceCounter(&ptArgs->tStart);
-	ptArgs->dwZoneIndex = dwZoneIndex;
-	return ptArgs;
-}
-
-void __fastcall ProfZoneAccumulateFromStruct(struct PROFACCUMARGS *ptArgs)
-{
-	ProfZoneAccumulate(ptArgs->dwZoneIndex, (unsigned __int64)ptArgs->tStart.QuadPart);
 }

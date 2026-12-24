@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\ENVIRONMENT\\Env.cpp"
+/* The statement logic of EnvGetCycleValue follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\ENVIRONMENT\\Env.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
 #include <math.h>
-#include "D2Macros.h"
+#include "Macros.h"
+#include "../MinMax.h"
 #include "../DRLG/Drlg.h"
 
 struct ENVCYCLE
@@ -18,8 +18,8 @@ struct ENVCYCLE
 
 static struct ENVCYCLE sgtEnvCycles[NUM_CYCLES] =
 {
-	{ 340, 3, 125, 144, 243, 0 }, { 350, 3, 208, 184, 131, 0 }, {   0, 0, 255, 255, 255, 0 },
-	{ 180, 1, 255, 255, 255, 0 }, { 190, 1, 194, 152, 193, 0 }, { 200, 2, 125, 144, 243, 0 },
+	{ 320, 3, 125, 144, 243, 0 }, { 340, 3, 208, 184, 131, 0 }, {   0, 0, 255, 255, 255, 0 },
+	{ 160, 1, 255, 255, 255, 0 }, { 180, 1, 194, 152, 193, 0 }, { 200, 2, 125, 144, 243, 0 },
 };
 static struct ENVCYCLE sgtEnvCyclesAct4[NUM_CYCLES] =
 {
@@ -28,8 +28,8 @@ static struct ENVCYCLE sgtEnvCyclesAct4[NUM_CYCLES] =
 };
 static struct ENVCYCLE sgtEnvCyclesAlt[NUM_CYCLES] =
 {
-	{   0, 3,   0,  30, 243, 0 }, {  60, 0,   0,  30, 244, 0 }, { 120, 1,   0,  30, 243, 0 },
-	{ 180, 2,   0,  30, 243, 0 }, { 240, 2,   0,  30, 244, 0 }, { 300, 2,   0,  30, 243, 0 },
+	{ 300, 3,   0,  30, 243, 0 }, {   0, 0,   0,  30, 244, 0 }, {  60, 1,   0,  30, 243, 0 },
+	{ 120, 2,   0,  30, 243, 0 }, { 180, 2,   0,  30, 244, 0 }, { 240, 2,   0,  30, 243, 0 },
 };
 static int sgnEnvCycleTimes[3] =
 {
@@ -40,11 +40,11 @@ static void __fastcall EnvUpdateIntensity(PTENV ptEnv, int nLevelId, int nAct);
 static void __fastcall EnvUpdateColor(PTENV ptEnv, int nAct);
 static void __fastcall EnvResetAngle(PTENV ptEnv);
 
-PTENV __fastcall EnvNew(void *pPool)
+PTENV __fastcall EnvNew(struct D2POOLSYSTEM *pPool)
 {
 	PTENV ptEnv;
 
-#line 259
+#line 298
 	ptEnv = (PTENV)D2ALLOCPOOL(pPool, sizeof(ENV));
 	memset(ptEnv, 0, sizeof(ENV));
 	ptEnv->nCycleIndex = 2;
@@ -113,10 +113,7 @@ static void __fastcall EnvUpdateIntensity(PTENV ptEnv, int nLevelId, int nAct)
 		nMax = 255;
 		if (nAct == 4)
 			nMax = 170;
-		if (ptEnv->nIntensity < 0)
-			ptEnv->nIntensity = 0;
-		if (ptEnv->nIntensity > nMax)
-			ptEnv->nIntensity = nMax;
+	ptEnv->nIntensity = D2CommonMin(D2CommonMax(ptEnv->nIntensity, 0), nMax);
 		return;
 	}
 	if (ptEnv->nIntensity > 32)
@@ -170,9 +167,9 @@ static void __fastcall EnvUpdateColor(PTENV ptEnv, int nAct)
 	ptEnv->bBlue = (BYTE)(ptCur->field_0a + nBlueDelta);
 }
 
-DWORD __fastcall EnvFree(void *pPool, PTENV ptEnv)
+DWORD __fastcall EnvFree(struct D2POOLSYSTEM *pPool, PTENV ptEnv)
 {
-#line 280
+#line 319
 	return D2FREEPOOL(pPool, ptEnv);
 }
 
@@ -217,7 +214,7 @@ static void __fastcall sEnvAdvanceAngle(PTENV ptEnv, int nAct)
 	}
 }
 
-BOOL __stdcall EnvTick(PTACT ptAct, struct DUNGEONROOM *ptRoom)
+BOOL __stdcall EnvTick(PTACT ptAct, struct GAMEROOM *ptRoom)
 {
 	PTENV ptEnv;
 	int nOld;
@@ -228,7 +225,7 @@ BOOL __stdcall EnvTick(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	nLevelId = 0;
 	nOld = ptEnv->nCycleValue;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
+		nLevelId = DungeonRoomGetLevelId(ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	sEnvAdvanceAngle(ptEnv, nAct);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
@@ -247,6 +244,8 @@ BOOL __stdcall EnvTickCycle(PTACT ptAct, int nAct)
 	PTENV ptEnv;
 	int nOldValue;
 	int nOldIndex;
+	int nPosition;
+	int nMoved;
 
 	ptEnv = DungeonActGetEnv(ptAct);
 	if (!ptEnv)
@@ -254,6 +253,18 @@ BOOL __stdcall EnvTickCycle(PTACT ptAct, int nAct)
 	nOldValue = ptEnv->nCycleValue;
 	nOldIndex = ptEnv->nCycleIndex;
 	sEnvAdvanceAngle(ptEnv, nAct);
+	if (ptEnv->nCycleTime != 0)
+	{
+		nPosition = ptEnv->nAngle / ptEnv->nCycleTime;
+		nMoved = nPosition - ptEnv->nLastPosition;
+		if (nMoved < 0)
+			nMoved = -nMoved;
+		if (nMoved > 16)
+		{
+			ptEnv->nLastPosition = nPosition;
+			return TRUE;
+		}
+	}
 	return nOldValue != ptEnv->nCycleValue || nOldIndex != ptEnv->nCycleIndex;
 }
 
@@ -280,13 +291,24 @@ int __stdcall EnvGetIntensity(PTACT ptAct)
 	return ptEnv->nIntensity;
 }
 
-int __stdcall EnvGetCycleValue(PTACT ptAct)
+int __stdcall EnvGetCycleValue(PTACT ptAct, int *pnTime)
 {
 	PTENV ptEnv;
 
 	ptEnv = DungeonActGetEnv(ptAct);
 	if (!ptEnv)
+	{
+		if (pnTime)
+			*pnTime = 0;
 		return 0;
+	}
+	if (pnTime)
+	{
+		if (ptEnv->nCycleTime)
+			*pnTime = ptEnv->nAngle / ptEnv->nCycleTime;
+		else
+			*pnTime = 0;
+	}
 	return ptEnv->nCycleValue;
 }
 
@@ -309,7 +331,7 @@ static void __fastcall EnvResetAngle(PTENV ptEnv)
 	ptEnv->nAngle = ptEnv->nCycleTime * ptCycle->field_00;
 }
 
-void __stdcall EnvNextCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom)
+void __stdcall EnvNextCycle(PTACT ptAct, struct GAMEROOM *ptRoom)
 {
 	PTENV ptEnv;
 	int nLevelId;
@@ -322,7 +344,7 @@ void __stdcall EnvNextCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	EnvResetAngle(ptEnv);
 	nLevelId = 0;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
+		nLevelId = DungeonRoomGetLevelId(ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);
@@ -339,7 +361,7 @@ int __stdcall EnvGetCycle(PTACT ptAct)
 	return DungeonActGetEnv(ptAct)->nCycleIndex;
 }
 
-void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, int nAngle, BOOL fAlt)
+void __stdcall EnvSetCycle(PTACT ptAct, struct GAMEROOM *ptRoom, int nIndex, int nAngle, BOOL fAlt)
 {
 	PTENV ptEnv;
 	const struct ENVCYCLE *ptCycle;
@@ -347,11 +369,11 @@ void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, 
 	int nAct;
 
 	ptEnv = DungeonActGetEnv(ptAct);
-#line 464
+#line 528
 	D2ASSERT(nIndex >= 0);
-#line 465
+#line 529
 	D2ASSERT(nIndex < NUM_CYCLES);
-#line 466
+#line 530
 	D2ASSERT(nAngle >= 0);
 	if (nAngle > 360 * ptEnv->nCycleTime)
 		nAngle = 0;
@@ -361,7 +383,7 @@ void __stdcall EnvSetCycle(PTACT ptAct, struct DUNGEONROOM *ptRoom, int nIndex, 
 	ptEnv->nCycleValue = ptCycle->field_04;
 	nLevelId = 0;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
+		nLevelId = DungeonRoomGetLevelId(ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	ptEnv->fAltCycle = fAlt;
@@ -405,7 +427,7 @@ int __stdcall EnvGetCycleTime(PTACT ptAct)
 	return DungeonActGetEnv(ptAct)->nCycleTime;
 }
 
-void __stdcall EnvNextCycleTime(PTACT ptAct, struct DUNGEONROOM *ptRoom)
+void __stdcall EnvNextCycleTime(PTACT ptAct, struct GAMEROOM *ptRoom)
 {
 	PTENV ptEnv;
 	int nLevelId;
@@ -419,7 +441,7 @@ void __stdcall EnvNextCycleTime(PTACT ptAct, struct DUNGEONROOM *ptRoom)
 	EnvResetAngle(ptEnv);
 	nLevelId = 0;
 	if (ptRoom)
-		nLevelId = (int)DungeonRoomGetLevelId((PTGAMEROOM)ptRoom);
+		nLevelId = DungeonRoomGetLevelId(ptRoom);
 	nAct = DrlgGetActNum(nLevelId);
 	EnvUpdateIntensity(ptEnv, nLevelId, nAct);
 	EnvUpdateColor(ptEnv, nAct);

@@ -50,7 +50,8 @@ enum
 	D2WIN_SMACK = 9,
 	D2WIN_PROGRESSBAR = 10,
 	D2WIN_POPUP = 11,
-	D2WIN_ACCOUNTLIST = 12
+	D2WIN_ACCOUNTLIST = 12,
+	D2WIN_FRAMEIMAGE = 13
 };
 
 typedef struct D2WINCONTROL D2WINCONTROL;
@@ -163,7 +164,6 @@ typedef void (__cdecl *PFNWINQUIT)(void);
 
 struct D2WINDOWDATA
 {
- 	POINT		tMouse;
  	HWND		field_08;
  	HCELFILE	field_0c;
  	DWORD		field_10;
@@ -179,10 +179,11 @@ struct D2WINDOWDATA
  	BOOL		field_38;
  	BOOL		field_3c;
  	BOOL		field_40;
- 	BOOL		fDarken;
- 	PFNWINQUIT	field_48;
 };
 
+extern POINT sgtMouse;
+extern BOOL sgfDarken;
+extern PFNWINQUIT sgpfnQuit;
 extern D2WINDOWDATA sgtWindowData;
 
 struct D2WIN_STRUCT
@@ -220,6 +221,7 @@ struct D2WINMSGENTRY
 #define COF_VERSION				20
 #define CELFILE_NUMGAMEDIRECTIONS	64
 #define MAXIMUM_NUMBER_OF_EXTRA_DATA_STRINGS	7
+#define COMPOSITEUNITCLASS_NUMCLASSES		25
 
 struct TCOFHEADER
 {
@@ -232,12 +234,14 @@ struct TCOFHEADER
 };
 typedef TCOFHEADER *PTCOFHEADER;
 
+#pragma pack(push, 1)
 struct TCOFLAYER
 {
  	BYTE		bComponent;
  	BYTE		unobserved_01[4];
  	char		szWClass[4];
 };
+#pragma pack(pop)
 
 struct TCOFNODE
 {
@@ -336,6 +340,7 @@ struct D2WINEDITBOX : D2WINCONTROL
  	BOOL		fMouseDown;
 };
 
+#pragma pack(push, 1)
 struct D2FONTGLYPH
 {
  	WORD		wChar;
@@ -353,6 +358,7 @@ struct D2FONTTABLE
  	BYTE		bHeight;
  	BYTE		unobserved_0b;
 };
+#pragma pack(pop)
 
 struct D2FONT
 {
@@ -539,6 +545,7 @@ struct D2WINTEXTBOX : D2WINCONTROL
  	int			nScrollOffset;
  	int			nBrokenLineSpacing;
  	int			nLineSpacing;
+ 	int			nLineGap;
 };
 
 struct D2WINTEXTBOXBAR

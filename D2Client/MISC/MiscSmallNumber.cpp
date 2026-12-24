@@ -27,7 +27,7 @@ BYTE sgaabDigit[11][70] =
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255,
 	0, 0, 0, 0, 255, 255, 255 } };
 
-static inline void ClientDrawSmallDigit(BYTE *pbBuffer, int nPitch, int nHeight, int nX, int nY, int nDigit)
+static __inline void ClientDrawSmallDigit(BYTE *pbBuffer, int nPitch, int nHeight, int nX, int nY, int nDigit)
 {
 	BYTE *pbDst;
 	DWORD i;

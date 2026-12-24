@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\ErrorManager.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\ErrorManager.cpp"
 #include "FogLocal.h"
 #include <imagehlp.h>
 #include <tlhelp32.h>
@@ -31,7 +31,7 @@ BOOL __fastcall SafesockCleanup(void);
 
 void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...);
 void __cdecl ErrorManagerLog(const char *pszFormat, ...);
-void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative);
+void __cdecl ErrorManagerLogHex(const char *pszLog, const char *pszPrefix, const void *pData, UINT nBytes, BOOL fRelative, BOOL fReference, BOOL fNoText);
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *pszFormat, ...);
 void __cdecl ErrorManagerLogToPart(const char *pszLog, const char *pszFormat, ...);
 void __cdecl ErrorManagerLogTextTo(const char *pszLog, const char *pszFormat, ...);
@@ -65,12 +65,13 @@ static BOOL sgfInError = 0;
 static BOOL sgfIsWindowsNT = 0;
 static BOOL sgfInitialized = 0;
 static int sgnSourceRootLength = 0;
-HMODULE sghImageHlp = 0;
+extern HMODULE sghImageHlp;
 static LONG sglExceptionDepth = -1;
 static char sgszPatchVersion[MAX_PATH];
 static CONTEXT sgtReportContext;
 
 BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContext);
+void __fastcall ErrorManagerSaveCrash(DWORD dwVersion, DWORD dwCode, DWORD dwAddress, DWORD nParams, const DWORD *pdwParams);
 BOOL __fastcall ErrorManagerStartWatchdog(void);
 void __fastcall sDumpStack(HANDLE hThread);
 BOOL __fastcall ErrorManagerGetModuleDir(char *pszPath, DWORD dwSize);
@@ -89,7 +90,7 @@ void __fastcall CriticalSectionTimerDump(void)
 {
 }
 
-static void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
+void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int nLine);
 
 void __fastcall FogEnterCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
 {
@@ -103,7 +104,7 @@ void __fastcall FogLeaveCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
 	LeaveCriticalSection(ptLock);
 }
 
-static void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
+void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int nLine)
 {
 	int nError;
 
@@ -148,9 +149,10 @@ static void __fastcall FogValidateCriticalSection(CRITICAL_SECTION *ptLock, int 
 	return;
 bad:
 	ErrorManagerLogTo("", "FogValidateCriticalSection(%d) - bad critical section err=%d", nLine, nError);
-	ErrorManagerLogHex("", "   ", ptLock, sizeof(*ptLock), 0);
-	ErrorManagerLogHex("", "   ", ptLock->DebugInfo, 32, 0);
-#line 354
+	ErrorManagerLogHex("", "   ", ptLock, sizeof(*ptLock), FALSE, FALSE, FALSE);
+	if (ptLock->DebugInfo)
+		ErrorManagerLogHex("", "   ", ptLock->DebugInfo, 32, FALSE, FALSE, FALSE);
+#line 357
 	D2ASSERT(!"FogValidateCriticalSection - bad critical section");
 }
 
@@ -167,11 +169,10 @@ char *__cdecl DataArraysSprintf(char *pszBuffer, const char *pszFormat, ...)
 #undef FogAssert
 #define FogAssert(pszExpr, pszFile, nLine)	ErrorManagerAssert((pszExpr), (pszFile), (nLine))
 
-static int __fastcall ErrorManagerOutput(DWORD dwFlags, const char *pszFormat, va_list pArgs)
+static void __fastcall ErrorManagerOutput(DWORD dwFlags, const char *pszFormat, va_list pArgs)
 {
 	char szBuffer[4096];
 	int nLength;
-	int nResult;
 
 	szBuffer[0] = 0;
 	if (dwFlags & 4)
@@ -182,49 +183,49 @@ static int __fastcall ErrorManagerOutput(DWORD dwFlags, const char *pszFormat, v
 		_snprintf(szBuffer, sizeof(szBuffer), "%02d:%02d:%02d.%03d    ", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 	}
 	nLength = strlen(szBuffer);
-	nResult = _vsnprintf(szBuffer + nLength, sizeof(szBuffer) - nLength, pszFormat, pArgs);
+	_vsnprintf(szBuffer + nLength, sizeof(szBuffer) - nLength, pszFormat, pArgs);
 	szBuffer[sizeof(szBuffer) - 1] = 0;
 	if (!(dwFlags & 2))
 		OutputDebugStringA(szBuffer);
 	if (dwFlags & 1)
 		ErrorManagerLogTextTo("LOG", "%s", szBuffer);
 	if (dwFlags & 24)
-		return GetKeyState(VK_CAPITAL) & 1;
+		GetKeyState(VK_CAPITAL);
 }
 
-int __cdecl ErrorManagerDebugPrint(const char *pszFormat, ...)
+void __cdecl ErrorManagerDebugPrint(const char *pszFormat, ...)
 {
 	va_list pArgs;
 
 	va_start(pArgs, pszFormat);
-	return ErrorManagerOutput(0, pszFormat, pArgs);
+	ErrorManagerOutput(0, pszFormat, pArgs);
 }
 
 void __cdecl ErrorManagerDebugPrintCaps(const char *pszFormat, ...)
 {
 	va_list pArgs;
 
-	if (GetKeyState(VK_CAPITAL) & 1)
+	if (GetAsyncKeyState(VK_CAPITAL) & 1)
 	{
 		va_start(pArgs, pszFormat);
 		ErrorManagerOutput(0, pszFormat, pArgs);
 	}
 }
 
-int __cdecl ErrorManagerDebugPrintFlags(DWORD dwFlags, const char *pszFormat, ...)
+void __cdecl ErrorManagerDebugPrintFlags(DWORD dwFlags, const char *pszFormat, ...)
 {
 	va_list pArgs;
 
 	va_start(pArgs, pszFormat);
-	return ErrorManagerOutput(dwFlags, pszFormat, pArgs);
+	ErrorManagerOutput(dwFlags, pszFormat, pArgs);
 }
 
-int __cdecl ErrorManagerDebugLog(const char *pszFormat, ...)
+void __cdecl ErrorManagerDebugLog(const char *pszFormat, ...)
 {
 	va_list pArgs;
 
 	va_start(pArgs, pszFormat);
-	return ErrorManagerOutput(1, pszFormat, pArgs);
+	ErrorManagerOutput(1, pszFormat, pArgs);
 }
 
 ERRORMANAGERSYSINFO * __fastcall ErrorManagerGetSysInfo(void)
@@ -244,6 +245,9 @@ static __inline void ErrorManagerCreateLogDir(char *pszDir)
 	}
 }
 
+/* STAND-IN: dead functions: 1.05b's dated-log cleanup, kept in the source without a caller (LogManager cleans by file time now): not in the
+   image (/OPT:REF), but it is why the link takes floor.obj and its CRT members early, why ErrorManager.obj holds the
+   "%s%s%02d%02d%02d.txt" and "\\" literals and why DeleteFileA follows GetLocalTime in the import table */
 #define GREGORIAN_START	(15 + 31L * (10 + 12L * 1582))
 
 extern __inline long __fastcall ErrorManagerGetDayNumber(int nYear, int nMonth, int nDay)
@@ -364,10 +368,16 @@ void __fastcall ErrorManagerLogHeader(void)
 		strcpy(szSystem, "Windows XP");
 		break;
 	case 7:
-		strcpy(szSystem, "MacOS");
+		strcpy(szSystem, "Windows .Net");
 		break;
 	case 8:
+		strcpy(szSystem, "MacOS");
+		break;
+	case 9:
 		strcpy(szSystem, "MacOS X");
+		break;
+	default:
+		strcpy(szSystem, "unknown");
 		break;
 	}
 	FogErrorManagerLog("%s running under %s (Version %.3f)", sgszAppName, szSystem, (double)gtErrorManagerSysInfo.flVersion);
@@ -421,9 +431,9 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 	MemPerformanceInit();
 	for (i = 0; i < 32; i++)
 	{
-#line 938
+#line 947
 		D2ASSERT(gdwBitMasks[i] == (DWORD)(1 << i));
-#line 939
+#line 948
 		D2ASSERT(gdwInvBitMasks[i] == ~(DWORD)(1 << i));
 	}
 	{
@@ -443,8 +453,13 @@ void __fastcall ErrorManagerInit(const char *pszAppName, void (__cdecl *pfnCallb
 			{
 			case VER_PLATFORM_WIN32_NT:
 				gtErrorManagerSysInfo.dwOsType = 4;
-				if (tVersion.dwMajorVersion == 5)
-					gtErrorManagerSysInfo.dwOsType = tVersion.dwMinorVersion >= 1 ? 6 : 5;
+				if (tVersion.dwMajorVersion >= 5)
+				{
+					if (tVersion.dwMinorVersion >= 2)
+						gtErrorManagerSysInfo.dwOsType = 7;
+					else
+						gtErrorManagerSysInfo.dwOsType = tVersion.dwMinorVersion >= 1 ? 6 : 5;
+				}
 				break;
 			case VER_PLATFORM_WIN32_WINDOWS:
 				gtErrorManagerSysInfo.dwOsType = 1;
@@ -492,12 +507,12 @@ static void __cdecl ErrorManagerShutdown(void)
 	}
 }
 
-extern __inline void __fastcall ErrorManagerDumpBytes(const BYTE *pbStack, const BYTE *pbCode)
+extern __inline void __fastcall ErrorManagerDumpBytes(const BYTE *pbStack, const BYTE *pbCode) /* STAND-IN: .reloc fit */
 {
 	ErrorManagerLogTo("", "Stack bytes:");
-	ErrorManagerLogHex("", "", pbStack, 4096, 0);
+	ErrorManagerLogHex("", "", pbStack, 4096, FALSE, TRUE, FALSE);
 	ErrorManagerLogTo("", "Code bytes:");
-	ErrorManagerLogHex("", "", pbCode, 32, 0);
+	ErrorManagerLogHex("", "", pbCode, 32, FALSE, TRUE, FALSE);
 	ErrorManagerCloseLogs();
 }
 
@@ -540,8 +555,8 @@ void __fastcall ErrorManagerLogCrashHeader(void *pContext, void (__fastcall *pfn
 
 static void __fastcall ErrorManagerAppendLine(void *pContext, const char *pszLine)
 {
-	SStrAppend((char *)pContext, pszLine, 0x7fffffff);
-	SStrAppend((char *)pContext, "\r\n", 0x7fffffff);
+	SStrAppend((char *)pContext, pszLine, 2147483647);
+	SStrAppend((char *)pContext, "\r\n", 2147483647);
 }
 
 void __fastcall ErrorManagerWriteLine(void *pContext, const char *pszLine)
@@ -595,17 +610,8 @@ static __inline void ErrorManagerGetLogicalAddress(void *pAddress, char *pszModu
 	}
 }
 
-static __inline void ErrorManagerLogFaultAddress(EXCEPTION_RECORD *ptRecord)
-{
-	char szModule[MAX_PATH];
-	DWORD dwSection;
-	DWORD dwOffset;
-
-	ErrorManagerGetLogicalAddress(ptRecord->ExceptionAddress, szModule, sizeof(szModule), &dwSection, &dwOffset);
-	ErrorManagerLogTo("", "Fault address:  %08X %02X:%08X %s", ptRecord->ExceptionAddress, dwSection, dwOffset, szModule);
-}
-
-static __inline void ErrorManagerDumpThread(EXCEPTION_POINTERS *ptException)
+/* STAND-IN: .reloc fit: `extern __inline`: the copy that the link drops still counts its four relocations in the size of .reloc and as a candidate of /OPT:ICF */
+extern __inline void ErrorManagerDumpThread(EXCEPTION_POINTERS *ptException)
 {
 	HANDLE hThread;
 
@@ -666,6 +672,7 @@ LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 	EXCEPTION_RECORD *ptRecord;
 	CONTEXT *ptContext;
 	DWORD dwCode;
+	DWORD adwParams[8];
 
 	if (!InterlockedIncrement(&sglExceptionDepth))
 	{
@@ -686,6 +693,7 @@ LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 		ErrorManagerLogTo("", "cs:%04x ds:%04x es:%04x ss:%04x fs:%04x gs:%04x", ptContext->SegCs, ptContext->SegDs, ptContext->SegEs, ptContext->SegSs, ptContext->SegFs, ptContext->SegGs);
 		ErrorManagerDumpBytes((const BYTE *)(INT_PTR)ptContext->Esp, (const BYTE *)(INT_PTR)ptContext->Eip);
 		ErrorManagerDumpThread(ptException);
+		ErrorManagerSaveCrash(17432615, ptRecord->ExceptionCode, (DWORD)ptRecord->ExceptionAddress, 0, adwParams);
 		if (sgpfnErrorCallback)
 			sgpfnErrorCallback();
 		SStrPrintf(szTitle, sizeof(szTitle), "%s Exception", sgszAppName);
@@ -728,7 +736,7 @@ void __cdecl ErrorManagerWarn(const char *pszMessage, const char *pszFile, int n
 void __cdecl ErrorManagerReportDeadlock(HANDLE hThread, int nTicks)
 {
 	SafesockCleanup();
-#line 1724
+#line 1863
 	FogErrorManagerReport(10, (const char *)hThread, __LINE__, "Deadlocked in thread %X for %d ticks", hThread, nTicks);
 	ErrorManagerCloseLogs();
 }
@@ -766,7 +774,7 @@ void __fastcall ErrorManagerShowReport(int nLevel, const char *pszFile, int nLin
 		SStrPrintf(szText, sizeof(szText), "--------  FILE: %s    LINE: %d  --------\n\n", ErrorManagerSkipSourceRoot(pszFile), nLine);
 		ErrorManagerLogToPart("", "%s", szText);
 	}
-#line 1812
+#line 1951
 	D2ASSERT(szFormat != NULL);
 	_vsnprintf(szText, sizeof(szText), szFormat, pArgs);
 	szText[sizeof(szText) - 1] = 0;
@@ -850,7 +858,7 @@ extern __inline const char *__fastcall ErrorManagerSkipSourceRoot(const char *ps
 {
 	if (!sgnSourceRootLength)
 	{
-		sgnSourceRootLength = -(int)SStrLen("Fog\\Src\\ErrorManager.cpp") + SStrLen(D2_THIS_FILE); /* FIT by form: the order of the two calls */
+		sgnSourceRootLength = -(int)SStrLen("Fog\\Src\\ErrorManager.cpp") + SStrLen(D2_THIS_FILE);
 		if (sgnSourceRootLength < 0)
 			sgnSourceRootLength = 0;
 	}

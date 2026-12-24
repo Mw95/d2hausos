@@ -1,40 +1,135 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Ai\\AiTatics.cpp"
+/* The statement logic of AiUseSkillInMode, AiThinkSay, AiMove (its end), AiUseSkillNearby and AiWalkFrom follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\Ai\\AiTatics.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
 #include "../MONSTER/MonsterMode.h"
-#include "../GUILDS/Guilds.h"
+#include "../MONSTER/MonsterRead.h"
+#include "../QUESTS/QUESTS.h"
 #include "AiTatics.h"
-#include "../SKILLS/Skills.h"
 #include <stdio.h>
 #include "../GAME/SCmd.h"
 #include "../UNIT/SUnit.h"
-#include "AiThink.h"
 #include "AiUtil.h"
 
 #define AIMOVE_EVENTDELETE		4
 #define AIMOVE_MARK				1
 #define AIMOVE_STAND			2
-#define EVENT_RUN_AI			2
-#define UNIT_MONSTER			1
-#define EVENT_CHAT				6
+#define MONMODE_COUNT			16
 #define AIMSG_SAY				39
 
-#pragma pack(push, 1)
-struct AISAYMSG
+static __inline int AiIdleDelayI(int nParam)
 {
- 	BYTE		bCmd;
- 	BYTE		bUnitType;
- 	DWORD		dwUnitId;
- 	BYTE		field_06;
- 	BYTE		unobserved_07;
- 	BYTE		field_08;
- 	BYTE		unobserved_09;
- 	WORD		wString;
- 	BYTE		unobserved_0c[40 - 12];
-};
-#pragma pack(pop)
-typedef struct AISAYMSG AISAYMSG;
+	if (nParam >= 35)
+		nParam = 25;
+	else if (nParam < 25)
+		nParam = 10;
+	else
+		nParam -= 10;
+	return nParam;
+}
+
+UNIT *__fastcall AiIdleByParam(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam, DWORD *pdwDir)
+{
+	MONMODECHANGE tReq;
+	UNIT *hResult;
+	int nDelay;
+	DWORD dwSize;
+
+	hResult = AiFindTarget(ptGame, hUnit, ptAi, pnParam, pdwDir);
+	if (hResult)
+		return hResult;
+	if (MonsterTestPrevModeGetHit(hUnit) && MonStats2ReadMode(UnitGetClass(hUnit), MONSTATS2TXT_FLAG_mWL))
+	{
+		AiStepAside(ptGame, hUnit, 5);
+		return NULL;
+	}
+	dwSize = PathGetCollisionPatternByUnit(hUnit);
+	if (CollisnTestPatternAny(UnitGetPathRoom(hUnit), UnitReadX(hUnit), UnitReadY(hUnit), dwSize, 64) && MonStats2ReadMode(UnitGetClass(hUnit), MONSTATS2TXT_FLAG_mWL))
+	{
+		AiStepAside(ptGame, hUnit, 5);
+		return NULL;
+	}
+	nDelay = AiIdleDelayI(*pnParam);
+	if (!nDelay)
+		nDelay = 1;
+	if (UnitGetMode(hUnit) != MONMODE_NEUTRAL)
+	{
+		MonsterModeInit(hUnit, MONMODE_NEUTRAL, &tReq);
+		tReq.hTarget = hUnit;
+		MonsterModeSet(ptGame, &tReq, TRUE);
+	}
+	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI, 0);
+	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay, 0, 0);
+	return NULL;
+}
+
+UNIT *__fastcall AiIdle(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam, DWORD *pdwDir)
+{
+	UNIT *hResult;
+	DWORD dwSize;
+
+	hResult = AiFindTarget(ptGame, hUnit, ptAi, pnParam, pdwDir);
+	if (hResult)
+		return hResult;
+	dwSize = PathGetCollisionPatternByUnit(hUnit);
+	if (CollisnTestPatternAny(UnitGetPathRoom(hUnit), UnitReadX(hUnit), UnitReadY(hUnit), dwSize, 64) && MonStats2ReadMode(UnitGetClass(hUnit), MONSTATS2TXT_FLAG_mWL))
+	{
+		AiStepAside(ptGame, hUnit, 5);
+		return NULL;
+	}
+	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI, 0);
+	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 20, 0, 0);
+	return NULL;
+}
+
+UNIT *__fastcall AiTryWithin(GAME *ptGame, UNIT *hUnit, AIGENERAL *ptAi, int *pnParam, DWORD *pdwDir, int nMax)
+{
+	UNIT *hResult;
+
+	hResult = AiFindTarget(ptGame, hUnit, ptAi, pnParam, pdwDir);
+	if (hResult == NULL || *pnParam > nMax)
+		return NULL;
+	return hResult;
+}
+
+UNIT *__fastcall AiFindNearPlayer(GAME *ptGame, UNIT *hUnit, BOOL *pbClose)
+{
+	AIFINDRECORD tFind;
+
+	if (!UnitGetPathRoom(hUnit))
+		return NULL;
+	tFind.tUnit.hUnit = NULL;
+	tFind.tUnit.nDist = 2147483647;
+	AiFind(ptGame, hUnit, &tFind, AiFindNearPlayerFn, 2);
+	if (tFind.tUnit.hUnit == NULL)
+		return hUnit;
+	if (tFind.tUnit.nDist < 4)
+		*pbClose = TRUE;
+	return tFind.tUnit.hUnit;
+}
+
+UNIT *__fastcall AiFindNearPlayerFn(GAME *ptGame, UNIT *hUnit, UNIT *hCandidate, AIFINDRECORD *ptFind)
+{
+	int nDist;
+
+	if (UnitGetType(hCandidate) != UNIT_PLAYER)
+		return NULL;
+	nDist = AiThinkDistance(hUnit, hCandidate);
+	if (nDist > 15)
+		return NULL;
+	if (!MonStatsReadFlag(UnitGetClass(hUnit), MONSTATS_FLAG_interact))
+	{
+		ptFind->tUnit.hUnit = hCandidate;
+		ptFind->tUnit.nDist = nDist;
+		return hCandidate;
+	}
+	if (!QuestsNpcActive(ptGame, hCandidate, hUnit) || nDist >= ptFind->tUnit.nDist)
+		return NULL;
+	ptFind->tUnit.hUnit = hCandidate;
+	ptFind->tUnit.nDist = nDist;
+	return hCandidate;
+}
 
 BOOL __fastcall AiSetModeOnTarget(GAME *ptGame, UNIT *hUnit, int eMode, UNIT *hTarget)
 {
@@ -59,8 +154,10 @@ BOOL __fastcall AiUseSkill(GAME *ptGame, UNIT *hUnit, int nSkill, UNIT *hTarget,
 {
 	MONMODECHANGE tReq;
 
+	if (nSkill < 0 || nSkill >= sgptDataTables->nNumSkills)
+		return FALSE;
 	MonsterModeInit(hUnit, MONMODE_SEQUENCE, &tReq);
-	UnitSetSkillThirdCached(hUnit, (SKILL *)SkillsFindByKey(hUnit, nSkill, -1));
+	UnitSetSkillThirdCached(hUnit, SkillsFindByKey(hUnit, nSkill, -1));
 	PathSetStopDistance(hUnit->ptPath, 1);
 	tReq.hTarget = hTarget;
 	tReq.nX = nX;
@@ -68,75 +165,72 @@ BOOL __fastcall AiUseSkill(GAME *ptGame, UNIT *hUnit, int nSkill, UNIT *hTarget,
 	return MonsterModeSet(ptGame, &tReq, FALSE);
 }
 
-BOOL __fastcall AiUseSkillInMode(GAME *ptGame, UNIT *hUnit, int eMode, int nSkill, UNIT *hTarget, int nX, int nY)
+__inline BOOL __fastcall AiUseSkillInMode(GAME *ptGame, UNIT *hUnit, BYTE eMode, int nSkill, UNIT *hTarget, int nX, int nY)
 {
 	MONMODECHANGE tReq;
-	MONMODECHANGE tStand;
 
+	if (eMode >= MONMODE_COUNT)
+		return FALSE;
 	MonsterModeInit(hUnit, eMode, &tReq);
-	UnitSetSkillThirdCached(hUnit, (SKILL *)SkillsFindByKey(hUnit, nSkill, -1));
-	hUnit->dwFlags0 |= 64;
+	UnitSetSkillThirdCached(hUnit, SkillsFindByKey(hUnit, nSkill, -1));
+	SkillsSetDone(hUnit);
 	PathSetStopDistance(hUnit->ptPath, 1);
 	tReq.hTarget = hTarget;
 	tReq.nX = nX;
 	tReq.nY = nY;
 	if (MonsterModeSet(ptGame, &tReq, FALSE))
 		return TRUE;
-	if (hUnit->dwMode != MONMODE_NEUTRAL)
-	{
-		MonsterModeInit(hUnit, MONMODE_NEUTRAL, &tStand);
-		tStand.hTarget = hUnit;
-		MonsterModeSet(ptGame, &tStand, TRUE);
-	}
-	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 10);
+	AiStand(ptGame, hUnit, 10);
 	return FALSE;
 }
 
-struct EVENT * __fastcall AiStand(GAME *ptGame, UNIT *hUnit, int nDelay)
+__inline void __fastcall AiStand(GAME *ptGame, UNIT *hUnit, int nDelay)
 {
 	MONMODECHANGE tReq;
 
 	if (!nDelay)
 		nDelay = 1;
-	if (hUnit->dwMode != MONMODE_NEUTRAL)
+	if (UnitGetMode(hUnit) != MONMODE_NEUTRAL)
 	{
 		MonsterModeInit(hUnit, MONMODE_NEUTRAL, &tReq);
 		tReq.hTarget = hUnit;
 		MonsterModeSet(ptGame, &tReq, TRUE);
 	}
-	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-	return EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay);
+	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI, 0);
+	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay, 0, 0);
 }
 
-struct EVENT * __fastcall AiThinkIn(GAME *ptGame, UNIT *hUnit, int nDelay)
+void __fastcall AiThinkIn(GAME *ptGame, UNIT *hUnit, int nDelay)
 {
 	if (!nDelay)
 		nDelay = 1;
-	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-	return EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay);
+	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI, 0);
+	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay, 0, 0);
 }
 
-DWORD __fastcall AiThinkWithin(GAME *ptGame, UNIT *hUnit, int nDelay)
+void __fastcall AiThinkWithin(GAME *ptGame, UNIT *hUnit, int nDelay)
 {
 	int nFrame;
 
 	if (!nDelay)
 		nDelay = 1;
 	nFrame = EventGetFirstFrame(ptGame, hUnit, EVENT_RUN_AI);
-	if (nFrame && nFrame != ptGame->nFrame && (DWORD)nFrame < (DWORD)(ptGame->nFrame + nDelay))
-		return (DWORD)nFrame;
-	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-	return (DWORD)EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay);
+	if (nFrame && nFrame != ptGame->nFrame && nFrame < (DWORD)(ptGame->nFrame + nDelay))
+		return;
+	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI, 0);
+	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay, 0, 0);
 }
 
-void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel  , BYTE bArg)
+__inline void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel  , BYTE bArg)
 {
-#line 255
+	MONMODEDATA *ptModeData;
+
+#line 272
 	D2ASSERT((nVel >= -126) && (nVel <= 126));
 	if (nMode == 1)
 		nMode = 7;
-	MonsterModeSetOverride((MONMODEDATA *)((MONSTERDATA *)hUnit->uTypeData)->ptModeData, nMode, nVel, bArg);
+	ptModeData = MonsterReadModeData(hUnit);
+	MonsterModeSetOverride(ptModeData, nMode, nVel, bArg);
 }
 
 BOOL __fastcall AiWalkToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags  )
@@ -147,11 +241,10 @@ BOOL __fastcall AiWalkToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD f
 BOOL __fastcall AiMove(GAME *ptGame  , UNIT *hUnit, UNIT *hTarget, int eMode, int nX, int nY, BYTE bDwStep, WORD fFlags  )
 {
 	MONMODECHANGE tReq;
-	MONMODECHANGE tStand;
+	AIGENERAL *ptAi;
+	BOOL bResult;
 
-#line 265
-	D2ASSERT(ptGame);
-	if (eMode == MONMODE_RUN && StatsGetState(hUnit, 60))
+	if (eMode == MONMODE_RUN && StatsGetState(hUnit, STATE_DECREPIFY))
 	{
 		MonsterModeClearOverride(hUnit);
 		eMode = MONMODE_WALK;
@@ -165,33 +258,27 @@ BOOL __fastcall AiMove(GAME *ptGame  , UNIT *hUnit, UNIT *hTarget, int eMode, in
 		tReq.nX = nX;
 		tReq.nY = nY;
 	}
-	eMode = MonsterModeSet(ptGame, &tReq, TRUE);
-	if (!eMode)
+	bResult = MonsterModeSet(ptGame, &tReq, TRUE);
+	if (!bResult)
 	{
 		if (fFlags & AIMOVE_EVENTDELETE)
-			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
+			EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI, 0);
 		if (fFlags & AIMOVE_MARK)
-			MonsterRegionRefSetFlags((AIRECORDHEAD *)((MONSTERDATA *)hUnit->uTypeData)->ptAi, AIFLAG_40, TRUE);   /* FIT: names MonsterRegionRefSetFlags, the right function is AiRecordSetFlags */
+		{
+			ptAi = MonsterReadAi(hUnit);
+			if (ptAi)
+				AiRecordSetFlags(ptAi, AIFLAG_40, TRUE);
+		}
 		if (fFlags & AIMOVE_STAND)
 		{
-#line 304
-			D2ASSERT(fFlags & AIMOVE_EVENTDELETE);
-			if (SeedRand(&hUnit->tSeed, 100) < 70)
+			bResult = TRUE;
+			if (SeedRoll(&hUnit->tSeed, 100) < 70)
 				AiStepAside(ptGame, hUnit, 4);
 			else
-			{
-				if (hUnit->dwMode != MONMODE_NEUTRAL)
-				{
-					MonsterModeInit(hUnit, MONMODE_NEUTRAL, &tStand);
-					tStand.hTarget = hUnit;
-					MonsterModeSet(ptGame, &tStand, TRUE);
-				}
-				EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-				EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 10);
-			}
+				AiStand(ptGame, hUnit, 10);
 		}
 	}
-	return eMode;
+	return bResult;
 }
 
 BOOL __fastcall AiWalkToTargetPlain(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
@@ -257,215 +344,171 @@ BOOL __fastcall AiRunToTargetStep(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE
 static __inline DWORD AiMoveFlags(BOOL bDelete) { if (bDelete) return AIMOVE_EVENTDELETE; return 0; }
 BOOL __fastcall AiWalkAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist, BOOL bDelete)
 {
-	DWORD dwX;
-	DWORD dwY;
-	DWORD dwTargetX;
-	DWORD dwTargetY;
+	int nX;
+	int nY;
+	int nTargetX;
+	int nTargetY;
 	int nDX;
 	int nDY;
 	int nDist;
+	int nToX;
+	int nToY;
 
-	dwX = UnitGetX(hUnit);
-	dwY = UnitGetY(hUnit);
-	dwTargetX = UnitGetX(hTarget);
-	dwTargetY = UnitGetY(hTarget);
-	nDY = 0;
+	if (hUnit == NULL || hTarget == NULL)
+		return FALSE;
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
+	nTargetX = UnitReadX(hTarget);
+	nTargetY = UnitReadY(hTarget);
 	nDX = 0;
-	if (dwTargetX > dwX)
+	nDY = 0;
+	if (nTargetX > nX)
 		nDX = -1;
-	if (dwTargetX < dwX)
+	else if (nTargetX < nX)
 		nDX = 1;
-	if (dwTargetY > dwY)
+	if (nTargetY > nY)
 		nDY = -1;
-	if (dwTargetY < dwY)
+	else if (nTargetY < nY)
 		nDY = 1;
-	nDist = (BYTE)dwDist;
-	dwX += nDist * nDX;
-	dwY += nDist * nDY;
-	if ((BYTE)dwDist > 5)
+	nDist = dwDist;
+	nToX = nX + nDist * nDX;
+	nToY = nY + nDist * nDY;
+	if (dwDist > 5)
 		AiSetVelocity(hUnit, 0, 0, dwDist);
-	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, (int)dwX, (int)dwY, 1, AiMoveFlags(bDelete));
+	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nToX, nToY, 1, AiMoveFlags(bDelete));
 }
 
 BOOL __fastcall AiRunAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist, BOOL bDelete)
 {
-	DWORD dwX;
-	DWORD dwY;
+	int nX;
+	int nY;
 	DWORD dwTargetX;
 	DWORD dwTargetY;
 	int nDX;
 	int nDY;
 	int nDist;
 
-	dwX = UnitGetX(hUnit);
-	dwY = UnitGetY(hUnit);
-	dwTargetX = UnitGetX(hTarget);
-	dwTargetY = UnitGetY(hTarget);
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
+	dwTargetX = UnitReadX(hTarget);
+	dwTargetY = UnitReadY(hTarget);
 	nDY = 0;
 	nDX = 0;
-	if (dwTargetX > dwX)
+	if (dwTargetX > nX)
 		nDX = -1;
-	if (dwTargetX < dwX)
+	if (dwTargetX < nX)
 		nDX = 1;
-	if (dwTargetY > dwY)
+	if (dwTargetY > nY)
 		nDY = -1;
-	if (dwTargetY < dwY)
+	if (dwTargetY < nY)
 		nDY = 1;
-	nDist = (BYTE)dwDist;
-	dwX += nDist * nDX;
-	dwY += nDist * nDY;
-	if ((BYTE)dwDist > 5)
+	nDist = dwDist;
+	nX += nDist * nDX;
+	nY += nDist * nDY;
+	if (dwDist > 5)
 		AiSetVelocity(hUnit, 0, 0, dwDist);
-	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, (int)dwX, (int)dwY, 1, AiMoveFlags(bDelete));
+	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, nX, nY, 1, AiMoveFlags(bDelete));
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it (it reads the facing of the target and does not use it, as here); 1.10's import order needs D2Common's PathGetTargetFacing in this file */
+void __fastcall AiWalkFrom(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE bDist)
+{
+	int nX;
+	int nY;
+	DWORD nTargetX;
+	DWORD nTargetY;
+	int nDirX;
+	int nDirY;
+
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
+	nTargetX = UnitReadX(hTarget);
+	nTargetY = UnitReadY(hTarget);
+	PathGetTargetFacing(hTarget->ptPath);
+	nDirY = 0;
+	nDirX = 0;
+	if (nTargetX > nX)
+		nDirX = -1;
+	if (nTargetX < nX)
+		nDirX = 1;
+	if (nTargetY > nY)
+		nDirY = -1;
+	if (nTargetY < nY)
+		nDirY = 1;
+	nX += bDist * nDirX;
+	nY += bDist * nDirY;
+	AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX, nY, 1, 0);
+}
+
+static __inline void AiRollOffset(D2SEED *ptSeed, BYTE bRange, int *pnDX, int *pnDY)
+{
+	if (SeedStep(ptSeed) & 1)
+	{
+		*pnDX = bRange;
+		*pnDY = GameRoll(ptSeed, bRange);
+	}
+	else
+	{
+		*pnDX = GameRoll(ptSeed, bRange);
+		*pnDY = bRange;
+	}
+	if (SeedStep(ptSeed) & 1)
+		*pnDX = -*pnDX;
+	if (SeedStep(ptSeed) & 1)
+		*pnDY = -*pnDY;
 }
 
 BOOL __fastcall AiStepAside(GAME *ptGame, UNIT *hUnit, BYTE bRange)
 {
-	D2SEED *ptSeed;
 	int nX;
 	int nY;
 	int nDX;
 	int nDY;
-	int nRange;
 
-	nX = (int)UnitGetX(hUnit);
-	nY = (int)UnitGetY(hUnit);
-	ptSeed = &hUnit->tSeed;
-	if (SeedNext(ptSeed) & 1)
-	{
-		nDX = bRange;
-		nRange = bRange;
-		if (nRange)
-			nDY = (int)SeedRand(ptSeed, nRange);
-		else
-			nDY = 0;
-	}
-	else
-	{
-		nRange = bRange;
-		nDY = nRange;
-		if (nRange)
-			nDX = (int)SeedRand(ptSeed, nRange);
-		else
-			nDX = 0;
-	}
-	if (SeedNext(ptSeed) & 1)
-		nDX = -nDX;
-	if (SeedNext(ptSeed) & 1)
-		nDY = -nDY;
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
+	AiRollOffset(&hUnit->tSeed, bRange, &nDX, &nDY);
 	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX + nDX, nY + nDY, 1, 0);
 }
 
 BOOL __fastcall AiStepAsideOther(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRange)
 {
-	D2SEED *ptSeed;
 	int nX;
 	int nY;
 	int nDX;
 	int nDY;
-	int nRange;
 
-	nX = (int)UnitGetX(hUnit);
-	nY = (int)UnitGetY(hUnit);
-	ptSeed = &hUnit->tSeed;
-	if (SeedNext(ptSeed) & 1)
-	{
-		nDX = bRange;
-		nRange = bRange;
-		if (nRange)
-			nDY = (int)SeedRand(ptSeed, nRange);
-		else
-			nDY = 0;
-	}
-	else
-	{
-		nRange = bRange;
-		nDY = nRange;
-		if (nRange)
-			nDX = (int)SeedRand(ptSeed, nRange);
-		else
-			nDX = 0;
-	}
-	if (SeedNext(ptSeed) & 1)
-		nDX = -nDX;
-	if (SeedNext(ptSeed) & 1)
-		nDY = -nDY;
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
+	AiRollOffset(&hUnit->tSeed, bRange, &nDX, &nDY);
 	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX + nDX, nY + nDY, 1, 0);
 }
 
 BOOL __fastcall AiWalkAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRange)
 {
-	D2SEED *ptSeed;
 	int nX;
 	int nY;
 	int nDX;
 	int nDY;
-	int nRange;
 
-	if (!hOther)
+	if (hOther == NULL)
 		return AiStepAside(ptGame, hUnit, 2);
-	nX = (int)UnitGetX(hOther);
-	nY = (int)UnitGetY(hOther);
-	ptSeed = &hUnit->tSeed;
-	if (SeedNext(ptSeed) & 1)
-	{
-		nDX = bRange;
-		nRange = bRange;
-		if (nRange)
-			nDY = (int)SeedRand(ptSeed, nRange);
-		else
-			nDY = 0;
-	}
-	else
-	{
-		nRange = bRange;
-		nDY = nRange;
-		if (nRange)
-			nDX = (int)SeedRand(ptSeed, nRange);
-		else
-			nDX = 0;
-	}
-	if (SeedNext(ptSeed) & 1)
-		nDX = -nDX;
-	if (SeedNext(ptSeed) & 1)
-		nDY = -nDY;
+	nX = UnitReadX(hOther);
+	nY = UnitReadY(hOther);
+	AiRollOffset(&hUnit->tSeed, bRange, &nDX, &nDY);
 	return AiMove(ptGame, hUnit, NULL, MONMODE_WALK, nX + nDX, nY + nDY, 1, 0);
 }
 
 BOOL __fastcall AiRunAround(GAME *ptGame, UNIT *hUnit, UNIT *hOther, BYTE bRange)
 {
-	D2SEED *ptSeed;
 	int nX;
 	int nY;
 	int nDX;
 	int nDY;
-	int nRange;
 
-	nX = (int)UnitGetX(hOther);
-	nY = (int)UnitGetY(hOther);
-	ptSeed = &hUnit->tSeed;
-	if (SeedNext(ptSeed) & 1)
-	{
-		nDX = bRange;
-		nRange = bRange;
-		if (nRange)
-			nDY = (int)SeedRand(ptSeed, nRange);
-		else
-			nDY = 0;
-	}
-	else
-	{
-		nRange = bRange;
-		nDY = nRange;
-		if (nRange)
-			nDX = (int)SeedRand(ptSeed, nRange);
-		else
-			nDX = 0;
-	}
-	if (SeedNext(ptSeed) & 1)
-		nDX = -nDX;
-	if (SeedNext(ptSeed) & 1)
-		nDY = -nDY;
+	nX = UnitReadX(hOther);
+	nY = UnitReadY(hOther);
+	AiRollOffset(&hUnit->tSeed, bRange, &nDX, &nDY);
 	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, nX + nDX, nY + nDY, 1, 0);
 }
 
@@ -474,78 +517,49 @@ BOOL __fastcall AiWalkToTargetFast(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYT
 	int nMode;
 
 	nMode = 6;
-	if ((SeedNext(&hUnit->tSeed) & 255) < 128)
+	if ((SeedStep(&hUnit->tSeed) & 255) < 128)
 		nMode = 5;
 	AiSetVelocity(hUnit, nMode, 0, bArg);
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_WALK, 0, 0, 1, AiMoveFlags(bDelete));
 }
 
-void __fastcall AiUseMonCurseCast(GAME *ptGame, UNIT *hUnit, int eMode, UNIT *hTarget, int nCurseLevel, int nCurse)
+void __fastcall AiSetEvent(UNIT *hUnit, WORD wEvent)
 {
-	MONMODECHANGE tReq;
-	MONMODECHANGE tStand;
-
-	if (!ptGame || !hUnit)
-		return;
-	if (!hTarget)
-		return;
-	if (nCurseLevel <= 0)
-		nCurseLevel = 1;
-	if (nCurse > 8)
-		return;
-	UnitSetTarget(hUnit, hTarget);
-	SkillsSetLevel(hUnit, SKILL_MONCURSECAST, (DWORD)(WORD)nCurse << 16 | (WORD)nCurseLevel, 0);
-	MonsterModeInit(hUnit, eMode, &tReq);
-	UnitSetSkillThirdCached(hUnit, (SKILL *)SkillsFindByKey(hUnit, 212, -1));
-	hUnit->dwFlags0 |= 64;
-	PathSetStopDistance(hUnit->ptPath, 1);
-	tReq.hTarget = hTarget;
-	tReq.nX = 0;
-	tReq.nY = 0;
-	if (MonsterModeSet(ptGame, &tReq, FALSE))
-		return;
-	if (hUnit->dwMode != MONMODE_NEUTRAL)
-	{
-		MonsterModeInit(hUnit, MONMODE_NEUTRAL, &tStand);
-		tStand.hTarget = hUnit;
-		MonsterModeSet(ptGame, &tStand, TRUE);
-	}
-	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 10);
+	SUnitSetEvent(hUnit, wEvent, NULL);
 }
 
 void __fastcall AiThinkSay(GAME *ptGame, UNIT *hUnit, UNIT *hPlayer, WORD wString, BOOL bToClient)
 {
 	char szText[12];
-	AISAYMSG tMsg;
+	SCMDNPCTEXT tMsg;
 	CLIENT *ptClient;
-	CHATNODE *ptNode;
+	void *ptNode;
 
 	if (wString <= 0 || wString > 65535)
 		return;
 	if (bToClient)
 	{
-#line 657
-		ptClient = SUnitGetClient(hPlayer, D2_THIS_FILE, __LINE__);
+		ptClient = SUnitGetClient(hPlayer, D2_THIS_FILE, 715);
 		tMsg.bCmd = AIMSG_SAY;
-		tMsg.dwUnitId = hUnit->dwId;
+		tMsg.dwUnitId = UnitGetId(hUnit);
 		tMsg.bUnitType = UNIT_MONSTER;
-		tMsg.field_06 = 1;
-		tMsg.field_08 = 3;
-		tMsg.wString = wString;
-		SCmdSendUnitMessage(ptClient, (const SCMDSYSTEMMSG *)&tMsg);
+		tMsg.tText.bCount = 1;
+		tMsg.tText.aEntry[0].bTag = 3;
+		tMsg.tText.aEntry[0].wId = wString;
+		SCmdSendUnitMessage(ptClient, &tMsg);
 		return;
 	}
 	sprintf(szText, "%d", wString);
-	if (hUnit->ptChatNode)
+	if (hUnit && hUnit->ptChatNode)
 		ChatNodeFree(ptGame->pMemPool, hUnit->ptChatNode);
-	ptNode = (CHATNODE *)ChatNodeNew(ptGame->pMemPool, szText, ptGame->nFrame);
-	if (!ptNode)
+	ptNode = ChatNodeNew(ptGame->pMemPool, szText, ptGame->nFrame);
+	if (ptNode == NULL)
 		return;
-	hUnit->ptChatNode = (CHATNODE *)ptNode;
+	if (hUnit)
+		hUnit->ptChatNode = ptNode;
 	UnitRoomAddToChangedList(hUnit);
-	hUnit->dwFlags0 |= 256;
-	EventAdd(ptGame, hUnit, EVENT_CHAT, (int)ChatNodeGetEndFrame(ptNode));
+	UnitSetFlag0(hUnit, 256);
+	EventAdd(ptGame, hUnit, EVENT_CHAT, ChatNodeGetEndFrame(ptNode), 0, 0);
 }
 
 BOOL __fastcall AiSetModeToPoint(GAME *ptGame, UNIT *hUnit, int nX, int nY, int eMode)
@@ -593,10 +607,10 @@ BOOL __fastcall AiMoveToDistance(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int e
 	nStep = AiMoveAbs(nStep - nDist);
 	if (nStep > nMax)
 		nStep = nMax;
-	nTargetX = (int)UnitGetX(hTarget);
-	nTargetY = (int)UnitGetY(hTarget);
-	nX = (int)UnitGetX(hUnit);
-	nY = (int)UnitGetY(hUnit);
+	nTargetX = UnitReadX(hTarget);
+	nTargetY = UnitReadY(hTarget);
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
 	nStepX = 0;
 	nStepY = 0;
 	nDX = AiMoveAbs(nTargetX - nX);
@@ -640,18 +654,18 @@ BOOL __fastcall AiWalkToTargetPart(GAME *ptGame, UNIT *hUnit, void *hArg, UNIT *
 {
 	MONMODECHANGE tReq;
 	int nLength;
-	int nTargetX;
-	int nTargetY;
+	DWORD nTargetX;
+	DWORD nTargetY;
 	int nDX;
 	int nDY;
 
-	nLength = (int)UnitGetProximityMetric(hUnit, hTarget);
-	nTargetX = (int)UnitGetX(hTarget);
-	nTargetY = (int)UnitGetY(hTarget);
+	nLength = UnitGetProximityMetric(hUnit, hTarget);
+	nTargetX = UnitReadX(hTarget);
+	nTargetY = UnitReadY(hTarget);
 	if (nLength)
 	{
-		nDX = ((int)UnitGetX(hUnit) - nTargetX) * nDist / nLength;
-		nDY = ((int)UnitGetY(hUnit) - nTargetY) * nDist / nLength;
+		nDX = (UnitReadX(hUnit) - (int)nTargetX) * nDist / nLength;
+		nDY = (UnitReadY(hUnit) - (int)nTargetY) * nDist / nLength;
 		MonsterModeInit(hUnit, MONMODE_WALK, &tReq);
 		tReq.nX = nTargetX + nDX;
 		tReq.nY = nTargetY + nDY;
@@ -665,16 +679,16 @@ UNIT *__fastcall AiGetHostileAttacker(GAME *ptGame, UNIT *hUnit)
 	UNIT *hAttacker;
 
 	hAttacker = SUnitGetLastAttacker(ptGame, hUnit);
-	if (!hAttacker)
+	if (hAttacker == NULL)
 		return NULL;
-	switch (hAttacker->eType)
+	switch (UnitGetType(hAttacker))
 	{
 	case UNIT_PLAYER:
-		if (!hAttacker->dwMode || hAttacker->dwMode == 17)
+		if (!UnitGetMode(hAttacker) || UnitGetMode(hAttacker) == 17)
 			return NULL;
 		return hAttacker;
 	case UNIT_MONSTER:
-		if (!hAttacker->dwMode || hAttacker->dwMode == MONMODE_DEAD)
+		if (!UnitGetMode(hAttacker) || UnitGetMode(hAttacker) == MONMODE_DEAD)
 			return NULL;
 		return SUnitIsHostile(ptGame, hUnit, hAttacker) ? hAttacker : NULL;
 	}
@@ -683,38 +697,10 @@ UNIT *__fastcall AiGetHostileAttacker(GAME *ptGame, UNIT *hUnit)
 
 void __fastcall AiUseSkillNearby(UNIT *hUnit, int nRange, int nSkill, int eMode)
 {
-	D2SEED *ptSeed;
 	int nX;
 	int nY;
-	GAME *ptGame;
-	MONMODECHANGE tReq;
-	MONMODECHANGE tStand;
 
-	ptSeed = &hUnit->tSeed;
-	nX = (int)SeedRand(ptSeed, nRange * 2) - nRange + (int)UnitGetX(hUnit);
-	nY = (int)SeedRand(ptSeed, nRange * 2) - nRange + (int)UnitGetY(hUnit);
-	ptGame = SUnitGetGame(hUnit);
-	MonsterModeInit(hUnit, eMode, &tReq);
-	UnitSetSkillThirdCached(hUnit, (SKILL *)SkillsFindByKey(hUnit, nSkill, -1));
-	hUnit->dwFlags0 |= 64;
-	PathSetStopDistance(hUnit->ptPath, 1);
-	tReq.hTarget = NULL;
-	tReq.nX = nX;
-	tReq.nY = nY;
-	if (MonsterModeSet(ptGame, &tReq, FALSE))
-		return;
-	if (hUnit->dwMode != MONMODE_NEUTRAL)
-	{
-		MonsterModeInit(hUnit, MONMODE_NEUTRAL, &tStand);
-		tStand.hTarget = hUnit;
-		MonsterModeSet(ptGame, &tStand, TRUE);
-	}
-	EventRemoveByType(ptGame, hUnit, EVENT_RUN_AI);
-	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + 10);
-}
-
-extern BYTE __fastcall AiGetTargetFacing(UNIT *hUnit);
-BYTE __fastcall AiGetTargetFacing(UNIT *hUnit)
-{
-	return PathGetTargetFacing(hUnit->ptPath);
+	nX = UnitReadX(hUnit) + (SeedRoll(&hUnit->tSeed, nRange * 2) - nRange);
+	nY = UnitReadY(hUnit) + (SeedRoll(&hUnit->tSeed, nRange * 2) - nRange);
+	AiUseSkillInMode(SUnitGetGame(hUnit), hUnit, (BYTE)eMode, nSkill, NULL, nX, nY);
 }

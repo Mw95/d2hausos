@@ -15,9 +15,12 @@ void __fastcall ArenaNew(GAME *ptGame, WORD wUnused, DWORD dwFlags, BYTE bType);
 void __fastcall ArenaFree(GAME *ptGame);
 void __fastcall ArenaSendTagsOnJoin(GAME *ptGame, CLIENT *ptClient);
 DWORD __fastcall ArenaTestRequiredFlag(GAME *ptGame);
-BOOL __fastcall ArenaStringIsTerminated(const char *psz, int nMax);
-void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength);
 void __fastcall ArenaUnitFree(GAME *ptGame, UNIT *hUnit);
 void __fastcall ArenaUnitClear(GAME *ptGame, UNIT *hUnit);
+
+DWORD __fastcall ArenaGetLevelId(GAME *ptGame);
+void __fastcall ArenaUnitNew(GAME *ptGame, UNIT *hUnit);
+void __fastcall ArenaUnitKilled(GAME *ptGame, UNIT *hKiller, UNIT *hUnit);
+BOOL __fastcall ArenaUnitAlwaysFalse(GAME *ptGame, UNIT *hUnit);
 
 #endif

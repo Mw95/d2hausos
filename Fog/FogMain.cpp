@@ -2,7 +2,7 @@
 #include "FogLinkNames.h"
 #include "Storm.h"
 
-extern const char *const gpszD2QSockDll = "D2QSock.dll";
+extern const char *const gpszD2QSockDll = "D2QSock.dll"; /* STAND-IN: unread data of the original */
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved)
 {

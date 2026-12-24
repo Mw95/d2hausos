@@ -1,573 +1,666 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\MonsterTbls.cpp"
+/* The statement logic of the loaders of monsters, super uniques, hirelings, monster types, presets, sequences and equipment, the treasure class reader, the level statistics, the unique names and the free function and MonsterTblsAddTreasureClass follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\MonsterTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "Storm.h"
+#include "D2Lang.h"
+#include "../MinMax.h"
 #include "DataTbls.h"
+#include "NameToCode.h"
+#define ITEMTYPES_GETTER_IN_FILE
+#include "../UNITS/UnitsLocal.h"
+#include <limits.h>
 #include <stddef.h>
-#include "StormImports.h"
-extern "C" DWORD __fastcall FogOrdinal10227(void);
 
-extern "C" int __cdecl StormOrdinal578(char *, DWORD, const char *, ...);
-#define SStrPrintf StormOrdinal578
+#define NO_ITEM_CODE 0x20202020
+#define MAX_HIRELING_ID 256
+#define SUPERUNIQUE_NONE -1
+#define MAX_SUPERUNIQUES 512
+#define MAX_MONUMODS 256
+#define MAX_CHAIN 255
+#define NUM_SKILL_MODES 8
+#define MODE_SEQUENCE 14
+#define NUM_COMPONENTS 16
+#define NUM_COMPONENT_VARIANTS 12
+#define MAX_PIECES 254
+#define NUM_UNIQUE_NAME_TABLES 4
+#define OBJECT_TREASURE_LEVEL_MAX 3
+#define TC_LEVEL_STEP 3
+#define NUM_BODYLOCS 11
+#define FIRST_RUN_ANIM_CLASS 410
 
-struct MONITEMPERCENTDATATBLDESC
+struct UNIQUENAMETABLES
 {
-	int nSize;
-	PTMONITEMPERCENTTXT ptPercent;
+	WORD *apwNames[NUM_UNIQUE_NAME_TABLES];
+	int anNames[NUM_UNIQUE_NAME_TABLES];
 };
-typedef struct MONITEMPERCENTDATATBLDESC MONITEMPERCENTDATATBLDESC;
 
-struct MONSTATSRUN
+static MONITEMPERCENTDATATBLDESC sgtMonItemPercentDataTblDesc;
+static struct UNIQUENAMETABLES sgtUniqueNames = {0};
+MONITEMPERCENTDATATBLDESC gtTreasureClassDataTblDesc = {0};
+static WORD sgwItemTypeClasses = 0;
+
+static __inline int MonsterTblsClamp(int nValue, int nMin, int nMax)
 {
-	int nRunCount;
-	int nRunIndex;
-};
-typedef struct MONSTATSRUN MONSTATSRUN, *PTMONSTATSRUN;
-static MONITEMPERCENTDATATBLDESC sgtMonItemPercentDataTblDesc = {0};
-PTMONSTATSRUN gptMonStatsRuns = NULL;
-int gnMonStatsRunsUnread = 0;
-int gnUniqueTitle = 0;
-PTUNIQUENAMETXT gptUniqueTitleTxt = NULL;
-int gnUniquePrefix = 0;
-PTUNIQUENAMETXT gptUniquePrefixTxt = NULL;
-int gnUniqueSuffix = 0;
-PTUNIQUENAMETXT gptUniqueSuffixTxt = NULL;
-int gnUniqueAppellation = 0;
-PTUNIQUENAMETXT gptUniqueAppellationTxt = NULL;
-static PTMONSTATS sgptMonsterInitStats = NULL;
-static int sgnMonsterInitStats = 0;
-PTSUPERUNIQUESTXT gptSuperUniquesTxt = NULL; static DWORD sgadwMonsterTblsUnused[3] = { 0 };
-int gnSuperUniques = 0;
+	return D2CommonMin(D2CommonMax(nValue, nMin), nMax);
+}
+
+static __inline struct MONSTATS *MonsterTblsGetRecord(int nClass)
+{
+	if (nClass >= 0 && nClass < sgptDataTables->nMonsterStats)
+		return &sgptDataTables->ptMonsterStats[nClass];
+	return NULL;
+}
+
+static __inline PTMONLVLTXT MonsterTblsGetLevelRecord(int nLevel)
+{
+	if (nLevel >= 0 && nLevel < sgptDataTables->nNumMonLvls)
+		return &sgptDataTables->ptMonLvlTxt[nLevel];
+	return NULL;
+}
+
+static __inline int __fastcall MonsterTblsScale(int nValue, int nFactor, int nDivisor);
 
 BOOL __stdcall MonsterTblsGetRun(int nClass, int *pnRunCount, int *pnRunIndex)
 {
-	PTMONSTATSRUN ptRun = &gptMonStatsRuns[nClass];
-
-	*pnRunCount = ptRun->nRunCount;
-	*pnRunIndex = ptRun->nRunIndex;
-	switch (nClass)
+	if (nClass >= 0 && nClass < sgtDataTables.nMonsterStats)
 	{
-	case 274:
-	case 275:
-	case 276:
-	case 277:
-	case 379:
-	case 380:
-	case 381:
-	case 382:
-	case 383:
-	case 384:
-	case 385:
-	case 386:
-	case 387:
-	case 388:
-	case 389:
-	case 390:
-		return TRUE;
+		if (pnRunCount)
+			*pnRunCount = sgtDataTables.ptMonsterStats[nClass].bChainLength;
+		if (pnRunIndex)
+			*pnRunIndex = sgtDataTables.ptMonsterStats[nClass].bChainIndex;
+		return sgtDataTables.ptMonsterStats[nClass].bChainIndex;
 	}
-	return FALSE;
+	if (pnRunCount)
+		*pnRunCount = 0;
+	if (pnRunIndex)
+		*pnRunIndex = 0;
+	return 0;
+}
+
+void __fastcall MonsterTblsReadSkillMode(char *pszText, void *pRecord, int nSkill, int nLength, int nRow, int nColumn)
+{
+	struct MONSTATS *ptStats;
+	char szMode[4];
+	DWORD dwCode;
+
+	ptStats = (struct MONSTATS *)pRecord;
+	if (ptStats && nSkill >= 0 && nSkill < NUM_SKILL_MODES)
+	{
+		ptStats->Skmode[nSkill] = 0;
+		ptStats->anSkSequence[nSkill] = -1;
+		if (ptStats->Skill[nSkill] >= 0 && pszText)
+		{
+			if (strlen(pszText) <= 3)
+			{
+				strcpy(szMode, pszText);
+				DataTblsNameToCode(szMode, &dwCode);
+				ptStats->Skmode[nSkill] = (char)ExcelIndexGetIndexFromCode(sgtDataTables.ptMonModeIndex, dwCode, 1);
+				if (ptStats->Skmode[nSkill] >= 0 && ptStats->Skmode[nSkill] != MODE_SEQUENCE)
+					return;
+			}
+			ptStats->Skmode[nSkill] = MODE_SEQUENCE;
+			ptStats->anSkSequence[nSkill] = (short)ExcelIndexGetIndexFromStr(sgtDataTables.ptMonSeqIndex, pszText, 1);
+		}
+	}
+}
+
+static __inline void MonsterTblsLinkChains(void)
+{
+	short nClass;
+	short nBaseId;
+	short nLink;
+	int nIndex;
+	BOOL bFound;
+
+	for (nClass = 0; nClass < sgtDataTables.nMonsterStats; nClass++)
+	{
+		nBaseId = sgtDataTables.ptMonsterStats[nClass].nBaseId;
+		bFound = FALSE;
+		nIndex = 0;
+		nLink = nBaseId;
+		do
+		{
+			if (sgtDataTables.ptMonsterStats[nLink].nBaseId != nBaseId && sgtDataTables.bCompileTables)
+				ErrorManagerLog("BaseId/NextInClass chain -- unexpected baseid for monster '%s' (%d)", ExcelIndexGetStrFromIndex(sgtDataTables.ptMonStatsIndex, sgtDataTables.ptMonsterStats[nLink].Id, 0), sgtDataTables.ptMonsterStats[nLink].Id);
+			if (nLink == nClass)
+			{
+				bFound = TRUE;
+				sgtDataTables.ptMonsterStats[nClass].bChainIndex = (BYTE)nIndex;
+			}
+			nIndex++;
+			if (nLink == sgtDataTables.ptMonsterStats[nLink].NextInClass)
+			{
+				if (sgtDataTables.bCompileTables)
+					ErrorManagerLog("BaseId/NextInClass chain -- monster '%s' (%d) pointing to itself", ExcelIndexGetStrFromIndex(sgtDataTables.ptMonStatsIndex, sgtDataTables.ptMonsterStats[nLink].Id, 0), sgtDataTables.ptMonsterStats[nLink].Id);
+				break;
+			}
+			nLink = sgtDataTables.ptMonsterStats[nLink].NextInClass;
+			if (nIndex > MAX_CHAIN)
+			{
+				if (sgtDataTables.bCompileTables)
+					ErrorManagerLog("BaseId/NextInClass chain exceeded 255 entries at monster '%s' (%d)", ExcelIndexGetStrFromIndex(sgtDataTables.ptMonStatsIndex, sgtDataTables.ptMonsterStats[nLink].Id, 0), sgtDataTables.ptMonsterStats[nLink].Id);
+				break;
+			}
+		} while (nLink >= 0);
+		if (!bFound && sgtDataTables.bCompileTables)
+			ErrorManagerLog("BaseId/NextInClass monster '%s' (%d) not found in chain", ExcelIndexGetStrFromIndex(sgtDataTables.ptMonStatsIndex, sgtDataTables.ptMonsterStats[nClass].Id, 0), sgtDataTables.ptMonsterStats[nClass].Id);
+		sgtDataTables.ptMonsterStats[nClass].bChainLength = (BYTE)nIndex;
+	}
 }
 
 static __inline void MonsterTblsInitSpeeds(int nSize)
 {
-	DWORD dwLastToken;
+	int nBaseId;
 	DWORD dwSpeed;
-	DWORD dwRunSpeed;
-	DWORD dwVelocity;
-	DWORD dwThisVelocity;
-	DWORD dwToken;
 	int i;
 
-#line 53
-	D2ASSERT(sgptMonsterInitStats);
-	dwSpeed = 0;
-	dwLastToken = 0;
-	dwVelocity = 0;
-	dwRunSpeed = 0;
 	for (i = 0; i < nSize; i++)
 	{
-		dwToken = (TokTblsGetMonsterToken(i, 0))->token;
-		if (dwToken != dwLastToken)
+		nBaseId = sgtDataTables.ptMonsterStats[i].nBaseId;
+		if (nBaseId < 0 || nBaseId >= nSize)
 		{
-			dwLastToken = dwToken;
-			dwSpeed = AnimTblsFindSequence(0, (DWORD)i, 2, 1, 0)->dwSpeed;
-			sgptMonsterInitStats[i].nWalkAnimRate = (int)dwSpeed;
-			dwVelocity = (DWORD)sgptMonsterInitStats[i].nVelocity;
-			if (i >= 410)
-				dwRunSpeed = AnimTblsFindSequence(0, (DWORD)i, 15, 1, 0)->dwSpeed;
-			else
-				dwRunSpeed = dwSpeed / 2;
-			sgptMonsterInitStats[i].nRunAnimRate = (int)dwRunSpeed;
+			sgtDataTables.ptMonsterStats[i].nBaseId = (short)i;
+			nBaseId = i;
 		}
+		dwSpeed = AnimTblsFindSequence(NULL, nBaseId, 2, 1, NULL)->dwSpeed;
+		if (nBaseId != i && sgtDataTables.ptMonsterStats[nBaseId].nVelocity > 0)
+			dwSpeed = sgtDataTables.ptMonsterStats[i].nVelocity * dwSpeed / sgtDataTables.ptMonsterStats[nBaseId].nVelocity;
+		sgtDataTables.ptMonsterStats[i].nWalkAnimSpeed = (short)MonsterTblsClamp(dwSpeed, 0, SHRT_MAX);
+		if (i >= FIRST_RUN_ANIM_CLASS)
+			dwSpeed = AnimTblsFindSequence(NULL, nBaseId, 15, 1, NULL)->dwSpeed;
 		else
-		{
-			dwThisVelocity = (DWORD)sgptMonsterInitStats[i].nVelocity;
-			if (dwVelocity)
-			{
-				sgptMonsterInitStats[i].nWalkAnimRate = (int)(dwThisVelocity * dwSpeed / dwVelocity);
-				sgptMonsterInitStats[i].nRunAnimRate = (int)(dwThisVelocity * dwRunSpeed / dwVelocity);
-			}
-			else
-			{
-				sgptMonsterInitStats[i].nWalkAnimRate = (int)dwSpeed;
-				sgptMonsterInitStats[i].nRunAnimRate = (int)dwRunSpeed;
-			}
-		}
+			dwSpeed = sgtDataTables.ptMonsterStats[nBaseId].nWalkAnimSpeed / 2;
+		if (nBaseId != i && sgtDataTables.ptMonsterStats[nBaseId].Run > 0)
+			dwSpeed = sgtDataTables.ptMonsterStats[i].Run * dwSpeed / sgtDataTables.ptMonsterStats[nBaseId].Run;
+		sgtDataTables.ptMonsterStats[i].nRunAnimSpeed = (short)MonsterTblsClamp(dwSpeed, 0, SHRT_MAX);
 	}
 }
 
 void __fastcall MonsterTblsLoadMonStats(HD2ARCHIVE hArchive)
 {
-	PTMONSTATS ptCrawl;
-	EXCELCOLDESC tDesc[] =
-		{
-			{ "Class", EXCEL_TYPE_STRING, 59, offsetof(MONSTATS, Class), NULL },
-			{ "Descriptor", EXCEL_TYPE_STRING, 59, offsetof(MONSTATS, Descriptor), NULL },
-			{ "BaseId", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nBaseId), NULL },
-			{ "Spawned", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Spawned), NULL },
-			{ "Code", EXCEL_TYPE_STRING, 4, offsetof(MONSTATS, Code), NULL },
-			{ "NoMap", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoMap), NULL },
-			{ "SizeX", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, dwSizeX), NULL },
-			{ "SizeY", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, SizeY), NULL },
-			{ "Height", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Height), NULL },
-			{ "NoOverlays", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoOverlays), NULL },
-			{ "OverlayHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, OverlayHeight), NULL },
-			{ "Velocity", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nVelocity), NULL },
-			{ "Run", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Run), NULL },
-			{ "CanStealFrom", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, CanStealFrom), NULL },
-			{ "ColdEffect", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdEffect), NULL },
-			{ "Level", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[0]), NULL },
-			{ "Level(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[1]), NULL },
-			{ "Level(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Level[2]), NULL },
-			{ "MeleeRng", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMeleeRng), NULL },
-			{ "Rarity", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Rarity), NULL },
-			{ "MinGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMinGrp), NULL },
-			{ "MaxGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMaxGrp), NULL },
-			{ "HD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HD), NULL },
-			{ "TR", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TR), NULL },
-			{ "LG", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LG), NULL },
-			{ "RA", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, RA), NULL },
-			{ "LA", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LA), NULL },
-			{ "RH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, RH), NULL },
-			{ "LH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LH), NULL },
-			{ "SH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SH), NULL },
-			{ "S1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[0]), NULL },
-			{ "S2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[1]), NULL },
-			{ "S3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[2]), NULL },
-			{ "S4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[3]), NULL },
-			{ "S5", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[4]), NULL },
-			{ "S6", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[5]), NULL },
-			{ "S7", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[6]), NULL },
-			{ "S8", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S[7]), NULL },
-			{ "TotalPieces", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TotalPieces), NULL },
-			{ "BaseW", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, BaseW), NULL },
-			{ "AIParam1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[0]), NULL },
-			{ "AIParam2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[1]), NULL },
-			{ "AIParam3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[2]), NULL },
-			{ "AIParam4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[3]), NULL },
-			{ "AIParam5", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, AIParam[4]), NULL },
-			{ "ModeDH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeDH), NULL },
-			{ "ModeN", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeN), NULL },
-			{ "ModeW", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeW), NULL },
-			{ "ModeGH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeGH), NULL },
-			{ "ModeA1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeA1), NULL },
-			{ "ModeA2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeA2), NULL },
-			{ "ModeB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeB), NULL },
-			{ "ModeC", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeC), NULL },
-			{ "ModeS1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeS1), NULL },
-			{ "ModeS2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeS2), NULL },
-			{ "ModeS3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeS3), NULL },
-			{ "ModeS4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeS4), NULL },
-			{ "ModeDD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeDD), NULL },
-			{ "ModeKB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeKB), NULL },
-			{ "ModeSQ", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ModeSQ), NULL },
-			{ "ModeRN", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bModeRN), NULL },
-			{ "ElMode", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElMode), NULL },
-			{ "ElType", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElType), NULL },
-			{ "ElPct", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ElPct), NULL },
-			{ "ElMinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, ElMinD), NULL },
-			{ "ElMaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, ElMaxD), NULL },
-			{ "ElDur", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, ElDur), NULL },
-			{ "MissA1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissA1), NULL },
-			{ "MissA2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissA2), NULL },
-			{ "MissS1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, dwMissS1), NULL },
-			{ "MissS2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS2), NULL },
-			{ "MissS3", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS3), NULL },
-			{ "MissS4", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissS4), NULL },
-			{ "MissC", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissC), NULL },
-			{ "MissSQ", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MissSQ), NULL },
-			{ "A1Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, A1Move), NULL },
-			{ "A2Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, A2Move), NULL },
-			{ "S1Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S1Move), NULL },
-			{ "S2Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S2Move), NULL },
-			{ "S3Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S3Move), NULL },
-			{ "S4Move", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, S4Move), NULL },
-			{ "CMove", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bCMove), NULL },
-			{ "Align", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bAlign), NULL },
-			{ "IsMelee", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsMelee), NULL },
-			{ "IsSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, IsSel), NULL },
-			{ "IsSel2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, IsSel2), NULL },
-			{ "NeverSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NeverSel), NULL },
-			{ "CorpseSel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, CorpseSel), NULL },
-			{ "IsAtt", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsAtt), NULL },
-			{ "IsNPC", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsNPC), NULL },
-			{ "IsCritter", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bIsCritter), NULL },
-			{ "InTown", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bInTown), NULL },
-			{ "Bleed", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Bleed), NULL },
-			{ "Shadow", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Shadow), NULL },
-			{ "Light", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Light), NULL },
-			{ "NoUniqueShift", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoUniqueShift), NULL },
-			{ "CompositeDeath", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, CompositeDeath), NULL },
-			{ "Skill1", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill1), NULL },
-			{ "Skill1Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill1Seq), NULL },
-			{ "Skill1Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill1Lvl), NULL },
-			{ "Skill2", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill2), NULL },
-			{ "Skill2Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill2Seq), NULL },
-			{ "Skill2Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill2Lvl), NULL },
-			{ "Skill3", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill3), NULL },
-			{ "Skill3Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill3Seq), NULL },
-			{ "Skill3Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill3Lvl), NULL },
-			{ "Skill4", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill4), NULL },
-			{ "Skill4Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill4Seq), NULL },
-			{ "Skill4Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill4Lvl), NULL },
-			{ "Skill5", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Skill5), NULL },
-			{ "Skill5Seq", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill5Seq), NULL },
-			{ "Skill5Lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Skill5Lvl), NULL },
-			{ "LightR", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightR), NULL },
-			{ "LightG", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightG), NULL },
-			{ "LightB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightB), NULL },
-			{ "DamageResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[0]), NULL },
-			{ "DamageResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[1]), NULL },
-			{ "DamageResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, DamageResist[2]), NULL },
-			{ "MagicResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[0]), NULL },
-			{ "MagicResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[1]), NULL },
-			{ "MagicResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, MagicResist[2]), NULL },
-			{ "FireResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[0]), NULL },
-			{ "FireResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[1]), NULL },
-			{ "FireResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, FireResist[2]), NULL },
-			{ "LightResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[0]), NULL },
-			{ "LightResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[1]), NULL },
-			{ "LightResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, LightResist[2]), NULL },
-			{ "ColdResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[0]), NULL },
-			{ "ColdResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[1]), NULL },
-			{ "ColdResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdResist[2]), NULL },
-			{ "PoisonResist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[0]), NULL },
-			{ "PoisonResist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[1]), NULL },
-			{ "PoisonResist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PoisonResist[2]), NULL },
-			{ "DamageRegen", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nDamageRegen), NULL },
-			{ "eLUndead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bLUndead), NULL },
-			{ "eHUndead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bHUndead), NULL },
-			{ "eDemon", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eDemon), NULL },
-			{ "eMagicUsing", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eMagicUsing), NULL },
-			{ "eLarge", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eLarge), NULL },
-			{ "eSmall", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eSmall), NULL },
-			{ "eFlying", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bFlying), NULL },
-			{ "eOpenDoors", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bOpenDoors), NULL },
-			{ "eBoss", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, eBoss), NULL },
-			{ "eSpawnCol", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnCol), NULL },
-			{ "PixHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PixHeight), NULL },
-			{ "Interact", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bInteract), NULL },
-			{ "MinHP", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[0]), NULL },
-			{ "MinHP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[1]), NULL },
-			{ "MinHP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, anMinHP[2]), NULL },
-			{ "MaxHP", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[0]), NULL },
-			{ "MaxHP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[1]), NULL },
-			{ "MaxHP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, MaxHP[2]), NULL },
-			{ "AC", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[0]), NULL },
-			{ "AC(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[1]), NULL },
-			{ "AC(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AC[2]), NULL },
-			{ "Exp", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[0]), NULL },
-			{ "Exp(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[1]), NULL },
-			{ "Exp(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, Exp[2]), NULL },
-			{ "ToBlock", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bToBlock), NULL },
-			{ "A1MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[0]), NULL },
-			{ "A1MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[1]), NULL },
-			{ "A1MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MinDamage[2]), NULL },
-			{ "A1MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[0]), NULL },
-			{ "A1MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[1]), NULL },
-			{ "A1MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, pnAttack1MaxDamage[2]), NULL },
-			{ "A1ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[0]), NULL },
-			{ "A1ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[1]), NULL },
-			{ "A1ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A1ToHit[2]), NULL },
-			{ "A2MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[0]), NULL },
-			{ "A2MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[1]), NULL },
-			{ "A2MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MinD[2]), NULL },
-			{ "A2MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[0]), NULL },
-			{ "A2MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[1]), NULL },
-			{ "A2MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2MaxD[2]), NULL },
-			{ "A2ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[0]), NULL },
-			{ "A2ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[1]), NULL },
-			{ "A2ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, A2ToHit[2]), NULL },
-			{ "S1MinD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[0]), NULL },
-			{ "S1MinD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[1]), NULL },
-			{ "S1MinD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MinD[2]), NULL },
-			{ "S1MaxD", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[0]), NULL },
-			{ "S1MaxD(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[1]), NULL },
-			{ "S1MaxD(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1MaxD[2]), NULL },
-			{ "S1ToHit", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[0]), NULL },
-			{ "S1ToHit(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[1]), NULL },
-			{ "S1ToHit(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, S1ToHit[2]), NULL },
-			{ "SpawnComponents", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnComponents), NULL },
-			{ "Soft", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSoft), NULL },
-			{ "Heart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, Heart), NULL },
-			{ "BodyPart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, BodyPart), NULL },
-			{ "TreasureClass1", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[0][0]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass2", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[0][1]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass3", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[0][2]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass4", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[0][3]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass1(N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[1][0]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass2(N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[1][1]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass3(N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[1][2]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass4(N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[1][3]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass1(H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[2][0]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass2(H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[2][1]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass3(H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[2][2]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TreasureClass4(H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSTATS, TreasureClass[2][3]), &sgtDataTables.ptTreasureClassIndex },
-			{ "SpawnPctBonus", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSpawnPctBonus), NULL },
-			{ "Killable", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bKillable), NULL },
-			{ "Switch", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bSwitch), NULL },
-			{ "Restore", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bRestore), NULL },
-			{ "NeverCount", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bNeverCount), NULL },
-			{ "HitClass", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitClass), NULL },
-			{ "SplEndDeath", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndDeath), NULL },
-			{ "SplGetModeChart", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplGetModeChart), NULL },
-			{ "SplEndGeneric", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndGeneric), NULL },
-			{ "SplClientEnd", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplClientEnd), NULL },
-			{ "DeadCollision", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bDeadCollision), NULL },
-			{ "UnflatDead", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, UnflatDead), NULL },
-			{ "BloodLocal", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, BloodLocal), NULL },
-			{ "DeathDamage", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bDeathDamage), NULL },
-			{ "PetIgnore", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bPetIgnore), NULL },
-			{ "NoGfxHitTest", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, NoGfxHitTest), NULL },
-			{ "HitTestTop", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, HitTestTop), NULL },
-			{ "HitTestLeft", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, HitTestLeft), NULL },
-			{ "HitTestWidth", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitTestWidth), NULL },
-			{ "HitTestHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, HitTestHeight), NULL },
-			{ "AutomapCel", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, AutomapCel), NULL },
-			{ "GenericSpawn", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, GenericSpawn), NULL },
-			{ "SparsePopulate", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SparsePopulate), NULL },
-			{ "Zoo", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Zoo), NULL },
-			{ "ObjectCollision", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ObjectCollision), NULL },
-			{ "Inert", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Inert), NULL },
-			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	EXCELFIELD tDesc[] =
+	{
+		{ "Id", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(MONSTATS, Id), &sgtDataTables.ptMonStatsIndex },
+		{ "BaseId", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, nBaseId), &sgtDataTables.ptMonStatsIndex },
+		{ "NextInClass", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, NextInClass), &sgtDataTables.ptMonStatsIndex },
+		{ "NameStr", EXCEL_TYPE_CALLWORD, 0, offsetof(MONSTATS, NameStr), (void *)DataTblsFindStringId },
+		{ "DescStr", EXCEL_TYPE_CALLWORD, 0, offsetof(MONSTATS, DescStr), (void *)DataTblsFindStringId },
+		{ "Code", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS, Code), NULL },
+		{ "TransLvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TransLvl), NULL },
+		{ "MonSound", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MonSound), &sgtDataTables.ptMonSoundsIndex },
+		{ "UMonSound", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, UMonSound), &sgtDataTables.ptMonSoundsIndex },
+		{ "MonStatsEx", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MonStatsEx), &sgtDataTables.ptMonStats2Index },
+		{ "MonType", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MonType), &sgtDataTables.ptMonTypeIndex },
+		{ "MonProp", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MonProp), &sgtDataTables.ptMonPropIndex },
+		{ "AI", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, AI), &sgtDataTables.ptMonAiIndex },
+		{ "spawn", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, spawn), &sgtDataTables.ptMonStatsIndex },
+		{ "spawnx", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, spawnx), NULL },
+		{ "spawny", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, spawny), NULL },
+		{ "spawnmode", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS, spawnmode), &sgtDataTables.ptMonModeIndex },
+		{ "minion1", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, minion[0]), &sgtDataTables.ptMonStatsIndex },
+		{ "minion2", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, minion[1]), &sgtDataTables.ptMonStatsIndex },
+		{ "PartyMin", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PartyMin), NULL },
+		{ "PartyMax", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, PartyMax), NULL },
+		{ "Rarity", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Rarity), NULL },
+		{ "MinGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMinGrp), NULL },
+		{ "MaxGrp", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bMaxGrp), NULL },
+		{ "sparsePopulate", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SparsePopulate), NULL },
+		{ "Velocity", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, nVelocity), NULL },
+		{ "Run", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, Run), NULL },
+		{ "Align", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, bAlign), NULL },
+		{ "enabled", EXCEL_TYPE_BIT, 25, offsetof(MONSTATS, abFlags), NULL },
+		{ "rangedtype", EXCEL_TYPE_BIT, 28, offsetof(MONSTATS, abFlags), NULL },
+		{ "placespawn", EXCEL_TYPE_BIT, 23, offsetof(MONSTATS, abFlags), NULL },
+		{ "isSpawn", EXCEL_TYPE_BIT, 0, offsetof(MONSTATS, abFlags), NULL },
+		{ "isMelee", EXCEL_TYPE_BIT, 1, offsetof(MONSTATS, abFlags), NULL },
+		{ "noRatio", EXCEL_TYPE_BIT, 2, offsetof(MONSTATS, abFlags), NULL },
+		{ "SetBoss", EXCEL_TYPE_BIT, 4, offsetof(MONSTATS, abFlags), NULL },
+		{ "BossXfer", EXCEL_TYPE_BIT, 5, offsetof(MONSTATS, abFlags), NULL },
+		{ "boss", EXCEL_TYPE_BIT, 6, offsetof(MONSTATS, abFlags), NULL },
+		{ "primeevil", EXCEL_TYPE_BIT, 7, offsetof(MONSTATS, abFlags), NULL },
+		{ "opendoors", EXCEL_TYPE_BIT, 3, offsetof(MONSTATS, abFlags), NULL },
+		{ "npc", EXCEL_TYPE_BIT, 8, offsetof(MONSTATS, abFlags), NULL },
+		{ "interact", EXCEL_TYPE_BIT, 9, offsetof(MONSTATS, abFlags), NULL },
+		{ "inventory", EXCEL_TYPE_BIT, 24, offsetof(MONSTATS, abFlags), NULL },
+		{ "inTown", EXCEL_TYPE_BIT, 10, offsetof(MONSTATS, abFlags), NULL },
+		{ "lUndead", EXCEL_TYPE_BIT, 11, offsetof(MONSTATS, abFlags), NULL },
+		{ "hUndead", EXCEL_TYPE_BIT, 12, offsetof(MONSTATS, abFlags), NULL },
+		{ "demon", EXCEL_TYPE_BIT, 13, offsetof(MONSTATS, abFlags), NULL },
+		{ "flying", EXCEL_TYPE_BIT, 14, offsetof(MONSTATS, abFlags), NULL },
+		{ "killable", EXCEL_TYPE_BIT, 15, offsetof(MONSTATS, abFlags), NULL },
+		{ "switchai", EXCEL_TYPE_BIT, 16, offsetof(MONSTATS, abFlags), NULL },
+		{ "noaura", EXCEL_TYPE_BIT, 27, offsetof(MONSTATS, abFlags), NULL },
+		{ "nomultishot", EXCEL_TYPE_BIT, 17, offsetof(MONSTATS, abFlags), NULL },
+		{ "neverCount", EXCEL_TYPE_BIT, 18, offsetof(MONSTATS, abFlags), NULL },
+		{ "petIgnore", EXCEL_TYPE_BIT, 19, offsetof(MONSTATS, abFlags), NULL },
+		{ "deathDmg", EXCEL_TYPE_BIT, 20, offsetof(MONSTATS, abFlags), NULL },
+		{ "genericSpawn", EXCEL_TYPE_BIT, 21, offsetof(MONSTATS, abFlags), NULL },
+		{ "zoo", EXCEL_TYPE_BIT, 22, offsetof(MONSTATS, abFlags), NULL },
+		{ "MissA1", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissA1), &sgtDataTables.ptMissilesIndex },
+		{ "MissA2", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissA2), &sgtDataTables.ptMissilesIndex },
+		{ "MissS1", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissS[0]), &sgtDataTables.ptMissilesIndex },
+		{ "MissS2", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissS[1]), &sgtDataTables.ptMissilesIndex },
+		{ "MissS3", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissS[2]), &sgtDataTables.ptMissilesIndex },
+		{ "MissS4", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissS[3]), &sgtDataTables.ptMissilesIndex },
+		{ "MissC", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissC), &sgtDataTables.ptMissilesIndex },
+		{ "MissSQ", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, MissSQ), &sgtDataTables.ptMissilesIndex },
+		{ "TreasureClass1", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[0][0]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass2", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[0][1]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass3", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[0][2]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass4", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[0][3]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass1(N)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[1][0]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass2(N)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[1][1]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass3(N)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[1][2]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass4(N)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[1][3]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass1(H)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[2][0]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass2(H)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[2][1]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass3(H)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[2][2]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TreasureClass4(H)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, TreasureClass[2][3]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TCQuestId", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TCQuestId), NULL },
+		{ "TCQuestCP", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, TCQuestCP), NULL },
+		{ "threat", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, threat), NULL },
+		{ "aidel", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, aidel[0]), NULL },
+		{ "aidel(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, aidel[1]), NULL },
+		{ "aidel(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, aidel[2]), NULL },
+		{ "aidist", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, aidist[0]), NULL },
+		{ "aidist(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, aidist[1]), NULL },
+		{ "aidist(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, aidist[2]), NULL },
+		{ "aip1", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip1[0]), NULL },
+		{ "aip1(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip1[1]), NULL },
+		{ "aip1(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip1[2]), NULL },
+		{ "aip2", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip2[0]), NULL },
+		{ "aip2(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip2[1]), NULL },
+		{ "aip2(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip2[2]), NULL },
+		{ "aip3", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip3[0]), NULL },
+		{ "aip3(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip3[1]), NULL },
+		{ "aip3(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip3[2]), NULL },
+		{ "aip4", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip4[0]), NULL },
+		{ "aip4(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip4[1]), NULL },
+		{ "aip4(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip4[2]), NULL },
+		{ "aip5", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip5[0]), NULL },
+		{ "aip5(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip5[1]), NULL },
+		{ "aip5(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip5[2]), NULL },
+		{ "aip6", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip6[0]), NULL },
+		{ "aip6(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip6[1]), NULL },
+		{ "aip6(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip6[2]), NULL },
+		{ "aip7", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip7[0]), NULL },
+		{ "aip7(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip7[1]), NULL },
+		{ "aip7(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip7[2]), NULL },
+		{ "aip8", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip8[0]), NULL },
+		{ "aip8(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip8[1]), NULL },
+		{ "aip8(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, aip8[2]), NULL },
+		{ "Level", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, Level[0]), NULL },
+		{ "Level(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, Level[1]), NULL },
+		{ "Level(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, Level[2]), NULL },
+		{ "SkillDamage", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, SkillDamage), &sgtDataTables.ptSkillsIndex },
+		{ "NoShldBlock", EXCEL_TYPE_BIT, 26, offsetof(MONSTATS, abFlags), NULL },
+		{ "Drain", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Drain[0]), NULL },
+		{ "Drain(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Drain[1]), NULL },
+		{ "Drain(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Drain[2]), NULL },
+		{ "ToBlock", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ToBlock[0]), NULL },
+		{ "ToBlock(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ToBlock[1]), NULL },
+		{ "ToBlock(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ToBlock[2]), NULL },
+		{ "Crit", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Crit), NULL },
+		{ "MinHP", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, MinHP[0]), NULL },
+		{ "MinHP(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, MinHP[1]), NULL },
+		{ "MinHP(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, MinHP[2]), NULL },
+		{ "MaxHP", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, MaxHP[0]), NULL },
+		{ "MaxHP(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, MaxHP[1]), NULL },
+		{ "MaxHP(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, MaxHP[2]), NULL },
+		{ "AC", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, AC[0]), NULL },
+		{ "AC(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, AC[1]), NULL },
+		{ "AC(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, AC[2]), NULL },
+		{ "Exp", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, Exp[0]), NULL },
+		{ "Exp(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, Exp[1]), NULL },
+		{ "Exp(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, Exp[2]), NULL },
+		{ "A1TH", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1TH[0]), NULL },
+		{ "A1TH(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1TH[1]), NULL },
+		{ "A1TH(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1TH[2]), NULL },
+		{ "A1MinD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1MinD[0]), NULL },
+		{ "A1MinD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1MinD[1]), NULL },
+		{ "A1MinD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1MinD[2]), NULL },
+		{ "A1MaxD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1MaxD[0]), NULL },
+		{ "A1MaxD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1MaxD[1]), NULL },
+		{ "A1MaxD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A1MaxD[2]), NULL },
+		{ "A2TH", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2TH[0]), NULL },
+		{ "A2TH(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2TH[1]), NULL },
+		{ "A2TH(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2TH[2]), NULL },
+		{ "A2MinD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2MinD[0]), NULL },
+		{ "A2MinD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2MinD[1]), NULL },
+		{ "A2MinD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2MinD[2]), NULL },
+		{ "A2MaxD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2MaxD[0]), NULL },
+		{ "A2MaxD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2MaxD[1]), NULL },
+		{ "A2MaxD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, A2MaxD[2]), NULL },
+		{ "S1TH", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1TH[0]), NULL },
+		{ "S1TH(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1TH[1]), NULL },
+		{ "S1TH(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1TH[2]), NULL },
+		{ "S1MinD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1MinD[0]), NULL },
+		{ "S1MinD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1MinD[1]), NULL },
+		{ "S1MinD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1MinD[2]), NULL },
+		{ "S1MaxD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1MaxD[0]), NULL },
+		{ "S1MaxD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1MaxD[1]), NULL },
+		{ "S1MaxD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, S1MaxD[2]), NULL },
+		{ "El1Mode", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS, El1Mode), &sgtDataTables.ptMonModeIndex },
+		{ "El1Type", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS, El1Type), &sgtDataTables.ptElemTypesIndex },
+		{ "El1Pct", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El1Pct[0]), NULL },
+		{ "El1Pct(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El1Pct[1]), NULL },
+		{ "El1Pct(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El1Pct[2]), NULL },
+		{ "El1MinD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1MinD[0]), NULL },
+		{ "El1MinD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1MinD[1]), NULL },
+		{ "El1MinD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1MinD[2]), NULL },
+		{ "El1MaxD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1MaxD[0]), NULL },
+		{ "El1MaxD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1MaxD[1]), NULL },
+		{ "El1MaxD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1MaxD[2]), NULL },
+		{ "El1Dur", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1Dur[0]), NULL },
+		{ "El1Dur(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1Dur[1]), NULL },
+		{ "El1Dur(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El1Dur[2]), NULL },
+		{ "El2Mode", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS, El2Mode), &sgtDataTables.ptMonModeIndex },
+		{ "El2Type", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS, El2Type), &sgtDataTables.ptElemTypesIndex },
+		{ "El2Pct", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El2Pct[0]), NULL },
+		{ "El2Pct(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El2Pct[1]), NULL },
+		{ "El2Pct(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El2Pct[2]), NULL },
+		{ "El2MinD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2MinD[0]), NULL },
+		{ "El2MinD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2MinD[1]), NULL },
+		{ "El2MinD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2MinD[2]), NULL },
+		{ "El2MaxD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2MaxD[0]), NULL },
+		{ "El2MaxD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2MaxD[1]), NULL },
+		{ "El2MaxD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2MaxD[2]), NULL },
+		{ "El2Dur", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2Dur[0]), NULL },
+		{ "El2Dur(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2Dur[1]), NULL },
+		{ "El2Dur(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El2Dur[2]), NULL },
+		{ "El3Mode", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS, El3Mode), &sgtDataTables.ptMonModeIndex },
+		{ "El3Type", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS, El3Type), &sgtDataTables.ptElemTypesIndex },
+		{ "El3Pct", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El3Pct[0]), NULL },
+		{ "El3Pct(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El3Pct[1]), NULL },
+		{ "El3Pct(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, El3Pct[2]), NULL },
+		{ "El3MinD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3MinD[0]), NULL },
+		{ "El3MinD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3MinD[1]), NULL },
+		{ "El3MinD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3MinD[2]), NULL },
+		{ "El3MaxD", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3MaxD[0]), NULL },
+		{ "El3MaxD(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3MaxD[1]), NULL },
+		{ "El3MaxD(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3MaxD[2]), NULL },
+		{ "El3Dur", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3Dur[0]), NULL },
+		{ "El3Dur(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3Dur[1]), NULL },
+		{ "El3Dur(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, El3Dur[2]), NULL },
+		{ "ColdEffect", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdEffect[0]), NULL },
+		{ "ColdEffect(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdEffect[1]), NULL },
+		{ "ColdEffect(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, ColdEffect[2]), NULL },
+		{ "ResDm", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResDm[0]), NULL },
+		{ "ResDm(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResDm[1]), NULL },
+		{ "ResDm(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResDm[2]), NULL },
+		{ "ResMa", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResMa[0]), NULL },
+		{ "ResMa(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResMa[1]), NULL },
+		{ "ResMa(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResMa[2]), NULL },
+		{ "ResFi", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResFi[0]), NULL },
+		{ "ResFi(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResFi[1]), NULL },
+		{ "ResFi(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResFi[2]), NULL },
+		{ "ResLi", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResLi[0]), NULL },
+		{ "ResLi(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResLi[1]), NULL },
+		{ "ResLi(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResLi[2]), NULL },
+		{ "ResCo", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResCo[0]), NULL },
+		{ "ResCo(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResCo[1]), NULL },
+		{ "ResCo(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResCo[2]), NULL },
+		{ "ResPo", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResPo[0]), NULL },
+		{ "ResPo(N)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResPo[1]), NULL },
+		{ "ResPo(H)", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS, ResPo[2]), NULL },
+		{ "SendSkills", EXCEL_TYPE_INT, 0, offsetof(MONSTATS, SendSkills), NULL },
+		{ "Skill1", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[0]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk1mode", EXCEL_TYPE_CALLBACK, 0, 0, (void *)MonsterTblsReadSkillMode },
+		{ "Sk1lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[0]), NULL },
+		{ "Skill2", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[1]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk2mode", EXCEL_TYPE_CALLBACK, 0, 1, (void *)MonsterTblsReadSkillMode },
+		{ "Sk2lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[1]), NULL },
+		{ "Skill3", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[2]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk3mode", EXCEL_TYPE_CALLBACK, 0, 2, (void *)MonsterTblsReadSkillMode },
+		{ "Sk3lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[2]), NULL },
+		{ "Skill4", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[3]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk4mode", EXCEL_TYPE_CALLBACK, 0, 3, (void *)MonsterTblsReadSkillMode },
+		{ "Sk4lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[3]), NULL },
+		{ "Skill5", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[4]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk5mode", EXCEL_TYPE_CALLBACK, 0, 4, (void *)MonsterTblsReadSkillMode },
+		{ "Sk5lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[4]), NULL },
+		{ "Skill6", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[5]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk6mode", EXCEL_TYPE_CALLBACK, 0, 5, (void *)MonsterTblsReadSkillMode },
+		{ "Sk6lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[5]), NULL },
+		{ "Skill7", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[6]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk7mode", EXCEL_TYPE_CALLBACK, 0, 6, (void *)MonsterTblsReadSkillMode },
+		{ "Sk7lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[6]), NULL },
+		{ "Skill8", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS, Skill[7]), &sgtDataTables.ptSkillsIndex },
+		{ "Sk8mode", EXCEL_TYPE_CALLBACK, 0, 7, (void *)MonsterTblsReadSkillMode },
+		{ "Sk8lvl", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, Sklvl[7]), NULL },
+		{ "DamageRegen", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS, nDamageRegen), NULL },
+		{ "SplEndDeath", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndDeath), NULL },
+		{ "SplGetModeChart", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplGetModeChart), NULL },
+		{ "SplEndGeneric", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplEndGeneric), NULL },
+		{ "SplClientEnd", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS, SplClientEnd), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nSize;
-	PTMONSTATSRUN ptRun;
-	int nBaseId;
-	int nCount;
-	int i;
-	DWORD j;
-	int k;
 
-	sgptMonsterInitStats = (PTMONSTATS)DataTblsAllocAndTokenize(hArchive, "monstats", tDesc, &nSize, sizeof(MONSTATS));
-	sgnMonsterInitStats = nSize;
-	for (i = 0; i < nSize; i++)
+#line 513
+	sgtDataTables.ptMonStatsIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptMonsterStats = (struct MONSTATS *)DataTblsAllocAndTokenize(hArchive, "monstats", tDesc, &sgtDataTables.nMonsterStats, sizeof(MONSTATS));
+#line 532
+	D2ASSERT(sgtDataTables.nMonsterStats < SHRT_MAX);
+	MonsterTblsLinkChains();
+	MonsterTblsInitSpeeds(sgtDataTables.nMonsterStats);
+}
+
+BOOL __stdcall MonsterTblsCalcLevelStats(int nClass, BOOL bLadder, int nDifficulty, int nLevel, DWORD dwFlags, struct MONSTERLEVELSTATS *ptStats)
+{
+	struct MONSTATS *ptMonStats;
+	PTMONLVLTXT ptMonLvl;
+	int nColumn;
+
+	ptMonStats = MonsterTblsGetRecord(nClass);
+	if (!ptMonStats)
+		return FALSE;
+	ptMonLvl = MonsterTblsGetLevelRecord(min(nLevel, sgptDataTables->nNumMonLvls - 1));
+	if (!ptMonLvl)
+		return FALSE;
+	nDifficulty = MonsterTblsClamp(nDifficulty, 0, NUM_DIFFICULTY_LEVELS - 1);
+	nColumn = bLadder != 0;
+	if (dwFlags & 1)
 	{
-		memset(sgptMonsterInitStats[i].awName, 0, 60);
-		memset(sgptMonsterInitStats[i].awDescriptor, 0, 60);
-		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awName, StrGetStringByKey(sgptMonsterInitStats[i].Class), 60);
-		(void)D2LangUnicodestrncpy(sgptMonsterInitStats[i].awDescriptor, StrGetStringByKey(sgptMonsterInitStats[i].Descriptor), 60);
-		sgptMonsterInitStats[i].Rarity++;
-	}
-	j = nSize;
-#line 119
-	ptRun = (PTMONSTATSRUN)D2ALLOCPOOL(NULL, nSize * sizeof(MONSTATSRUN));
-	gptMonStatsRuns = ptRun;
-	ptCrawl = sgptMonsterInitStats;
-#line 124
-	D2ASSERT(ptCrawl != NULL);
-	nBaseId = ptCrawl->nBaseId;
-	nCount = 0;
-	for (; j > 0; j--)
-	{
-		if (nBaseId != ptCrawl->nBaseId)
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
 		{
-			nBaseId = ptCrawl->nBaseId;
-			for (k = 0; k < nCount; k++)
-			{
-				ptRun->nRunCount = nCount;
-				ptRun->nRunIndex = k;
-				ptRun++;
-			}
-			nCount = 0;
+			ptStats->nMinHP = ptMonStats->MinHP[nDifficulty];
+			ptStats->nMaxHP = ptMonStats->MaxHP[nDifficulty];
 		}
-		nCount++;
-		ptCrawl++;
+		else
+		{
+			ptStats->nMinHP = MonsterTblsScale((&ptMonLvl->HP)[nColumn][nDifficulty], ptMonStats->MinHP[nDifficulty], 100);
+			ptStats->nMaxHP = MonsterTblsScale((&ptMonLvl->HP)[nColumn][nDifficulty], ptMonStats->MaxHP[nDifficulty], 100);
+		}
 	}
-	for (k = 0; k < nCount; k++)
+	if (dwFlags & 2)
 	{
-		ptRun->nRunCount = nCount;
-		ptRun->nRunIndex = k;
-		ptRun++;
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+			ptStats->nAC = ptMonStats->AC[nDifficulty];
+		else
+			ptStats->nAC = MonsterTblsScale((&ptMonLvl->AC)[nColumn][nDifficulty], ptMonStats->AC[nDifficulty], 100);
 	}
-	MonsterTblsInitSpeeds(nSize);
+	if (dwFlags & 4)
+	{
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+			ptStats->nExp = ptMonStats->Exp[nDifficulty];
+		else
+			ptStats->nExp = MonsterTblsScale((&ptMonLvl->XP)[nColumn][nDifficulty], ptMonStats->Exp[nDifficulty], 100);
+	}
+	if (dwFlags & 8)
+	{
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+		{
+			ptStats->nTH = ptMonStats->A1TH[nDifficulty];
+			ptStats->nA1MinD = ptMonStats->A1MinD[nDifficulty];
+			ptStats->nA1MaxD = ptMonStats->A1MaxD[nDifficulty];
+		}
+		else
+		{
+			ptStats->nTH = MonsterTblsScale((&ptMonLvl->TH)[nColumn][nDifficulty], ptMonStats->A1TH[nDifficulty], 100);
+			ptStats->nA1MinD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->A1MinD[nDifficulty], 100);
+			ptStats->nA1MaxD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->A1MaxD[nDifficulty], 100);
+		}
+	}
+	if (dwFlags & 0x10)
+	{
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+		{
+			ptStats->nTH = ptMonStats->A2TH[nDifficulty];
+			ptStats->nA2MinD = ptMonStats->A2MinD[nDifficulty];
+			ptStats->nA2MaxD = ptMonStats->A2MaxD[nDifficulty];
+		}
+		else
+		{
+			ptStats->nTH = MonsterTblsScale((&ptMonLvl->TH)[nColumn][nDifficulty], ptMonStats->A2TH[nDifficulty], 100);
+			ptStats->nA2MinD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->A2MinD[nDifficulty], 100);
+			ptStats->nA2MaxD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->A2MaxD[nDifficulty], 100);
+		}
+	}
+	if (dwFlags & 0x20)
+	{
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+		{
+			ptStats->nTH = ptMonStats->S1TH[nDifficulty];
+			ptStats->nS1MinD = ptMonStats->S1MinD[nDifficulty];
+			ptStats->nS1MaxD = ptMonStats->S1MaxD[nDifficulty];
+		}
+		else
+		{
+			ptStats->nTH = MonsterTblsScale((&ptMonLvl->TH)[nColumn][nDifficulty], ptMonStats->S1TH[nDifficulty], 100);
+			ptStats->nS1MinD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->S1MinD[nDifficulty], 100);
+			ptStats->nS1MaxD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->S1MaxD[nDifficulty], 100);
+		}
+	}
+	if (dwFlags & 0x40)
+	{
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+		{
+			ptStats->nS1MinD = ptMonStats->El1MinD[nDifficulty];
+			ptStats->nS1MaxD = ptMonStats->El1MaxD[nDifficulty];
+		}
+		else
+		{
+			ptStats->nElMinD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->El1MinD[nDifficulty], 100);
+			ptStats->nElMaxD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->El1MaxD[nDifficulty], 100);
+		}
+		ptStats->nElDur = ptMonStats->El1Dur[nDifficulty];
+	}
+	if (dwFlags & 0x80)
+	{
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+		{
+			ptStats->nS1MinD = ptMonStats->El2MinD[nDifficulty];
+			ptStats->nS1MaxD = ptMonStats->El2MaxD[nDifficulty];
+		}
+		else
+		{
+			ptStats->nElMinD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->El2MinD[nDifficulty], 100);
+			ptStats->nElMaxD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->El2MaxD[nDifficulty], 100);
+		}
+		ptStats->nElDur = ptMonStats->El2Dur[nDifficulty];
+	}
+	if (dwFlags & 0x100)
+	{
+		if (ptMonStats->abFlags[0] & gdwBitMasks[2])
+		{
+			ptStats->nS1MinD = ptMonStats->El3MinD[nDifficulty];
+			ptStats->nS1MaxD = ptMonStats->El3MaxD[nDifficulty];
+		}
+		else
+		{
+			ptStats->nElMinD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->El3MinD[nDifficulty], 100);
+			ptStats->nElMaxD = MonsterTblsScale((&ptMonLvl->DM)[nColumn][nDifficulty], ptMonStats->El3MaxD[nDifficulty], 100);
+		}
+		ptStats->nElDur = ptMonStats->El3Dur[nDifficulty];
+	}
+	return TRUE;
 }
 
-void __fastcall MonsterTblsFreeMonStats(void)
+void __fastcall MonsterTblsFreeMonsterStats(void)
 {
-	if (sgptMonsterInitStats)
-		DataTblsFreeBlock(sgptMonsterInitStats);
-	sgptMonsterInitStats = NULL;
-	if (gptMonStatsRuns)
+	if (sgtDataTables.ptMonsterStats)
 	{
-#line 475
-		D2FREEPOOL(NULL, gptMonStatsRuns);
+		DataTblsFreeBlock(sgtDataTables.ptMonsterStats);
+		ExcelIndexFree(sgtDataTables.ptMonStatsIndex);
 	}
-	gptMonStatsRuns = NULL;
-	if (gptUniqueTitleTxt)
-		DataTblsFreeBlock(gptUniqueTitleTxt);
-	gptUniqueTitleTxt = NULL;
-	if (gptUniquePrefixTxt)
-		DataTblsFreeBlock(gptUniquePrefixTxt);
-	gptUniquePrefixTxt = NULL;
-	if (gptUniqueSuffixTxt)
-		DataTblsFreeBlock(gptUniqueSuffixTxt);
-	gptUniqueSuffixTxt = NULL;
-	if (gptUniqueAppellationTxt)
-		DataTblsFreeBlock(gptUniqueAppellationTxt);
-	gptUniqueAppellationTxt = NULL;
-	if (gptSuperUniquesTxt)
-		DataTblsFreeBlock(gptSuperUniquesTxt);
-	gptSuperUniquesTxt = NULL;
-	gnSuperUniques = 0;
-}
-
-PTMONSTATS __stdcall MonsterTblsGetStats(int nClass)
-{
-#line 503
-	D2ASSERT(sgptMonsterInitStats);
-	if (nClass >= sgnMonsterInitStats)
-		return NULL;
-	return &sgptMonsterInitStats[nClass];
+	sgtDataTables.ptMonsterStats = NULL;
 }
 
 void __stdcall MonsterTblsSetVelocity(int nClass, int nVelocity)
 {
-#line 512
-	D2ASSERT(sgptMonsterInitStats);
-	sgptMonsterInitStats[nClass].nVelocity = nVelocity;
+#line 743
+	D2ASSERT(sgtDataTables.ptMonsterStats);
+	if (nClass >= 0 && nClass < sgtDataTables.nMonsterStats)
+		sgtDataTables.ptMonsterStats[nClass].nVelocity = (short)nVelocity;
 }
 
-void __fastcall MonsterTblsLoadUniqueNames(HD2ARCHIVE hArchive, char *pszName, int nType)
+void __fastcall MonsterTblsLoadUniqueNameTable(HD2ARCHIVE hArchive, char *pszName, int nTable)
 {
-	EXCELCOLDESC tDesc[] =
-		{
-			{"Name", EXCEL_TYPE_STRING, 59, offsetof(UNIQUENAMETXT, Name), NULL},
-			{"MonType1", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[0]), NULL},
-			{"MonType2", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[1]), NULL},
-			{"MonType3", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[2]), NULL},
-			{"MonType4", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[3]), NULL},
-			{"MonType5", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[4]), NULL},
-			{"MonType6", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[5]), NULL},
-			{"MonType7", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[6]), NULL},
-			{"MonType8", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[7]), NULL},
-			{"MonType9", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[8]), NULL},
-			{"MonType10", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[9]), NULL},
-			{"MonType11", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[10]), NULL},
-			{"MonType12", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[11]), NULL},
-			{"MonType13", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[12]), NULL},
-			{"MonType14", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[13]), NULL},
-			{"MonType15", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[14]), NULL},
-			{"MonType16", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[15]), NULL},
-			{"MonType17", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[16]), NULL},
-			{"MonType18", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[17]), NULL},
-			{"MonType19", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[18]), NULL},
-			{"MonType20", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[19]), NULL},
-			{"MonType21", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[20]), NULL},
-			{"MonType22", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[21]), NULL},
-			{"MonType23", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[22]), NULL},
-			{"MonType24", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[23]), NULL},
-			{"MonType25", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[24]), NULL},
-			{"MonType26", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[25]), NULL},
-			{"MonType27", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[26]), NULL},
-			{"MonType28", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[27]), NULL},
-			{"MonType29", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[28]), NULL},
-			{"MonType30", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[29]), NULL},
-			{"MonType31", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[30]), NULL},
-			{"MonType32", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[31]), NULL},
-			{"MonType33", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[32]), NULL},
-			{"MonType34", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[33]), NULL},
-			{"MonType35", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[34]), NULL},
-			{"MonType36", EXCEL_TYPE_BYTE, 0, offsetof(UNIQUENAMETXT, MonType[35]), NULL},
-			{"end", EXCEL_TYPE_END, 0, 0, NULL},
+	EXCELFIELD tDesc[] =
+	{
+		{ "Name", EXCEL_TYPE_CALLWORD, 0, 0, (void *)DataTblsFindStringId },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int *pnCount;
-	PTUNIQUENAMETXT *pptNames;
+
+	if (nTable < 0 || nTable >= NUM_UNIQUE_NAME_TABLES)
+		return;
+	sgtUniqueNames.apwNames[nTable] = (WORD *)DataTblsAllocAndTokenize(hArchive, pszName, tDesc, &sgtUniqueNames.anNames[nTable], sizeof(WORD));
+}
+
+void __fastcall MonsterTblsFreeUniqueNames(void)
+{
 	int i;
 
-	switch (nType)
+	for (i = 0; i < NUM_UNIQUE_NAME_TABLES; i++)
 	{
-	case 0:
-		pnCount = &gnUniqueTitle;
-		pptNames = &gptUniqueTitleTxt;
-		break;
-	case 1:
-		pnCount = &gnUniquePrefix;
-		pptNames = &gptUniquePrefixTxt;
-		break;
-	case 2:
-		pnCount = &gnUniqueSuffix;
-		pptNames = &gptUniqueSuffixTxt;
-		break;
-	default:
-		pnCount = &gnUniqueAppellation;
-		pptNames = &gptUniqueAppellationTxt;
-		break;
-	}
-	*pptNames = (PTUNIQUENAMETXT)DataTblsAllocAndTokenize(hArchive, pszName, tDesc, pnCount, sizeof(UNIQUENAMETXT));
-	for (i = 0; i < *pnCount; i++)
-	{
-		if (strlen((*pptNames)[i].Name))
+		if (sgtUniqueNames.apwNames[i])
 		{
-			memset((*pptNames)[i].wszName, 0, 60);
-			(void)D2LangUnicodestrncpy((*pptNames)[i].wszName, StrGetStringByKey((*pptNames)[i].Name), 59);
+			DataTblsFreeBlock(sgtUniqueNames.apwNames[i]);
+			sgtUniqueNames.apwNames[i] = NULL;
+			sgtUniqueNames.anNames[i] = 0;
 		}
 	}
 }
 
-WORD *__fastcall MonsterTblsGetRandomUniqueTitle(PTUNIT hUnit)
+static Unicode sgwszNoName;
+
+Unicode *MonsterTblsRollUniqueName(PTUNIT hUnit, int nTable)
 {
 	DWORD dwIndex;
+	Unicode *pwszName;
 
-	if (gnUniqueTitle)
-		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueTitle);
-	else
-		dwIndex = 0;
-	return gptUniqueTitleTxt[dwIndex].wszName;
+	if (hUnit && sgtUniqueNames.anNames[nTable] > 0)
+	{
+		dwIndex = SeedRollRange(&hUnit->tSeed, sgtUniqueNames.anNames[nTable]);
+		if (sgtUniqueNames.apwNames[nTable][dwIndex])
+		{
+			pwszName = StrGetStringByIndex(sgtUniqueNames.apwNames[nTable][dwIndex]);
+			if (pwszName)
+				return pwszName;
+		}
+	}
+	return &sgwszNoName;
 }
 
-WORD *__fastcall MonsterTblsGetRandomUniquePrefix(PTUNIT hUnit)
+Unicode *__fastcall MonsterTblsGetRandomUniqueTitle(PTUNIT hUnit)
 {
-	DWORD dwIndex;
-
-	if (gnUniquePrefix)
-		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniquePrefix);
-	else
-		dwIndex = 0;
-	return gptUniquePrefixTxt[dwIndex].wszName;
+	return MonsterTblsRollUniqueName(hUnit, 0);
 }
 
-WORD *__fastcall MonsterTblsRollUniqueSuffix(PTUNIT hUnit)
+Unicode *__fastcall MonsterTblsGetRandomUniquePrefix(PTUNIT hUnit)
 {
-	DWORD dwIndex;
-
-	if (gnUniqueSuffix)
-		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueSuffix);
-	else
-		dwIndex = 0;
-	return gptUniqueSuffixTxt[dwIndex].wszName;
+	return MonsterTblsRollUniqueName(hUnit, 1);
 }
 
-WORD *__fastcall MonsterTblsRollUniqueAppellation(PTUNIT hUnit)
+Unicode *__fastcall MonsterTblsRollUniqueSuffix(PTUNIT hUnit)
 {
-	DWORD dwIndex;
+	return MonsterTblsRollUniqueName(hUnit, 2);
+}
 
-	if (gnUniqueAppellation)
-		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueAppellation);
-	else
-		dwIndex = 0;
-	return gptUniqueAppellationTxt[dwIndex].wszName;
+Unicode *__fastcall MonsterTblsRollUniqueAppellation(PTUNIT hUnit)
+{
+	return MonsterTblsRollUniqueName(hUnit, 3);
 }
 
 PTTREASURECLASSREC __fastcall MonsterTblsAddTreasureClass(const char *pszName)
@@ -575,7 +668,7 @@ PTTREASURECLASSREC __fastcall MonsterTblsAddTreasureClass(const char *pszName)
 	ExcelIndexAddStr(sgtDataTables.ptTreasureClassIndex, pszName);
 	if (sgtDataTables.nTreasureClassExTbl % 16 == 0)
 	{
-#line 646
+#line 922
 		sgtDataTables.ptTreasureClasses = (PTTREASURECLASSREC)ErrorManagerPoolRealloc(NULL, sgtDataTables.ptTreasureClasses, (sgtDataTables.nTreasureClassExTbl + 16) * sizeof(TREASURECLASSREC), D2_THIS_FILE, __LINE__, 0);
 	}
 	memset(&sgtDataTables.ptTreasureClasses[sgtDataTables.nTreasureClassExTbl], 0, sizeof(TREASURECLASSREC));
@@ -584,20 +677,21 @@ PTTREASURECLASSREC __fastcall MonsterTblsAddTreasureClass(const char *pszName)
 
 void __fastcall MonsterTblsGrowTreasureClass(PTTREASURECLASSREC ptTC, int nNodes)
 {
-#line 666
-	D2ASSERT(ptTC->nNumEntries < nNodes);
-#line 669
-	ptTC->ptEntries = (PTTREASURECLASSNODE)ErrorManagerPoolRealloc(NULL, ptTC->ptEntries, (ptTC->nNumEntries + 16) * sizeof(TREASURECLASSNODE), D2_THIS_FILE, __LINE__, 0);
-	memset(&ptTC->ptEntries[ptTC->nNumEntries], 0, (nNodes - ptTC->nNumEntries) * sizeof(TREASURECLASSNODE));
+	PTTREASURECLASSNODE ptEntries;
+
+#line 946
+	ptEntries = (PTTREASURECLASSNODE)ErrorManagerPoolRealloc(NULL, ptTC->ptEntries, nNodes * sizeof(TREASURECLASSNODE), D2_THIS_FILE, __LINE__, 0);
+	ptTC->ptEntries = ptEntries;
+	memset(&ptEntries[ptTC->nNumEntries], 0, (nNodes - ptTC->nNumEntries) * sizeof(TREASURECLASSNODE));
 	ptTC->nNumEntries = nNodes;
 }
 
-static PTTREASURECLASSNODE __fastcall MonsterTblsAddTreasureClassNode(PTTREASURECLASSREC ptTC)
+PTTREASURECLASSNODE __fastcall MonsterTblsAddTreasureClassNode(PTTREASURECLASSREC ptTC)
 {
 	int nNode;
 
 	nNode = ptTC->nNumEntries;
-	MonsterTblsGrowTreasureClass(ptTC, nNode + 1);
+	MonsterTblsGrowTreasureClass(ptTC, ptTC->nNumEntries + 1);
 	ptTC->ptEntries[nNode].nClassicProb = ptTC->nClassicTotal;
 	ptTC->ptEntries[nNode].nProb = ptTC->nTotal;
 	return &ptTC->ptEntries[nNode];
@@ -611,8 +705,6 @@ void __fastcall MonsterTblsSetTreasureClassProb(PTTREASURECLASSREC ptTC, PTTREAS
 	int i;
 
 	nNodeIdx = ptNode - ptTC->ptEntries;
-#line 701
-	D2ASSERT(nNodeIdx >= 0 && nNodeIdx < ptTC->nNumEntries);
 	if (nNodeIdx == ptTC->nNumEntries - 1)
 		nOldProb = ptTC->nTotal - ptNode->nProb;
 	else
@@ -640,47 +732,48 @@ void __fastcall MonsterTblsSetTreasureClassProb(PTTREASURECLASSREC ptTC, PTTREAS
 	}
 }
 
-PTTREASURECLASSREC __stdcall MonsterTblsFindTreasureClass(const char *pszName)
+static __inline int __fastcall MonsterTblsScale(int nValue, int nFactor, int nDivisor)
 {
-	int nIndex;
+	int nResult;
 
-	nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszName, 0);
-	return nIndex >= 0 ? &sgtDataTables.ptTreasureClasses[nIndex] : NULL;
+	if (nDivisor == 0)
+		return 0;
+	if (nValue > 0x100000)
+	{
+		if (nDivisor > nValue >> 4)
+		{
+			__int64 nResult64 = nValue;
+
+			nResult64 *= nFactor;
+			nResult64 /= nDivisor;
+			return (int)nResult64;
+		}
+		nResult = nValue / nDivisor;
+		nResult *= nFactor;
+		return nResult;
+	}
+	if (nFactor > 0x10000)
+	{
+		if (nDivisor > nFactor >> 4)
+		{
+			__int64 nResult64 = nValue;
+
+			nResult64 *= nFactor;
+			nResult64 /= nDivisor;
+			return (int)nResult64;
+		}
+		nResult = nFactor / nDivisor;
+		nResult *= nValue;
+		return nResult;
+	}
+	nResult = nValue * nFactor;
+	nResult /= nDivisor;
+	return nResult;
 }
 
-PTTREASURECLASSREC __stdcall MonsterTblsGetTreasureClassRec(int nIndex)
+static __inline void MonsterTblsAddItemTreasureClasses(void)
 {
-	if (nIndex > 0 && nIndex < sgtDataTables.nTreasureClassExTbl)
-		return &sgtDataTables.ptTreasureClasses[nIndex];
-	return NULL;
-}
-
-int __stdcall MonsterTblsGetTreasureClassName(int nIndex, char *pszName)
-{
-	return ExcelIndexGetCodeFromIndex(sgtDataTables.ptTreasureClassIndex, nIndex, pszName);
-}
-
-#define OBJECT_TREASURE_LEVEL_MAX 3
-
-PTTREASURECLASSREC __stdcall MonsterTblsGetChestTreasureClass(int nDifficulty, int nAct, int nIndex)
-{
-#line 1357
-	D2ASSERT(nDifficulty >= 0 && nDifficulty < NUM_DIFFICULTY_LEVELS);
-#line 1358
-	D2ASSERT(nAct >= 0 && nAct < NUM_ACTS);
-#line 1359
-	D2ASSERT(nIndex >= 0 && nIndex < OBJECT_TREASURE_LEVEL_MAX);
-	return sgtDataTables.aptChestTreasureClass[nDifficulty][nAct][nIndex];
-}
-
-static const char *sgcszChestDifficulty[NUM_DIFFICULTY_LEVELS] = { "", " (N)", " (H)" };
-static const char *sgcszChestLevel[OBJECT_TREASURE_LEVEL_MAX] = { "A", "B", "C" };
-
-static void __fastcall MonsterTblsLoadTreasureClassEx(HD2ARCHIVE hArchive);
-
-static void __fastcall MonsterTblsAddItemTreasureClasses(void)
-{
-	char szCode[5];
+	char szCode[8];
 	char szName[32];
 	int *pnItems;
 	PTITEMTYPESTXT ptType;
@@ -694,16 +787,17 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 	int nLevel;
 	int i;
 
-	pnItems = (int *)ItemTblsGetItemStatsDesc();
 	MonsterTblsAddTreasureClass("");
-	for (nType = 0; nType < 103; nType++)
+	pnItems = (int *)ItemTblsGetItemStatsDesc();
+	for (nType = 0; nType < sgptDataTables->nNumItemTypes; nType++)
 	{
-		ptType = ItemTblsGetItemType(nType);
+		ptType = ItemTypesGetRec(nType);
 		if (!ptType)
 			break;
 		if (!ptType->treasureclass)
 			continue;
-		for (nLevel = 3; nLevel <= 90; nLevel += 3)
+		sgwItemTypeClasses++;
+		for (nLevel = TC_LEVEL_STEP; nLevel <= 96; nLevel += TC_LEVEL_STEP)
 		{
 			if (!ExcelIndexGetCodeFromIndex(sgtDataTables.ptItemTypesIndex, nType, szCode))
 				continue;
@@ -712,6 +806,8 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 			if (!ptTC)
 				continue;
 			ptTC->nPicks = 1;
+			ptTC->wGroup = 0;
+			ptTC->wLevel = (WORD)(nLevel - TC_LEVEL_STEP);
 			for (i = 0; i < *pnItems; i++)
 			{
 				ptItem = ItemTblsGetItemStats(i);
@@ -725,17 +821,17 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 					continue;
 				if (nType != 38 && ITEMSIsAByIndex(i, 38))
 					continue;
-				if (ptItem->level <= nLevel - 3)
+				if (ptItem->level <= nLevel - TC_LEVEL_STEP)
 					continue;
 				if (ptItem->level > nLevel)
 					continue;
-				ptItemType = ItemTblsGetItemType(ptItem->type);
+				ptItemType = ItemTypesGetRec(ptItem->type);
 				if (!ptItemType)
 					continue;
 				nRarity = ptItemType->rarity;
 				nProb = max(nRarity, 1);
 				ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-				ptNode->nIndex = i;
+				ptNode->wIndex = (WORD)i;
 				if (ptItem->version >= 100)
 					ptNode->bFlags |= TCNODE_EXPANSION;
 				MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, ptItem->version >= 100);
@@ -744,201 +840,210 @@ static void __fastcall MonsterTblsAddItemTreasureClasses(void)
 	}
 }
 
-static __inline void MonsterTblsFindChestTreasureClasses(void)
+static __inline char *MonsterTblsStripQuotes(char *pszText)
 {
-	char szChest[256];
-	int i;
-	int j;
-	int k;
+	char *psz;
 
-	for (i = 0; i < NUM_DIFFICULTY_LEVELS; i++)
+	if (*pszText == '"')
+		pszText++;
+	for (psz = pszText; *psz; psz++)
 	{
-		for (j = 0; j < NUM_ACTS; j++)
+		if (*psz == '"')
+			*psz = 0;
+	}
+	return pszText;
+}
+
+static __inline char *MonsterTblsCutText(char **ppszText, char chCut)
+{
+	char *pszToken;
+
+	pszToken = *ppszText;
+	*ppszText = strchr(pszToken, chCut);
+	if (*ppszText)
+		*(*ppszText)++ = 0;
+	return pszToken;
+}
+
+static __inline int MonsterTblsCutNumber(char **ppszText, char chCut)
+{
+	char *pszNumber;
+	int nNumber;
+
+	pszNumber = MonsterTblsCutText(ppszText, chCut);
+	nNumber = atoi(pszNumber);
+	return nNumber;
+}
+
+static __inline BOOL MonsterTblsLoadTreasureClassItem(PTTREASURECLASSREC ptTC, char *pszItem, int nProb, int nRow, int nItemColumn)
+{
+	DWORD dwCode;
+	PTTREASURECLASSNODE ptNode;
+	PTITEMSTXT ptItem;
+	char *pszArgs;
+	char *pszArg;
+	int nIndex;
+	int nItem;
+	int nUniqueItem;
+	int nSetItem;
+
+	if (nProb <= 0)
+	{
+		ErrorManagerLog("Found a treasure class item with 0 chance!  (Line:%d  Item:%d)\n", nRow, nItemColumn);
+		return FALSE;
+	}
+	pszItem = MonsterTblsStripQuotes(pszItem);
+	pszArgs = pszItem;
+	MonsterTblsCutText(&pszArgs, ',');
+	ptItem = NULL;
+	if (strlen(pszItem) <= 4)
+	{
+		DataTblsNameToCode(pszItem, &dwCode);
+		ptItem = ItemTblsFindItemByCode(dwCode, &nItem);
+	}
+	if (ptItem)
+	{
+		ptNode = MonsterTblsAddTreasureClassNode(ptTC);
+		ptNode->wIndex = (WORD)nItem;
+		if (ptItem->version >= 100)
+			ptNode->bFlags |= TCNODE_EXPANSION;
+		MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, ptItem->version >= 100);
+	}
+	else if ((nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszItem, 0)) > 0)
+	{
+		ptNode = MonsterTblsAddTreasureClassNode(ptTC);
+		ptNode->wIndex = (WORD)nIndex;
+		ptNode->bFlags |= TCNODE_TREASURECLASS;
+		if (sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0)
+			ptNode->bFlags |= TCNODE_EXPANSION;
+		MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0);
+	}
+	else if (sgtDataTables.ptUniqueItemsIndex && (nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptUniqueItemsIndex, pszItem, 0)) > 0)
+	{
+		ptNode = MonsterTblsAddTreasureClassNode(ptTC);
+		ItemTblsFindItemByCode(sgtDataTables.ptUniqueItemsTxt[nIndex].code, &nUniqueItem);
+		ptNode->wIndex = (WORD)nUniqueItem;
+		ptNode->bFlags |= TCNODE_UNIQUE;
+		ptNode->bFlags |= TCNODE_EXPANSION;
+		ptNode->wSpecial = (WORD)nIndex;
+		MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
+	}
+	else if (sgtDataTables.ptSetItemsIndex && (nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptSetItemsIndex, pszItem, 0)) >= 0)
+	{
+		ptNode = MonsterTblsAddTreasureClassNode(ptTC);
+		ItemTblsFindItemByCode(sgtDataTables.ptSetItemsTxt[nIndex].item, &nSetItem);
+		ptNode->wIndex = (WORD)nSetItem;
+		ptNode->bFlags |= TCNODE_SET;
+		ptNode->bFlags |= TCNODE_EXPANSION;
+		ptNode->wSpecial = (WORD)nIndex;
+		MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
+	}
+	else
+	{
+		ErrorManagerLog("Couldn't parse treasure class item!  (Line:%d  Item:%d)\n", nRow, nItemColumn);
+		return FALSE;
+	}
+	if (pszArgs)
+	{
+		while (pszArgs)
 		{
-			for (k = 0; k < OBJECT_TREASURE_LEVEL_MAX; k++)
+			pszArg = MonsterTblsCutText(&pszArgs, '=');
+			if (!pszArgs)
 			{
-				SStrPrintf(szChest, sizeof(szChest), "Act %d%s Chest %s", j + 1, sgcszChestDifficulty[i], sgcszChestLevel[k]);
-				sgtDataTables.aptChestTreasureClass[i][j][k] = MonsterTblsFindTreasureClass(szChest);
+				ErrorManagerLog("Couldn't parse treasure class modifier!  (Line:%d  Item:%d)\n", nRow, nItemColumn);
+				break;
+			}
+			if (!strcmp(pszArg, "mul"))
+				ptNode->wSpecial = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "cu"))
+				ptNode->awQuality[3] = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "cs"))
+				ptNode->awQuality[2] = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "cr"))
+				ptNode->awQuality[1] = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "cm"))
+				ptNode->awQuality[0] = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "ce"))
+				ptNode->awQuality[4] = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "cg"))
+				ptNode->awQuality[5] = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "ma"))
+				ptNode->wSpecial = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else if (!strcmp(pszArg, "mg"))
+				ptNode->wSpecial = (WORD)MonsterTblsCutNumber(&pszArgs, ',');
+			else
+			{
+				ErrorManagerLog("Couldn't parse treasure class modifier!  (Line:%d  Item:%d)\n", nRow, nItemColumn);
+				break;
 			}
 		}
 	}
+	return TRUE;
 }
 
-void __fastcall MonsterTblsLoadTreasureClass(HD2ARCHIVE hArchive)
+PTTREASURECLASSREC __stdcall MonsterTblsFindTreasureClass(const char *pszName)
 {
-	sgtDataTables.ptTreasureClassIndex = ExcelIndexCreate();
+	int nIndex;
+
+	nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszName, 0);
+	return nIndex >= 0 ? &sgtDataTables.ptTreasureClasses[nIndex] : NULL;
+}
+
+PTTREASURECLASSREC __stdcall MonsterTblsGetTreasureClassRec(WORD wIndex, int nLevel)
+{
+	PTTREASURECLASSREC ptTC;
+	PTTREASURECLASSREC ptNext;
+
+	if (wIndex <= 0 || wIndex >= sgtDataTables.nTreasureClassExTbl)
+		return NULL;
+	ptTC = &sgtDataTables.ptTreasureClasses[wIndex];
+	if (nLevel <= 0 || !ptTC->wGroup)
+		return ptTC;
+	for (ptNext = ptTC + 1; ptNext->wGroup == ptTC->wGroup && (short)ptNext->wLevel <= nLevel; ptNext++)
+		ptTC = ptNext;
+	return ptTC;
+}
+
+int __stdcall MonsterTblsGetTreasureClassName(int nIndex, char *pszName)
+{
+	return 0;
+}
+
+PTTREASURECLASSREC __stdcall MonsterTblsGetChestTreasureClass(int nDifficulty, int nAct, int nIndex)
+{
+	return sgtDataTables.aptChestTreasureClass[MonsterTblsClamp(nDifficulty, 0, NUM_DIFFICULTY_LEVELS - 1)][MonsterTblsClamp(nAct, 0, NUM_ACTS - 1)][MonsterTblsClamp(nIndex, 0, OBJECT_TREASURE_LEVEL_MAX - 1)];
+}
+
+static const char *sgcszChestDifficulty[NUM_DIFFICULTY_LEVELS] = { "", " (N)", " (H)" };
+static const char *sgcszChestLevel[OBJECT_TREASURE_LEVEL_MAX] = { "A", "B", "C" };
+
+static void MonsterTblsLoadTreasureClassEx(HD2ARCHIVE hArchive);
+
+void __fastcall MonsterTblsFindChestTreasureClasses(void);
+
+static void sLoadTreasureClasses(HD2ARCHIVE hArchive)
+{
+#line 1534
+	sgtDataTables.ptTreasureClassIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
 	MonsterTblsAddItemTreasureClasses();
 	MonsterTblsLoadTreasureClassEx(hArchive);
 	MonsterTblsFindChestTreasureClasses();
+#line 1542
+	D2ASSERT(sgtDataTables.nTreasureClassExTbl < USHRT_MAX);
 }
 
-static WORD __fastcall MonsterTblsReadNumber(const char *psz)
+void __fastcall MonsterTblsLoadTreasureClasses(HD2ARCHIVE hArchive)
 {
-	int nValue;
-
-	nValue = atoi(psz);
-	return (WORD)nValue;
+	sLoadTreasureClasses(hArchive);
 }
 
-static WORD __fastcall MonsterTblsNextNumber(char **ppszArgs)
+static void MonsterTblsLoadTreasureClassEx(HD2ARCHIVE hArchive)
 {
-	char *pszValue;
-	WORD nValue;
-
-	pszValue = *ppszArgs;
-	*ppszArgs = strchr(pszValue, ',');
-	if (*ppszArgs)
-		*(*ppszArgs)++ = 0;
-	nValue = MonsterTblsReadNumber(pszValue);
-	return nValue;
-}
-
-static void __fastcall MonsterTblsLoadTreasureClassItem(PTTREASURECLASSREC ptTC, PTTREASURECLASSTXT ptRow, PTTREASURECLASSTXT ptTxt, int i, int j)
-{
-	char szName[64];
-	char szCode[4];
-	PTTREASURECLASSNODE ptNode;
-	UNIQUEITEMMODSDATATBLDESC *ptUniques;
-	SETITEMMODSDATATBLDESC *ptSets;
-	PTITEMSTXT ptItem;
-	char *pszItem;
-	char *pszArgs;
-	char *pszArg;
-	char *psz;
-	BOOL bFound;
-	int nIndex;
-	int nItem;
-	int k;
-	int n;
-	int nProb;
-
-	bFound = FALSE;
-	ptNode = NULL;
-	nProb = ptTxt[i].prob[j];
-	if (nProb > 0)
-	{
-		pszItem = ptRow->item[j];
-		if (*pszItem == '"')
-			pszItem++;
-		for (psz = pszItem; *psz; psz++)
-		{
-			if (*psz == '"')
-				*psz = 0;
-		}
-		pszArgs = strchr(pszItem, ',');
-		if (pszArgs)
-			*pszArgs++ = 0;
-		ptItem = NULL;
-		if (strlen(pszItem) <= 4)
-		{
-			szCode[0] = pszItem[0] ? pszItem[0] : ' ';
-			szCode[1] = pszItem[1] ? pszItem[1] : ' ';
-			szCode[2] = pszItem[2] ? pszItem[2] : ' ';
-			szCode[3] = pszItem[3] ? pszItem[3] : ' ';
-			ptItem = ItemTblsFindItemByCode(*(DWORD *)szCode, &nItem);
-		}
-		if (ptItem)
-		{
-			ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-			ptNode->nIndex = nItem;
-			if (ptItem->version >= 100)
-				ptNode->bFlags |= TCNODE_EXPANSION;
-			MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, ptItem->version >= 100);
-		}
-		else
-		{
-			nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptTreasureClassIndex, pszItem, 0);
-			if (nIndex > 0)
-			{
-				ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-				ptNode->nIndex = nIndex;
-				ptNode->bFlags |= TCNODE_TREASURECLASS;
-				if (sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0)
-					ptNode->bFlags |= TCNODE_EXPANSION;
-				MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, sgtDataTables.ptTreasureClasses[nIndex].nClassicTotal == 0);
-			}
-			else
-			{
-				ptUniques = ItemTblsGetUniqueItemDesc();
-				for (k = 0; k < ptUniques->nSize; k++)
-				{
-					if (!_strnicmp(ptUniques->ptItemMods[k].name, pszItem, 32))
-					{
-						ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-						ItemTblsFindItemByCode(ptUniques->ptItemMods[k].code, &nItem);
-						ptNode->nIndex = nItem;
-						ptNode->wSpecial = (WORD)k;
-						ptNode->bFlags |= TCNODE_UNIQUE;
-						ptNode->bFlags |= TCNODE_EXPANSION;
-						MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
-						bFound = TRUE;
-					}
-				}
-				if (!bFound)
-				{
-					ptSets = ItemTblsGetSetItemDesc();
-					for (k = 0; k < ptSets->nSize; k++)
-					{
-						for (n = 0; n < 6; n++)
-						{
-							SStrCopy(szName, ptSets->ptItemMods[k].items[n].itemsuffix, sizeof(szName));
-							if (!_strnicmp(szName, pszItem, 32))
-							{
-								ptNode = MonsterTblsAddTreasureClassNode(ptTC);
-								ItemTblsFindItemByCode(ptSets->ptItemMods[k].items[n].item, &nItem);
-								ptNode->nIndex = nItem;
-								ptNode->wSpecial = (WORD)k;
-								ptNode->bFlags |= TCNODE_SET;
-								ptNode->bFlags |= TCNODE_EXPANSION;
-								MonsterTblsSetTreasureClassProb(ptTC, ptNode, nProb, TRUE);
-								bFound = TRUE;
-							}
-						}
-					}
-					if (!bFound)
-						return;
-				}
-			}
-		}
-		if (!ptNode)
-			return;
-		while (pszArgs)
-		{
-			pszArg = pszArgs;
-			pszArgs = strchr(pszArg, '=');
-			if (pszArgs)
-				*pszArgs++ = 0;
-			if (!pszArgs)
-				break;
-			if (!strcmp(pszArg, "mul"))
-				ptNode->wSpecial = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "cu"))
-				ptNode->awQuality[3] = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "cs"))
-				ptNode->awQuality[2] = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "cr"))
-				ptNode->awQuality[1] = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "cm"))
-				ptNode->awQuality[0] = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "ce"))
-				ptNode->awQuality[4] = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "cg"))
-				ptNode->awQuality[5] = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "ma"))
-				ptNode->wSpecial = MonsterTblsNextNumber(&pszArgs);
-			else if (!strcmp(pszArg, "mg"))
-				ptNode->wSpecial = MonsterTblsNextNumber(&pszArgs);
-			else
-				break;
-		}
-	}
-}
-
-static void __fastcall MonsterTblsLoadTreasureClassEx(HD2ARCHIVE hArchive)
-{
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 	{
 		{ "treasure class", EXCEL_TYPE_STRING, 32, offsetof(TREASURECLASSTXT, treasure_class), NULL },
+		{ "group", EXCEL_TYPE_WORD, 0, offsetof(TREASURECLASSTXT, group), NULL },
+		{ "level", EXCEL_TYPE_WORD, 0, offsetof(TREASURECLASSTXT, level), NULL },
 		{ "picks", EXCEL_TYPE_DWORD, 0, offsetof(TREASURECLASSTXT, picks), NULL },
 		{ "unique", EXCEL_TYPE_WORD, 0, offsetof(TREASURECLASSTXT, unique), NULL },
 		{ "set", EXCEL_TYPE_WORD, 0, offsetof(TREASURECLASSTXT, set), NULL },
@@ -970,40 +1075,37 @@ static void __fastcall MonsterTblsLoadTreasureClassEx(HD2ARCHIVE hArchive)
 	PTTREASURECLASSTXT ptTxt;
 	int nRows;
 	int i;
-	PTTREASURECLASSTXT ptRow;
 	PTTREASURECLASSREC ptTC;
 	int j;
 
 	ptTxt = (PTTREASURECLASSTXT)DataTblsAllocAndTokenize(hArchive, "treasureclassex", tDesc, &nRows, sizeof(TREASURECLASSTXT));
 	for (i = 0; i < nRows; i++)
 	{
-		ptRow = &ptTxt[i];
-		if (!ptRow->treasure_class[0])
+		if (!ptTxt[i].treasure_class[0])
 			break;
-		ptTC = MonsterTblsAddTreasureClass(ptRow->treasure_class);
+		ptTC = MonsterTblsAddTreasureClass(ptTxt[i].treasure_class);
 		if (!ptTC)
 			continue;
-		ptTC->nPicks = ptRow->picks;
+		if (ptTxt[i].group)
+			ptTC->wGroup = ptTxt[i].group + sgwItemTypeClasses;
+		ptTC->wLevel = ptTxt[i].level;
+		ptTC->nPicks = ptTxt[i].picks;
 		if (!ptTC->nPicks)
 			ptTC->nPicks = 1;
-		ptTC->nNoDrop = ptRow->nodrop;
-		j = 0;
-		do
-		{
-			ptTC->awQuality[j] = (&ptRow->magic)[j];
-			j++;
-		} while (j < 6);
+		ptTC->nNoDrop = ptTxt[i].nodrop;
+		for (j = 0; j < 6; j++)
+			ptTC->awQuality[j] = (&ptTxt[i].magic)[j];
 		for (j = 0; j < 10; j++)
 		{
-			if (!ptRow->item[j][0])
+			if (!ptTxt[i].item[j][0])
 				break;
-			MonsterTblsLoadTreasureClassItem(ptTC, ptRow, ptTxt, i, j);
+			MonsterTblsLoadTreasureClassItem(ptTC, ptTxt[i].item[j], ptTxt[i].prob[j], i, j);
 		}
 	}
 	DataTblsFreeBlock(ptTxt);
 }
 
-void __fastcall MonsterTblsFreeTreasureClass(void)
+static void sFreeTreasureClasses(void)
 {
 	int i;
 
@@ -1012,33 +1114,31 @@ void __fastcall MonsterTblsFreeTreasureClass(void)
 	{
 		if (sgtDataTables.ptTreasureClasses[i].ptEntries)
 		{
-#line 1309
+#line 1587
 			D2FREEPOOL(NULL, sgtDataTables.ptTreasureClasses[i].ptEntries);
 		}
 	}
-#line 1312
+#line 1591
 	D2FREEPOOL(NULL, sgtDataTables.ptTreasureClasses);
 	sgtDataTables.ptTreasureClasses = NULL;
 	sgtDataTables.nTreasureClassExTbl = 0;
 }
 
-void *__fastcall MonsterTblsGetTreasureClassDesc(void)
+void __fastcall MonsterTblsFreeTreasureClasses(void)
 {
-#line 1437
-	ErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
-	return NULL;
+	sFreeTreasureClasses();
 }
 
-void *__stdcall MonsterTblsGetTreasureClass(int nIndex)
+void *__fastcall MonsterTblsGetTreasureClassDesc(void)
 {
-#line 1449
+#line 1694
 	ErrorManagerWarn("should never call this function in expansion", D2_THIS_FILE, __LINE__);
 	return NULL;
 }
 
 PTMONITEMPERCENTTXT __fastcall MonsterTblsLoadMonItemPercent(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"HeartPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, HeartPercent), NULL},
 			{"BodyPartPercent", EXCEL_TYPE_BYTE, 0, offsetof(MONITEMPERCENTTXT, BodyPartPercent), NULL},
@@ -1065,85 +1165,163 @@ PTMONITEMPERCENTTXT __stdcall MonsterTblsGetMonItemPercent(int nIndex)
 {
 	if (nIndex < sgtMonItemPercentDataTblDesc.nSize && nIndex != -1)
 	{
-#line 1508
+#line 1740
 		D2ASSERT(sgtMonItemPercentDataTblDesc.ptPercent);
-#line 1509
+#line 1741
 		D2ASSERT((sgtMonItemPercentDataTblDesc.ptPercent + nIndex));
 		return sgtMonItemPercentDataTblDesc.ptPercent + nIndex;
 	}
 	return NULL;
 }
 
+void __fastcall MonsterTblsLoadMonUMods(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "uniquemod", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(MONUMODTXT, uniquemod), &sgtDataTables.ptMonUModIndex },
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(MONUMODTXT, version), NULL },
+		{ "enabled", EXCEL_TYPE_BYTE, 0, offsetof(MONUMODTXT, enabled), NULL },
+		{ "xfer", EXCEL_TYPE_BYTE, 0, offsetof(MONUMODTXT, xfer), NULL },
+		{ "champion", EXCEL_TYPE_BYTE, 0, offsetof(MONUMODTXT, champion), NULL },
+		{ "fpick", EXCEL_TYPE_BYTE, 0, offsetof(MONUMODTXT, fpick), NULL },
+		{ "exclude1", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONUMODTXT, exclude[0]), &sgtDataTables.ptMonTypeIndex },
+		{ "exclude2", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONUMODTXT, exclude[1]), &sgtDataTables.ptMonTypeIndex },
+		{ "cpick", EXCEL_TYPE_WORD, 0, offsetof(MONUMODTXT, cpick[0]), NULL },
+		{ "cpick (N)", EXCEL_TYPE_WORD, 0, offsetof(MONUMODTXT, cpick[1]), NULL },
+		{ "cpick (H)", EXCEL_TYPE_WORD, 0, offsetof(MONUMODTXT, cpick[2]), NULL },
+		{ "upick", EXCEL_TYPE_WORD, 0, offsetof(MONUMODTXT, upick[0]), NULL },
+		{ "upick (N)", EXCEL_TYPE_WORD, 0, offsetof(MONUMODTXT, upick[1]), NULL },
+		{ "upick (H)", EXCEL_TYPE_WORD, 0, offsetof(MONUMODTXT, upick[2]), NULL },
+		{ "constants", EXCEL_TYPE_DWORD, 0, offsetof(MONUMODTXT, constants), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+
+#line 1775
+	sgtDataTables.ptMonUModIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptMonUModTxt = (PTMONUMODTXT)DataTblsAllocAndTokenize(hArchive, "monumod", tDesc, &sgtDataTables.nNumMonUMods, sizeof(MONUMODTXT));
+	if (sgtDataTables.nNumMonUMods > MAX_MONUMODS)
+	{
+		ErrorManagerLog("monumod.txt exceeded %d entries", MAX_MONUMODS);
+		sgtDataTables.nNumMonUMods = MAX_MONUMODS;
+	}
+}
+
+void __fastcall MonsterTblsFreeMonUMods(void)
+{
+	if (sgtDataTables.ptMonUModIndex)
+	{
+		ExcelIndexFree(sgtDataTables.ptMonUModIndex);
+		sgtDataTables.ptMonUModIndex = NULL;
+	}
+	if (sgtDataTables.ptMonUModTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonUModTxt);
+		sgtDataTables.ptMonUModTxt = NULL;
+	}
+	sgtDataTables.nNumMonUMods = 0;
+}
+
 void __fastcall MonsterTblsLoadSuperUniques(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
-		{
-			{ "Name", EXCEL_TYPE_STRING, 59, offsetof(SUPERUNIQUESTXT, Name), NULL },
-			{ "Class", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Class), NULL },
-			{ "Mod1", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod1), NULL },
-			{ "Mod2", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod2), NULL },
-			{ "Mod3", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod3), NULL },
-			{ "MinGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MinGrp), NULL },
-			{ "MaxGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MaxGrp), NULL },
-			{ "AutoPos", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, AutoPos), NULL },
-			{ "EClass", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, EClass), NULL },
-			{ "Stacks", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Stacks), NULL },
-			{ "TC", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, TC[0]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TC(N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, TC[1]), &sgtDataTables.ptTreasureClassIndex },
-			{ "TC(H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, TC[2]), &sgtDataTables.ptTreasureClassIndex },
-			{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	EXCELFIELD tDesc[] =
+	{
+		{ "Superunique", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(SUPERUNIQUESTXT, Superunique), &sgtDataTables.ptSuperUniquesIndex },
+		{ "Name", EXCEL_TYPE_CALLWORD, 0, offsetof(SUPERUNIQUESTXT, Name), (void *)DataTblsFindStringId },
+		{ "Class", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, Class), &sgtDataTables.ptMonStatsIndex },
+		{ "hcIdx", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, hcIdx), NULL },
+		{ "MonSound", EXCEL_TYPE_NAMETODWORD, 0, offsetof(SUPERUNIQUESTXT, MonSound), &sgtDataTables.ptMonSoundsIndex },
+		{ "Mod1", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod1), NULL },
+		{ "Mod2", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod2), NULL },
+		{ "Mod3", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, Mod3), NULL },
+		{ "MinGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MinGrp), NULL },
+		{ "MaxGrp", EXCEL_TYPE_DWORD, 0, offsetof(SUPERUNIQUESTXT, MaxGrp), NULL },
+		{ "AutoPos", EXCEL_TYPE_BYTE, 0, offsetof(SUPERUNIQUESTXT, AutoPos), NULL },
+		{ "EClass", EXCEL_TYPE_BYTE, 0, offsetof(SUPERUNIQUESTXT, EClass), NULL },
+		{ "Stacks", EXCEL_TYPE_BYTE, 0, offsetof(SUPERUNIQUESTXT, Stacks), NULL },
+		{ "Replaceable", EXCEL_TYPE_BYTE, 0, offsetof(SUPERUNIQUESTXT, Replaceable), NULL },
+		{ "Utrans", EXCEL_TYPE_BYTE, 0, offsetof(SUPERUNIQUESTXT, Utrans[0]), NULL },
+		{ "Utrans(N)", EXCEL_TYPE_BYTE, 0, offsetof(SUPERUNIQUESTXT, Utrans[1]), NULL },
+		{ "Utrans(H)", EXCEL_TYPE_BYTE, 0, offsetof(SUPERUNIQUESTXT, Utrans[2]), NULL },
+		{ "TC", EXCEL_TYPE_NAMETOWORD, 0, offsetof(SUPERUNIQUESTXT, TC[0]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TC(N)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(SUPERUNIQUESTXT, TC[1]), &sgtDataTables.ptTreasureClassIndex },
+		{ "TC(H)", EXCEL_TYPE_NAMETOWORD, 0, offsetof(SUPERUNIQUESTXT, TC[2]), &sgtDataTables.ptTreasureClassIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int nRows;
-	int i;
+	int ii;
 
-	gptSuperUniquesTxt = (PTSUPERUNIQUESTXT)DataTblsAllocAndTokenize(hArchive, "superuniques", tDesc, &nRows, sizeof(SUPERUNIQUESTXT));
-	gnSuperUniques = nRows;
-	for (i = 0; i < nRows; i++)
+#line 1842
+	sgtDataTables.ptSuperUniquesIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptSuperUniquesTxt = (PTSUPERUNIQUESTXT)DataTblsAllocAndTokenize(hArchive, "superuniques", tDesc, &sgtDataTables.nNumSuperUniques, sizeof(SUPERUNIQUESTXT));
+	if (sgtDataTables.nNumSuperUniques >= MAX_SUPERUNIQUES)
 	{
-		memset(gptSuperUniquesTxt[i].wszName, 0, 60);
-		(void)D2LangUnicodestrncpy(gptSuperUniquesTxt[i].wszName, StrGetStringByKey(gptSuperUniquesTxt[i].Name), 60);
+		if (sgtDataTables.bCompileTables)
+			ErrorManagerLog("Cut off superuniques at %d entries", MAX_SUPERUNIQUES);
+		sgtDataTables.nNumSuperUniques = MAX_SUPERUNIQUES;
 	}
-	for (i = 0; i <= nRows; i++)
+	for (ii = 0; ii < NUM_SUPERUNIQUE_LOOKUPS; ii++)
+		sgtDataTables.pwSuperUniqueLookup[ii] = (WORD)SUPERUNIQUE_NONE;
+	for (ii = 0; ii < sgtDataTables.nNumSuperUniques; ii++)
 	{
-		if (gptSuperUniquesTxt[i].EClass)
-			gptSuperUniquesTxt[i].Class += 436;
+		if (sgtDataTables.ptSuperUniquesTxt[ii].hcIdx >= 0 && sgtDataTables.ptSuperUniquesTxt[ii].hcIdx < NUM_SUPERUNIQUE_LOOKUPS)
+		{
+			if (sgtDataTables.pwSuperUniqueLookup[sgtDataTables.ptSuperUniquesTxt[ii].hcIdx] != (WORD)SUPERUNIQUE_NONE)
+			{
+				if (sgtDataTables.bCompileTables)
+					ErrorManagerLog("Duplicate hcIdx (%d) -- index must be unique.", sgtDataTables.ptSuperUniquesTxt[ii].hcIdx);
+			}
+			else
+				sgtDataTables.pwSuperUniqueLookup[sgtDataTables.ptSuperUniquesTxt[ii].hcIdx] = (WORD)ii;
+		}
+		else if (sgtDataTables.bCompileTables)
+			ErrorManagerLog("Invalid hcIdx (%d) -- value must be between 0 and %d.", sgtDataTables.ptSuperUniquesTxt[ii].hcIdx, NUM_SUPERUNIQUE_LOOKUPS - 1);
 	}
+	for (ii = 0; ii < NUM_SUPERUNIQUE_LOOKUPS; ii++)
+	{
+		if (sgtDataTables.pwSuperUniqueLookup[ii] == SUPERUNIQUE_NONE && sgtDataTables.bCompileTables)
+			ErrorManagerLog("Missing hcIdx (%d) -- index incomplete", ii);
+#line 1896
+		D2ASSERT(sgtDataTables.pwSuperUniqueLookup[ii] != SUPERUNIQUE_NONE);
+	}
+}
+
+void __fastcall MonsterTblsFreeSuperUniques(void)
+{
+	if (sgtDataTables.ptSuperUniquesIndex)
+		ExcelIndexFree(sgtDataTables.ptSuperUniquesIndex);
+	if (sgtDataTables.ptSuperUniquesTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptSuperUniquesTxt);
+		sgtDataTables.ptSuperUniquesTxt = NULL;
+	}
+	sgtDataTables.nNumSuperUniques = 0;
 }
 
 PTSUPERUNIQUESTXT __stdcall MonsterTblsGetSuperUnique(int nIndex)
 {
-	if (nIndex >= gnSuperUniques)
+	if (nIndex >= sgtDataTables.nNumSuperUniques)
 		return NULL;
-	return &gptSuperUniquesTxt[nIndex];
+	return &sgtDataTables.ptSuperUniquesTxt[nIndex];
 }
 
-BOOL __stdcall MonsterTblsTestSecondIsSel(PTUNIT hMonster)
+int __stdcall MonsterTblsGetNumSuperUniques(void)
 {
-#line 1573
-	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
-	return MonsterTblsGetStats(hMonster->dwClassId)->IsSel2 != 0;
-}
-
-BOOL __stdcall MonsterTblsTestNeverSel(PTUNIT hMonster)
-{
-#line 1584
-	D2ASSERT(UnitGetType (hMonster) == UNIT_MONSTER);
-	return MonsterTblsGetStats(hMonster->dwClassId)->NeverSel != 0;
+	return sgtDataTables.nNumSuperUniques;
 }
 
 void __fastcall MonsterTblsLoadHirelings(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 	{
-		{ "id", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, id), NULL },
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(HIRELINGTXT, version), NULL },
+		{ "id", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, nId), NULL },
 		{ "class", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, Class), NULL },
 		{ "act", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, act), NULL },
 		{ "difficulty", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, difficulty), NULL },
 		{ "seller", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, seller), NULL },
 		{ "gold", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, gold), NULL },
 		{ "level", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, level), NULL },
-		{ "namefirst", EXCEL_TYPE_STRING, 60, offsetof(HIRELINGTXT, namefirst), NULL },
-		{ "namelast", EXCEL_TYPE_STRING, 60, offsetof(HIRELINGTXT, namelast), NULL },
+		{ "namefirst", EXCEL_TYPE_STRING, 32, offsetof(HIRELINGTXT, namefirst), NULL },
+		{ "namelast", EXCEL_TYPE_STRING, 32, offsetof(HIRELINGTXT, namelast), NULL },
 		{ "exp/lvl", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, exp_lvl), NULL },
 		{ "hp", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, hp), NULL },
 		{ "hp/lvl", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, hp_lvl), NULL },
@@ -1205,43 +1383,86 @@ void __fastcall MonsterTblsLoadHirelings(HD2ARCHIVE hArchive)
 		{ "shield", EXCEL_TYPE_DWORD, 0, offsetof(HIRELINGTXT, shield), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	void *pString;
-	int i;
+	Unicode *pString;
+	int nVersion;
+	int ii;
 	BOOL fExpansion;
 
 	sgtDataTables.ptHirelingStats = (PTHIRELINGTXT)DataTblsAllocAndTokenize(hArchive, "hireling", tDesc, &sgtDataTables.nNumHirelings, sizeof(HIRELINGTXT));
+	for (ii = 0; ii < MAX_HIRELING_ID; ii++)
+	{
+		sgtDataTables.anHirelingLookup[0][ii] = -1;
+		sgtDataTables.anHirelingLookup[1][ii] = -1;
+	}
 	fExpansion = FogIsExpansion();
-	for (i = 0; i < sgtDataTables.nNumHirelings; i++)
+	for (ii = 0; ii < sgtDataTables.nNumHirelings; ii++)
 	{
 		pString = NULL;
-		sgtDataTables.ptHirelingStats[i].wNameFirst = StrGetStringIdByKey(sgtDataTables.ptHirelingStats[i].namefirst, &pString);
-		sgtDataTables.ptHirelingStats[i].wNameLast = StrGetStringIdByKey(sgtDataTables.ptHirelingStats[i].namelast, &pString);
+		sgtDataTables.ptHirelingStats[ii].wNameFirst = StrGetStringIdByKey(sgtDataTables.ptHirelingStats[ii].namefirst, &pString);
+		sgtDataTables.ptHirelingStats[ii].wNameLast = StrGetStringIdByKey(sgtDataTables.ptHirelingStats[ii].namelast, &pString);
 		if (fExpansion)
 		{
-#line 1686
-			D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameFirst > 0);
-#line 1687
-			D2ASSERT(sgtDataTables.ptHirelingStats[i].wNameLast > sgtDataTables.ptHirelingStats[i].wNameFirst);
+#line 2044
+			D2ASSERT(sgtDataTables.ptHirelingStats[ii].wNameFirst > 0);
+#line 2045
+			D2ASSERT(sgtDataTables.ptHirelingStats[ii].wNameLast > sgtDataTables.ptHirelingStats[ii].wNameFirst);
+#line 2046
+			D2ASSERT(sgtDataTables.ptHirelingStats[ii].nId < MAX_HIRELING_ID);
+		}
+		if (sgtDataTables.ptHirelingStats[ii].nId < MAX_HIRELING_ID)
+		{
+			nVersion = sgtDataTables.ptHirelingStats[ii].version >= 100;
+			if (sgtDataTables.anHirelingLookup[nVersion][sgtDataTables.ptHirelingStats[ii].nId] < 0)
+				sgtDataTables.anHirelingLookup[nVersion][sgtDataTables.ptHirelingStats[ii].nId] = ii;
 		}
 	}
 }
 
-void __fastcall MonsterTblsFreeHirelings(void)
+__inline PTITEMTYPESTXT __fastcall ItemTypesGetRec(DWORD eType)
 {
-	DataTblsFreeBlock(sgtDataTables.ptHirelingStats);
+	PTITEMTYPESTXT ptItemType;
+	int nType;
+
+	nType = eType;
+	if (nType < 0 || nType >= sgptDataTables->nNumItemTypes)
+		ptItemType = NULL;
+	else
+		ptItemType = sgptDataTables->ptItemTypesTxt + nType;
+	return ptItemType;
 }
 
-PTHIRELINGTXT __stdcall MonsterTblsGetHireling(int nId, int nLevel)
+void __fastcall MonsterTblsFreeHirelings(void)
+{
+	int i;
+
+	DataTblsFreeBlock(sgtDataTables.ptHirelingStats);
+	sgtDataTables.nNumHirelings = 0;
+	for (i = 0; i < MAX_HIRELING_ID; i++)
+	{
+		sgtDataTables.anHirelingLookup[0][i] = -1;
+		sgtDataTables.anHirelingLookup[1][i] = -1;
+	}
+}
+
+PTHIRELINGTXT __stdcall MonsterTblsGetHireling(BOOL bExpansion, int nId, int nLevel)
 {
 	PTHIRELINGTXT ptFound;
 	PTHIRELINGTXT ptHireling;
+	WORD wVersion;
+	int nStart;
 	int i;
 
 	ptFound = NULL;
-	for (i = 0; i < sgtDataTables.nNumHirelings; i++)
+	if (nId >= MAX_HIRELING_ID)
+		return NULL;
+	wVersion = bExpansion ? 100 : 0;
+	nStart = sgtDataTables.anHirelingLookup[bExpansion != 0][nId];
+	if (nStart < 0)
+		return NULL;
+	for (i = nStart; i < sgtDataTables.nNumHirelings; i++)
 	{
 		ptHireling = &sgtDataTables.ptHirelingStats[i];
-		if (ptHireling->id == nId)
+		if (ptHireling->nId == nId && ptHireling->version == wVersion)
 		{
 			if (ptFound == NULL)
 				ptFound = ptHireling;
@@ -1252,85 +1473,93 @@ PTHIRELINGTXT __stdcall MonsterTblsGetHireling(int nId, int nLevel)
 				ptFound = ptHireling;
 			}
 		}
-		else if (ptHireling->id > nId)
+		else if (ptHireling->nId > nId)
 			break;
 	}
 	return ptFound;
 }
 
-PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByName(WORD wName, PTHIRELINGTXT ptPrev)
+PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByName(BOOL bExpansion, WORD wName, PTHIRELINGTXT ptPrev)
 {
-	PTHIRELINGTXT ptHireling;
+	PTHIRELINGTXT ptFound;
+	WORD wVersion;
 	int nStart;
 	int i;
 
-	ptHireling = NULL;
+	ptFound = NULL;
+	wVersion = bExpansion ? 100 : 0;
 	nStart = 0;
 	if (ptPrev)
 		nStart = ptPrev - sgtDataTables.ptHirelingStats + 1;
 	for (i = nStart; i < sgtDataTables.nNumHirelings; i++)
 	{
-		if (sgtDataTables.ptHirelingStats[i].wNameFirst <= wName && sgtDataTables.ptHirelingStats[i].wNameLast >= wName)
+		if (sgtDataTables.ptHirelingStats[i].wNameFirst <= wName && sgtDataTables.ptHirelingStats[i].wNameLast >= wName && sgtDataTables.ptHirelingStats[i].version == wVersion)
 		{
-			ptHireling = &sgtDataTables.ptHirelingStats[i];
+			ptFound = &sgtDataTables.ptHirelingStats[i];
 			break;
 		}
 	}
-	return ptHireling;
+	return ptFound;
 }
 
-PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByClass(int nClass, PTHIRELINGTXT ptPrev)
+PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByClass(BOOL bExpansion, int nClass, PTHIRELINGTXT ptPrev)
 {
-	PTHIRELINGTXT ptHireling;
+	PTHIRELINGTXT ptFound;
+	WORD wVersion;
 	int nStart;
 	int i;
 
-	ptHireling = NULL;
+	ptFound = NULL;
+	wVersion = bExpansion ? 100 : 0;
 	nStart = 0;
 	if (ptPrev)
 		nStart = ptPrev - sgtDataTables.ptHirelingStats + 1;
 	for (i = nStart; i < sgtDataTables.nNumHirelings; i++)
 	{
-		if (sgtDataTables.ptHirelingStats[i].Class == nClass)
+		if (sgtDataTables.ptHirelingStats[i].Class == nClass && sgtDataTables.ptHirelingStats[i].version == wVersion)
 		{
-			ptHireling = &sgtDataTables.ptHirelingStats[i];
+			ptFound = &sgtDataTables.ptHirelingStats[i];
 			break;
 		}
 	}
-	return ptHireling;
+	return ptFound;
 }
 
-PTHIRELINGTXT __stdcall MonsterTblsFindHirelingBySeller(int nSeller, int nDifficulty, PTHIRELINGTXT ptPrev)
+PTHIRELINGTXT __stdcall MonsterTblsFindHirelingBySeller(BOOL bExpansion, int nSeller, int nDifficulty, PTHIRELINGTXT ptPrev)
 {
-	PTHIRELINGTXT ptHireling;
+	PTHIRELINGTXT ptFound;
+	WORD wVersion;
 	int nStart;
 	int i;
 
-	ptHireling = NULL;
+	ptFound = NULL;
+	wVersion = bExpansion ? 100 : 0;
 	nStart = 0;
 	if (ptPrev)
 		nStart = ptPrev - sgtDataTables.ptHirelingStats + 1;
 	nDifficulty++;
 	for (i = nStart; i < sgtDataTables.nNumHirelings; i++)
 	{
-		if (sgtDataTables.ptHirelingStats[i].seller == nSeller && sgtDataTables.ptHirelingStats[i].difficulty == nDifficulty)
+		if (sgtDataTables.ptHirelingStats[i].seller == nSeller && sgtDataTables.ptHirelingStats[i].difficulty == nDifficulty && sgtDataTables.ptHirelingStats[i].version == wVersion)
 		{
-			ptHireling = &sgtDataTables.ptHirelingStats[i];
+			ptFound = &sgtDataTables.ptHirelingStats[i];
 			break;
 		}
 	}
-	return ptHireling;
+	return ptFound;
 }
 
-PTHIRELINGTXT __stdcall MonsterTblsFindNextHireling(int nAct, int nDifficulty, PTHIRELINGTXT ptPrev)
+PTHIRELINGTXT __stdcall MonsterTblsFindNextHireling(BOOL bExpansion, int nAct, int nDifficulty, PTHIRELINGTXT ptPrev)
 {
 	PTHIRELINGTXT ptHireling;
+	WORD wVersion;
 	int nLevel;
 	int nStart;
 	int i;
 
 	nAct++;
 	nDifficulty++;
+	wVersion = bExpansion ? 100 : 0;
 	nStart = 0;
 	nLevel = 0;
 	if (ptPrev)
@@ -1341,19 +1570,17 @@ PTHIRELINGTXT __stdcall MonsterTblsFindNextHireling(int nAct, int nDifficulty, P
 	for (i = nStart; i < sgtDataTables.nNumHirelings; i++)
 	{
 		ptHireling = &sgtDataTables.ptHirelingStats[i];
-		if (ptHireling->act == nAct && ptHireling->difficulty == nDifficulty && (nLevel == 0 || ptHireling->level == nLevel))
+		if (ptHireling->act == nAct && ptHireling->difficulty == nDifficulty && ptHireling->version == wVersion && (nLevel == 0 || ptHireling->level == nLevel))
 			return ptHireling;
-		if (ptHireling->act > nAct && ptHireling->difficulty > nDifficulty)
-			break;
 	}
 	return NULL;
 }
 
 void __fastcall MonsterTblsLoadNpcs(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 	{
-		{ "npc", EXCEL_TYPE_STRING, 59, offsetof(NPCTXT, npc), NULL },
+		{ "npc", EXCEL_TYPE_NAMETODWORD, 0, offsetof(NPCTXT, npc), &sgtDataTables.ptMonStatsIndex },
 		{ "sell mult", EXCEL_TYPE_DWORD, 0, offsetof(NPCTXT, sell_mult), NULL },
 		{ "buy mult", EXCEL_TYPE_DWORD, 0, offsetof(NPCTXT, buy_mult), NULL },
 		{ "rep mult", EXCEL_TYPE_DWORD, 0, offsetof(NPCTXT, rep_mult), NULL },
@@ -1374,23 +1601,8 @@ void __fastcall MonsterTblsLoadNpcs(HD2ARCHIVE hArchive)
 		{ "max buy (H)", EXCEL_TYPE_DWORD, 0, offsetof(NPCTXT, max_buy[2]), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	int i;
-	int j;
-	char *pszClass;
 
 	sgtDataTables.ptNpcTxt = (PTNPCTXT)DataTblsAllocAndTokenize(hArchive, "npc", tDesc, &sgtDataTables.nNumNpcs, sizeof(NPCTXT));
-	for (i = 0; i < sgtDataTables.nNumNpcs; i++)
-	{
-		for (j = 0; j < sgnMonsterInitStats; j++)
-		{
-			pszClass = sgptMonsterInitStats[j].Class;
-			if (!_strnicmp(sgtDataTables.ptNpcTxt[i].npc, pszClass, 60))
-			{
-				sgtDataTables.ptNpcTxt[i].nClassId = j;
-				break;
-			}
-		}
-	}
 }
 
 void __fastcall MonsterTblsFreeNpcs(void)
@@ -1406,8 +1618,838 @@ PTNPCTXT __stdcall MonsterTblsGetNpc(int nClass)
 	for (i = 0; i < sgtDataTables.nNumNpcs; i++)
 	{
 		ptNpc = &sgtDataTables.ptNpcTxt[i];
-		if (ptNpc->nClassId == nClass)
+		if (ptNpc->npc == nClass)
 			return ptNpc;
 	}
 	return NULL;
+}
+
+void __fastcall MonsterTblsLoadMonSounds(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "Id", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(MONSOUNDSTXT, Id), &sgtDataTables.ptMonSoundsIndex },
+		{ "Attack1", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Attack1), &sgtDataTables.ptSoundsIndex },
+		{ "Att1Del", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Att1Del), NULL },
+		{ "Att1Prb", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Att1Prb), NULL },
+		{ "Attack2", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Attack2), &sgtDataTables.ptSoundsIndex },
+		{ "Att2Del", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Att2Del), NULL },
+		{ "Att2Prb", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Att2Prb), NULL },
+		{ "Weapon1", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Weapon1), &sgtDataTables.ptSoundsIndex },
+		{ "Wea1Del", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Wea1Del), NULL },
+		{ "Wea1Vol", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Wea1Vol), NULL },
+		{ "Weapon2", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Weapon2), &sgtDataTables.ptSoundsIndex },
+		{ "Wea2Del", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Wea2Del), NULL },
+		{ "Wea2Vol", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, Wea2Vol), NULL },
+		{ "HitSound", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, HitSound), &sgtDataTables.ptSoundsIndex },
+		{ "HitDelay", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, HitDelay), NULL },
+		{ "DeathSound", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, DeathSound), &sgtDataTables.ptSoundsIndex },
+		{ "DeaDelay", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, DeaDelay), NULL },
+		{ "Skill1", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Skill[0]), &sgtDataTables.ptSoundsIndex },
+		{ "Skill2", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Skill[1]), &sgtDataTables.ptSoundsIndex },
+		{ "Skill3", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Skill[2]), &sgtDataTables.ptSoundsIndex },
+		{ "Skill4", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Skill[3]), &sgtDataTables.ptSoundsIndex },
+		{ "Footstep", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Footstep), &sgtDataTables.ptSoundsIndex },
+		{ "FootstepLayer", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, FootstepLayer), &sgtDataTables.ptSoundsIndex },
+		{ "FsCnt", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, FsCnt), NULL },
+		{ "FsOff", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, FsOff), NULL },
+		{ "FsPrb", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, FsPrb), NULL },
+		{ "Neutral", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Neutral), &sgtDataTables.ptSoundsIndex },
+		{ "NeuTime", EXCEL_TYPE_DWORD, 0, offsetof(MONSOUNDSTXT, NeuTime), NULL },
+		{ "Init", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Init), &sgtDataTables.ptSoundsIndex },
+		{ "Taunt", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Taunt), &sgtDataTables.ptSoundsIndex },
+		{ "Flee", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, Flee), &sgtDataTables.ptSoundsIndex },
+		{ "CvtMo1", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSOUNDSTXT, CvtMo1), &sgtDataTables.ptMonModeIndex },
+		{ "CvtMo2", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSOUNDSTXT, CvtMo2), &sgtDataTables.ptMonModeIndex },
+		{ "CvtMo3", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSOUNDSTXT, CvtMo3), &sgtDataTables.ptMonModeIndex },
+		{ "CvtSk1", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, CvtSk1), &sgtDataTables.ptSkillsIndex },
+		{ "CvtSk2", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, CvtSk2), &sgtDataTables.ptSkillsIndex },
+		{ "CvtSk3", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONSOUNDSTXT, CvtSk3), &sgtDataTables.ptSkillsIndex },
+		{ "CvtTgt1", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSOUNDSTXT, CvtTgt1), &sgtDataTables.ptMonModeIndex },
+		{ "CvtTgt2", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSOUNDSTXT, CvtTgt2), &sgtDataTables.ptMonModeIndex },
+		{ "CvtTgt3", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSOUNDSTXT, CvtTgt3), &sgtDataTables.ptMonModeIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+
+#line 2389
+	sgtDataTables.ptMonSoundsIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptMonSoundsTxt = (PTMONSOUNDSTXT)DataTblsAllocAndTokenize(hArchive, "monsounds", tDesc, &sgtDataTables.nNumMonSounds, sizeof(MONSOUNDSTXT));
+}
+
+void __fastcall MonsterTblsFreeMonSounds(void)
+{
+	if (sgtDataTables.ptMonSoundsTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonSoundsTxt);
+		ExcelIndexFree(sgtDataTables.ptMonSoundsIndex);
+		sgtDataTables.nNumMonSounds = 0;
+	}
+}
+
+PTMONSOUNDSTXT __stdcall MonsterTblsGetMonSounds(int nIndex)
+{
+	if (sgtDataTables.ptMonSoundsTxt && nIndex >= 0 && nIndex < sgtDataTables.nNumMonSounds)
+		return &sgtDataTables.ptMonSoundsTxt[nIndex];
+	return NULL;
+}
+
+PTMONSOUNDSTXT __stdcall MonsterTblsGetClassSounds(int nClass)
+{
+	int nSounds;
+
+	if (sgtDataTables.ptMonSoundsTxt && sgtDataTables.ptMonsterStats && nClass < sgtDataTables.nMonsterStats)
+	{
+		nSounds = sgtDataTables.ptMonsterStats[nClass].MonSound;
+		if (nSounds >= 0 && nSounds < sgtDataTables.nNumMonSounds)
+			return &sgtDataTables.ptMonSoundsTxt[nSounds];
+	}
+	return NULL;
+}
+
+void __fastcall MonsterTblsReadComponentVariants(char *pszText, void *pRecord, int nComponent, int nLength, int nRow, int nColumn)
+{
+	PTMONSTATS2TXT ptStats;
+	DWORD dwCode;
+	char *pszNext;
+	char *pszName;
+	int nCount;
+	int nPieces;
+	int i;
+
+	ptStats = (PTMONSTATS2TXT)pRecord;
+	if (!ptStats || nComponent < 0 || nComponent >= NUM_COMPONENTS)
+		return;
+	ptStats->abNumVariants[nComponent] = 0;
+	memset(ptStats->abVariants[nComponent], -1, NUM_COMPONENT_VARIANTS);
+	if (!pszText)
+		return;
+	pszNext = MonsterTblsStripQuotes(pszText);
+	nCount = 0;
+	do
+	{
+		pszName = pszNext;
+		pszNext = strchr(pszName, ',');
+		if (pszNext)
+			*pszNext++ = 0;
+		if (!pszName || !*pszName || strlen(pszName) > 4)
+			break;
+		DataTblsNameToCode(pszName, &dwCode);
+		ptStats->abVariants[nComponent][nCount] = (BYTE)ExcelIndexGetIndexFromCode(sgtDataTables.ptCompCodeIndex, dwCode, 1);
+		nCount++;
+	} while (pszNext && nCount < NUM_COMPONENT_VARIANTS);
+	ptStats->abNumVariants[nComponent] = (BYTE)nCount;
+	if (nComponent == NUM_COMPONENTS - 1)
+	{
+		nPieces = 0;
+		for (i = 0; i < NUM_COMPONENTS; i++)
+		{
+			if (ptStats->abNumVariants[i] > 1)
+				nPieces += ptStats->abNumVariants[i] - 1;
+		}
+		if (nPieces > MAX_PIECES)
+			nPieces = MAX_PIECES;
+		ptStats->bNumPieces = (BYTE)nPieces;
+	}
+}
+
+void __fastcall MonsterTblsLoadMonStats2(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "Id", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(MONSTATS2TXT, Id), &sgtDataTables.ptMonStats2Index },
+		{ "Height", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, Height), NULL },
+		{ "overlayHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, overlayHeight), NULL },
+		{ "pixHeight", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, pixHeight), NULL },
+		{ "SizeX", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, SizeX), NULL },
+		{ "SizeY", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, SizeY), NULL },
+		{ "spawnCol", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, spawnCol), NULL },
+		{ "MeleeRng", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, MeleeRng), NULL },
+		{ "BaseW", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS2TXT, BaseW), NULL },
+		{ "HitClass", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, HitClass), NULL },
+		{ "HDv", EXCEL_TYPE_CALLBACK, 0, 0, (void *)MonsterTblsReadComponentVariants },
+		{ "TRv", EXCEL_TYPE_CALLBACK, 0, 1, MonsterTblsReadComponentVariants },
+		{ "LGv", EXCEL_TYPE_CALLBACK, 0, 2, MonsterTblsReadComponentVariants },
+		{ "Rav", EXCEL_TYPE_CALLBACK, 0, 3, MonsterTblsReadComponentVariants },
+		{ "Lav", EXCEL_TYPE_CALLBACK, 0, 4, MonsterTblsReadComponentVariants },
+		{ "RHv", EXCEL_TYPE_CALLBACK, 0, 5, MonsterTblsReadComponentVariants },
+		{ "LHv", EXCEL_TYPE_CALLBACK, 0, 6, MonsterTblsReadComponentVariants },
+		{ "SHv", EXCEL_TYPE_CALLBACK, 0, 7, MonsterTblsReadComponentVariants },
+		{ "S1v", EXCEL_TYPE_CALLBACK, 0, 8, MonsterTblsReadComponentVariants },
+		{ "S2v", EXCEL_TYPE_CALLBACK, 0, 9, MonsterTblsReadComponentVariants },
+		{ "S3v", EXCEL_TYPE_CALLBACK, 0, 10, MonsterTblsReadComponentVariants },
+		{ "S4v", EXCEL_TYPE_CALLBACK, 0, 11, MonsterTblsReadComponentVariants },
+		{ "S5v", EXCEL_TYPE_CALLBACK, 0, 12, MonsterTblsReadComponentVariants },
+		{ "S6v", EXCEL_TYPE_CALLBACK, 0, 13, MonsterTblsReadComponentVariants },
+		{ "S7v", EXCEL_TYPE_CALLBACK, 0, 14, MonsterTblsReadComponentVariants },
+		{ "S8v", EXCEL_TYPE_CALLBACK, 0, 15, MonsterTblsReadComponentVariants },
+		{ "HD", EXCEL_TYPE_BIT, 0, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "TR", EXCEL_TYPE_BIT, 1, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "LG", EXCEL_TYPE_BIT, 2, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "RA", EXCEL_TYPE_BIT, 3, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "LA", EXCEL_TYPE_BIT, 4, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "RH", EXCEL_TYPE_BIT, 5, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "LH", EXCEL_TYPE_BIT, 6, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "SH", EXCEL_TYPE_BIT, 7, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S1", EXCEL_TYPE_BIT, 8, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S2", EXCEL_TYPE_BIT, 9, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S3", EXCEL_TYPE_BIT, 10, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S4", EXCEL_TYPE_BIT, 11, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S5", EXCEL_TYPE_BIT, 12, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S6", EXCEL_TYPE_BIT, 13, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S7", EXCEL_TYPE_BIT, 14, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "S8", EXCEL_TYPE_BIT, 15, offsetof(MONSTATS2TXT, abPieces), NULL },
+		{ "TotalPieces", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, TotalPieces), NULL },
+		{ "mDT", EXCEL_TYPE_BIT, 0, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mNU", EXCEL_TYPE_BIT, 1, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mWL", EXCEL_TYPE_BIT, 2, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mGH", EXCEL_TYPE_BIT, 3, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mA1", EXCEL_TYPE_BIT, 4, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mA2", EXCEL_TYPE_BIT, 5, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mBL", EXCEL_TYPE_BIT, 6, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mSC", EXCEL_TYPE_BIT, 7, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mS1", EXCEL_TYPE_BIT, 8, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mS2", EXCEL_TYPE_BIT, 9, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mS3", EXCEL_TYPE_BIT, 10, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mS4", EXCEL_TYPE_BIT, 11, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mDD", EXCEL_TYPE_BIT, 12, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mKB", EXCEL_TYPE_BIT, 13, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mSQ", EXCEL_TYPE_BIT, 14, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "mRN", EXCEL_TYPE_BIT, 15, offsetof(MONSTATS2TXT, abModes), NULL },
+		{ "dDT", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dDT), NULL },
+		{ "dNU", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dNU), NULL },
+		{ "dWL", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dWL), NULL },
+		{ "dGH", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dGH), NULL },
+		{ "dA1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dA[0]), NULL },
+		{ "dA2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dA[1]), NULL },
+		{ "dBL", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dBL), NULL },
+		{ "dSC", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dSC), NULL },
+		{ "dS1", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dS[0]), NULL },
+		{ "dS2", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dS[1]), NULL },
+		{ "dS3", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dS[2]), NULL },
+		{ "dS4", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dS[3]), NULL },
+		{ "dDD", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dDD), NULL },
+		{ "dKB", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dKB), NULL },
+		{ "dSQ", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dSQ), NULL },
+		{ "dRN", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, dRN), NULL },
+		{ "A1mv", EXCEL_TYPE_BIT, 4, offsetof(MONSTATS2TXT, abModesMoving), NULL },
+		{ "A2mv", EXCEL_TYPE_BIT, 5, offsetof(MONSTATS2TXT, abModesMoving), NULL },
+		{ "SCmv", EXCEL_TYPE_BIT, 7, offsetof(MONSTATS2TXT, abModesMoving), NULL },
+		{ "S1mv", EXCEL_TYPE_BIT, 8, offsetof(MONSTATS2TXT, abModesMoving), NULL },
+		{ "S2mv", EXCEL_TYPE_BIT, 9, offsetof(MONSTATS2TXT, abModesMoving), NULL },
+		{ "S3mv", EXCEL_TYPE_BIT, 10, offsetof(MONSTATS2TXT, abModesMoving), NULL },
+		{ "S4mv", EXCEL_TYPE_BIT, 11, offsetof(MONSTATS2TXT, abModesMoving), NULL },
+		{ "noGfxHitTest", EXCEL_TYPE_BIT, 0, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "htTop", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS2TXT, htTop), NULL },
+		{ "htLeft", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS2TXT, htLeft), NULL },
+		{ "htWidth", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS2TXT, htWidth), NULL },
+		{ "htHeight", EXCEL_TYPE_WORD, 0, offsetof(MONSTATS2TXT, htHeight), NULL },
+		{ "restore", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, restore), NULL },
+		{ "automapCel", EXCEL_TYPE_DWORD, 0, offsetof(MONSTATS2TXT, automapCel), NULL },
+		{ "noMap", EXCEL_TYPE_BIT, 1, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "noOvly", EXCEL_TYPE_BIT, 2, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "isSel", EXCEL_TYPE_BIT, 3, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "alSel", EXCEL_TYPE_BIT, 4, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "noSel", EXCEL_TYPE_BIT, 5, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "shiftSel", EXCEL_TYPE_BIT, 6, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "corpseSel", EXCEL_TYPE_BIT, 7, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "revive", EXCEL_TYPE_BIT, 8, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "isAtt", EXCEL_TYPE_BIT, 9, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "large", EXCEL_TYPE_BIT, 11, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "small", EXCEL_TYPE_BIT, 10, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "soft", EXCEL_TYPE_BIT, 12, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "critter", EXCEL_TYPE_BIT, 13, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "inert", EXCEL_TYPE_BIT, 17, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "objCol", EXCEL_TYPE_BIT, 18, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "deadCol", EXCEL_TYPE_BIT, 19, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "unflatDead", EXCEL_TYPE_BIT, 20, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "shadow", EXCEL_TYPE_BIT, 14, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "noUniqueShift", EXCEL_TYPE_BIT, 15, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "compositeDeath", EXCEL_TYPE_BIT, 16, offsetof(MONSTATS2TXT, abFlags), NULL },
+		{ "localBlood", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, localBlood), NULL },
+		{ "bleed", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, bleed), NULL },
+		{ "light", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, light), NULL },
+		{ "light-r", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, light_r), NULL },
+		{ "light-g", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, light_g), NULL },
+		{ "light-b", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, light_b), NULL },
+		{ "Utrans", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, Utrans[0]), NULL },
+		{ "Utrans(N)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, Utrans[1]), NULL },
+		{ "Utrans(H)", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, Utrans[2]), NULL },
+		{ "Heart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS2TXT, Heart), NULL },
+		{ "BodyPart", EXCEL_TYPE_CODE, 0, offsetof(MONSTATS2TXT, BodyPart), NULL },
+		{ "InfernoLen", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, InfernoLen), NULL },
+		{ "InfernoAnim", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, InfernoAnim), NULL },
+		{ "InfernoRollback", EXCEL_TYPE_BYTE, 0, offsetof(MONSTATS2TXT, InfernoRollback), NULL },
+		{ "ResurrectMode", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSTATS2TXT, ResurrectMode), &sgtDataTables.ptMonModeIndex },
+		{ "ResurrectSkill", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONSTATS2TXT, ResurrectSkill), &sgtDataTables.ptSkillsIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+
+#line 2679
+	sgtDataTables.ptMonStats2Index = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptMonStats2Txt = (PTMONSTATS2TXT)DataTblsAllocAndTokenize(hArchive, "monstats2", tDesc, &sgtDataTables.nNumMonStats2, sizeof(MONSTATS2TXT));
+}
+
+void __fastcall MonsterTblsFreeMonStats2(void)
+{
+	if (sgtDataTables.ptMonStats2Txt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonStats2Txt);
+		ExcelIndexFree(sgtDataTables.ptMonStats2Index);
+	}
+}
+
+BOOL __fastcall MonsterTblsMonTypeIsA(int nType, int nParent)
+{
+	int anStack[128];
+	PTMONTYPETXT ptType;
+	int nStack;
+	int nCurrent;
+
+	if (nParent <= 0)
+		return FALSE;
+	if (nType <= 0 || nType >= sgtDataTables.nNumMonTypes)
+		return FALSE;
+	anStack[0] = nType;
+	nStack = 1;
+	do
+	{
+		nCurrent = anStack[--nStack];
+		if (nParent == nCurrent)
+			return TRUE;
+		if (nCurrent >= sgtDataTables.nNumMonTypes)
+		{
+#line 2728
+			ErrorManagerLog("Invalid monster type at line %d of file %s", __LINE__, D2_THIS_FILE);
+			return FALSE;
+		}
+		if (nStack > (int)arrsize(anStack) - 4)
+			return FALSE;
+		ptType = &sgtDataTables.ptMonTypeTxt[nCurrent];
+		if (ptType->equiv[0] > 0)
+		{
+			anStack[nStack++] = ptType->equiv[0];
+			if (ptType->equiv[1])
+			{
+				anStack[nStack++] = ptType->equiv[1];
+				if (ptType->equiv[2])
+					anStack[nStack++] = ptType->equiv[2];
+			}
+		}
+	} while (nStack);
+	return FALSE;
+}
+
+void __fastcall MonsterTblsLoadMonTypes(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "type", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(MONTYPETXT, type), &sgtDataTables.ptMonTypeIndex },
+		{ "equiv1", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONTYPETXT, equiv[0]), &sgtDataTables.ptMonTypeIndex },
+		{ "equiv2", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONTYPETXT, equiv[1]), &sgtDataTables.ptMonTypeIndex },
+		{ "equiv3", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONTYPETXT, equiv[2]), &sgtDataTables.ptMonTypeIndex },
+		{ "strsing", EXCEL_TYPE_CALLWORD, 0, offsetof(MONTYPETXT, strsing), DataTblsFindStringId },
+		{ "strplur", EXCEL_TYPE_CALLWORD, 0, offsetof(MONTYPETXT, strplur), DataTblsFindStringId },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	DWORD *pdwRow;
+	int nSize;
+	int i;
+	int j;
+
+#line 2778
+	sgtDataTables.ptMonTypeIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptMonTypeTxt = (PTMONTYPETXT)DataTblsAllocAndTokenize(hArchive, "montype", tDesc, &sgtDataTables.nNumMonTypes, sizeof(MONTYPETXT));
+	sgtDataTables.nMonTypeEquivWords = (sgtDataTables.nNumMonTypes + 31) / 32;
+	nSize = sgtDataTables.nMonTypeEquivWords * sgtDataTables.nNumMonTypes;
+#line 2784
+	sgtDataTables.pdwMonTypeEquivBits = (DWORD *)D2ALLOCPOOL(NULL, nSize * sizeof(DWORD));
+	memset(sgtDataTables.pdwMonTypeEquivBits, 0, nSize * sizeof(DWORD));
+	for (i = 0; i < sgtDataTables.nNumMonTypes; i++)
+	{
+		pdwRow = &sgtDataTables.pdwMonTypeEquivBits[i * sgtDataTables.nMonTypeEquivWords];
+		for (j = 0; j < sgtDataTables.nNumMonTypes; j++)
+		{
+			if (MonsterTblsMonTypeIsA(i, j))
+				pdwRow[j >> 5] |= gdwBitMasks[j & 31];
+		}
+	}
+}
+
+void __fastcall MonsterTblsFreeMonTypes(void)
+{
+	if (sgtDataTables.ptMonTypeTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonTypeTxt);
+		ExcelIndexFree(sgtDataTables.ptMonTypeIndex);
+#line 2810
+		D2FREEPOOL(NULL, sgtDataTables.pdwMonTypeEquivBits);
+		sgtDataTables.ptMonTypeTxt = NULL;
+		sgtDataTables.ptMonTypeIndex = NULL;
+	}
+}
+
+void __fastcall MonsterTblsLoadMonProps(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "Id", EXCEL_TYPE_ADDNAMEDWORD, 0, offsetof(MONPROPTXT, Id), &sgtDataTables.ptMonPropIndex },
+		{ "prop1", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[0][0].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "par1", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][0].param), NULL },
+		{ "chance1", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[0][0]), NULL },
+		{ "min1", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][0].nModMin), NULL },
+		{ "max1", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][0].nModMax), NULL },
+		{ "prop2", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[0][1].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance2", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[0][1]), NULL },
+		{ "par2", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][1].param), NULL },
+		{ "min2", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][1].nModMin), NULL },
+		{ "max2", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][1].nModMax), NULL },
+		{ "prop3", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[0][2].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance3", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[0][2]), NULL },
+		{ "par3", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][2].param), NULL },
+		{ "min3", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][2].nModMin), NULL },
+		{ "max3", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][2].nModMax), NULL },
+		{ "prop4", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[0][3].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance4", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[0][3]), NULL },
+		{ "par4", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][3].param), NULL },
+		{ "min4", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][3].nModMin), NULL },
+		{ "max4", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][3].nModMax), NULL },
+		{ "prop5", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[0][4].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance5", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[0][4]), NULL },
+		{ "par5", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][4].param), NULL },
+		{ "min5", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][4].nModMin), NULL },
+		{ "max5", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][4].nModMax), NULL },
+		{ "prop6", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[0][5].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance6", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[0][5]), NULL },
+		{ "par6", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][5].param), NULL },
+		{ "min6", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][5].nModMin), NULL },
+		{ "max6", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[0][5].nModMax), NULL },
+		{ "prop1 (N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[1][0].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance1 (N)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[1][0]), NULL },
+		{ "par1 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][0].param), NULL },
+		{ "min1 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][0].nModMin), NULL },
+		{ "max1 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][0].nModMax), NULL },
+		{ "prop2 (N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[1][1].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance2 (N)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[1][1]), NULL },
+		{ "par2 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][1].param), NULL },
+		{ "min2 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][1].nModMin), NULL },
+		{ "max2 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][1].nModMax), NULL },
+		{ "prop3 (N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[1][2].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance3 (N)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[1][2]), NULL },
+		{ "par3 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][2].param), NULL },
+		{ "min3 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][2].nModMin), NULL },
+		{ "max3 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][2].nModMax), NULL },
+		{ "prop4 (N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[1][3].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance4 (N)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[1][3]), NULL },
+		{ "par4 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][3].param), NULL },
+		{ "min4 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][3].nModMin), NULL },
+		{ "max4 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][3].nModMax), NULL },
+		{ "prop5 (N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[1][4].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance5 (N)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[1][4]), NULL },
+		{ "par5 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][4].param), NULL },
+		{ "min5 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][4].nModMin), NULL },
+		{ "max5 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][4].nModMax), NULL },
+		{ "prop6 (N)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[1][5].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance6 (N)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[1][5]), NULL },
+		{ "par6 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][5].param), NULL },
+		{ "min6 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][5].nModMin), NULL },
+		{ "max6 (N)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[1][5].nModMax), NULL },
+		{ "prop1 (H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[2][0].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance1 (H)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[2][0]), NULL },
+		{ "par1 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][0].param), NULL },
+		{ "min1 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][0].nModMin), NULL },
+		{ "max1 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][0].nModMax), NULL },
+		{ "prop2 (H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[2][1].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance2 (H)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[2][1]), NULL },
+		{ "par2 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][1].param), NULL },
+		{ "min2 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][1].nModMin), NULL },
+		{ "max2 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][1].nModMax), NULL },
+		{ "prop3 (H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[2][2].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance3 (H)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[2][2]), NULL },
+		{ "par3 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][2].param), NULL },
+		{ "min3 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][2].nModMin), NULL },
+		{ "max3 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][2].nModMax), NULL },
+		{ "prop4 (H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[2][3].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance4 (H)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[2][3]), NULL },
+		{ "par4 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][3].param), NULL },
+		{ "min4 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][3].nModMin), NULL },
+		{ "max4 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][3].nModMax), NULL },
+		{ "prop5 (H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[2][4].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance5 (H)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[2][4]), NULL },
+		{ "par5 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][4].param), NULL },
+		{ "min5 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][4].nModMin), NULL },
+		{ "max5 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][4].nModMax), NULL },
+		{ "prop6 (H)", EXCEL_TYPE_NAMETODWORD, 0, offsetof(MONPROPTXT, prop[2][5].nModOffset), &sgtDataTables.ptPropertiesIndex },
+		{ "chance6 (H)", EXCEL_TYPE_BYTE, 0, offsetof(MONPROPTXT, chance[2][5]), NULL },
+		{ "par6 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][5].param), NULL },
+		{ "min6 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][5].nModMin), NULL },
+		{ "max6 (H)", EXCEL_TYPE_DWORD, 0, offsetof(MONPROPTXT, prop[2][5].nModMax), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+
+#line 2925
+	sgtDataTables.ptMonPropIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptMonPropTxt = (PTMONPROPTXT)DataTblsAllocAndTokenize(hArchive, "monprop", tDesc, &sgtDataTables.nNumMonProps, sizeof(MONPROPTXT));
+}
+
+void __fastcall MonsterTblsFreeMonProps(void)
+{
+	if (sgtDataTables.ptMonPropTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonPropTxt);
+		ExcelIndexFree(sgtDataTables.ptMonPropIndex);
+	}
+	sgtDataTables.nNumMonProps = 0;
+}
+
+void __fastcall MonsterTblsLoadMonLvls(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "AC", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, AC[0]), NULL },
+		{ "AC(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, AC[1]), NULL },
+		{ "AC(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, AC[2]), NULL },
+		{ "TH", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, TH[0]), NULL },
+		{ "TH(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, TH[1]), NULL },
+		{ "TH(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, TH[2]), NULL },
+		{ "HP", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, HP[0]), NULL },
+		{ "HP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, HP[1]), NULL },
+		{ "HP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, HP[2]), NULL },
+		{ "DM", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, DM[0]), NULL },
+		{ "DM(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, DM[1]), NULL },
+		{ "DM(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, DM[2]), NULL },
+		{ "XP", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, XP[0]), NULL },
+		{ "XP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, XP[1]), NULL },
+		{ "XP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, XP[2]), NULL },
+		{ "L-AC", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_AC[0]), NULL },
+		{ "L-AC(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_AC[1]), NULL },
+		{ "L-AC(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_AC[2]), NULL },
+		{ "L-TH", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_TH[0]), NULL },
+		{ "L-TH(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_TH[1]), NULL },
+		{ "L-TH(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_TH[2]), NULL },
+		{ "L-HP", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_HP[0]), NULL },
+		{ "L-HP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_HP[1]), NULL },
+		{ "L-HP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_HP[2]), NULL },
+		{ "L-DM", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_DM[0]), NULL },
+		{ "L-DM(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_DM[1]), NULL },
+		{ "L-DM(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_DM[2]), NULL },
+		{ "L-XP", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_XP[0]), NULL },
+		{ "L-XP(N)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_XP[1]), NULL },
+		{ "L-XP(H)", EXCEL_TYPE_DWORD, 0, offsetof(MONLVLTXT, L_XP[2]), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+
+	sgtDataTables.ptMonLvlTxt = (PTMONLVLTXT)DataTblsAllocAndTokenize(hArchive, "monlvl", tDesc, &sgtDataTables.nNumMonLvls, sizeof(MONLVLTXT));
+}
+
+void __fastcall MonsterTblsFreeMonLvls(void)
+{
+	if (sgtDataTables.ptMonLvlTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonLvlTxt);
+		sgtDataTables.nNumMonLvls = 0;
+	}
+}
+
+void __fastcall MonsterTblsReadPresetPlace(char *pszText, void *pRecord, int nOffset, int nLength, int nRow, int nColumn)
+{
+	PTMONPRESETTXT ptPreset;
+	int nIndex;
+
+	ptPreset = (PTMONPRESETTXT)pRecord;
+	if (!ptPreset)
+		return;
+	ptPreset->bType = 0;
+	ptPreset->wClass = 0;
+	if (!pszText || !*pszText)
+		return;
+	nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptSuperUniquesIndex, pszText, 0);
+	if (nIndex >= 0)
+	{
+		ptPreset->bType = 2;
+		ptPreset->wClass = (WORD)nIndex;
+		return;
+	}
+	nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptMonStatsIndex, pszText, 0);
+	if (nIndex >= 0)
+	{
+		ptPreset->bType = 1;
+		ptPreset->wClass = (WORD)nIndex;
+		return;
+	}
+	nIndex = ExcelIndexGetIndexFromStr(sgtDataTables.ptMonPlaceIndex, pszText, 1);
+	if (nIndex >= 0)
+	{
+		ptPreset->bType = 0;
+		ptPreset->wClass = (WORD)nIndex;
+	}
+}
+
+void __fastcall MonsterTblsLoadMonPresets(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "Act", EXCEL_TYPE_BYTE, 0, offsetof(MONPRESETTXT, Act), NULL },
+		{ "Place", EXCEL_TYPE_CALLBACK, 0, 0, MonsterTblsReadPresetPlace },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	PTMONPRESETTXT ptPreset;
+	int nRows;
+	int nAct;
+	int nInAct;
+	int i;
+
+	nRows = 0;
+	ptPreset = (PTMONPRESETTXT)DataTblsAllocAndTokenize(hArchive, "monpreset", tDesc, &nRows, sizeof(MONPRESETTXT));
+	sgtDataTables.ptMonPresetTxt = ptPreset;
+	sgtDataTables.aptMonPreset[0] = ptPreset;
+	nAct = 0;
+	nInAct = 0;
+	for (i = 0; i < nRows; i++)
+	{
+		while (ptPreset->Act > nAct + 1)
+		{
+			sgtDataTables.anMonPresets[nAct] = nInAct;
+			nAct++;
+			sgtDataTables.aptMonPreset[nAct] = ptPreset;
+			nInAct = 0;
+		}
+		nInAct++;
+		ptPreset++;
+	}
+	sgtDataTables.anMonPresets[nAct] = nInAct;
+}
+
+void __fastcall MonsterTblsFreeMonPresets(void)
+{
+	int i;
+
+	if (sgtDataTables.ptMonPresetTxt)
+		DataTblsFreeBlock(sgtDataTables.ptMonPresetTxt);
+	for (i = 0; i < NUM_ACTS; i++)
+	{
+		sgtDataTables.aptMonPreset[i] = NULL;
+		sgtDataTables.anMonPresets[i] = 0;
+	}
+}
+
+PTMONPRESETTXT __stdcall MonsterTblsGetMonPresets(int nAct, int *pnCount)
+{
+	if (!pnCount)
+		return NULL;
+	if (nAct >= 0 && nAct < NUM_ACTS && sgtDataTables.ptMonPresetTxt)
+	{
+		*pnCount = sgtDataTables.anMonPresets[nAct];
+		return sgtDataTables.aptMonPreset[nAct];
+	}
+	*pnCount = 0;
+	return NULL;
+}
+
+int __stdcall MonsterTblsGetPresetId(int nType, int nIndex)
+{
+	switch (nType)
+	{
+	case 0:
+		nIndex += sgtDataTables.nNumSuperUniques;
+	case 2:
+		nIndex += sgptDataTables->nMonsterStats;
+	}
+	return nIndex;
+}
+
+void __fastcall MonsterTblsLoadSounds(HD2ARCHIVE hArchive)
+{
+	if (sgtDataTables.bCompileTables)
+	{
+	EXCELFIELD tDesc[] =
+	{
+		{ "Sound", EXCEL_TYPE_ADDNAMEWORD, 0, 0, &sgtDataTables.ptSoundsIndex },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+
+#line 3197
+		sgtDataTables.ptSoundsIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+		sgtDataTables.pnSoundsTxt = (short *)DataTblsAllocAndTokenize(hArchive, "sounds", tDesc, &sgtDataTables.nNumSounds, sizeof(short));
+	}
+}
+
+void __fastcall MonsterTblsFreeSounds(void)
+{
+	if (sgtDataTables.pnSoundsTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.pnSoundsTxt);
+		ExcelIndexFree(sgtDataTables.ptSoundsIndex);
+		sgtDataTables.nNumSounds = 0;
+	}
+}
+
+void __fastcall MonsterTblsLoadMonSeqs(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "sequence", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(MONSEQTXT, sequence), &sgtDataTables.ptMonSeqIndex },
+		{ "mode", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONSEQTXT, mode), &sgtDataTables.ptMonModeIndex },
+		{ "frame", EXCEL_TYPE_BYTE, 0, offsetof(MONSEQTXT, frame), NULL },
+		{ "dir", EXCEL_TYPE_BYTE, 0, offsetof(MONSEQTXT, dir), NULL },
+		{ "event", EXCEL_TYPE_BYTE, 0, offsetof(MONSEQTXT, event), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	PTMONSEQTXT ptSeq;
+	int nSequence;
+	int i;
+
+#line 3239
+	sgtDataTables.ptMonSeqIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptMonSeqTxt = (PTMONSEQTXT)DataTblsAllocAndTokenize(hArchive, "monseq", tDesc, &sgtDataTables.nNumMonSeqRows, sizeof(MONSEQTXT));
+	if (sgtDataTables.nNumMonSeqRows > 0)
+	{
+		sgtDataTables.nNumMonSequences = sgtDataTables.ptMonSeqTxt[sgtDataTables.nNumMonSeqRows - 1].sequence + 1;
+#line 3248
+		sgtDataTables.ptMonSequences = (PTMONSEQRANGE)D2ALLOCPOOL(NULL, sgtDataTables.nNumMonSequences * sizeof(MONSEQRANGE));
+		memset(sgtDataTables.ptMonSequences, 0, sgtDataTables.nNumMonSequences * sizeof(MONSEQRANGE));
+		for (i = 0; i < sgtDataTables.nNumMonSeqRows; i++)
+		{
+			ptSeq = &sgtDataTables.ptMonSeqTxt[i];
+			nSequence = ptSeq->sequence;
+			if (!sgtDataTables.ptMonSequences[nSequence].ptFirst)
+				sgtDataTables.ptMonSequences[nSequence].ptFirst = ptSeq;
+			sgtDataTables.ptMonSequences[nSequence].nCount++;
+			sgtDataTables.ptMonSequences[nSequence].nFrames++;
+		}
+	}
+}
+
+void __fastcall MonsterTblsFreeMonSeqs(void)
+{
+	if (sgtDataTables.ptMonSeqTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonSeqTxt);
+		ExcelIndexFree(sgtDataTables.ptMonSeqIndex);
+		sgtDataTables.nNumMonSeqRows = 0;
+	}
+	if (sgtDataTables.ptMonSequences)
+	{
+#line 3278
+		D2FREEPOOL(NULL, sgtDataTables.ptMonSequences);
+		sgtDataTables.nNumMonSequences = 0;
+	}
+}
+
+PTMONSEQRANGE __stdcall MonsterTblsGetMonSequence(int nSequence)
+{
+	return nSequence >= 0 && nSequence < sgtDataTables.nNumMonSequences ? &sgtDataTables.ptMonSequences[nSequence] : NULL;
+}
+
+void __fastcall MonsterTblsLoadMonEquip(HD2ARCHIVE hArchive)
+{
+	EXCELFIELD tDesc[] =
+	{
+		{ "monster", EXCEL_TYPE_NAMETOWORD, 0, offsetof(MONEQUIPTXT, monster), &sgtDataTables.ptMonStatsIndex },
+		{ "level", EXCEL_TYPE_WORD, 0, offsetof(MONEQUIPTXT, level), NULL },
+		{ "oninit", EXCEL_TYPE_BYTE, 0, offsetof(MONEQUIPTXT, oninit), NULL },
+		{ "item1", EXCEL_TYPE_CODE, 0, offsetof(MONEQUIPTXT, item[0]), &sgtDataTables.ptItemsIndex },
+		{ "loc1", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONEQUIPTXT, loc[0]), &sgtDataTables.ptBodyLocsIndex },
+		{ "mod1", EXCEL_TYPE_BYTE, 0, offsetof(MONEQUIPTXT, mod[0]), NULL },
+		{ "item2", EXCEL_TYPE_CODE, 0, offsetof(MONEQUIPTXT, item[1]), &sgtDataTables.ptItemsIndex },
+		{ "loc2", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONEQUIPTXT, loc[1]), &sgtDataTables.ptBodyLocsIndex },
+		{ "mod2", EXCEL_TYPE_BYTE, 0, offsetof(MONEQUIPTXT, mod[1]), NULL },
+		{ "item3", EXCEL_TYPE_CODE, 0, offsetof(MONEQUIPTXT, item[2]), &sgtDataTables.ptItemsIndex },
+		{ "loc3", EXCEL_TYPE_CODETOBYTE, 0, offsetof(MONEQUIPTXT, loc[2]), &sgtDataTables.ptBodyLocsIndex },
+		{ "mod3", EXCEL_TYPE_BYTE, 0, offsetof(MONEQUIPTXT, mod[2]), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
+	PTMONEQUIPTXT ptEquip;
+	int i;
+	int j;
+
+	sgtDataTables.ptMonEquipTxt = (PTMONEQUIPTXT)DataTblsAllocAndTokenize(hArchive, "monequip", tDesc, &sgtDataTables.nNumMonEquip, sizeof(MONEQUIPTXT));
+	if (sgtDataTables.nNumMonEquip >= SHRT_MAX)
+#line 3328
+		ErrorManagerWarn("Monequip.txt exceeded maximum number of allowable rows", D2_THIS_FILE, __LINE__);
+	for (i = 0; i < sgptDataTables->nMonsterStats; i++)
+		sgtDataTables.ptMonsterStats[i].wMonEquipRow = -1;
+	for (i = 0; i < sgtDataTables.nNumMonEquip; i++)
+	{
+		ptEquip = &sgtDataTables.ptMonEquipTxt[i];
+		if (ptEquip->monster >= 0 && ptEquip->monster < sgptDataTables->nMonsterStats)
+		{
+			if (sgtDataTables.ptMonsterStats[ptEquip->monster].wMonEquipRow < 0)
+				sgtDataTables.ptMonsterStats[ptEquip->monster].wMonEquipRow = (short)i;
+			for (j = 0; j < 3; j++)
+			{
+				if (ptEquip->loc[j] <= 0 || ptEquip->loc[j] >= NUM_BODYLOCS)
+					ptEquip->loc[j] = 0;
+				else if (ptEquip->item[j] != NO_ITEM_CODE && ExcelIndexGetIndexFromCode(sgptDataTables->ptItemsIndex, ptEquip->item[j], 1) < 0)
+					ptEquip->loc[j] = 0;
+			}
+		}
+	}
+}
+
+void __fastcall MonsterTblsFreeMonEquip(void)
+{
+	if (sgtDataTables.ptMonEquipTxt)
+	{
+		DataTblsFreeBlock(sgtDataTables.ptMonEquipTxt);
+		sgtDataTables.nNumMonEquip = 0;
+	}
+}
+
+void __fastcall MonsterTblsFindChestTreasureClasses(void) /* FIT: external or static: no witness */
+{
+	char szChest[256];
+	int i;
+	int j;
+	int k;
+
+	for (i = 0; i < NUM_DIFFICULTY_LEVELS; i++)
+	{
+		for (j = 0; j < NUM_ACTS; j++)
+		{
+			for (k = 0; k < OBJECT_TREASURE_LEVEL_MAX; k++)
+			{
+				SStrPrintf(szChest, sizeof(szChest), "Act %d%s Chest %s", j + 1, sgcszChestDifficulty[i], sgcszChestLevel[k]);
+				sgtDataTables.aptChestTreasureClass[i][j][k] = MonsterTblsFindTreasureClass(szChest);
+			}
+		}
+	}
+}
+
+void __fastcall MonsterTblsLoadAll(HD2ARCHIVE hArchive)
+{
+	MonsterTblsLoadUniqueNameTable(hArchive, "uniquetitle", 0);
+	MonsterTblsLoadUniqueNameTable(hArchive, "uniqueprefix", 1);
+	MonsterTblsLoadUniqueNameTable(hArchive, "uniquesuffix", 2);
+	MonsterTblsLoadUniqueNameTable(hArchive, "uniqueappellation", 3);
+	MonsterTblsLoadMonLvls(hArchive);
+	sLoadTreasureClasses(hArchive);
+	MonsterTblsLoadMonStats2(hArchive);
+	MonsterTblsLoadMonProps(hArchive);
+	MonsterTblsLoadMonSounds(hArchive);
+	MonsterTblsLoadMonSeqs(hArchive);
+	MonsterTblsLoadMonStats(hArchive);
+	MonsterTblsLoadMonUMods(hArchive);
+	MonsterTblsLoadSuperUniques(hArchive);
+	MonsterTblsLoadMonPresets(hArchive);
+	MonsterTblsLoadHirelings(hArchive);
+	MonsterTblsLoadNpcs(hArchive);
+	MonsterTblsLoadMonEquip(hArchive);
+}
+
+void __fastcall MonsterTblsFreeAll(void)
+{
+	MonsterTblsFreeMonEquip();
+	MonsterTblsFreeNpcs();
+	MonsterTblsFreeHirelings();
+	MonsterTblsFreeMonPresets();
+	MonsterTblsFreeSuperUniques();
+	MonsterTblsFreeMonUMods();
+	MonsterTblsFreeMonsterStats();
+	MonsterTblsFreeMonStats2();
+	MonsterTblsFreeMonProps();
+	MonsterTblsFreeMonSounds();
+	MonsterTblsFreeMonSeqs();
+	sFreeTreasureClasses();
+	MonsterTblsFreeMonLvls();
+	MonsterTblsFreeUniqueNames();
 }

@@ -53,6 +53,5 @@ struct CHARBLOCK
 	BYTE field_33c[4];
 	CHARSTATBUTTON atCharStatButtons[4];
 };
-extern CHARBLOCK sgtCharBlock;
 
 #endif

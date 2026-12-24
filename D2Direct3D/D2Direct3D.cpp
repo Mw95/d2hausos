@@ -126,7 +126,7 @@ DWORD __fastcall D3DGetInterface(void)
 char gszRegistrationTable[128] = "REGISTRATION_TABLE";
 char gszRegistrationBlock[128] = "REGISTRATION_BLOCK";
 
-static DWORD PLACEHOLDER_UnreferencedData_100241d0[1024] = {0};
+static DWORD sgadwUnread[1024] = {0}; /* STAND-IN: unread data of the original */
 
 extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved)
 {

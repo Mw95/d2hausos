@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SCODE.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SCODE.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -608,7 +608,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 			for (nPlace = 0; nPlace <= 1; nPlace++)
 			{
 				ptNew = ptGen->tInstList.NewNode(0, 0, 0);
-				ptNew->tDest = tReg;
+				ptNew->tDest.dwOperand = tReg.dwOperand;
 				ptNew->tSource = sgtCodeNone;
 				ptNew->dwOp = CODEOP_ROR;
 				ptNew->field_14 = 4;
@@ -697,7 +697,7 @@ BOOL CODEGEN::SCodeGenerate(const char *pszSpec, const char **ppszError)
 
 			ptConst->dwOp = CODEOP_MOVE;
 			CODE_OPERAND(tConst, fOnes ? CODEFIELD_1 : CODEFIELD_0);
-			ptConst->tSource = tConst;
+			ptConst->tSource.dwOperand = tConst.dwOperand;
 		}
 		else if (fNot)
 		{
@@ -825,7 +825,6 @@ void CODEGEN::SCodeGenAddInst(int nSize, CODEOPERAND tDest, CODEOPERAND tSource,
 
 BYTE * CODEDUMP::WriteInst(BYTE *pbOut, INST *ptInst)
 {
-	CODEGEN *ptGen = this;
 	int nOperand;
 	CODEOPERAND *ptOperand;
 
@@ -883,7 +882,6 @@ BYTE * CODEDUMP::WriteInst(BYTE *pbOut, INST *ptInst)
 
 BYTE * CODEDUMP::WriteEnd(BYTE *pbOut)
 {
-	CODEGEN *ptGen = this;
 	return pbOut + SStrCopy((char *)pbOut, "ret\n", 2147483647);
 }
 
@@ -903,7 +901,6 @@ static __inline int SCodeRegField(CODEOPERAND *ptOp)
 
 BYTE * CODEEMIT::WriteInst(BYTE *pbOut, INST *ptInst)
 {
-	CODEGEN *ptGen = this;
 	int nForm;
 	BYTE bOpcode;
 	BYTE bRegField;
@@ -993,7 +990,6 @@ BYTE * CODEEMIT::WriteInst(BYTE *pbOut, INST *ptInst)
 
 BYTE * CODEEMIT::WriteEnd(BYTE *pbOut)
 {
-	CODEGEN *ptGen = this;
 	*pbOut++ = 233;
 	*(DWORD *)pbOut = 0;
 	return pbOut + 4;

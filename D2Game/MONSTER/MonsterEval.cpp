@@ -1,131 +1,127 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterEval.cpp"
+/* The statement logic of MonsterEvalSetDamage and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterEval.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "MonsterEval.h"
+#include "MonsterRead.h"
+#include "MinMax.h"
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUnitDmg.h"
 #include "../SKILLS/Skills.h"
 
-#define NUM_DIFFICULTY_LEVELS	3
-#define UNIT_MONSTER			1
-
-static FORMATIONPOINT sgatFormation0[5] =
-{
-	{ 4, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 2, 1, 0 }, { 1, 2, 0 },
-};
-static const FORMATIONPOINT *sgaptFormations[1] =
-{
-	sgatFormation0,
-};
-
-FORMATIONPOINT * __fastcall MonsterPickFormation(GAMEROOM *hRoom)
-{
-	D2SEED *ptSeed;
-	if (hRoom)
-		ptSeed = &ROOM5(hRoom)->tSeed;
-	else
-		ptSeed = 0;
-	return (FORMATIONPOINT *)sgaptFormations[SeedRand(ptSeed, 1)];
-}
-
-int __fastcall MonsterRegionGetKind(MONREGION *ptRegion, GAMEROOM *hRoom)
-{
-	BYTE bCount;
-	BYTE bMax2;
-	int nRooms;
-	int nPop;
-
-	bMax2 = ptRegion->bMonUMax;
-	bCount = (BYTE)ptRegion->nUniques;
-	if (bCount < ptRegion->bMonUMin && (nRooms = ptRegion->nRooms) != 0)
-	{
-		nPop = ptRegion->dwRoomsPopulated;
-		if ((int)SeedRand((D2SEED *)(hRoom ? (DWORD)&ROOM5(hRoom)->tSeed : 0), 100) < (int)(nPop * 100) / nRooms)
-			return 0;
-	}
-	if (bCount < bMax2)
-	{
-		if ((int)SeedRand((D2SEED *)(hRoom ? (DWORD)&ROOM5(hRoom)->tSeed : 0), 100) <= 5)
-			return 0;
-	}
-	return ((int)SeedRand((D2SEED *)(hRoom ? (DWORD)&ROOM5(hRoom)->tSeed : 0), 100) > 35) + 1;
-}
-
 BOOL __fastcall MonsterEvalIsAlive(UNIT *hUnit)
 {
-	return hUnit->eType == UNIT_MONSTER;
+	if (UnitGetType(hUnit) == UNIT_MONSTER)
+		return TRUE;
+	return FALSE;
 }
 
 void __fastcall MonsterEvalKilled(UNIT *hKiller  , UNIT *hUnit, GAME *ptGame)
 {
-	int nStat13;
-
-#line 32
-	D2ASSERT(hKiller);
-	if ((hUnit->dwFlags0 & 67108864) == 67108864)
+	if (hKiller == NULL || hUnit == NULL)
 		return;
-	nStat13 = StatsUnitGetBaseValue(hUnit, 13);
-	DWORD nBase = StatsUnitGetBaseValue(hUnit, 12);
-	SUnitDmgAwardExp(ptGame, hKiller, hUnit, nBase, nStat13);
+	if (UnitReadFlag0(hUnit, UNITFLAG0_NOEXP))
+		return;
+	SUnitDmgAwardExp(ptGame, hKiller, hUnit);
 }
 
-struct MONSTATSEVAL7
+static const int sganDamageShare[] = { 0, 0, 8, 16, 24, 32, 40, 48, 56 };
+extern const int snDamageShares = sizeof(sganDamageShare) / sizeof(sganDamageShare[0]);
+
+int __fastcall MonsterCalcSharePercent(GAME *ptGame, int nPlayers)
 {
- 	BYTE		unobserved_000[508];
- 	int			nElMinD;
- 	int			nElMaxD;
- 	int			nElDur;
-};
+	if (ptGame->bDifficultyLevel <= 0)
+		return 0;
+	if (nPlayers < 2)
+		return 0;
+	if (nPlayers < snDamageShares)
+		return sganDamageShare[nPlayers];
+	return (nPlayers - 2) * 8;
+}
+
+static __inline int MonsterAddShare(int nValue, int nShare)
+{
+	nValue += nValue * nShare / 128;
+	return nValue;
+}
 
 void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 {
-	MONSTATSTXT *ptStats;
-	int anBonus[4];
-	DWORD dwStatList;
+	MONSTATS *ptStats;
+	void *hStatList;
 	GAME *ptGame;
+	BOOL fLadder;
+	BYTE bElType;
+	int anBonus[3];
 	int nDifficulty;
 	int nMinDamage;
 	int nMaxDamage;
 	int nToHit;
+	int nPlayers;
+	int nShare;
 	int nElMin;
 	int nElMax;
 	int nElDur;
-	BYTE bElType;
-	BOOL fSet;
+	int i;
 
-	ptStats = ((MONSTERDATA *)(hUnit->uTypeData))->ptMonStats;
+	if (UnitGetType(hUnit) != UNIT_MONSTER || hUnit->uTypeData.ptMonsterData == NULL)
+		return;
+	ptStats = hUnit->uTypeData.ptMonsterData->ptMonStats;
+	if (ptStats == NULL)
+		return;
 	memset(anBonus, 0, sizeof(anBonus));
 	SkillsGetDamage(hUnit, eMode, anBonus);
-	dwStatList = (DWORD)(STATLIST *)StatsFindListByMask(hUnit, 1);
-	StatsListReset((STATLIST *)dwStatList);
+	hStatList = StatsFindListByMask(hUnit, 1);
+	if (hStatList == NULL)
+		return;
+	StatsListReset(hStatList);
 	ptGame = SUnitGetGame(hUnit);
 	nDifficulty = ptGame->bDifficultyLevel;
-#line 90
-	D2ASSERT(ptGame->bDifficultyLevel < NUM_DIFFICULTY_LEVELS);
-	fSet = TRUE;
+	fLadder = GameHasLadderRules(ptGame);
+	nShare = 0;
+	if (StatsUnitGetAlignment(hUnit) == 0)
+	{
+		nPlayers = StatsUnitGetValue(hUnit, STATS_MONSTER_PLAYERCOUNT, 0);
+		if (nPlayers < 1)
+			nPlayers = 1;
+		nShare = MonsterCalcSharePercent(ptGame, nPlayers);
+	}
 	switch (eMode)
 	{
-	case 4:
-		nMinDamage = ptStats->pnAttack1MinDamage[nDifficulty] + anBonus[0];
-		nMaxDamage = ptStats->pnAttack1MaxDamage[nDifficulty] + anBonus[1];
-		nToHit = ptStats->A1ToHit[nDifficulty] + anBonus[2];
-		break;
-	case 5:
-		nMinDamage = ptStats->A2MinD[nDifficulty] + anBonus[0];
-		nMaxDamage = ptStats->A2MaxD[nDifficulty] + anBonus[1];
-		nToHit = ptStats->A2ToHit[nDifficulty] + anBonus[2];
-		break;
-	case 8:
-		nMinDamage = ptStats->S1MinD[nDifficulty] + anBonus[0];
-		nMaxDamage = ptStats->S1MaxD[nDifficulty] + anBonus[1];
-		nToHit = ptStats->S1ToHit[nDifficulty] + anBonus[2];
-		break;
 	default:
-		nToHit = 0;
-		nMaxDamage = 0;
-		nMinDamage = 0;
-		fSet = FALSE;
+	{
+		MONSTERLEVELSTATS tStats;
+
+		memset(&tStats, 0, sizeof(tStats));
+		MonsterTblsCalcLevelStats(UnitGetClass(hUnit), fLadder, nDifficulty, StatsUnitGetValue(hUnit, STATS_LEVEL, 0), 8, &tStats);
+		nMinDamage = tStats.nA1MinD + anBonus[0];
+		nMaxDamage = tStats.nA1MaxD + anBonus[1];
+		nToHit = tStats.nTH + anBonus[2];
 		break;
+	}
+	case 7:
+	case 8:
+	{
+		MONSTERLEVELSTATS tStats;
+
+		memset(&tStats, 0, sizeof(tStats));
+		MonsterTblsCalcLevelStats(UnitGetClass(hUnit), fLadder, nDifficulty, StatsUnitGetValue(hUnit, STATS_LEVEL, 0), 32, &tStats);
+		nMinDamage = anBonus[0] + tStats.nS1MinD;
+		nMaxDamage = anBonus[1] + tStats.nS1MaxD;
+		nToHit = anBonus[2] + tStats.nTH;
+		break;
+	}
+	case 5:
+	{
+		MONSTERLEVELSTATS tStats;
+
+		memset(&tStats, 0, sizeof(tStats));
+		MonsterTblsCalcLevelStats(UnitGetClass(hUnit), fLadder, nDifficulty, StatsUnitGetValue(hUnit, STATS_LEVEL, 0), 16, &tStats);
+		nMinDamage = tStats.nA2MinD + anBonus[0];
+		nMaxDamage = tStats.nA2MaxD + anBonus[1];
+		nToHit = tStats.nTH + anBonus[2];
+		break;
+	}
 	}
 	if (!ptGame->fExpansion && ptGame->bDifficultyLevel && ptStats->bAlign != 1)
 	{
@@ -133,88 +129,107 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 		nMaxDamage = nMaxDamage * 10 / 12;
 		nToHit = nToHit * 10 / 15;
 	}
-	if (fSet)
+	if (ptGame->fExpansion && nShare)
 	{
-		StatsListSetValueB((STATLIST *)dwStatList, 21, nMinDamage);
-		StatsListSetValueB((STATLIST *)dwStatList, 22, nMaxDamage);
-		StatsListSetValueB((STATLIST *)dwStatList, 19, nToHit);
+		nMinDamage = MonsterAddShare(nMinDamage, nShare);
+		nMaxDamage = MonsterAddShare(nMaxDamage, nShare);
+		nToHit = MonsterAddShare(nToHit, nShare);
 	}
-	StatsListSetValueB((STATLIST *)dwStatList, 20, anBonus[3]);
-	if (ptStats->ElMode <= 0 || eMode != ptStats->ElMode)
-		return;
-	if (ptStats->ElPct < 100 && SeedRand(&hUnit->tSeed, 100) >= ptStats->ElPct)
-		return;
-	nElMin = ((struct MONSTATSEVAL7 *)ptStats)->nElMinD;
-	nElMax = ((struct MONSTATSEVAL7 *)ptStats)->nElMaxD;
-	nElDur = ((struct MONSTATSEVAL7 *)ptStats)->nElDur;
-	bElType = ptStats->ElType;
-	if (bElType == 10)
-		bElType = (BYTE)(SeedRand(&hUnit->tSeed, 5) + 1);
-	switch (bElType)
+	StatsListSetValueB(hStatList, STATS_MINDAMAGE, nMinDamage, 0);
+	StatsListSetValueB(hStatList, STATS_MAXDAMAGE, nMaxDamage, 0);
+	StatsListSetValueB(hStatList, STATS_TOHIT, nToHit, 0);
+	for (i = 0; i < 3; i++)
 	{
-	case 1:
-		StatsListSetValueB((STATLIST *)dwStatList, 48, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 49, nElMax);
-		break;
-	case 2:
-		StatsListSetValueB((STATLIST *)dwStatList, 50, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 51, nElMax);
-		break;
-	case 3:
-		StatsListSetValueB((STATLIST *)dwStatList, 52, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 53, nElMax);
-		break;
-	case 4:
-		StatsListSetValueB((STATLIST *)dwStatList, 54, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 55, nElMax);
-		StatsListSetValueB((STATLIST *)dwStatList, 56, nElDur);
-		break;
-	case 5:
-		StatsListSetValueB((STATLIST *)dwStatList, 57, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 58, nElMax);
-		StatsListSetValueB((STATLIST *)dwStatList, 59, nElDur * 5);
-		break;
-	case 6:
-		StatsListSetValueB((STATLIST *)dwStatList, 60, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 61, nElMax);
-		break;
-	case 7:
-		StatsListSetValueB((STATLIST *)dwStatList, 62, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 63, nElMax);
-		break;
-	case 8:
-		StatsListSetValueB((STATLIST *)dwStatList, 64, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 65, nElMax);
-		break;
-	case 9:
-		StatsListSetValueB((STATLIST *)dwStatList, 66, nElDur);
-		break;
-	case 11:
-		StatsListSetValueB((STATLIST *)dwStatList, 316, nElMin);
-		StatsListSetValueB((STATLIST *)dwStatList, 317, nElMax);
-		StatsListSetValueB((STATLIST *)dwStatList, 315, nElDur);
-		break;
+		MONSTERLEVELSTATS tStats;
+
+		if (ptStats->aElMode[i] <= 0 || eMode != ptStats->aElMode[i])
+			continue;
+		if (ptStats->aElPct[i][nDifficulty] <= 0)
+			continue;
+		if (ptStats->aElPct[i][nDifficulty] < 100 && SeedRoll(&hUnit->tSeed, 100) >= ptStats->aElPct[i][nDifficulty])
+			continue;
+		memset(&tStats, 0, sizeof(tStats));
+		MonsterTblsCalcLevelStats(UnitGetClass(hUnit), fLadder, nDifficulty, StatsUnitGetValue(hUnit, STATS_LEVEL, 0), 64 + i, &tStats);
+		nElMin = tStats.nElMinD;
+		nElMax = tStats.nElMaxD;
+		nElDur = tStats.nElDur;
+		if (ptGame->fExpansion && nShare)
+		{
+			nElMin = MonsterAddShare(nElMin, nShare);
+			nElMax = MonsterAddShare(nElMax, nShare);
+			nElDur = MonsterAddShare(nElDur, nShare);
+		}
+		bElType = ptStats->aElType[i];
+		if (bElType == 10)
+		{
+			bElType = (BYTE)(SeedRoll(&hUnit->tSeed, 5) + 1);
+			if (!nElDur)
+				nElDur = 25;
+		}
+		switch (bElType)
+		{
+		case 1:
+			StatsListSetValueB(hStatList, STATS_FIREMINDAM, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_FIREMAXDAM, nElMax, 0);
+			break;
+		case 2:
+			StatsListSetValueB(hStatList, STATS_LIGHTMINDAM, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_LIGHTMAXDAM, nElMax, 0);
+			break;
+		case 3:
+			StatsListSetValueB(hStatList, STATS_MAGICMINDAM, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_MAGICMAXDAM, nElMax, 0);
+			break;
+		case 4:
+			StatsListSetValueB(hStatList, STATS_COLDMINDAM, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_COLDMAXDAM, nElMax, 0);
+			StatsListSetValueB(hStatList, STATS_COLDLENGTH, nElDur, 0);
+			break;
+		case 5:
+			StatsListSetValueB(hStatList, STATS_POISONMINDAM, nElMin * 10, 0);
+			StatsListSetValueB(hStatList, STATS_POISONMAXDAM, nElMax * 10, 0);
+			StatsListSetValueB(hStatList, STATS_POISONLENGTH, nElDur * 2, 0);
+			break;
+		case 6:
+			StatsListSetValueB(hStatList, STATS_LIFEDRAINMINDAM, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_LIFEDRAINMAXDAM, nElMax, 0);
+			break;
+		case 7:
+			StatsListSetValueB(hStatList, STATS_MANADRAINMINDAM, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_MANADRAINMAXDAM, nElMax, 0);
+			break;
+		case 8:
+			StatsListSetValueB(hStatList, STATS_STAMDRAINMINDAM, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_STAMDRAINMAXDAM, nElMax, 0);
+			break;
+		case 9:
+			StatsListSetValueB(hStatList, STATS_STUNLENGTH, nElDur, 0);
+			break;
+		case 11:
+			StatsListSetValueB(hStatList, STATS_BURNINGMIN, nElMin, 0);
+			StatsListSetValueB(hStatList, STATS_BURNINGMAX, nElMax, 0);
+			StatsListSetValueB(hStatList, STATS_FIRELENGTH, nElDur, 0);
+			break;
+		}
 	}
 }
 
-WORD __fastcall MonsterEvalHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD dwArg, DWORD dwUnused)
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005a5470) */
+void __fastcall MonsterEvalHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nToHit, DWORD dwUnused)
 {
-	if (!dwUnused)
-		return SUnitDmgHit(ptGame, hUnit, hTarget, (int)dwArg);
-	return SUnitDmgHit(ptGame, hUnit, hTarget, (int)dwArg);
+	SUnitDmgHit(ptGame, hUnit, hTarget, nToHit);
 }
 
 void __fastcall MonsterEvalAttack(UNIT *hUnit, GAME *ptGame)
 {
 	UNIT *hTarget;
 	DAMAGE tDamage;
-	int i;
 
 	hTarget = SUnitGetTarget(ptGame, hUnit);
-	if (!hTarget)
+	if (hTarget == NULL)
 		return;
-	memset(&tDamage, 0, sizeof(tDamage));
-	tDamage.wFlags = (WORD)SUnitDmgHit(ptGame, hUnit, hTarget, 0);
+	memset(&tDamage, 0, sizeof(DAMAGE));
+	tDamage.wFlags = SUnitDmgHit(ptGame, hUnit, hTarget, 0);
 	SUnitDmgHold(ptGame, hUnit, hTarget, &tDamage);
 }
 
@@ -222,8 +237,45 @@ void __fastcall MonsterEvalDamageFlags(GAME *ptGame, UNIT *hAttacker, UNIT *hUni
 {
 	if (!(ptDamage->wFlags & 4))
 		return;
-	if (MonsterUnitGetTypeLocalIndex(hUnit) != 78)
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
 		return;
-	if ((ptDamage->wFlags & 4) && !StatsGetState(hUnit, 1))
+	if (MonStatsCheckClass(MonStatsGetBaseClass(UnitGetClass(hUnit))) != 78)
+		return;
+	if (!StatsGetState(hUnit, STATE_FREEZE))
 		ptDamage->wFlags |= 8;
+}
+
+void __fastcall MonsterModeCriticalHit(UNIT *hUnit, UNIT *hTarget, DAMAGE *ptDamage)
+{
+	MONSTATS *ptStats;
+
+	if (UnitGetType(hUnit) != UNIT_MONSTER)
+		return;
+	ptStats = MonStatsGetRec(UnitGetClass(hUnit));
+	if (ptStats == NULL || !ptStats->Crit)
+		return;
+	if ((BYTE)SeedRoll(&hUnit->tSeed, 100) >= ptStats->Crit)
+		return;
+	ptDamage->nPhysicalDamage *= 2;
+	ptDamage->nFireDamage *= 2;
+	ptDamage->nLightningDamage *= 2;
+	ptDamage->nMagicDamage *= 2;
+	ptDamage->nColdDamage *= 2;
+	ptDamage->nPoisonDamage *= 2;
+	if (hTarget && !SUnitDmgSetFlag(ptDamage, 16))
+		UnitAddAnimOverlay(hTarget, STATE_UNINTERRUPTABLE, 0);
+}
+
+BYTE __fastcall MonsterReadLifeShare(UNIT *hUnit)
+{
+	int nLife;
+	int nMax;
+
+	if (hUnit == NULL)
+		return 128;
+	nLife = StatsUnitGetValue(hUnit, STATS_HITPOINTS, 0) >> 8;
+	nMax = StatsUnitCalcMaxHp(hUnit) >> 8;
+	if (nMax <= 0 || nLife >= nMax)
+		return 128;
+	return (BYTE)((nLife << 7) / nMax);
 }

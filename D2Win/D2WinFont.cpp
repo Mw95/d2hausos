@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinFont.cpp"
+/* The statement logic of D2WinFontGetTextWidth follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinFont.cpp"
 #include "D2Win.h"
-#include "D2CMP.h"
 #include "Macros.h"
-#include <time.h>
 #include "Archive.h"
 
+HD2ARCHIVE __fastcall D2WinArchiveGetArchive(void);
 
 typedef D2FONTGLYPH *(__fastcall *PFNFONTGLYPH)(WORD wChar);
 typedef void(__fastcall *PFNFONTHOVERTEXT)(const Unicode *pwszText, int nX, int nY, DWORD dwColor, int nAlign);
@@ -54,27 +54,8 @@ static PFNFONTGLYPH sgpfnGetGlyph;
 static D2FONT *sgptFont;
 static DWORD sgdwLastPurge;
 static BYTE sgbHoverBarColor;
-static BYTE sgbFontUnread = 0;
+static BYTE sgbFontUnread = 0; /* STAND-IN: unread data of the original */
 static BYTE sgbChatFontKorean = 0;
-
-#define FONT_HEIGHT() ((int)sgatFonts[sgeFont].ptTable->bHeight)
-
-static void __fastcall D2WinFontLoadTable(DWORD eFont);
-static void __fastcall D2WinFontGetCelPath(DWORD eFont, char *pszPath, int Len);
-static D2FONTGLYPH *__fastcall D2WinFontGetGlyphLatin(WORD wChar);
-static D2FONTGLYPH *__fastcall D2WinFontGetGlyphSearch(WORD wChar);
-static int __fastcall D2WinFontGetTextWidthLines(const Unicode *pStr);
-static void __fastcall sFontDrawText(const Unicode *pwszText, int nX, int nY, int nWidth, DWORD dwColor, BOOL fCenter);
-static int __fastcall D2WinFontGetLineWidth(const Unicode *pStr);
-static inline int D2WinFontCountLines(const Unicode *pStr);
-
-static inline BOOL FontIsCode(WORD wChar)
-{
-	if (wChar < 256)
-		return wChar == 255;
-	return FALSE;
-}
-#define FONT_IS_CODE(wChar) FontIsCode(wChar)
 
 #define FONT_HEIGHT() ((int)sgatFonts[sgeFont].ptTable->bHeight)
 
@@ -261,7 +242,7 @@ DWORD __fastcall D2WinFontSet(DWORD eFont)
 	int i;
 
 	ePrevious = sgeFont;
-	dwNow = (DWORD)time(NULL);
+	dwNow = GetTickCount() >> 10;
 	if (ePrevious == eFont)
 	{
 		sgatFonts[eFont].dwLastSelectTime = dwNow;
@@ -414,11 +395,11 @@ void __fastcall D2WinFontDrawTextRows(const Unicode *pwszText, int nX, int nY, D
 		if (pwszText[i - 1].isPipe())
 		{
 			Unicode tCode = pwszText[i++];
-			if (!Unicode::strnicmp(&tCode, sgwszColorCode, 1))
+			if (!Unicode::strncmp(&tCode, sgwszColorCode, 1))
 			{
 				i++;
 			}
-			else if (!Unicode::strnicmp(&tCode, sgwszMonsterCode, 1))
+			else if (!Unicode::strncmp(&tCode, sgwszMonsterCode, 1))
 			{
 				ptGlyph = sgpfnGetGlyph(pwszText[i++ - 1]);
 				tCelContext.hCelFile = sghMonsterIndicators;
@@ -474,7 +455,7 @@ void __fastcall D2WinFontDrawTextWindow(const Unicode *pwszText, int nX, int nY,
 		if (pwszText[i - 1].isPipe())
 		{
 			Unicode tCode = pwszText[i++];
-			if (!Unicode::strnicmp(&tCode, sgwszColorCode, 1))
+			if (!Unicode::strncmp(&tCode, sgwszColorCode, 1))
 			{
 				if (i >= nLength)
 				{
@@ -591,7 +572,7 @@ static int __fastcall D2WinFontGetTextWidthLines(const Unicode *pStr)
 	int nLength;
 	int i;
 
-#line 519
+#line 525
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nWidest = 0;
@@ -649,7 +630,7 @@ static void __fastcall sFontDrawText(const Unicode *pwszText, int nX, int nY, in
 		if (pwszText[i - 1].isPipe())
 		{
 			Unicode tCode = pwszText[i++];
-			if (!Unicode::strnicmp(&tCode, sgwszColorCode, 1))
+			if (!Unicode::strncmp(&tCode, sgwszColorCode, 1))
 			{
 				if (i >= nLength)
 				{
@@ -695,7 +676,7 @@ static int __fastcall D2WinFontGetLineWidth(const Unicode *pStr)
 	int nLength;
 	int i;
 
-#line 566
+#line 572
 	D2ASSERT(pStr);
 	nWidth = 0;
 	nLength = Unicode::strlen(pStr);
@@ -727,7 +708,7 @@ static inline int D2WinFontCountLines(const Unicode *pStr)
 	int nLength;
 	int i;
 
-#line 600
+#line 606
 	D2ASSERT(pStr);
 	nLines = 1;
 	nLength = Unicode::strlen(pStr);
@@ -799,7 +780,7 @@ static inline void sFontDrawTextMode(const Unicode *pwszText, int nX, int nY, in
 		if (pwszText[i - 1].isPipe())
 		{
 			Unicode tCode = pwszText[i++];
-			if (!Unicode::strnicmp(&tCode, sgwszColorCode, 1))
+			if (!Unicode::strncmp(&tCode, sgwszColorCode, 1))
 			{
 				if (i >= nLength)
 				{
@@ -945,7 +926,7 @@ BOOL __fastcall D2WinFontIsValidChar(char chChar)
 	if (Unicode((BYTE)chChar).isPipe())
 		return FALSE;
 	dwOffset = (DWORD)chChar / 32 % FONT_DWORDS_MAX;
-#line 1234
+#line 1240
 	D2ASSERT(dwOffset < FONT_DWORDS_MAX);
 	if ((sgadwValidChars[dwOffset] >> ((BYTE)chChar % 32)) & 1)
 		return TRUE;
@@ -1035,14 +1016,13 @@ void __fastcall D2WinFontDrawHoverTextAt(const Unicode *pwszText, int nX, int nY
 	{
 		if (!sgbHoverBarColor)
 			sgbHoverBarColor = (BYTE)D2WinPaletteGetColor(80, 0, 0);
+		int nTop = nBottom - nTextHeight;
 		nFill = (nWidth * nPercent) >> 7;
 		nSplit = nLeft + nFill;
-		D2GfxScaleFillSpan(nLeft, nBottom - nTextHeight, nSplit, nBottom, sgbHoverBarColor, 1);
+		D2GfxScaleFillSpan(nLeft, nTop, nSplit, nBottom, sgbHoverBarColor, 1);
 		nFill = nWidth - nFill;
 		if (nFill)
-		{
-			D2GfxScaleFillSpan(nSplit, nBottom - nTextHeight, nSplit + nFill, nBottom, 0, 2);
-		}
+			D2GfxScaleFillSpan(nSplit, nTop, nSplit + nFill, nBottom, 0, 2);
 	}
 	else
 	{
@@ -1058,7 +1038,7 @@ void __fastcall D2WinFontFreeLines(D2WINFONTLINE *ptLine)
 	while (ptLine)
 	{
 		ptNext = ptLine->ptNext;
-#line 1395
+#line 1401
 		D2FREE2(ptLine->pwszText);
 		D2FREE2(ptLine);
 		ptLine = ptNext;
@@ -1071,7 +1051,7 @@ static __inline D2WINFONTLINE *__fastcall D2WinFontCreateLine(const Unicode *pws
 	const Unicode *pwszLine;
 	int nCount;
 
-#line 1410
+#line 1416
 	ptLine = (D2WINFONTLINE *)D2ALLOC2(sizeof(D2WINFONTLINE));
 	nCount = Len;
 	pwszLine = pwszText;
@@ -1080,7 +1060,7 @@ static __inline D2WINFONTLINE *__fastcall D2WinFontCreateLine(const Unicode *pws
 		nCount--;
 		pwszLine++;
 	}
-#line 1419
+#line 1425
 	ptLine->pwszText = (Unicode *)D2ALLOC2(nCount * 2 + 2);
 	ptLine->ptNext = NULL;
 	Unicode::strncpy(ptLine->pwszText, pwszLine, nCount);
@@ -1190,4 +1170,14 @@ D2WINFONTLINE *__fastcall D2WinFontBreakText(const Unicode *pwszText, int *pnNum
 			return ptFirst;
 	}
 	return ptFirst;
+}
+
+PFNFONTHOVERTEXT __fastcall D2WinFontGetSetHoverText(void)
+{
+	return D2WinFontSetHoverText;
+}
+
+PFNFONTTEXTSIZE __fastcall D2WinFontGetGetTextSize(void)
+{
+	return D2WinFontGetTextSize;
 }

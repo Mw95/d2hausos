@@ -1,37 +1,28 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Level.cpp"
+/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Level.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "Arena.h"
 #include "Clients.h"
-#include "Event.h"
 #include "Level.h"
 #include "SCmd.h"
-#include "../INVENTORY/InvMode.h"
 #include "../ITEMS/Items.h"
+#include "../MISSILES/Missiles.h"
 #include "../MONSTER/Monster.h"
 #include "../QUESTS/a2q3.h"
-#include "../MONSTER/MonsterMode.h"
+#include "../MONSTER/MonsterMsg.h"
 #include "../OBJECTS/ObjMode.h"
 #include "../OBJECTS/Objects.h"
 #include "../PLAYER/Player.h"
 #include "../PLAYER/PlayerPets.h"
 #include "../PLAYER/PlrModes.h"
-#include "../PLAYER/PlrTrade.h"
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUnitMsg.h"
 #include "../UNIT/sunitproxy.h"
-#include "../GUILDS/Guilds.h"
-#include "D2Net.imports.h"
-
-DWORD __fastcall ArenaGetField00(GAME *ptGame);
+#include "../ITEMS/ItemMode.h"
+#include "D2Net.h"
 
 #define NUM_LEVEL_IDS		133
-#define UNIT_MONSTER		1
-#define UNIT_OBJECT			2
-#define UNIT_MISSILE		3
-#define UNIT_ITEM			4
-#define UNITFLAG0_SENT		16
-#define UNITFLAG_TELEPORTED	65536
 
 struct DUNGEONROOMNODE
 {
@@ -40,30 +31,29 @@ struct DUNGEONROOMNODE
  	struct DUNGEONROOMNODE	*pNext;
 };
 
-extern void LevelSendChangedUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient);
-__inline void LevelSendChangedUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient)
+static __inline void LevelSendChangedUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient)
 {
 	DWORD eType;
 	BOOL fSent;
 
 #line 21
 	D2ASSERT(hUnit);
-	eType = hUnit->eType;
+	eType = UnitGetType(hUnit);
 	fSent = FALSE;
-	if ((BYTE)hUnit->dwFlags0 & UNITFLAG0_SENT && ClientGetPlayerUnit(ptClient, FALSE) != hUnit)
+	if (UnitReadFlag0(hUnit, UNITFLAG0_SENT) && ClientGetPlayerUnit(ptClient, FALSE) != hUnit)
 	{
 		if (eType == UNIT_MISSILE)
 			return;
 		SUnitMsgSendUnit(ptGame, hUnit, ptClient);
 		fSent = TRUE;
 	}
-	switch (hUnit->eType)
+	switch (UnitGetType(hUnit))
 	{
 	case UNIT_PLAYER:
 		PlrModeSendUnit(ptGame, hUnit, ptClient, fSent);
 		break;
 	case UNIT_MONSTER:
-		MonsterModeUpdateClient(ptGame, hUnit, ptClient);
+		MonsterModeUpdateClient(ptGame, hUnit, ptClient, fSent);
 		break;
 	case UNIT_OBJECT:
 		ObjectModeSendToClient(ptGame, hUnit, ptClient);
@@ -74,37 +64,67 @@ __inline void LevelSendChangedUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient)
 	}
 }
 
-void __fastcall LevelSendNearUnits(GAME *ptGame, GAMEROOM *hRoomCenter, CLIENT *ptClient)
+static __inline void LevelSendRoomUnits(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClient)
 {
-	GAMEROOM **pptNear;
-	DWORD dwNumNear;
-	DWORD i;
-	GAMEROOM *hRoom;
 	UNIT *hUnit;
 	UNIT *hNext;
 
-	if (!((ACT *)ptGame->ptAct[ClientGetAct(ptClient)])->dwUnitsChanged)
-		return;
-#line 87
-	D2ASSERTMSG(hRoomCenter, "hRoom");
-	DungeonRoomGetNear(hRoomCenter, &pptNear, &dwNumNear);
-	for (i = 0; i < dwNumNear; i++)
-	{
-		hRoom = pptNear[i];
 #line 68
-		D2ASSERT(hRoom);
-		for (hUnit = hRoom->ptUnitChanged; hUnit; hUnit = hNext)
-		{
-			hNext = hUnit->ptChangedNext;
-			LevelSendChangedUnit(ptGame, hUnit, ptClient);
-		}
+	D2ASSERT(hRoom);
+	for (hUnit = hRoom->ptUnitChanged; hUnit; hUnit = hNext)
+	{
+		hNext = hUnit->ptChangedNext;
+		LevelSendChangedUnit(ptGame, hUnit, ptClient);
 	}
 }
 
-void __fastcall LevelSendNearRemovals(GAMEROOM *hRoomCenter, CLIENT *ptClient)
+void __fastcall LevelSendNearUnits(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClient)
 {
 	GAMEROOM **pptNear;
-	DWORD dwNumNear;
+	int dwNumNear;
+	DWORD i;
+
+	if (!(ptGame->ptAct[ClientGetAct(ptClient)])->dwUnitsChanged)
+		return;
+#line 87
+	D2ASSERT(hRoom);
+	DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
+	for (i = 0; i < dwNumNear; i++)
+	{
+		LevelSendRoomUnits(ptGame, pptNear[i], ptClient);
+	}
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053a6f0): its assert lines 98 and 117 stand between 87 and 132, which are 1.10's */
+void __fastcall SUnitSendNewToClient(UNIT *hUnit, CLIENT *ptClient);
+
+static __inline void LevelSendRoomNewUnits(GAMEROOM *hRoom, CLIENT *ptClient)
+{
+	UNIT *hUnit;
+
+#line 98
+	D2ASSERT(hRoom);
+	for (hUnit = hRoom->ptUnitFirst; hUnit; hUnit = hUnit->ptRoomNext)
+		SUnitSendNewToClient(hUnit, ptClient);
+}
+
+void __fastcall LevelSendNearNewUnits(GAMEROOM *hRoom, CLIENT *ptClient)
+{
+	GAMEROOM **pptNear;
+	int dwNumNear;
+	DWORD i;
+
+#line 117
+	D2ASSERT(hRoom);
+	DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
+	for (i = 0; i < dwNumNear; i++)
+		LevelSendRoomNewUnits(pptNear[i], ptClient);
+}
+
+void __fastcall LevelSendNearRemovals(GAMEROOM *hRoom, CLIENT *ptClient)
+{
+	GAMEROOM **pptNear;
+	int dwNumNear;
 	DWORD i;
 	UNIT *hUnit;
 	DWORD dwType;
@@ -112,16 +132,16 @@ void __fastcall LevelSendNearRemovals(GAMEROOM *hRoomCenter, CLIENT *ptClient)
 	DUNGEONROOMNODE *pNode;
 
 #line 132
-	D2ASSERTMSG(hRoomCenter, "hRoom");
-	DungeonRoomGetNear(hRoomCenter, &pptNear, &dwNumNear);
+	D2ASSERT(hRoom);
+	DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
 	hUnit = ClientGetPlayerUnit(ptClient, FALSE);
 #line 136
 	D2ASSERT(hUnit);
-	dwType = hUnit->eType;
-	dwUnitId = hUnit->dwId;
+	dwType = UnitGetType(hUnit);
+	dwUnitId = UnitGetId(hUnit);
 	for (i = 0; i < dwNumNear; i++)
 	{
-		for (pNode = (DUNGEONROOMNODE *)DungeonRoomGetNodes(pptNear[i]); pNode; pNode = pNode->pNext)
+		for (pNode = DungeonRoomGetNodes(pptNear[i]); pNode; pNode = pNode->pNext)
 		{
 			if (pNode->dwType != dwType || pNode->dwUnitId != dwUnitId)
 				SCmdSendUnitRemove(ptClient, S2C_UNIT_DESPAWN, (BYTE)pNode->dwType, pNode->dwUnitId);
@@ -136,13 +156,13 @@ void __fastcall LevelFreeRoomNodes(GAME *ptGame)
 	GAMEROOM *hRoom;
 	int nActs;
 
-	pptAct = (ACT **)ptGame->ptAct;
+	pptAct = ptGame->ptAct;
 	for (nActs = NUM_ACTS; nActs; nActs--, pptAct++)
 	{
 		ptAct = *pptAct;
-		if (!ptAct || !ptAct->dwRoomNodesAdded)
+		if (ptAct == NULL || !ptAct->dwRoomNodesAdded)
 			continue;
-		for (hRoom = (GAMEROOM *)DungeonActGetFirstRoom(ptAct); hRoom; hRoom = hRoom->ptActNext)
+		for (hRoom = DungeonActGetFirstRoom(ptAct); hRoom; hRoom = hRoom->ptActNext)
 			DungeonRoomFreeNodes(hRoom);
 		ptAct->dwRoomNodesAdded = 0;
 	}
@@ -158,11 +178,11 @@ void __fastcall LevelRoomEnterView(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClie
 	D2ASSERT(hRoom);
 	DungeonRoomCopyRects(hRoom, atRect);
 	SCmdSendRoom(ptClient, DungeonRoomGetLevelId(hRoom), (WORD)atRect[1].nX, (WORD)atRect[1].nY);
-	DungeonRoomAddClient(hRoom, (GAMEROOM *)ptClient);
+	DungeonRoomAddClient(hRoom, ptClient);
 	if (hRoom->nNumClients <= 1)
 	{
 		for (hUnit = hRoom->ptUnitFirst; hUnit; hUnit = hUnit->ptRoomNext)
-			switch (hUnit->eType) { case UNIT_MONSTER:
+			switch (UnitGetType(hUnit)) { case UNIT_MONSTER:
 				MonsterRestartAi(ptGame, hUnit); break; }
 	}
 	hUnit = hRoom->ptUnitFirst;
@@ -181,28 +201,68 @@ void __fastcall LevelRoomLeaveView(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClie
 	D2ASSERT(hRoom);
 	for (hUnit = hRoom->ptUnitFirst; hUnit; hUnit = hUnit->ptRoomNext)
 		SUnitMsgSendRemove(hUnit, ptClient);
-	DungeonRoomRemoveClient(hRoom, (GAMEROOM *)ptClient);
+	DungeonRoomRemoveClient(hRoom, ptClient);
 	if (!hRoom->nNumClients)
 	{
 		for (hUnit = hRoom->ptUnitFirst; hUnit; hUnit = hUnit->ptRoomNext)
-			switch (hUnit->eType) { case UNIT_MONSTER:
+			switch (UnitGetType(hUnit)) { case UNIT_MONSTER:
 				MonsterRemoveEvents(ptGame, hUnit); break; }
 	}
 	DungeonRoomCopyRects(hRoom, atRect);
 	SCmdSendRoomLeave(ptClient, DungeonRoomGetLevelId(hRoom), (WORD)atRect[1].nX, (WORD)atRect[1].nY);
 }
 
-void __fastcall LevelRemoveClientNear(GAMEROOM *hRoomCenter, CLIENT *ptClient)
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053aaa0, 0053ab10): its assert lines 305 and 321 stand between 1.10's 87 and 334, and the file has kept its numbers */
+void __fastcall PlayerClearTarget(GAME *ptGame, UNIT *hPlayer, UNIT *hTarget);
+void __fastcall MonsterClearTarget(GAME *ptGame, UNIT *hMonster, UNIT *hTarget);
+
+static __inline void LevelClearTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
+{
+	switch (UnitGetType(hUnit))
+	{
+	case UNIT_PLAYER:
+		PlayerClearTarget(ptGame, hUnit, hTarget);
+		break;
+	case UNIT_MONSTER:
+		MonsterClearTarget(ptGame, hUnit, hTarget);
+		break;
+	}
+}
+
+void __fastcall LevelClearRoomTargets(GAME *ptGame, GAMEROOM *hRoom, UNIT *hTarget)
+{
+	UNIT *hUnit;
+
+#line 305
+	D2ASSERT(hRoom);
+	for (hUnit = hRoom->ptUnitFirst; hUnit; hUnit = hUnit->ptRoomNext)
+		LevelClearTarget(ptGame, hUnit, hTarget);
+}
+
+void __fastcall LevelClearNearTargets(GAME *ptGame, GAMEROOM *hRoom, UNIT *hTarget)
 {
 	GAMEROOM **pptNear;
-	DWORD dwNumNear;
+	int dwNumNear;
+	DWORD i;
+
+#line 321
+	D2ASSERT(hRoom);
+	DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
+	for (i = 0; i < dwNumNear; i++)
+		LevelClearRoomTargets(ptGame, pptNear[i], hTarget);
+}
+
+void __fastcall LevelRemoveClientNear(GAMEROOM *hRoom, CLIENT *ptClient)
+{
+	GAMEROOM **pptNear;
+	int dwNumNear;
 	DWORD i;
 
 #line 334
-	D2ASSERTMSG(hRoomCenter, "hRoom");
-	DungeonRoomGetNear(hRoomCenter, &pptNear, &dwNumNear);
+	D2ASSERT(hRoom);
+	DungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
 	for (i = 0; i < dwNumNear; i++)
-		DungeonRoomRemoveClient(pptNear[i], (GAMEROOM *)ptClient);
+		DungeonRoomRemoveClient(pptNear[i], ptClient);
 }
 
 void __fastcall LevelSendActInit(GAME *ptGame, CLIENT *ptClient)
@@ -233,7 +293,7 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, 
 	UNIT *hUnit;
 	GAMEROOM *hRoom;
 	GAMEROOM *hOldRoom;
-	PATH *ptPath;
+	void *ptPath;
 	int nX;
 	int nY;
 	BOOL fRet;
@@ -242,37 +302,34 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, 
 	if (ArenaTestNoActChange(ptGame))
 		return;
 	bNewAct = DrlgGetActNum(dwLevelId);
-#line 416
+#line 415
 	D2ASSERT(bNewAct != ptClient->bAct);
 	LevelLoadAct(ptGame, bNewAct);
 	ClientSetState(ptClient, 5);
 	hUnit = ClientGetPlayerUnit(ptClient, FALSE);
-#line 432
+#line 431
 	D2ASSERT(hUnit);
-	if (!ptGame->fExpansion && hUnit->eType == UNIT_PLAYER)
+	if (!ptGame->fExpansion && UnitGetType(hUnit) == UNIT_PLAYER)
 		PlayerPetsClearAll(ptGame, hUnit);
-	if (StatsGetState(hUnit, 139))
-		SkillsEndWolfForm(hUnit);
-	else if (StatsGetState(hUnit, 140))
-		SkillsEndBearForm(hUnit);
-	hRoom = (GAMEROOM *)DungeonGetActStartRoom(ptGame->ptAct[bNewAct], dwLevelId, dwArg, &nX, &nY, UnitGetSizeX(hUnit));
-	if (!hRoom)
+	SkillsEndWolfForm(hUnit);
+	hRoom = DungeonGetActStartRoom(ptGame->ptAct[bNewAct], dwLevelId, dwArg, &nX, &nY, UnitGetSizeX(hUnit));
+	if (hRoom == NULL)
 		return;
 	tCoord.nX = nX;
 	tCoord.nY = nY;
-	hRoom = (GAMEROOM *)CollisnFindSpawnPointStep(hRoom, &tCoord, UnitGetSizeX(hUnit), 7305, 5);
-	if (!hRoom)
+	hRoom = CollisnFindSpawnPointStep(hRoom, &tCoord, UnitGetSizeX(hUnit), 7305, 5);
+	if (hRoom == NULL)
 		return;
 	nX = tCoord.nX;
 	nY = tCoord.nY;
 	ptPath = hUnit->ptPath;
-	hOldRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
+	hOldRoom = UnitGetPathRoom(hUnit);
 	fRet = StepTeleportUnit(ptPath, hUnit, 0, 0, 0);
-#line 473
+#line 465
 	D2ASSERT(fRet);
 	SUnitUpdateClients(ptGame, hUnit, hOldRoom);
 	fRet = StepTeleportUnit(ptPath, hUnit, hRoom, nX, nY);
-#line 478
+#line 470
 	D2ASSERT(fRet);
 	ClientSetRoom(ptClient, NULL);
 	SCmdSendCmd(ptClient, S2C_ACT_LEAVE);
@@ -285,8 +342,8 @@ void __fastcall LevelChangeAct(GAME *ptGame, CLIENT *ptClient, DWORD dwLevelId, 
 	hUnit->dwFlags |= UNITFLAG_TELEPORTED;
 	SUnitUpdateClients(ptGame, hUnit, NULL);
 	UnitRoomAddToChangedList(hUnit);
-	if (hUnit->eType == UNIT_PLAYER)
-		PlayerPetsWarp(ptGame, hUnit, UnitGetX(hUnit), UnitGetY(hUnit));
+	if (UnitGetType(hUnit) == UNIT_PLAYER)
+		PlayerPetsWarp(ptGame, hUnit, UnitReadX(hUnit), UnitReadY(hUnit));
 }
 
 void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD dwArg)
@@ -299,12 +356,12 @@ void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD 
 	int nY;
 
 	bAct = DrlgGetActNum(dwLevelId);
-#line 514
+#line 506
 	hClient = SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__);
-#line 515
+#line 507
 	D2ASSERT(hClient);
 	dwOldLevelId = 0;
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
+	hRoom = UnitGetPathRoom(hUnit);
 	if (hRoom)
 		dwOldLevelId = DungeonRoomGetLevelId(hRoom);
 	if (bAct != ClientGetAct(hClient))
@@ -313,29 +370,26 @@ void __fastcall LevelWarpUnit(GAME *ptGame, UNIT *hUnit, DWORD dwLevelId, DWORD 
 		LevelChangeAct(ptGame, hClient, dwLevelId, dwArg);
 		return;
 	}
-	hRoom = (GAMEROOM *)DungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, dwArg, &nX, &nY, UnitGetSizeX(hUnit));
+	hRoom = DungeonGetActStartRoom(ptGame->ptAct[bAct], dwLevelId, dwArg, &nX, &nY, UnitGetSizeX(hUnit));
 	if (hRoom)
 		SUnitMoveToRoom(ptGame, hUnit, hRoom, nX, nY, 0, 0);
 }
 
-extern void LevelInitActI(GAME *ptGame, char bAct);
-__inline void LevelInitActI(GAME *ptGame, char bAct)
+static __inline void LevelInitActI(GAME *ptGame, char bAct)
 {
 	int eLevelId;
 
 	if (ArenaTestNoActChange(ptGame))
-		eLevelId = ArenaGetField00(ptGame);
+		eLevelId = ArenaGetLevelId(ptGame);
 	else
 		eLevelId = DungeonActGetTownLevelId(bAct);
-#line 394
-	D2ASSERT(eLevelId < NUM_LEVEL_IDS);
-	ptGame->ptAct[(BYTE)bAct] = (ACT *)DungeonNewAct(bAct, ptGame->dwSeed, 0, ptGame, ptGame->pMemPool, eLevelId, 0, 0);
+	ptGame->ptAct[(BYTE)bAct] = DungeonNewAct(bAct, ptGame->dwSeed, 0, ptGame, ptGame->bDifficultyLevel, ptGame->pMemPool, eLevelId, 0, 0);
 	A2Q3ActLoaded(ptGame, bAct);
 }
 
 void __fastcall LevelLoadAct(GAME *ptGame, BYTE bAct)
 {
-	if (!ptGame->ptAct[bAct])
+	if (ptGame->ptAct[bAct] == NULL)
 		LevelInitActI(ptGame, bAct);
 }
 
@@ -344,8 +398,8 @@ void __fastcall LevelFreeGameUnits(GAME *ptGame)
 	GameFreeMonsterUnits(ptGame);
 	ObjectFreeAll(ptGame);
 	PlayerFreeAll(ptGame);
-	GameFreeMissileUnits(ptGame);
 	ITEMSFreeAll(ptGame);
+	MissilesFreeAll(ptGame);
 	SUnitFreeTiles(ptGame);
 }
 
@@ -359,15 +413,15 @@ void __fastcall LevelUpdateChangedUnits(GAME *ptGame)
 	pptAct = ptGame->ptAct;
 	for (nActs = NUM_ACTS; nActs; nActs--, pptAct++)
 	{
-		if (!*pptAct || !((ACT *)*pptAct)->dwUnitsChanged)
+		if (!*pptAct || !(*pptAct)->dwUnitsChanged)
 			continue;
-		for (hRoom = (GAMEROOM *)DungeonActGetFirstRoom(*pptAct); hRoom; hRoom = hRoom->ptActNext)
+		for (hRoom = DungeonActGetFirstRoom(*pptAct); hRoom; hRoom = hRoom->ptActNext)
 		{
 			for (hUnit = hRoom->ptUnitChanged; hUnit; hUnit = hUnit->ptChangedNext)
 				SUnitReset(ptGame, hUnit);
-			UnitRoomClearChangedList((DUNGEONROOM *)hRoom);
+			UnitRoomClearChangedList(hRoom);
 		}
-		((ACT *)*pptAct)->dwUnitsChanged = 0;
+		(*pptAct)->dwUnitsChanged = 0;
 	}
 	ArenaClearTagSendFlag(ptGame);
 }
@@ -383,12 +437,27 @@ struct LEVELSYSPACKET
 };
 #pragma pack(pop)
 
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053b090), line 660 */
+int __fastcall LevelCountRooms(GAME *ptGame, BYTE bAct)
+{
+	GAMEROOM *hRoom;
+	int nRooms;
+
+#line 660
+	D2ASSERT(bAct < NUM_ACTS);
+	hRoom = DungeonActGetFirstRoom(ptGame->ptAct[bAct]);
+	nRooms = 0;
+	for (; hRoom; hRoom = hRoom->ptActNext)
+		nRooms++;
+	return nRooms;
+}
+
 DWORD __fastcall LevelSendSysPlayer(DWORD dwClientId, WORD wGameId, WORD wNumPlayers, const char *szName)
 {
 	LEVELSYSPACKET tPacket;
 
 	tPacket.wGameId = wGameId;
-	tPacket.bCmd = 170;
+	tPacket.bCmd = 177;
 	tPacket.wNumPlayers = wNumPlayers;
 	SStrCopy(tPacket.szName, szName, 16);
 	return D2NetServerSend(0, dwClientId, (const BYTE *)&tPacket, sizeof(tPacket));

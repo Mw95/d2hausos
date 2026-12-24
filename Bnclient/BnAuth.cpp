@@ -1,4 +1,4 @@
-#include <time.h>
+/* The statement logic of BnAuthSendInfo follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Bnclient.h"
 #include "Storm.h"
 #include "SRP/SRP.h"
@@ -87,8 +87,8 @@ static BYTE sgabGenerator[] = { 47 };
 static DWORD sgdwGeneratorBytes = sizeof(sgabGenerator);
 static BYTE sgabModulus[] =
 {
-	248, 255, 26, 139, 97, 153, 24, 3, 33, 134, 182, 140, 160, 146, 181, 85,
-	126, 151, 108, 120, 199, 50, 18, 217, 18, 22, 246, 101, 133, 35, 199, 135,
+	0x87, 0xc7, 0x23, 0x85, 0x65, 0xf6, 0x16, 0x12, 0xd9, 0x12, 0x32, 0xc7, 0x78, 0x6c, 0x97, 0x7e,
+	0x55, 0xb5, 0x92, 0xa0, 0x8c, 0xb6, 0x86, 0x21, 0x03, 0x18, 0x99, 0x61, 0x8b, 0x1a, 0xff, 0xf8,
 };
 static DWORD sgdwModulusBytes = sizeof(sgabModulus);
 
@@ -110,6 +110,27 @@ void __fastcall BnAuthRelease(void)
 	sgtSrp.Release();
 }
 
+static inline DWORD BnAuthGetUILanguage(void)
+{
+	HMODULE hKernel;
+	LANGID (WINAPI *pfnGetLanguage)(void);
+	LANGID wLanguage;
+
+	hKernel = LoadLibraryA("kernel32.dll");
+	if (hKernel)
+	{
+		pfnGetLanguage = (LANGID (WINAPI *)(void))GetProcAddress(hKernel, "GetSystemDefaultUILanguage");
+		if (pfnGetLanguage)
+		{
+			wLanguage = pfnGetLanguage();
+			FreeLibrary(hKernel);
+			return wLanguage;
+		}
+		FreeLibrary(hKernel);
+	}
+	return GetSystemDefaultLangID();
+}
+
 BOOL __fastcall BnAuthSendInfo(void)
 {
 	BNMSG50 tMessage;
@@ -118,6 +139,8 @@ BOOL __fastcall BnAuthSendInfo(void)
 	SYSTEMTIME tLocal;
 	FILETIME tSystemTime;
 	FILETIME tLocalTime;
+	SOCKADDR_IN tAddress;
+	int nAddress;
 	int i;
 
 	for (i = 0; i < (int)(sizeof(tMessage) / sizeof(DWORD)); i++)
@@ -126,15 +149,16 @@ BOOL __fastcall BnAuthSendInfo(void)
 	tMessage.dwPlatform = BN_PLATFORM;
 	tMessage.dwProduct = BN_PRODUCT;
 	tMessage.dwVersion = BN_VERSION;
-	tMessage.dwLanguage = 0;
-	tMessage.dwLocalIp = 0;
+	StrGetLanguageName((char *)&tMessage.dwLanguage, 3);
+	nAddress = sizeof(tAddress);
+	tMessage.dwLocalIp = BnConnectGetSocketName((SOCKADDR *)&tAddress, &nAddress) ? tAddress.sin_addr.s_addr : 0;
 	GetSystemTime(&tSystem);
 	GetLocalTime(&tLocal);
 	SystemTimeToFileTime(&tSystem, &tSystemTime);
 	SystemTimeToFileTime(&tLocal, &tLocalTime);
 	tMessage.lBias = (LONG)((*(__int64 *)&tSystemTime - *(__int64 *)&tLocalTime) / 600000000);
 	tMessage.dwLcid = GetUserDefaultLCID();
-	tMessage.dwLangId = GetUserDefaultLangID();
+	tMessage.dwLangId = BnAuthGetUILanguage();
 	GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SABBREVCTRYNAME, szAbbr, sizeof(szAbbr));
 	szAbbr[3] = 0;
 	memcpy(tMessage.szCountryAbbr, szAbbr, sizeof(tMessage.szCountryAbbr));

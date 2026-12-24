@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Ui\\trade.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Ui\\trade.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
@@ -13,14 +13,9 @@ static DIALOG *sgpTrade10143420 = NULL;
 static int sgnTrade10143424 = 0;
 static BYTE sgbTrade10143428 = 0;
 typedef DWORD T_sgdwTrade10143418;
-void __fastcall UIInvSetTradeHold(void);
 static BOOL __fastcall UITradeOnAgreeOk(void);
 static BOOL __fastcall UITradeOnAgreeCancel(void);
 static BOOL __fastcall UITradeOnWaitingCancel(void);
-extern int gnUiPanelX;
-extern int gnUiPanelY;
-BOOL __fastcall UIIsNumberBoxOpen(void);
-void __fastcall UIInvClearTradeHold(void);
 void __fastcall UITradeSetStateNone(void)
 {
 	sgnTrade10143424 = 0;
@@ -36,23 +31,23 @@ void __fastcall UITradeUpdateFrame(void)
 {
 	int nX;
 	int nY;
-	DWORD hRoom;
+	GAMEROOM *hRoom;
 
-	nX = (int)CursorGetX();
-	nY = (int)CursorGetY();
+	nX = CursorGetX();
+	nY = CursorGetY();
 	if (sgnTrade10143424 > 2 && !UIIsNumberBoxOpen())
 	{
 		if (nX >= gnUiPanelX + 273 && nX <= gnUiPanelX + 307 && nY >= 168 - gnUiPanelY && nY <= 202 - gnUiPanelY)
-			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4131), gnUiPanelX + 239, 167 - gnUiPanelY, 0, 0);
+			D2WinFontSetHoverText(StrGetStringByIndex(4131), gnUiPanelX + 239, 167 - gnUiPanelY, 0, 0);
 		if (nX >= gnUiPanelX + 221 && nX <= gnUiPanelX + 255 && nY >= 383 - gnUiPanelY && nY <= 417 - gnUiPanelY)
-			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4131), gnUiPanelX + 187, 382 - gnUiPanelY, 0, 0);
+			D2WinFontSetHoverText(StrGetStringByIndex(4131), gnUiPanelX + 187, 382 - gnUiPanelY, 0, 0);
 		if (nX >= gnUiPanelX + 273 && nX <= gnUiPanelX + 307 && nY >= 383 - gnUiPanelY && nY <= 417 - gnUiPanelY)
-			D2WinFontSetHoverText(D2LangStrGetStringByIndex(4130), gnUiPanelX + 263, 382 - gnUiPanelY, 0, 0);
+			D2WinFontSetHoverText(StrGetStringByIndex(4130), gnUiPanelX + 263, 382 - gnUiPanelY, 0, 0);
 	}
 	if (UnitGetPlayer())
 	{
 		hRoom = UnitGetPathRoom(UnitGetPlayer());
-		if (UnitTestNoControlUnitOrDead() || (hRoom && !DungeonLevelIsTown(D2CommonDungeonRoomGetLevelId(hRoom))))
+		if (UnitTestNoControlUnitOrDead() || (hRoom && !DungeonLevelIsTown(DungeonRoomGetLevelId(hRoom))))
 		{
 			if (UIGetState(23))
 			{
@@ -147,7 +142,7 @@ void __fastcall UITradeGiveUp(void)
 void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 {
 	UNIT *ptOther;
-	DWORD dwInventory;
+	INVENTORY *hInventory;
 	DWORD dwGold;
 	int nState;
 
@@ -181,15 +176,15 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 					return;
 				}
 				UIInvClearTradeHold();
-				sgdwTrade1014340c = (DWORD)-1;
+				sgdwTrade1014340c = -1;
 			}
 			sgnTrade10143424 = 1;
 #line 317
 			D2ASSERT(sghDialogWaitingForOther == NULL);
 			sghDialogWaitingForOther = UIDialogCreateWithFrame(320, 100, UITradeOnWaitingCancel, UITradeOnWaitingCancel, 0, 1, 1, 0, 0, 0, 1);
 			UIDialogSetHighlightMode(sghDialogWaitingForOther, 1);
-			UIDialogAddLine(sghDialogWaitingForOther, (const WCHAR *)D2LangStrGetStringByIndex(4043), 15, 0, 0, 1, NULL, 0);
-			UIDialogAddLine(sghDialogWaitingForOther, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1, UITradeOnWaitingCancel, 1);
+			UIDialogAddLine(sghDialogWaitingForOther, StrGetStringByIndex(4043), 15, 0, 0, 1, NULL, 0);
+			UIDialogAddLine(sghDialogWaitingForOther, StrGetStringByIndex(3400), 15, 0, 0, 1, UITradeOnWaitingCancel, 1);
 			UIDialogSetHighlightLine(sghDialogWaitingForOther, -1);
 			UIInvOpenTrade(0);
 			return;
@@ -203,18 +198,18 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 		}
 		return;
 	case 9:
-		UnitSndPlayPlayerEvent(UnitGetPlayer(), 22);
+		UnitSndPlayPlayerEvent(UnitGetPlayer(), 23);
 		return;
 	case 10:
 		ptOther = UnitGetFromId(sgdwTrade1014341c, 0);
 		if (ptOther)
-			UnitSndPlayPlayerEvent(ptOther, 22);
+			UnitSndPlayPlayerEvent(ptOther, 23);
 		return;
 	case 1:
 		if (!sgnTrade10143424)
 		{
-			dwInventory = UnitGetPlayer()->ptInventory;
-			if (INVENTORYGetCursorItem(dwInventory))
+			hInventory = UnitGetPlayer()->ptInventory;
+			if (INVENTORYGetCursorItem(hInventory))
 			{
 				MsgSendCommandThreeWords(79, 2, 0, 0);
 				return;
@@ -228,9 +223,9 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			{
 				sgpTrade10143420 = UIDialogCreateWithFrame(320, 100, UITradeOnAgreeCancel, UITradeOnAgreeCancel, 0, 1, 1, 0, 0, 0, 1);
 				UIDialogSetHighlightMode(sgpTrade10143420, 1);
-				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(4042), 15, 0, 0, 1, NULL, 0);
-				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3401), 15, 0, 0, 1, UITradeOnAgreeOk, 1);
-				UIDialogAddLine(sgpTrade10143420, (const WCHAR *)D2LangStrGetStringByIndex(3400), 15, 0, 0, 1, UITradeOnAgreeCancel, 1);
+				UIDialogAddLine(sgpTrade10143420, StrGetStringByIndex(4042), 15, 0, 0, 1, NULL, 0);
+				UIDialogAddLine(sgpTrade10143420, StrGetStringByIndex(3401), 15, 0, 0, 1, UITradeOnAgreeOk, 1);
+				UIDialogAddLine(sgpTrade10143420, StrGetStringByIndex(3400), 15, 0, 0, 1, UITradeOnAgreeCancel, 1);
 				UIDialogSetHighlightLine(sgpTrade10143420, -1);
 				if (UIGetState(5))
 				{
@@ -244,7 +239,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 						UITradeGiveUp();
 						return;
 					}
-					sgdwTrade1014340c = (DWORD)-1;
+					sgdwTrade1014340c = -1;
 				}
 				sgnTrade10143424 = 2;
 				UIInvOpenTrade(0);
@@ -267,7 +262,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 	case 5:
 		if (!UIGetStateUnchecked(23))
 			return;
-		sgdwTrade1014340c = (DWORD)-1;
+		sgdwTrade1014340c = -1;
 		UIInvOpenTrade(1);
 		switch (sgnTrade10143424)
 		{
@@ -305,7 +300,7 @@ void __fastcall UITradeOnServerEvent(BYTE *pbCmd)
 			return;
 		dwGold = sgdwTrade10143418;
 		MsgSendCommandThreeWords(79, 8, (WORD)(dwGold >> 16), (WORD)dwGold);
-		sgdwTrade1014340c = (DWORD)-1;
+		sgdwTrade1014340c = -1;
 		UIInvOpenTrade(1);
 		nState = sgnTrade10143424;
 		switch (nState)
@@ -389,13 +384,13 @@ void __fastcall UITradeOnPartnerName(BYTE *pbCmd)
 
 	memcpy(szName, pbCmd + 1, 16);
 	szName[15] = 0;
-	Unicode::win2Unicode((WORD *)sgwszTrade101433ec, szName, 16);
+	Unicode::win2Unicode(sgwszTrade101433ec, szName, 16);
 	sgdwTrade1014341c = *(const DWORD *)(pbCmd + 17);
 }
 
-const WORD * __fastcall UITradeGetPartnerName(void)
+const Unicode * __fastcall UITradeGetPartnerName(void)
 {
-	return (const WORD *)sgwszTrade101433ec;
+	return sgwszTrade101433ec;
 }
 
 void __fastcall UITradeAccept(DWORD dwArg)
@@ -405,7 +400,7 @@ void __fastcall UITradeAccept(DWORD dwArg)
 	dwGold = sgdwTrade10143418;
 	sgnTrade10143424 = 7;
 	MsgSendCommandThreeWords(79, 4, (WORD)(dwGold >> 16), (WORD)dwGold);
-	sgdwTrade1014340c = (DWORD)-1;
+	sgdwTrade1014340c = -1;
 }
 
 void __fastcall UITradeWithdrawAccept(void)
@@ -424,40 +419,47 @@ void __fastcall UITradeSetGoldOffered(DWORD dwValue, BYTE bWhich)
 
 int __fastcall UITradeGetPartnerGold(void)
 {
-	return (int)sgdwTrade10143410;
+	return sgdwTrade10143410;
 }
 
 int __fastcall UITradeGetOwnGold(void)
 {
-	return (int)sgdwTrade10143418;
+	return sgdwTrade10143418;
 }
+
+union TRADEGOLD
+{
+	DWORD		dw;
+	WORD		aw[2];
+};
 
 void __fastcall UITradeChangeGoldOffer(DWORD dwOffer)
 {
-	DWORD dwGold;
+	TRADEGOLD tOffer, tGold;
 
+	tOffer.dw = dwOffer;
 	if (sgnTrade10143424 == 4 || sgnTrade10143424 == 5 || sgnTrade10143424 == 6)
 	{
 		MsgSendCommandThreeWords(79, 7, 0, 0);
 		sgnTrade10143424 = 3;
 		return;
 	}
-	dwGold = StatsUnitGetValue(UnitGetPlayer(), 14);
-	if (dwOffer >= dwGold)
+	tGold.dw = StatsUnitGetValue(UnitGetPlayer(), 14, 0);
+	if (tOffer.dw >= tGold.dw)
 	{
-		sgdwTrade10143418 = dwGold;
-		MsgSendCommandThreeWords(79, 8, (WORD)(dwGold >> 16), (WORD)dwGold);
+		sgdwTrade10143418 = tGold.dw;
+		MsgSendCommandThreeWords(79, 8, tGold.aw[1], tGold.aw[0]);
 		return;
 	}
-	sgdwTrade10143418 = dwOffer;
-	MsgSendCommandThreeWords(79, 8, (WORD)(dwOffer >> 16), (WORD)dwOffer);
+	sgdwTrade10143418 = tOffer.dw;
+	MsgSendCommandThreeWords(79, 8, tOffer.aw[1], tOffer.aw[0]);
 }
 
 BOOL __fastcall UITradeUpdateGiveUpTimeout(void)
 {
 	if (!(sgnTrade10143424 != 7))
 	{
-		if (sgdwTrade1014340c != (DWORD)-1 && GetTickCount() > sgdwTrade1014340c + 30000)
+		if (sgdwTrade1014340c != -1 && GetTickCount() > sgdwTrade1014340c + 30000)
 		{
 			UIInvClearModeAndPoint();
 			sgnTrade10143424 = 0;

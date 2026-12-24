@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinTextBox.cpp"
+/* The statement logic of sTextBoxSetLineGap, D2WinTextBoxAddColorLineUnicode and D2WinTextBoxAddBrokenLine follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinTextBox.cpp"
 #include "D2Win.h"
 #include "Macros.h"
 
@@ -6,7 +7,7 @@ void __fastcall D2WinFontDrawTextWindow(const Unicode *pwszText, int nX, int nY,
 void __fastcall D2WinFontDrawTextInBox(const Unicode *pwszText, int nX, int nY, int nWidth, DWORD dwRectColor, DWORD dwRectMode, DWORD dwColor);
 
 BOOL __fastcall D2WinClearTextBox(void *hChild);
-BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const Unicode *pwszText, DWORD dwColor, BYTE bBroken);
+BOOL __fastcall D2WinTextBoxAddColorLineUnicode(void *hChild, const Unicode *pwszText, DWORD dwColor, BYTE bBroken, int nIndent);
 BOOL __fastcall D2WinTextBoxSetColumnText(void *hChild, const Unicode *pwszText, int nLine, int nColumn);
 BOOL __fastcall D2WinTextBoxDraw(D2WINTEXTBOX *ptChild);
 static BOOL __stdcall D2WinTextBoxMouseDown(_PARAMS *pParams);
@@ -16,6 +17,12 @@ void __fastcall D2WinChildSetVisible(void *hChild, BOOL fVisible);
 int __fastcall D2WinTextBoxGetVisibleLines(void *hChild);
 
 static int sgnTextBoxLineGap = 4;
+static BOOL sgfNarrowLineGap;
+
+void __fastcall D2WinTextBoxSetNarrowLineGap(BOOL fNarrow)
+{
+	sgfNarrowLineGap = fNarrow;
+}
 
 static void __fastcall sTextBoxSetLineGap(DWORD dwFont)
 {
@@ -35,16 +42,30 @@ static void __fastcall sTextBoxSetLineGap(DWORD dwFont)
 			sgnTextBoxLineGap = 8;
 		else
 			sgnTextBoxLineGap = (int)D2WinFontGetHeight() > 7 ? 7 : 6;
+		if (sgfNarrowLineGap)
+			sgnTextBoxLineGap = 3;
 		D2WinFontSet(dwOldFont);
+	}
+	else if (StrGetUseLanguage() == 6)
+	{
+		sgnTextBoxLineGap = sgfNarrowLineGap ? 0 : 4;
+	}
+	else if (StrGetUseLanguage() == 10)
+	{
+		sgnTextBoxLineGap = sgfNarrowLineGap ? 0 : 4;
+	}
+	else
+	{
+		sgnTextBoxLineGap = 4;
 	}
 }
 
-D2WINTEXTBOX * __fastcall D2WinTextBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX, int nMarginY, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwTextFlags, D2WINFONTDESC *ptFont, D2WINTEXTBOXBAR *ptBar)
+D2WINTEXTBOX *__fastcall D2WinTextBoxCreate(int nX, int nY, int nWidth, int nHeight, int nMarginX, int nMarginY, HCELFILE hCelFile, PFNWINMSG pfnCallback, DWORD dwTextFlags, D2WINFONTDESC *ptFont, D2WINTEXTBOXBAR *ptBar)
 {
 	D2WINTEXTBOX *ptTextData;
 	int nPage;
 
-#line 76
+#line 99
 	ptTextData = (D2WINTEXTBOX *)D2ALLOC2(sizeof(D2WINTEXTBOX));
 	memset(ptTextData, 0, sizeof(D2WINTEXTBOX));
 	if ((dwTextFlags & TEXTBOX_SCROLLBAR) && !ptBar)
@@ -70,8 +91,8 @@ D2WINTEXTBOX * __fastcall D2WinTextBoxCreate(int nX, int nY, int nWidth, int nHe
 		ptTextData->pfnKey = D2WinTextBoxOnKey;
 	else
 		ptTextData->pfnKey = NULL;
-	ptTextData->nSelectedNum = -1;
 	ptTextData->pfnCallback = pfnCallback;
+	ptTextData->nSelectedNum = -1;
 	ptTextData->ptNextChild = NULL;
 	ptTextData->ptTopLine = NULL;
 	ptTextData->ptFirstLine = NULL;
@@ -90,6 +111,7 @@ D2WINTEXTBOX * __fastcall D2WinTextBoxCreate(int nX, int nY, int nWidth, int nHe
 		ptTextData->tFont.dwColor = 0;
 	}
 	sTextBoxSetLineGap(ptTextData->tFont.dwFont);
+	ptTextData->nLineGap = sgnTextBoxLineGap;
 	if (dwTextFlags & TEXTBOX_SCROLLBAR)
 	{
 		ptTextData->hCelFile = NULL;
@@ -124,7 +146,7 @@ DWORD __fastcall D2WinTextBoxDestroy(void *hChild)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 179
+#line 203
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	if (ptTextData->ptScrollbar)
@@ -143,7 +165,7 @@ BOOL __fastcall D2WinClearTextBox(void *hChild)
 	ptTextData = (D2WINTEXTBOX *)hChild;
 	if (!hChild)
 		return FALSE;
-#line 198
+#line 222
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	ptLine = ptTextData->ptFirstLine;
 	while (ptLine)
@@ -152,10 +174,10 @@ BOOL __fastcall D2WinClearTextBox(void *hChild)
 		for (nColumn = 0; nColumn < MAX_TEXTBOX_COLUMNS; nColumn++)
 		{
 			if (ptLine->szText[nColumn])
-#line 207
+#line 231
 				D2FREE2(ptLine->szText[nColumn]);
 		}
-#line 209
+#line 233
 		D2FREE2(ptLine);
 		ptLine = ptNext;
 	}
@@ -172,7 +194,7 @@ BOOL __fastcall D2WinTextBoxSetLineSpacing(void *hChild, int nBrokenSpacing, int
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 226
+#line 250
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	ptTextData->nBrokenLineSpacing = nBrokenSpacing;
@@ -180,29 +202,29 @@ BOOL __fastcall D2WinTextBoxSetLineSpacing(void *hChild, int nBrokenSpacing, int
 	return TRUE;
 }
 
-BOOL __fastcall D2WinTextBoxAddLineUTF(D2WINTEXTBOX *hChild, const char *pszText)
+BOOL __fastcall D2WinTextBoxAddLineUTF(void *hChild, const char *pszText)
 {
 
-#line 241
+#line 265
 	D2ASSERT(hChild);
-	Unicode wszText[256];
-	Unicode::win2Unicode(wszText, pszText, 256);
-	return D2WinTextBoxAddColorLineUnicode(hChild, wszText, 4, 0);
+	Unicode wszText[1024];
+	Unicode::win2Unicode(wszText, pszText, 1024);
+	return D2WinTextBoxAddColorLineUnicode(hChild, wszText, 4, 0, 0);
 }
 
-BOOL __fastcall D2WinTextBoxAddColorLineUTF(D2WINTEXTBOX *hChild, const char *pszText, DWORD dwColor)
+BOOL __fastcall D2WinTextBoxAddColorLineUTF(void *hChild, const char *pszText, DWORD dwColor)
 {
 
-	Unicode wszText[256];
-#line 256
+	Unicode wszText[1024];
+#line 286
 	D2ASSERT(hChild);
-	Unicode::win2Unicode(wszText, pszText, 256);
-	return D2WinTextBoxAddColorLineUnicode(hChild, wszText, dwColor, 0);
+	Unicode::utf8ToUnicode(wszText, pszText, 1024);
+	return D2WinTextBoxAddColorLineUnicode(hChild, wszText, dwColor, 0, 0);
 }
 
-BOOL __fastcall D2WinTextBoxAddLineUnicode(D2WINTEXTBOX *hChild, const Unicode *pwszText)
+BOOL __fastcall D2WinTextBoxAddLineUnicode(void *hChild, const Unicode *pwszText)
 {
-	return D2WinTextBoxAddColorLineUnicode(hChild, pwszText, 4, 0);
+	return D2WinTextBoxAddColorLineUnicode(hChild, pwszText, 4, 0, 0);
 }
 
 static inline int sTextBoxGetVisibleLines(D2WINTEXTBOX *ptTextData)
@@ -210,12 +232,12 @@ static inline int sTextBoxGetVisibleLines(D2WINTEXTBOX *ptTextData)
 	int nHeight;
 	int nLineHeight;
 
-#line 603
+#line 657
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	D2WinFontSet(ptTextData->tFont.dwFont);
 	nHeight = ptTextData->nHeight - ptTextData->nTextMarginY * 2;
 	sTextBoxSetLineGap(ptTextData->tFont.dwFont);
-	nLineHeight = (int)D2WinFontGetHeight() + sgnTextBoxLineGap;
+	nLineHeight = (int)D2WinFontGetHeight() + ptTextData->nLineGap;
 	return (nHeight - nLineHeight) / (ptTextData->nLineSpacing + nLineHeight) + 1;
 }
 
@@ -227,7 +249,7 @@ static inline BOOL D2WinTextBoxIsFull(D2WINTEXTBOX *ptTextData)
 	int nLineHeight;
 	int nValue;
 
-#line 862
+#line 916
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	nLines = 0;
 	for (ptLine = ptTextData->ptTopLine; ptLine; ptLine = ptLine->ptNext)
@@ -235,7 +257,7 @@ static inline BOOL D2WinTextBoxIsFull(D2WINTEXTBOX *ptTextData)
 	D2WinFontSet(ptTextData->tFont.dwFont);
 	nHeight = ptTextData->nHeight - ptTextData->nTextMarginY * 2;
 	sTextBoxSetLineGap(ptTextData->tFont.dwFont);
-	nLineHeight = (int)D2WinFontGetHeight() + sgnTextBoxLineGap;
+	nLineHeight = (int)D2WinFontGetHeight() + ptTextData->nLineGap;
 	if (nLines <= (nHeight - nLineHeight) / (ptTextData->nLineSpacing + nLineHeight) + 1)
 		return FALSE;
 	if (ptTextData->ptScrollbar)
@@ -247,7 +269,7 @@ static inline BOOL D2WinTextBoxIsFull(D2WINTEXTBOX *ptTextData)
 	return TRUE;
 }
 
-static inline BOOL D2WinTextBoxAddBrokenLine(D2WINTEXTBOX *ptTextData, const Unicode *pwszText, DWORD dwColor)
+static inline BOOL D2WinTextBoxAddBrokenLine(D2WINTEXTBOX *ptTextData, const Unicode *pwszText, DWORD dwColor, int nIndent)
 {
 	Unicode *pwszBuffer;
 	Unicode *pwszHead;
@@ -258,12 +280,19 @@ static inline BOOL D2WinTextBoxAddBrokenLine(D2WINTEXTBOX *ptTextData, const Uni
 	int nLength;
 	int nHead;
 
-#line 1101
+#line 1155
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	nWidth = ptTextData->nWidth - ptTextData->nTextMarginX * 2;
-#line 1109
+	if (nIndent == 2)
+	{
+		Unicode wszFiveSpaces[6];
+		wszFiveSpaces[0] = wszFiveSpaces[1] = wszFiveSpaces[2] = wszFiveSpaces[3] = wszFiveSpaces[4] = ' ';
+		wszFiveSpaces[5] = 0;
+		nWidth -= D2WinFontGetTextWidth(wszFiveSpaces);
+	}
+#line 1175
 	pwszBuffer = (Unicode *)SMemAlloc(1024 * sizeof(Unicode), D2_THIS_FILE, __LINE__, 0);
-	Unicode::strcpy(pwszBuffer, (const Unicode *)pwszText);
+	Unicode::strcpy(pwszBuffer, pwszText);
 	nHead = 0;
 	nLength = Unicode::strlen(pwszBuffer);
 	pwszChar = pwszBuffer;
@@ -284,24 +313,24 @@ static inline BOOL D2WinTextBoxAddBrokenLine(D2WINTEXTBOX *ptTextData, const Uni
 		nHead++;
 		pwszChar++;
 	}
-#line 1141
+#line 1207
 	pwszHead = (Unicode *)SMemAlloc(1024 * sizeof(Unicode), D2_THIS_FILE, __LINE__, 0);
 	pwszTail = (Unicode *)SMemAlloc(1024 * sizeof(Unicode), D2_THIS_FILE, __LINE__, 0);
 	Unicode::strncpy(pwszHead, pwszBuffer, nHead);
 	pwszHead[nHead] = 0;
 	Unicode::strncpy(pwszTail, pwszChar, nLength - nHead);
 	pwszTail[nLength - nHead] = 0;
-#line 1149
+#line 1215
 	SMemFree(pwszBuffer, D2_THIS_FILE, __LINE__, 0);
-	D2WinTextBoxAddColorLineUnicode(ptTextData, pwszHead, dwColor, 1);
-	D2WinTextBoxAddColorLineUnicode(ptTextData, pwszTail, dwColor, 0);
-#line 1154
+	D2WinTextBoxAddColorLineUnicode(ptTextData, pwszHead, dwColor, 1, nIndent);
+	D2WinTextBoxAddColorLineUnicode(ptTextData, pwszTail, dwColor, 0, nIndent == 1 ? 2 : nIndent);
+#line 1220
 	SMemFree(pwszHead, D2_THIS_FILE, __LINE__, 0);
 	SMemFree(pwszTail, D2_THIS_FILE, __LINE__, 0);
 	return TRUE;
 }
 
-BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const Unicode *pwszText, DWORD dwColor, BYTE bBroken)
+BOOL __fastcall D2WinTextBoxAddColorLineUnicode(void *hChild, const Unicode *pwszText, DWORD dwColor, BYTE bBroken, int nIndent)
 {
 	D2WINTEXTBOX *ptTextData;
 	D2WINTEXTLINE *ptLine;
@@ -311,23 +340,48 @@ BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const Unic
 	int nValue;
 	int nColumn;
 
-	ptTextData = hChild;
-#line 277
+	ptTextData = (D2WINTEXTBOX *)hChild;
+#line 306
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	Unicode wszText[1024];
 	Unicode::strcpy(wszText, pwszText);
 	pwszStart = wszText;
-	while (*pwszStart && pwszStart->isWhitespace())   /* FIT: isWhitespace() for the inline size */
+	while (*pwszStart && *pwszStart < 256 && isspace(*pwszStart))
 		pwszStart++;
-	nWidth = ptTextData->nWidth - ptTextData->nTextMarginX * 2;
 	D2WinFontSet(ptTextData->tFont.dwFont);
-	if (!(ptTextData->dwTextBoxFlags & TEXTBOX_NOWRAP) && D2WinFontGetTextWidthN(pwszStart, 255) >= nWidth)
-		return D2WinTextBoxAddBrokenLine(ptTextData, pwszStart, dwColor);
-#line 305
+	if (!(ptTextData->dwTextBoxFlags & TEXTBOX_NOWRAP))
+	{
+		nWidth = ptTextData->nWidth - ptTextData->nTextMarginX * 2;
+		if (nIndent == 2)
+		{
+			Unicode wszFiveSpaces[6];
+			wszFiveSpaces[0] = wszFiveSpaces[1] = wszFiveSpaces[2] = wszFiveSpaces[3] = wszFiveSpaces[4] = ' ';
+			wszFiveSpaces[5] = 0;
+			nWidth -= D2WinFontGetTextWidth(wszFiveSpaces);
+		}
+		if (D2WinFontGetTextWidthN(pwszStart, 255) >= nWidth)
+			return D2WinTextBoxAddBrokenLine(ptTextData, pwszStart, dwColor, nIndent);
+	}
+#line 349
 	ptLine = (D2WINTEXTLINE *)D2ALLOC2(sizeof(D2WINTEXTLINE));
-	ptLine->szText[0] = (Unicode *)D2ALLOC2(Unicode::strlen(pwszStart) * 2 + 2);
-	Unicode::strcpy(ptLine->szText[0], pwszStart);
+	if (nIndent == 2)
+	{
+#line 353
+		ptLine->szText[0] = (Unicode *)D2ALLOC2((Unicode::strlen(pwszStart) + 6) * 2);
+		ptLine->szText[0][4] = ' ';
+		ptLine->szText[0][3] = ptLine->szText[0][4];
+		ptLine->szText[0][2] = ptLine->szText[0][3];
+		ptLine->szText[0][1] = ptLine->szText[0][2];
+		ptLine->szText[0][0] = ptLine->szText[0][1];
+		Unicode::strcpy(ptLine->szText[0] + 5, pwszStart);
+	}
+	else
+	{
+#line 359
+		ptLine->szText[0] = (Unicode *)D2ALLOC2((Unicode::strlen(pwszStart) + 1) * 2);
+		Unicode::strcpy(ptLine->szText[0], pwszStart);
+	}
 	for (nColumn = 1; nColumn < MAX_TEXTBOX_COLUMNS; nColumn++)
 		ptLine->szText[nColumn] = NULL;
 	ptLine->dwColor = dwColor;
@@ -357,7 +411,10 @@ BOOL __fastcall D2WinTextBoxAddColorLineUnicode(D2WINTEXTBOX *hChild, const Unic
 	{
 		nValue = D2WinScrollbarGetValue(ptTextData->ptScrollbar);
 		D2WinScrollbarSetMaxValue(ptTextData->ptScrollbar, ptTextData->nNumLines - sTextBoxGetVisibleLines(ptTextData));
-		D2WinScrollbarSetValue(ptTextData->ptScrollbar, fMoved ? ptTextData->nTopLine : nValue);
+		if (fMoved)
+			D2WinScrollbarSetValue(ptTextData->ptScrollbar, ptTextData->nTopLine);
+		else
+			D2WinScrollbarSetValue(ptTextData->ptScrollbar, nValue);
 	}
 	return TRUE;
 }
@@ -371,13 +428,13 @@ BOOL __fastcall D2WinTextBoxAddLines(void *hChild, const Unicode *pwszText, int 
 	int i;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 369
+#line 423
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	dwBytes = Unicode::strlen(pwszText) * 2 + 2;
 	for (i = 0; i < nCount; i++)
 	{
-#line 377
+#line 431
 		ptLine = (D2WINTEXTLINE *)D2ALLOC2(sizeof(D2WINTEXTLINE));
 		ptLine->szText[0] = (Unicode *)D2ALLOC2(dwBytes);
 		Unicode::strcpy(ptLine->szText[0], pwszText);
@@ -418,7 +475,7 @@ BOOL __fastcall D2WinTextBoxSetColumnText(void *hChild, const Unicode *pwszText,
 	int n;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 451
+#line 505
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	D2ASSERT(ptTextData->nNumColumns > nColumn);
@@ -433,7 +490,7 @@ BOOL __fastcall D2WinTextBoxSetColumnText(void *hChild, const Unicode *pwszText,
 	}
 	if (!ptLine)
 		return TRUE;
-#line 473
+#line 527
 	D2ASSERT(ptLine->szText[ nColumn ] == NULL);
 	ptLine->szText[nColumn] = (Unicode *)D2ALLOC2(Unicode::strlen(wszText) * 2 + 2);
 	Unicode::strcpy(ptLine->szText[nColumn], wszText);
@@ -447,7 +504,7 @@ void __fastcall D2WinTextBoxClearLine(void *hChild, int nLineNum)
 	int i;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 487
+#line 541
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	D2ASSERT(nLineNum <= ptTextData->nNumLines);
@@ -458,14 +515,14 @@ void __fastcall D2WinTextBoxClearLine(void *hChild, int nLineNum)
 			break;
 		ptLine = ptLine->ptNext;
 	}
-#line 499
+#line 553
 	D2ASSERT(ptLine);
 	D2ASSERT(i == nLineNum);
 	for (i = 0; i < MAX_TEXTBOX_COLUMNS; i++)
 	{
 		if (ptLine->szText[i])
 		{
-#line 507
+#line 561
 			D2FREE2(ptLine->szText[i]);
 			ptLine->szText[i] = NULL;
 		}
@@ -477,7 +534,7 @@ int __fastcall D2WinTextBoxGetNumLines(void *hChild)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 520
+#line 574
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return ptTextData->nNumLines;
@@ -488,7 +545,7 @@ int __fastcall D2WinTextBoxGetTop(void *hChild)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 532
+#line 586
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return ptTextData->nTopLine;
@@ -499,7 +556,7 @@ int __fastcall D2WinTextBoxGetSelectedNum(void *hChild)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 544
+#line 598
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return ptTextData->nSelectedNum;
@@ -511,7 +568,7 @@ int __fastcall D2WinTextBoxSetSelectedNum(void *hChild, int nLine)
 	int nLast;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 556
+#line 610
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	nLast = ptTextData->nNumLines - 1;
@@ -530,7 +587,7 @@ BOOL __fastcall D2WinTextBoxSetTop(void *hChild, int nLine)
 	int n;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 571
+#line 625
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	if (nLine >= ptTextData->nNumLines)
@@ -554,7 +611,7 @@ BOOL __fastcall D2WinTextBoxSetTop(void *hChild, int nLine)
 
 int __fastcall D2WinTextBoxGetVisibleLines(void *hChild)
 {
-#line 602
+#line 656
 	D2ASSERT(hChild);
 	return sTextBoxGetVisibleLines((D2WINTEXTBOX *)hChild);
 }
@@ -567,7 +624,7 @@ const Unicode *__fastcall D2WinTextBoxGetSelectedLine(void *hChild)
 	int nSel;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 624
+#line 678
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	nSel = ptTextData->nSelectedNum;
@@ -589,7 +646,7 @@ const Unicode *__fastcall D2WinTextBoxGetColumnText(void *hChild, int nLineNum, 
 	int i;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 652
+#line 706
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	D2ASSERT(nLineNum <= ptTextData->nNumLines);
@@ -601,7 +658,7 @@ const Unicode *__fastcall D2WinTextBoxGetColumnText(void *hChild, int nLineNum, 
 			break;
 		ptLine = ptLine->ptNext;
 	}
-#line 665
+#line 719
 	D2ASSERT(ptLine);
 	D2ASSERT(i == nLineNum);
 	return ptLine->szText[nColumnNum];
@@ -612,12 +669,12 @@ void __fastcall D2WinTextBoxSetNumColumns(void *hChild, int nNumColumns)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 679
+#line 733
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
-#line 682
+#line 736
 	D2ASSERT(( nNumColumns > 0 ) && ( nNumColumns <= MAX_TEXTBOX_COLUMNS ));
-#line 684
+#line 738
 	D2ASSERT(ptTextData->nNumColumns <= nNumColumns);
 	ptTextData->nNumColumns = nNumColumns;
 	if (nNumColumns > 1)
@@ -629,10 +686,10 @@ void __fastcall D2WinTextBoxSetColumnX(void *hChild, int nColumn, int nX)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 697
+#line 751
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
-#line 700
+#line 754
 	D2ASSERT(( nColumn >= 0 ) && ( nColumn < ptTextData->nNumColumns ));
 	ptTextData->anColumnX[nColumn] = nX;
 }
@@ -643,10 +700,10 @@ void __fastcall D2WinTextBoxSetColumnAlign(void *hChild, int nColumn, DWORD dwAl
 	DWORD *pdwAlign;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 710
+#line 764
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
-#line 713
+#line 767
 	D2ASSERT(nColumn >= 0);
 	pdwAlign = ptTextData->adwColumnAlign;
 	pdwAlign[nColumn] = dwAlign;
@@ -660,7 +717,7 @@ int __fastcall D2WinTextBoxGetLastLineNum(void *hChild)
 	int n;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 723
+#line 777
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	n = 0;
@@ -680,7 +737,7 @@ void __fastcall D2WinTextBoxSetVisible(void *hChild, BOOL fVisible)
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
 	D2WinChildSetVisible((D2WINCONTROL *)hChild, fVisible);
-#line 746
+#line 800
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	if (ptTextData->ptScrollbar)
@@ -694,7 +751,7 @@ BOOL __fastcall D2WinTextBoxSetLineColor(void *hChild, int nLineNum, DWORD dwCol
 	int i;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 818
+#line 872
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	if (nLineNum == -1)
@@ -703,7 +760,7 @@ BOOL __fastcall D2WinTextBoxSetLineColor(void *hChild, int nLineNum, DWORD dwCol
 			ptLine->dwColor = dwColor;
 		return TRUE;
 	}
-#line 834
+#line 888
 	D2ASSERT(nLineNum <= ptTextData->nNumLines);
 	ptLine = ptTextData->ptFirstLine;
 	for (i = 0; i < nLineNum; i++)
@@ -712,7 +769,7 @@ BOOL __fastcall D2WinTextBoxSetLineColor(void *hChild, int nLineNum, DWORD dwCol
 			break;
 		ptLine = ptLine->ptNext;
 	}
-#line 844
+#line 898
 	D2ASSERT(ptLine);
 	D2ASSERT(i == nLineNum);
 	ptLine->dwColor = dwColor;
@@ -742,7 +799,7 @@ BOOL __fastcall D2WinTextBoxDraw(D2WINTEXTBOX *ptChild)
 	DWORD dwColor;
 
 	ptTextData = ptChild;
-#line 902
+#line 956
 	D2ASSERT(ptChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	if (!(gdwBitMasks[2] & ptTextData->dwFlags) || !(gdwBitMasks[0] & ptTextData->dwFlags))
@@ -762,7 +819,7 @@ BOOL __fastcall D2WinTextBoxDraw(D2WINTEXTBOX *ptChild)
 	nY = (int)D2WinFontGetHeight() + (ptTextData->nY - ptTextData->nHeight);
 	nY += ptTextData->nTextMarginY;
 	sTextBoxSetLineGap(ptTextData->tFont.dwFont);
-	nLineHeight = (int)D2WinFontGetHeight() + sgnTextBoxLineGap;
+	nLineHeight = (int)D2WinFontGetHeight() + ptTextData->nLineGap;
 	nRemain = ptTextData->nHeight - ptTextData->nTextMarginY * 2;
 	nInnerWidth = ptTextData->nWidth - ptTextData->nTextMarginX * 2;
 	if ((ptTextData->dwTextBoxFlags & TEXTBOX_MARQUEE) && ptTextData->ptTopLine)
@@ -883,7 +940,7 @@ static BOOL __stdcall D2WinTextBoxMouseDown(_PARAMS *pParams)
 	int nLast;
 
 	ptTextData = (D2WINTEXTBOX *)pParams->window;
-#line 1166
+#line 1232
 	D2ASSERT(pParams->window);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	if (!(gdwBitMasks[2] & ptTextData->dwFlags) || !(gdwBitMasks[0] & ptTextData->dwFlags))
@@ -892,10 +949,10 @@ static BOOL __stdcall D2WinTextBoxMouseDown(_PARAMS *pParams)
 		return FALSE;
 	if (ptTextData->dwTextBoxFlags & TEXTBOX_SELECT)
 	{
-		nY = ptTextData->nHeight - ptTextData->nY + sgtWindowData.tMouse.y;
+		nY = ptTextData->nHeight - ptTextData->nY + sgtMouse.y;
 		D2WinFontSet(ptTextData->tFont.dwFont);
 		sTextBoxSetLineGap(ptTextData->tFont.dwFont);
-		ptTextData->nSelectedNum = (nY - ptTextData->nTextMarginY) / ((int)D2WinFontGetHeight() + sgnTextBoxLineGap) + ptTextData->nTopLine;
+		ptTextData->nSelectedNum = (nY - ptTextData->nTextMarginY) / ((int)D2WinFontGetHeight() + ptTextData->nLineGap) + ptTextData->nTopLine;
 		if (ptTextData->dwTextBoxFlags & TEXTBOX_KEEPSELECTED)
 		{
 			nLast = ptTextData->nNumLines - 1;
@@ -926,7 +983,7 @@ static BOOL __stdcall D2WinTextBoxOnKey(_PARAMS *pParams)
 	BOOL fChanged;
 
 	ptTextData = (D2WINTEXTBOX *)pParams->window;
-#line 1215
+#line 1281
 	D2ASSERT(pParams->window);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	if (!(gdwBitMasks[2] & ptTextData->dwFlags) || !(gdwBitMasks[0] & ptTextData->dwFlags))
@@ -1011,7 +1068,7 @@ int __fastcall D2WinTextBoxScrollbarGetMaxValue(void *hChild)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1334
+#line 1400
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return D2WinScrollbarGetMaxValue(ptTextData->ptScrollbar);
@@ -1022,7 +1079,7 @@ BOOL __fastcall D2WinTextBoxScrollbarSetMaxValue(void *hChild, int nMaxValue)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1344
+#line 1410
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return D2WinScrollbarSetMaxValue(ptTextData->ptScrollbar, nMaxValue);
@@ -1033,7 +1090,7 @@ int __fastcall D2WinTextBoxScrollbarGetValue(void *hChild)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1354
+#line 1420
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return D2WinScrollbarGetValue(ptTextData->ptScrollbar);
@@ -1044,7 +1101,7 @@ BOOL __fastcall D2WinTextBoxScrollbarSetValue(void *hChild, int nValue)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1364
+#line 1430
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return D2WinScrollbarSetValue(ptTextData->ptScrollbar, nValue);
@@ -1055,7 +1112,7 @@ BOOL __fastcall D2WinTextBoxScrollbarSetTextBox(void *hChild, void *ptTextBox)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1374
+#line 1440
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return D2WinScrollbarSetTextBox(ptTextData->ptScrollbar, ptTextBox);
@@ -1066,7 +1123,7 @@ BOOL __fastcall D2WinTextBoxScrollbarSetScrollProc(void *hChild, PFNWINMSG pfnSc
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1384
+#line 1450
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return D2WinScrollbarSetScrollProc(ptTextData->ptScrollbar, pfnScroll);
@@ -1077,7 +1134,7 @@ void __fastcall D2WinTextBoxScrollbarSetPageStep(void *hChild, int nPageStep)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1394
+#line 1460
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	D2WinScrollbarSetPageStep(ptTextData->ptScrollbar, nPageStep);
@@ -1088,7 +1145,7 @@ int __fastcall D2WinTextBoxScrollbarGetPageStep(void *hChild)
 	D2WINTEXTBOX *ptTextData;
 
 	ptTextData = (D2WINTEXTBOX *)hChild;
-#line 1402
+#line 1470
 	D2ASSERT(hChild);
 	D2ASSERT(ptTextData->eType == D2WIN_TEXTBOX);
 	return D2WinScrollbarGetPageStep(ptTextData->ptScrollbar);

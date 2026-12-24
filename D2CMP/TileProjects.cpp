@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\TileProjects.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\TileProjects.cpp"
 #include "D2Cmp.h"
 #include "Macros.h"
 
@@ -26,13 +26,13 @@ void __cdecl D2CMPTileProjectsFreeAll(void)
 		ptRecord->ptProject = NULL;
 		FindTilesFree(ptRecord->pptFindTiles);
 		ptRecord->pptFindTiles = NULL;
-#line 41
+#line 42
 		D2FREE2(ptRecord);
 	}
 	sgptTileProjects = NULL;
 }
 
-D2FINDTILEKEY **WINAPI TileProjectsFind(const char *szName)
+D2FINDTILEKEY ** WINAPI TileProjectsFind(const char *szName)
 {
 	D2TILEPROJECTRECORD *ptRecord;
 
@@ -44,7 +44,7 @@ D2FINDTILEKEY **WINAPI TileProjectsFind(const char *szName)
 	return NULL;
 }
 
-D2TILEPROJECT *WINAPI D2CMPTileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
+D2TILEPROJECT * WINAPI D2CMPTileProjectsGet(D2FINDTILEKEY ***pptHash, const char *szName)
 {
 	D2TILEPROJECTRECORD *ptRecord;
 	D2TILEPROJECT *ptProject = NULL;
@@ -62,9 +62,9 @@ D2TILEPROJECT *WINAPI D2CMPTileProjectsGet(D2FINDTILEKEY ***pptHash, const char 
 		return ptRecord->ptProject;
 	}
 	dwSize = TileCacheProjectSize(szName);
-#line 106
-	ptData = (BYTE *)D2ALLOC2(dwSize);
 #line 107
+	ptData = (BYTE *)D2ALLOC2(dwSize);
+#line 108
 	D2ASSERT(ptData);
 	memset(ptData, 0, dwSize);
 	ArchiveOpenFile(NULL, szName, &hFile, FALSE);
@@ -72,9 +72,9 @@ D2TILEPROJECT *WINAPI D2CMPTileProjectsGet(D2FINDTILEKEY ***pptHash, const char 
 	ArchiveCloseFile(NULL, hFile);
 	TileProjectLoadTiles((D2TILEPROJECT *)ptData, &ptProject, szName);
 	hFindTile = TileProjectFindTiles(ptProject);
-#line 122
-	ptRecord = (D2TILEPROJECTRECORD *)D2ALLOC2(sizeof(D2TILEPROJECTRECORD));
 #line 123
+	ptRecord = (D2TILEPROJECTRECORD *)D2ALLOC2(sizeof(D2TILEPROJECTRECORD));
+#line 124
 	D2ASSERT(ptRecord);
 	memset(ptRecord, 0, sizeof(D2TILEPROJECTRECORD));
 	ptRecord->ptNext = sgptTileProjects;
@@ -86,7 +86,7 @@ D2TILEPROJECT *WINAPI D2CMPTileProjectsGet(D2FINDTILEKEY ***pptHash, const char 
 	return ptProject;
 }
 
-int WINAPI TileProjectsForEachTile(void(__fastcall *pfnTile)(D2TILE *ptTile, void *pArg), void *pArg)
+int WINAPI TileProjectsForEachTile(void (__fastcall *pfnTile)(D2TILE *ptTile, void *pArg), void *pArg)
 {
 	D2TILEPROJECTRECORD *ptRecord;
 	D2TILEPROJECT *ptProject;
@@ -109,7 +109,7 @@ int WINAPI TileProjectsForEachTile(void(__fastcall *pfnTile)(D2TILE *ptTile, voi
 	return nCount;
 }
 
-D2TILEPROJECT *WINAPI TileProjectsFindTileProject(D2TILE *ptTile)
+D2TILEPROJECT * WINAPI TileProjectsFindTileProject(D2TILE *ptTile)
 {
 	D2TILEPROJECTRECORD *ptRecord;
 	D2TILEPROJECT *ptProject;

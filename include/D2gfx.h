@@ -1,7 +1,6 @@
 #ifndef D2GFX_IMPORTS_H
 #define D2GFX_IMPORTS_H
 
-/* The functions D2gfx.dll exports, in the order of its ordinals; the types are the exporter's (D2gfx/), the names mostly ours */
 #include <windows.h>
 
 struct D2CELCONTEXT;

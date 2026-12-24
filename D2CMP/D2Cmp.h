@@ -132,7 +132,6 @@ typedef struct D2CELDATAELEMENT D2CELDATAELEMENT;
 #define CELDATAFLAG_NOFILE	1
 #define CELDATAFLAG_DCC		2
 
-/* the head of a cel file; dwNumDirections is proven by an assert text, the others are ours */
 struct D2CELHEADER
 {
  	DWORD		dwVersion;
@@ -172,7 +171,7 @@ struct D2GFXBLOCK
 
 struct D2GFXNODE
 {
- 	DWORD		field_00;
+ 	DWORD		dwUnitType;
  	DWORD		dwMode;
  	int			nClassId;
  	DWORD		adwTokens[5];

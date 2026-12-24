@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
 #include "Bnclient.h"
 #include "Macros.h"
 #include "Fog.h"

@@ -1,18 +1,18 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\QUESTS\\a3q6.cpp"
+/* The statement logic of A3Q6ObjectOperated and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "..\\D2Game/Quests/a3q6.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
 #include "../GAME/Event.h"
 #include "../AI/AiGeneral.h"
 #include "../ITEMS/Items.h"
-#include "../MONSTER/MonsterUnique.h"
 #include "QUESTS.h"
-#include "a2q3.h"
 #include "a3q5.h"
 #include "a3q6.h"
-#include "a2q5.h"
+#include "a4q3.h"
 #include "../UNIT/Party.h"
 #include "../UNIT/SUnit.h"
+#include "../MONSTER/MonsterSpawn.h"
 static BOOL __fastcall A3Q6SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg);
 
 #define A3Q6_CODE_MSS		544437101
@@ -39,7 +39,7 @@ static QUESTNPCTABLE sgtA3Q6Npcs[8] =
 	{ { { 254, 657, { 0, 0 }, 2 }, { 255, 658, { 0, 0 }, 2 }, { 264, 659, { 0, 0 }, 2 },
 		{ 252, 660, { 0, 0 }, 2 }, { 253, 661, { 0, 0 }, 2 }, { 245, 662, { 0, 0 }, 2 },
 		{ 297, 663, { 0, 0 }, 2 } }, 7 },
-	{ { { 575, 0, { 0, 0 }, 2 } }, 0 },
+	{ { { -1, 0, { 0, 0 }, 2 } }, 0 },
 };
 
 static int sgnA3Q6NpcTable[8] = { -1, 0, 1, 2, 3, 4, 5, 6 };
@@ -58,18 +58,19 @@ BOOL __fastcall A3Q6FlagSeen(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A3Q6UnitEvent(GAME *ptGame, UNIT *hUnit, void *pArg);
 BYTE __fastcall A3Q6Sequence(QUEST *pQuest);
 void __fastcall A3Q6PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
+static void __fastcall A3Q6PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
 void __fastcall A3Q6CreditPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	GAMEROOM *hRoom;
 
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hUnit);
 	if (StepTestGridBit(pRecord, 22, 0) == 1)
 		return;
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	if (!hRoom)
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL)
 		return;
 	if (DrlgGetActNum(DungeonRoomGetLevelId(hRoom)) != 2)
 		return;
@@ -92,12 +93,12 @@ void __fastcall A3Q6ObjectOperated(QUEST *pQuest  , UNIT *hObject )
 	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
 	if (pQuestRecord->dwHellgateMode == 2)
 	{
-		dwMode = hObject->dwMode;
+		dwMode = UnitGetMode(hObject);
 		if (dwMode == 2)
 			return;
-		for (hUnit = ((GAMEROOM *)UnitGetPathRoom(hObject))->ptUnitFirst; hUnit; hUnit = hUnit->ptRoomNext)
+		for (hUnit = (UnitGetPathRoom(hObject))->ptUnitFirst; hUnit; hUnit = hUnit->ptRoomNext)
 		{
-			if (hUnit->eType == 0 && UnitCalcEdgeDistance(hUnit, hObject) < 18)
+			if (UnitGetType(hUnit) == UNIT_PLAYER && UnitCalcEdgeDistance(hUnit, hObject) < 18)
 			{
 				if (dwMode == 0)
 				{
@@ -110,11 +111,12 @@ void __fastcall A3Q6ObjectOperated(QUEST *pQuest  , UNIT *hObject )
 					UnitSetMode(hObject, 2);
 					UnitClearCollision(hObject);
 				}
-				break;
+				EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 24, 0, 0);
+				return;
 			}
 		}
 	}
-	EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 24);
+	EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 24, 0, 0);
 }
 
 void __fastcall A3Q6InitMephistoBridge(OBJINIT *ptInit  )
@@ -123,15 +125,15 @@ void __fastcall A3Q6InitMephistoBridge(OBJINIT *ptInit  )
 	A3Q6RECORD *pQuestRecord;
 
 	pQuest = QuestsFind(ptInit->ptGame, 20);
-	if (!pQuest)
+	if (pQuest == NULL)
 		return;
 	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
 	pQuestRecord->bBridgePresent = 1;
-	pQuestRecord->dwBridgeId = ptInit->hObject->dwId;
+	pQuestRecord->dwBridgeId = UnitGetId(ptInit->hObject);
 	UnitSetMode(ptInit->hObject, pQuestRecord->dwBridgeMode);
 	if (pQuestRecord->dwBridgeMode == 2)
 		return;
-	EventAdd(ptInit->ptGame, ptInit->hObject, 7, ptInit->ptGame->nFrame + 20);
+	EventAdd(ptInit->ptGame, ptInit->hObject, 7, ptInit->ptGame->nFrame + 20, 0, 0);
 }
 
 void __fastcall A3Q6InitHellgate(OBJINIT *ptInit  )
@@ -145,45 +147,43 @@ void __fastcall A3Q6InitHellgate(OBJINIT *ptInit  )
 		UnitSetMode(ptInit->hObject, 2);
 		return;
 	}
-	if (!pQuest)
+	if (pQuest == NULL)
 		return;
 	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
 	pQuestRecord->bHellgatePresent = 1;
-	pQuestRecord->dwHellgateId = ptInit->hObject->dwId;
+	pQuestRecord->dwHellgateId = UnitGetId(ptInit->hObject);
 	UnitSetMode(ptInit->hObject, pQuestRecord->dwHellgateMode);
 }
 
 static void __fastcall A3Q6Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	UNIT *hPlayerX;
-	GAME *ptGame = pqParam->ptGame;
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	DWORD dwBit0;
 	DWORD dwBit13;
 	int nNpcClass;
 	int nTable;
 	hPlayerX = pqParam->hPlayer;
 
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayerX))
-		->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(pqParam->ptGame, hPlayerX);
 	dwBit0 = StepTestGridBit(pRecord, 22, 0);
 	dwBit13 = StepTestGridBit(pRecord, 22, 13);
-	nNpcClass = (int)pqParam->hEventUnit->dwClassId;
+	nNpcClass = UnitGetClass(pqParam->hEventUnit);
 	if (StepTestGridBit(pRecord, pQuest->eFilter, 11))
 	{
-		QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 5);
+		QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 5);
 		return;
 	}
 	if (dwBit0 == 1)
 	{
-		if (QuestsHasPlayer(pQuest, pqParam->hPlayer->dwId) == 1)
-			QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 6);
+		if (QuestsHasPlayer(pQuest, UnitGetId(pqParam->hPlayer)) == 1)
+			QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 6);
 		return;
 	}
 	if (pQuest->bState >= 6)
 	{
 		if (dwBit13 == 1)
-			QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, 6);
+			QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 6);
 		return;
 	}
 	nTable = sgnA3Q6NpcTable[pQuest->bState];
@@ -191,26 +191,26 @@ static void __fastcall A3Q6Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	if ((DWORD)nTable >= 8)
 		return;
-	QuestsNpcTable(pQuest, (void *)pqParam->field_14, nNpcClass, nTable);
+	QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, nTable);
 }
 
 static void __fastcall A3Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	DWORD dwLevelNew;
 	BOOL fStatus;
 	GAME *ptGame;
 	UNIT *hPlayer;
 
-	dwLevelNew = pqParam->field_18;
-	if (pqParam->field_14 == 75)
+	dwLevelNew = pqParam->dwLevelNew;
+	if (pqParam->dwLevelOld == 75)
 	{
 		QuestsPlayerLeft(pQuest, pqParam);
 		if (pQuest->bState > 1 && pQuest->bState <= 3)
 		{
 	hPlayer = pqParam->hPlayer;
 	ptGame = pqParam->ptGame;
-			pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+			pRecord = PlayerReadQuestRecord(ptGame, hPlayer);
 			if (StepTestGridBit(pRecord, pQuest->eFilter, 0) == 1)
 				return;
 			if (StepTestGridBit(pRecord, pQuest->eFilter, 11) == 1)
@@ -230,7 +230,7 @@ static void __fastcall A3Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 #line 368
 				QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 			}
-			SUnitIterate(pQuest->ptGame, 0, NULL, A3Q6FlagPlayer);
+			SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A3Q6FlagPlayer);
 		}
 	}
 	if ((int)dwLevelNew >= 98 && pQuest->bActive && !pQuest->bState)
@@ -268,7 +268,7 @@ static void __fastcall A3Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		}
 		else if (!fStatus)
 			return;
-		SUnitIterate(pQuest->ptGame, 0, NULL, A3Q6FlagPlayer);
+		SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A3Q6FlagPlayer);
 		return;
 	}
 	if (dwLevelNew != 102)
@@ -291,21 +291,21 @@ static void __fastcall A3Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 			QuestsSetState(pQuest, 5, D2_THIS_FILE, __LINE__);
 		}
 	}
-	SUnitIterate(pQuest->ptGame, 0, NULL, A3Q6FlagPlayer);
+	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A3Q6FlagPlayer);
 }
 
 static BOOL __fastcall A3Q6FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hUnit);
 	if (StepTestGridBit(pRecord, 22, 0) == 1)
 		return FALSE;
 	if (StepTestGridBit(pRecord, 22, 11) == 1)
 		return FALSE;
 	pQuest = QuestsFind(ptGame, 20);
-	if (!pQuest)
+	if (pQuest == NULL)
 		return FALSE;
 	switch (pQuest->bState)
 	{
@@ -349,9 +349,9 @@ static BOOL __fastcall A3Q6FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 
 static BOOL __fastcall A3Q6SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hUnit);
 	if ((StepTestGridBit(pRecord, 22, 0) || StepTestGridBit(pRecord, 22, 15)) && !StepTestGridBit(pRecord, 22, 13) && !StepTestGridBit(pRecord, 22, 14))
 		return FALSE;
 	QuestsSendStatus(ptGame, hUnit, 20);
@@ -362,7 +362,7 @@ static void __fastcall A3Q6Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q6RECORD *pQuestRecord;
 
-	if ((WORD)pqParam->hEventUnit->dwClassId != 255)
+	if ((WORD)UnitGetClass(pqParam->hEventUnit) != MONSTER_ORMUS)
 		return;
 	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
 	if (pQuestRecord->bStatus2Pending != 1)
@@ -375,20 +375,20 @@ static void __fastcall A3Q6Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 
 static void __fastcall A3Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	WORD wNpcClass;
 	WORD wMessage;
 	GAME *ptGame;
 	UNIT *hPlayer;
 
-	wNpcClass = (WORD)pqParam->field_14;
-	wMessage = (WORD)pqParam->field_18;
+	wNpcClass = (WORD)pqParam->dwNpcClass;
+	wMessage = (WORD)pqParam->dwMessage;
 	hPlayer = pqParam->hPlayer;
 	ptGame = pqParam->ptGame;
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hPlayer);
 	if (!StepTestGridBit(pRecord, 22, 11) && StepTestGridBit(pRecord, 22, 0))
 		return;
-	if (wNpcClass == 255 && wMessage == 628)
+	if (wNpcClass == MONSTER_ORMUS && wMessage == 628)
 	{
 		if (QuestsGetRecordBit(pqParam->ptGame, 17, 13) == 1)
 		{
@@ -416,21 +416,21 @@ static void __fastcall A3Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 			QuestsSetState(pQuest, 7, D2_THIS_FILE, __LINE__);
 		}
 		QuestRecordClearBit(pRecord, 22, 11);
-		QuestsPlayersAdd(&pQuest->tPlayers, pqParam->hPlayer->dwId);
+		QuestsPlayersAdd(&pQuest->tPlayers, UnitGetId(pqParam->hPlayer));
 	}
 	QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 }
 
-static __inline void *A3Q6RecordI(UNIT *hPlayer, GAME *ptGame)
+static void __fastcall A3Q6PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 {
-	return ((PLRINFO *)UnitGetPlrInfo(hPlayer))->apQuestRecords[ptGame->bDifficultyLevel];
+	QuestsPlayerDone(pQuest, pqParam);
 }
 
-static __inline void A3Q6CreditKillerI(GAME *ptGame, UNIT *hUnit, QUESTBITARRAY *pRecord)
+static __inline void A3Q6CreditKillerI(GAME *ptGame, UNIT *hUnit, void *pRecord)
 {
 	QuestRecordSetBit(pRecord, 22, 13);
-	QuestRecordSetBit((QUESTBITARRAY *)pRecord, 22, 0);
-	QuestRecordSetBit((QUESTBITARRAY *)pRecord, 22, 11);
+	QuestRecordSetBit(pRecord, 22, 0);
+	QuestRecordSetBit(pRecord, 22, 11);
 #line 204
 	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 3, ptGame->bDifficultyLevel);
 }
@@ -439,7 +439,7 @@ static void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
 	A3Q6RECORD *pQuestRecord;
 	UNIT *hObject;
-	MISSOBJECTSTXT *ptObjectTxt;
+	OBJECTSTXT *ptObjectTxt;
 	int nLevel;
 	int i;
 
@@ -448,20 +448,20 @@ static void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 #line 620
 	QuestsSetState(pQuest, 6, D2_THIS_FILE, __LINE__);
 	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
-	pQuest->pCallback[10] = A3Q5PlayerLeft;   /* FIT: names A3Q5PlayerLeft, the right function is A3Q6PlayerLeft */
+	pQuest->pCallback[10] = A3Q6PlayerLeft;
 	if (pQuest->bActive)
 	{
-		if (pqParam->hPlayer && !StepTestGridBit((QUESTBITARRAY *)A3Q6RecordI(pqParam->hPlayer, pQuest->ptGame), 22, 0))
+		if (pqParam->hPlayer && !StepTestGridBit(PlayerReadQuestRecord(pQuest->ptGame, pqParam->hPlayer), 22, 0))
 		{
 			QuestsDropItem(pQuest, pqParam, 62);
-			if (!StepTestGridBit((QUESTBITARRAY *)A3Q6RecordI(pqParam->hPlayer, pQuest->ptGame), 22, 11))
+			if (!StepTestGridBit(PlayerReadQuestRecord(pQuest->ptGame, pqParam->hPlayer), 22, 11))
 				((A3Q6RECORD *)pQuest->pQuestRecord)->nCreditedPlayers++;
-			A3Q6CreditKillerI(pqParam->ptGame, pqParam->hPlayer, (QUESTBITARRAY *)A3Q6RecordI(pqParam->hPlayer, pQuest->ptGame));
+			A3Q6CreditKillerI(pqParam->ptGame, pqParam->hPlayer, PlayerReadQuestRecord(pQuest->ptGame, pqParam->hPlayer));
 		}
-		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A3Q6CreditInAct);
-		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A3Q6FlagParty);
-		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A3Q6FlagSeen);
-		SUnitIterate(pqParam->ptGame, 0, pqParam->hEventUnit, A3Q6UnitEvent);
+		SUnitIterate(pqParam->ptGame, UNIT_PLAYER, pqParam->hEventUnit, A3Q6CreditInAct);
+		SUnitIterate(pqParam->ptGame, UNIT_PLAYER, pqParam->hEventUnit, A3Q6FlagParty);
+		SUnitIterate(pqParam->ptGame, UNIT_PLAYER, pqParam->hEventUnit, A3Q6FlagSeen);
+		SUnitIterate(pqParam->ptGame, UNIT_PLAYER, pqParam->hEventUnit, A3Q6UnitEvent);
 		if (!pQuestRecord->bTimerPending)
 		{
 			QuestsAddTimer(pQuest, A3Q6Timer, 12);
@@ -471,37 +471,37 @@ static void __fastcall A3Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsSetRecordBit(pqParam->ptGame, 22, 13);
 	if (pQuestRecord->bHellgatePresent)
 	{
-		hObject = SUnitFind(pQuest->ptGame, 2, pQuestRecord->dwHellgateId);
+		hObject = SUnitFind(pQuest->ptGame, UNIT_OBJECT, pQuestRecord->dwHellgateId);
 		if (hObject)
 		{
 			UnitSetMode(hObject, 1);
-			ptObjectTxt = (MISSOBJECTSTXT *)ObjTblsGetObject(hObject->dwClassId);
-			EventAdd(pQuest->ptGame, hObject, 1, (int)(((DWORD)ptObjectTxt->FrameCnt[1] >> 8) + pQuest->ptGame->nFrame));
+			ptObjectTxt = ObjTblsGetObject(UnitGetClass(hObject));
+			EventAdd(pQuest->ptGame, hObject, EVENT_MODEEND, ((DWORD)ptObjectTxt->FrameCnt[1] >> 8) + pQuest->ptGame->nFrame, 0, 0);
 		}
 	}
 	pQuestRecord->dwHellgateMode = 2;
 	pqParam->hEventUnit->dwDropItemCode = A3Q6_CODE_MSS;
 	for (i = 0; i < pQuestRecord->nCreditedPlayers; i++)
 	{
-		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, 103, FALSE))
+		if (ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 2, &nLevel, NULL, -1, FALSE))
 		{
 			pQuestRecord->bMssDropped = 1;
 			pQuestRecord->nMssDropped++;
 		}
 	}
-	A2Q2InitCube(pQuest->ptGame, (UNIT *)pQuestRecord->nMssDropped);   /* FIT: names A2Q2InitCube, the right function is A4Q3SoulstonesDropped */
+	A4Q3SoulstonesDropped(pQuest->ptGame, pQuestRecord->nMssDropped);
 	QuestsSetAll(pQuest->ptGame, 11);
 }
 
 static BOOL __fastcall A3Q6CreditInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
 	QUEST *pQuest;
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 	GAMEROOM *hRoom;
 
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hUnit);
-	if (!hRoom)
+	pRecord = PlayerReadQuestRecord(ptGame, hUnit);
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL)
 		return FALSE;
 	if (StepTestGridBit(pRecord, 22, 0))
 		return FALSE;
@@ -535,16 +535,15 @@ void __fastcall A3Q6Init(QUEST *pQuest  )
 	pQuest->pCallback[11] = A3Q6NpcMessage;
 	pQuest->pCallback[QUESTCALLBACK_CHANGEDLEVEL] = A3Q6ChangedLevel;
 	pQuest->pCallback[QUESTCALLBACK_PLAYERSTARTEDGAME] = A3Q6PlayerStarted;
-	pQuest->pCallback[10] = A3Q5PlayerLeft;   /* FIT: names A3Q5PlayerLeft, the right function is A3Q6PlayerLeft */
+	pQuest->pCallback[10] = A3Q6PlayerLeft;
 	pQuest->pSequence = A3Q6Sequence;
 	pQuest->eFilter = 22;
 	pQuest->bDoneStateMin = 6;
 	pQuest->pActiveFilter = A3Q6Active;
 #line 896
 	pQuestRecord = (A3Q6RECORD *)D2ALLOCPOOL(pQuest->ptGame->pMemPool, sizeof(A3Q6RECORD));
-	pQuest->pQuestRecord = (QUESTBITARRAY *)pQuestRecord;
-	for (i = 0; i < (int)(sizeof(A3Q6RECORD) / sizeof(DWORD)); i++)
-		((DWORD *)pQuestRecord)[i] = 0;
+	pQuest->pQuestRecord = pQuestRecord;
+	memset(pQuestRecord, 0, sizeof(A3Q6RECORD));
 }
 
 BYTE __fastcall A3Q6Timer(GAME *ptGame  , QUEST *pQuest )
@@ -563,10 +562,10 @@ BYTE __fastcall A3Q6Timer(GAME *ptGame  , QUEST *pQuest )
 
 BOOL __fastcall A3Q6FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
-	QUESTBITARRAY *pRecordX;
+	void *pRecordX;
 	WORD wParty;
 
-	pRecordX = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecordX = PlayerReadQuestRecord(ptGame, hUnit);
 	if (!StepTestGridBit(pRecordX, 22, 13))
 		return FALSE;
 	wParty = SUnitGetParty(hUnit);
@@ -577,9 +576,9 @@ BOOL __fastcall A3Q6FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 
 BOOL __fastcall A3Q6FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
-	QUESTBITARRAY *pRecord;
+	void *pRecord;
 
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	pRecord = PlayerReadQuestRecord(ptGame, hUnit);
 	if (StepTestGridBit(pRecord, 22, 0) == 1)
 		return FALSE;
 	if (StepTestGridBit(pRecord, 22, 11) == 1)
@@ -591,10 +590,10 @@ BOOL __fastcall A3Q6FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
 
 BOOL __fastcall A3Q6UnitEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 {
-	QUESTBITARRAY *pRecordX;
-	pRecordX = ((PLRINFO *)UnitGetPlrInfo(hUnit))->apQuestRecords[ptGame->bDifficultyLevel];
+	void *pRecordX;
+	pRecordX = PlayerReadQuestRecord(ptGame, hUnit);
 	if (StepTestGridBit(pRecordX, 22, 13))
-		SUnitSetEvent(hUnit, 65, hUnit);
+		SUnitSetEvent(hUnit, 66, hUnit);
 	return FALSE;
 }
 
@@ -611,11 +610,11 @@ BYTE __fastcall A3Q6Sequence(QUEST *pQuest  )
 
 void __fastcall A3Q6PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 {
-	QUESTBITARRAY *pRecord;
-	GAME *ptGame = pqParam->ptGame;
+	UNIT *hPlayer;
+	void *pRecord;
 
-	pRecord = ((PLRINFO *)UnitGetPlrInfo(pqParam->hPlayer))
-		->apQuestRecords[ptGame->bDifficultyLevel];
+	hPlayer = pqParam->hPlayer;
+	pRecord = PlayerReadQuestRecord(pqParam->ptGame, hPlayer);
 	if (StepTestGridBit(pRecord, 22, 0) == 1 || StepTestGridBit(pRecord, 22, 11) == 1 || StepTestGridBit(pRecord, 23, 0) == 1)
 	{
 		QuestsSetRecordBit(pQuest->ptGame, 22, 13);
@@ -681,25 +680,70 @@ void __fastcall A3Q6InitNatalyaStart(OBJINIT *ptInit  )
 	pQuestRecord = (A3Q6RECORD *)QuestsFind(ptInit->ptGame, 20)->pQuestRecord;
 	if (pQuestRecord->bNatalyaSpawned)
 	{
-		hMonster = SUnitFind(ptInit->ptGame, 1, pQuestRecord->dwNatalyaId);
-		if (hMonster && hMonster->dwClassId == A3Q6_MONSTER)
+		hMonster = SUnitFind(ptInit->ptGame, UNIT_MONSTER, pQuestRecord->dwNatalyaId);
+		if (hMonster && UnitGetClass(hMonster) == A3Q6_MONSTER)
 			return;
 	}
 	hMonster = MonsterSpawn(ptInit->ptGame, ptInit->hRoom, ptInit->nX, ptInit->nY, A3Q6_MONSTER, 1, -1, 0);
-	if (!hMonster)
+	if (hMonster == NULL)
 	{
 		hMonster = MonsterSpawn(ptInit->ptGame, ptInit->hRoom, ptInit->nX, ptInit->nY, A3Q6_MONSTER, 1, 3, 0);
-		if (!hMonster)
+		if (hMonster == NULL)
 		{
 			pQuestRecord->bNatalyaSpawned = 0;
 			return;
 		}
 	}
 	pQuestRecord->bNatalyaSpawned = 1;
-	pQuestRecord->dwNatalyaId = hMonster->dwId;
-	if (hMonster && pQuestRecord->pPathInfo && pQuestRecord->pPathInfo[1] && !pQuestRecord->bPathGiven)
+	pQuestRecord->dwNatalyaId = UnitGetId(hMonster);
+	if (hMonster && pQuestRecord->pPathInfo && pQuestRecord->pPathInfo->pArray && !pQuestRecord->bPathGiven)
 	{
-		PresetInfoDetachFirstDword((PRESETINFO *)&pQuestRecord->pPathInfo, (DWORD *)AiGetCell(hMonster));
+		PresetInfoDetachFirstDword(&pQuestRecord->pPathInfo, AiGetCell(hMonster));
+		pQuestRecord->bPathGiven = 1;
+	}
+}
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005bcf60), and the line numbers of the file are 1.10's; the only user of dwSavedStatus */
+void __fastcall A3Q6ShowStatus(GAME *ptGame, char bRestore)
+{
+	QUEST *pQuest;
+	A3Q6RECORD *pQuestRecord;
+	int nStatus;
+	BYTE fInAct;
+
+	pQuest = QuestsFind(ptGame, 20);
+	if (pQuest == NULL || !pQuest->bActive || pQuest->bState >= 6)
+		return;
+	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
+	if (bRestore)
+		nStatus = pQuestRecord->dwSavedStatus;
+	else
+	{
+		pQuestRecord->dwSavedStatus = pQuest->bStatus;
+		nStatus = pQuest->ptGame->bGameType != 3 ? 7 : 6;
+	}
+	fInAct = FALSE;
+	if (pQuest->bState > 0)
+		fInAct = TRUE;
+	QuestsSetStatus(pQuest, nStatus, NULL, A3Q6SendStatus, fInAct);
+}
+
+void __fastcall A3Q6ObjectPreset(GAME *ptGame, UNIT *hObject, PRESETFILELIST *pSource)
+{
+	QUEST *pQuest;
+	A3Q6RECORD *pQuestRecord;
+	UNIT *hNpc;
+
+	pQuest = QuestsFind(ptGame, 20);
+	if (pQuest == NULL)
+		return;
+	pQuestRecord = (A3Q6RECORD *)pQuest->pQuestRecord;
+	pQuestRecord->pPathInfo = pSource;
+	if (!pQuestRecord->bNatalyaSpawned)
+		return;
+	hNpc = SUnitFind(pQuest->ptGame, UNIT_MONSTER, pQuestRecord->dwNatalyaId);
+	if (hNpc && pQuestRecord->pPathInfo && pQuestRecord->pPathInfo->pArray && !pQuestRecord->bPathGiven)
+	{
+		PresetInfoDetachFirstDword(&pQuestRecord->pPathInfo, AiGetCell(hNpc));
 		pQuestRecord->bPathGiven = 1;
 	}
 }

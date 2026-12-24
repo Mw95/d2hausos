@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Sound\\SoundEnv.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Sound\\SoundEnv.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -32,8 +32,6 @@ void __fastcall SoundEnvReset(void)
 	}
 	sgdwSoundEnv10145ee0 = 0;
 }
-
-BOOL __fastcall EnvTestLevelHasRain(void);
 
 static inline float SoundEnvGetRainStrength(void)
 {
@@ -181,7 +179,7 @@ void __fastcall SoundEnvUpdate(DWORD dwTick)
 		if (dwSpot != sgdwSoundEnv10145ee4)
 		{
 			sgdwSoundEnv10145ee8 = SoundSongRollSigned(ptEnviron->dwEventDelay / 3) + ptEnviron->dwEventDelay;
-			nNow = (int)SoundSongRollBelow(sgdwSoundEnv10145ee8);
+			nNow = SoundSongRollBelow(sgdwSoundEnv10145ee8);
 			sgdwSoundEnv10145ee4 = dwSpot;
 			sgdwSoundEnv10145eec = dwTick - nNow;
 		}
@@ -191,7 +189,7 @@ void __fastcall SoundEnvUpdate(DWORD dwTick)
 			if (dwInst)
 			{
 
-				nX = (SoundSongRollBelow(2) ? 1 : -1) * (int)SoundSongRollBetween(450, 750);
+				nX = (SoundSongRollBelow(2) ? 1 : -1) * SoundSongRollBetween(450, 750);
 				nY = SoundSongRollSigned(100);
 				SoundInstSetHandlePlace(dwInst, nX, nY, 0);
 				sgdwSoundEnv10145eec = dwTick;

@@ -8,11 +8,11 @@ static BOOL sgfDirectX3Only = 0;
 static VTDDRAW *sgpDDraw = 0;
 static VTDDRAW4 *sgpDDraw4 = 0;
 static HWND sghDDrawWindow = 0;
-static DWORD sgdwDDrawUnread = 0;
+static DWORD sgdwDDrawUnread = 0;   /* STAND-IN: unread data of the original */
 static int sgnDDrawDevices = 0;
 
-static DWORD sgadwDDrawWidths[2] = { 640, 800 };
-static DWORD sgadwDDrawHeights[2] = { 480, 600 };
+static DWORD sgadwDDrawWidths[3] = { 640, 800, 0 };
+static DWORD sgadwDDrawHeights[3] = { 480, 600, 0 };
 static char sgszDDrawWindowName[] = "DirectDraw Enumeration";
 
 BOOL __fastcall DDrawDetect(HINSTANCE hInstance)
@@ -23,7 +23,7 @@ BOOL __fastcall DDrawDetect(HINSTANCE hInstance)
 	try
 	{
 		ptInfo = (VIDTSTSYSINFO *)ErrorManagerGetSysInfo();
-		if (ptInfo->dwOsType == 4 && ptInfo->fVersion < 5.0f)
+		if (ptInfo->dwOsType == 4)
 			sgfDirectX3Only = TRUE;
 		if (sgfDirectX3Only)
 			ErrorManagerLog("Restricted to DirectX 3 support.");
@@ -67,7 +67,7 @@ BOOL __fastcall DDrawDetect(HINSTANCE hInstance)
 
 BOOL __stdcall sEnumerateDDrawDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR pszName, LPVOID pContext)
 {
-	VTDDIDENTIFIER tId;
+	VTDDIDENTIFIER tId[2];
 	VTDDCAPS tCaps = { sizeof(VTDDCAPS) };
 	VTDDSURFACE *ptSurface;
 	VTDDRAWDEVICE *ptInfoDev;
@@ -116,9 +116,9 @@ BOOL __stdcall sEnumerateDDrawDevices(GUID *ptGuid, LPSTR pszDescription, LPSTR 
 					VidTstLogDDrawError("Enumeration failed to get DirectDraw4 interface", hResult);
 					break;
 				}
-				hResult = sgpDDraw4->lpVtbl->field_6c(sgpDDraw4, &tId, 0);
+				hResult = sgpDDraw4->lpVtbl->field_6c(sgpDDraw4, tId, 0);
 				if (hResult == 0)
-					strncpy(ptInfoDev->szName, tId.szName, 256);
+					strncpy(ptInfoDev->szName, tId[0].szName, 256);
 				else
 					strncpy(ptInfoDev->szName, pszName, 256);
 				ErrorManagerLog("\tChecking capabilities of %s...", ptInfoDev->szName);

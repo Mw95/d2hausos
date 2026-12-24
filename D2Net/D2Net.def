@@ -36,3 +36,7 @@ EXPORTS
     ?D2NetServerDisconnectIP@@YGXUin_addr@@PBDH@Z @10034 NONAME
     ?D2NetServerSetHook@@YGKHK@Z @10035 NONAME
     ?D2NetServerAddFilter@@YGXKH@Z @10036 NONAME
+    ?D2NetServerGetClientSocket@@YGKI@Z @10037 NONAME
+    ?D2NetServerGetClientAddress@@YGKI@Z @10038 NONAME
+    ?D2NetGetSendToServer@@YAP6GHEPBEH@ZXZ @10039 NONAME
+    ?D2NetGetServerGetValue@@YAP6GKI@ZXZ @10040 NONAME

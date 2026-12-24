@@ -8,13 +8,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <time.h>
 #include <process.h>
 #include "Safesock.h"
 #include "BnclientImports.h"
 
-extern "C" DWORD __cdecl StormOrdinal548(DWORD dwLog, const char *pszFormat, ...);
+void __cdecl SLogWrite(DWORD dwLog, const char *pszFormat, ...);
 
-#define NUM_BNMESSAGES		89
+#define NUM_BNMESSAGES		94
 #define MAX_SIMULTANEOUS_CONNECTS	32
 #define BNET_PORT			6112
 
@@ -63,7 +64,7 @@ public:
 	int __stdcall NumGateways(void) { return nGateways; }
 	int __stdcall CurGateway(void) { return nGateway; }
 	void __stdcall Load(void);
-	void __stdcall Unload(void);
+	void __stdcall SaveAndUnload(void);
 	char * __stdcall DNS(int nGateway);
 	int __stdcall GMT(int nGateway);
 	char * __stdcall Name(int nGateway);
@@ -148,7 +149,7 @@ struct BNERRINFO
 #define BN_PRODUCT_CLASSIC		1144144982
 #define BN_PRODUCT_EXPANSION	1144150096
 #define BN_PRODUCT			(BnIsExpansion() ? BN_PRODUCT_EXPANSION : BN_PRODUCT_CLASSIC)
-#define BN_VERSION		9
+#define BN_VERSION		10
 
 struct BNREPLY35
 {
@@ -158,6 +159,9 @@ struct BNREPLY35
 };
 
 struct INIT_PARAMS;
+
+typedef void (__fastcall *PFNBNNEWSITEM)(DWORD dwTime, const char *pszText);
+typedef void (__stdcall *PFNBNNEWSRESET)(void);
 
 struct BNCLIENTINTERFACE
 {
@@ -177,19 +181,16 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwFourth);
  	BYTE *		(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond, DWORD dwUnused1, DWORD dwUnused2);
  	BOOL		(__fastcall *pfnSend22)(const char *pszFirst, const char *pszSecond);
- 	BYTE *		(__fastcall *pfnRequestRealmList)(const char *pszText);
+ 	BYTE *		(__fastcall *pfnRequestRealmList)(void);
  	BNREPLY35 *	(__fastcall *pfnRequest35)(const char *pszRealm, const char *pszSecond);
  	BOOL		(__fastcall *pfnApplyPatch)(int *pnStatus);
  	DWORD		(__fastcall *pfnGetProgress)(void);
  	unsigned long (__fastcall *pfnDownloadPatch)(const char *pszList, DWORD dwLength);
- 	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic);
+ 	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, DWORD dwFlags);
  	BOOL		(__fastcall *pfnLeaveChannel)(void);
  	int			(__fastcall *pfnZero)(void);
  	BOOL		(__fastcall *pfnCreateAccount)(const char *pszFirst, const char *pszSecond);
  	BOOL		(__fastcall *pfnCreateAccountResult)(DWORD *pdwResult);
- 	BYTE *		(__fastcall *pfnRequest37)(DWORD dwFirst);
- 	void		(__fastcall *pfnSend38)(const char *pszFirst, const char *pszSecond);
- 	void		(__fastcall *pfnSend39)(const char *pszText);
  	BOOL		(__fastcall *pfnIsConnected)(void);
  	BOOL		(__fastcall *pfnSend16)(DWORD dwFirst, BOOL fSecond);
  	void		(__fastcall *pfnCancelDownload)(void);
@@ -206,6 +207,14 @@ struct BNCLIENTINTERFACE
  	BOOL		(__fastcall *pfnChangePassword)(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
  	BOOL		(__fastcall *pfnChangePasswordResult)(DWORD *pdwResult);
  	BYTE *		(__fastcall *pfnQueryAdUrl)(DWORD dwId);
+ 	BOOL		(__fastcall *pfnNewsStart)(PFNBNNEWSITEM pfnItem, PFNBNNEWSRESET pfnReset);
+ 	BOOL		(__fastcall *pfnNewsStop)(void);
+ 	char		(__fastcall *pfnGetVersionChar)(void);
+ 	BOOL		(__fastcall *pfnGetEmailWanted)(void);
+ 	BOOL		(__fastcall *pfnSend59)(const char *pszEmail);
+ 	BOOL		(__fastcall *pfnSend5A)(const char *pszAccount, const char *pszEmail);
+ 	BOOL		(__fastcall *pfnSend5B)(const char *pszAccount, const char *pszOldEmail, const char *pszNewEmail);
+ 	BOOL		(__fastcall *pfnSend1F)(void);
 };
 
 extern INIT_PARAMS *gptParams;
@@ -269,7 +278,7 @@ void __fastcall BnSendStoreRealmList(const BYTE *pbData, DWORD dwLength);
 void __fastcall BnSendStoreAdUrl(const BYTE *pbData, DWORD dwLength);
 BYTE * __fastcall BnSendQueryAdUrl(DWORD dwId);
 BOOL __fastcall BnSendChangePassword(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
-BYTE * __fastcall BnSendRequestRealmList(const char *pszText);
+BYTE * __fastcall BnSendRequestRealmList(void);
 void __fastcall BnSendStoreChannelList(const BYTE *pbData, DWORD dwLength);
 void __fastcall BnSendFreeChannelList(void);
 BYTE * __fastcall BnSendRequestChannelList(BOOL fClassic);
@@ -288,15 +297,21 @@ BYTE * __fastcall BnSendRequestGameList(const char *pszFirst, const char *pszSec
 BOOL __fastcall BnSendProductAndTwoTexts(const char *pszFirst, const char *pszSecond);
 void __fastcall BnSendStoreRealmLogon(const BYTE *pbData, DWORD dwLength);
 BNREPLY35 * __fastcall BnSendRequestRealmLogon(const char *pszRealm, const char *pszSecond);
-void __fastcall BnSendStoreCharacterList(const BYTE *pbData, DWORD dwLength);
-BYTE * __fastcall BnSendRequestCharacterList(DWORD dwFirst);
-void __fastcall BnSendCreateCharacter(const char *pszFirst, const char *pszSecond);
-void __fastcall BnSendSelectCharacter(const char *pszText);
 BOOL __fastcall BnSendDwordAndFlag(DWORD dwFirst, BOOL fSecond);
 int __fastcall BnSendWriteUserData(const char *pszSubject, DWORD dwCount, const char **ppszKeys, const char **ppszValues);
 void __fastcall BnSendStoreUserData(const BYTE *pbData, DWORD dwLength);
 BOOL __fastcall BnSendReadUserData(const char *pszSubject, DWORD dwCount, DWORD dwId, const char **ppszKeys);
+BOOL __fastcall BnSendEmail(const char *szEmail);
+BOOL __fastcall BnSendResetPassword(const char *szAccountName, const char *szEmail);
+BOOL __fastcall BnSendChangeEmail(const char *szAccountName, const char *szOldEmail, const char *szNewEmail);
+BOOL __fastcall BnSendCrashReport(void);
+BOOL __fastcall BnSendLeaveGame(void);
 BOOL __fastcall BattleReadUserData(DWORD dwCount, DWORD dwId, char **ppszValues, DWORD *pdwSizes);
+
+void __fastcall BnNewsSetProduct(BOOL fClassic);
+BOOL __fastcall BnNewsStart(PFNBNNEWSITEM pfnItem, PFNBNNEWSRESET pfnReset);
+BOOL __fastcall BnNewsStop(void);
+BOOL __fastcall BnNewsReceive(const char *pbData, DWORD dwLength);
 
 struct GRIDHASH;
 void __fastcall GridMakePassword(char *pszPassword, int nBytes);
@@ -365,6 +380,10 @@ BOOL __fastcall BnMessQueueInit(void);
 BOOL __fastcall BnMessQueueDestroy(void);
 
 BOOL __fastcall BnConnectGetPeerName(SOCKADDR *ptAddress, int *pnLength);
+BOOL __fastcall BnConnectGetSocketName(SOCKADDR *ptAddress, int *pnLength);
+char __fastcall BnConnectGetVersionChar(void);
+BOOL __fastcall BnConnectGetEmailWanted(void);
+void __fastcall BnConnectSetEmailWanted(BOOL fWanted);
 void __fastcall BnConnectGetGateway(char *pszHost, int nSize);
 void __fastcall BnConnectResolve(char *pszResult, char *pszHost);
 
@@ -373,7 +392,7 @@ BOOL __fastcall BnConnectLogin(const char *pszFirst, const char *pszSecond);
 BOOL __fastcall BnConnectLoginResult(void);
 BOOL __fastcall BnConnectDisconnect(void);
 char * __fastcall BnConnectGetName(void);
-BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic);
+BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, DWORD dwFlags);
 BOOL __fastcall BnConnectLeaveChannel(void);
 int __fastcall BnConnectZero(void);
 BOOL __fastcall BnConnectCreateAccount(const char *pszFirst, const char *pszSecond);

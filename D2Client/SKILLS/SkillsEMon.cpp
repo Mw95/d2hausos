@@ -1,212 +1,775 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\SKILLS\\SkillsEMon.cpp"
-#include "D2Client.h"
+/* The statement logic of all functions but SkillsEMonMissileOnEachDo follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\SKILLS\\SkillsEMon.cpp"
+#include "../D2Client.h"
+#include "../DataTbls.h"
+#include "../TblInlines.h"
+#include "../MonInlines.h"
 #include "D2Macros.h"
-#include "DataTbls.h"
+#include "SkillFuncs.h"
 
-#define D2ASSERTEXPR(expr) ((expr) ? (void)0 : (FogAssert(#expr, D2_THIS_FILE, __LINE__), exit(-1)))
+#define STATE_INFERNO	12
+#define SKILL_VINETRAIL	294
 
-#define CATAPULT_FRAMES 25
-#define NUM_EXPANSION_MONSTER_SKILLS 38
-#define SKILL_EMON_FIRST 281
-
-BOOL __fastcall SkillsSorInfernoStartUnused(UNIT *ptUnit, int nSkillId, int nLevel);
-UNIT *__fastcall SkillsSorSpawnInfernoFlame(UNIT *ptUnit, int nSkillId, int nLevel, DWORD dwMissile, DWORD dwMissile2);
-void __fastcall SkillsSorSetFlameAnimRate(UNIT *ptMissile, int nRange);
-void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIndex);
-BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel);
-BOOL __fastcall SkillsMonOnMonCurseCastStart(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsMonOnMonCurseCastUse(UNIT *ptUnit, int nLevel);
-BOOL __fastcall SkillsMonTestTrailMissile(UNIT *ptUnit);
-UNIT *__fastcall MissileSpawnFromOwnerAtTarget(UNIT *ptUnit, DWORD dwMissile, DWORD dwLevel);
-UNIT *__fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplode);
-static BOOL __fastcall SkillsEMonSkill281Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill284Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill285Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill287Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill288Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill292Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill294Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill303Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill304Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill305Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill307Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill312Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill314Start(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsEMonSkill317Start(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill282Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill283Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill286Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill292Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill294Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill301Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill306Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill308Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill311Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill312Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill314Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill316Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill317Use(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsEMonSkill318Use(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsEMonUpdateRiding(UNIT *ptUnit);
-void __fastcall SkillsEMonUpdateTrail(UNIT *hUnit);
-
-static const int sganEMonSpreadX[8] = {0, 0, 1, -1, 1, -1, -1, 1};
-static const int sganEMonSpreadY[8] = {1, -1, 0, 0, 1, -1, 1, -1};
-static const int sganEMonVelocityStep[5] = {-2, -1, 0, 1, 2};
-
-static const SKILLCLASS sgpctSkillChartMonster[61] =
-	{
-		{0, -1, SkillsEMonSkill281Start, 65535, NULL},
-		{0, -1, NULL, 65535, SkillsEMonSkill282Use},
-		{2399, 30, NULL, 65535, SkillsEMonSkill283Use},
-		{0, -1, SkillsEMonSkill284Start, 65535, NULL},
-		{0, -1, SkillsEMonSkill285Start, 65535, NULL},
-		{477, -1, NULL, 65535, SkillsEMonSkill286Use},
-		{0, -1, SkillsEMonSkill287Start, 65535, NULL},
-		{0, -1, SkillsEMonSkill288Start, 65535, NULL},
-		{0, -1, NULL, 65535, NULL},
-		{0, -1, NULL, 65535, NULL},
-		{0, -1, NULL, 425, NULL},
-		{0, -1, SkillsEMonSkill292Start, 65535, SkillsEMonSkill292Use},
-		{0, -1, SkillsMonOnEmergeStart, 65535, NULL},
-		{0, -1, SkillsEMonSkill294Start, 65535, SkillsEMonSkill294Use},
-		{0, -1, NULL, 65535, NULL},
-		{0, -1, NULL, 65535, NULL},
-		{0, -1, NULL, 65535, NULL},
-		{0, -1, NULL, 65535, NULL},
-		{2399, 192, NULL, 592, NULL},
-		{0, -1, NULL, 65535, NULL},
-		{0, -1, NULL, 65535, SkillsEMonSkill301Use},
-		{0, -1, NULL, 65535, NULL},
-		{0, -1, SkillsEMonSkill303Start, 65535, NULL},
-		{0, -1, SkillsEMonSkill304Start, 65535, NULL},
-		{0, -1, SkillsEMonSkill305Start, 65535, NULL},
-		{0, -1, NULL, 65535, SkillsEMonSkill306Use},
-		{0, -1, SkillsEMonSkill307Start, 65535, NULL},
-		{0, -1, NULL, 65535, SkillsEMonSkill308Use},
-		{0, -1, SkillsMonOnMonCurseCastStart, 65535, SkillsMonOnMonCurseCastUse},
-		{0, -1, SkillsMonOnMonCurseCastStart, 65535, SkillsMonOnMonCurseCastUse},
-		{0, -1, NULL, 65535, SkillsEMonSkill311Use},
-		{0, 276, SkillsEMonSkill312Start, 65535, SkillsEMonSkill312Use},
-		{0, -1, NULL, 526, NULL},
-		{0, -1, SkillsEMonSkill314Start, 65535, SkillsEMonSkill314Use},
-		{0, -1, NULL, 65535, NULL},
-		{476, 30, NULL, 65535, SkillsEMonSkill316Use},
-		{475, -1, SkillsEMonSkill317Start, 65535, SkillsEMonSkill317Use},
-		{462, -1, NULL, 65535, SkillsEMonSkill318Use},
-};
-
-static BOOL __fastcall SkillsEMonSkill281Start(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsEMonCrossMissileDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	CMISSILEARGS tCreate;
-	UNIT *ptTarget;
+	CMISSILEARGS tArgs;
 	UNIT *ptMissile;
+	int nMissile;
+	int nX;
+	int nY;
 
-	ptTarget = UnitFindPathTarget(ptUnit);
-	if (!ptTarget)
+	if (!DataTblsGetSkills(nSkill))
 		return FALSE;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 2;
-	tCreate.dwMissile = 517;
-	tCreate.hSource = ptUnit;
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.nLevel = nLevel;
-	tCreate.nDX = (int)D2CommonUnitGetX(ptTarget) - (int)D2CommonUnitGetX(ptUnit);
-	tCreate.nDY = (int)D2CommonUnitGetY(ptTarget) - (int)D2CommonUnitGetY(ptUnit);
-	ptMissile = MissileSpawnFromArgs(&tCreate);
-	if (ptMissile)
-	{
-		MissileSetScratchFirst(ptMissile, (DWORD)-tCreate.nDY);
-		MissileSetScratchSecond(ptMissile, (DWORD)tCreate.nDX);
-	}
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 2;
+	tArgs.dwMissile = nMissile;
+	tArgs.hSource = ptUnit;
+	tArgs.hSpawnLocation = ptUnit;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.nDX = nX - ClientUnitGetX(ptUnit);
+	tArgs.nDY = nY - ClientUnitGetY(ptUnit);
+	ptMissile = MissileSpawnFromArgs(&tArgs);
+	if (!ptMissile)
+		return FALSE;
+	MissileSetScratchFirst(ptMissile, -tArgs.nDY);
+	MissileSetScratchSecond(ptMissile, tArgs.nDX);
 	return TRUE;
 }
 
-static void __fastcall SkillsEMonSkill282Use(UNIT *ptUnit, int nLevel)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptTarget;
-	PATH *hPath;
-	MISSILESTXT *ptStats;
-	UNIT *ptMissile;
-	int nUp;
-	int nFrames;
-	int nRate;
-	int nSpeed;
-	int i;
+static const int sganThrowVelocity[5] = { -2, -1, 0, 1, 2 };
 
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 37;
-	tCreate.hSource = ptUnit;
+BOOL __fastcall SkillsEMonThrowDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	PTMISSILESTXT ptMissileTxt;
+	UNIT *ptTarget;
+	UNIT *ptMissile;
+	int nMissile;
+	int nOther;
+	int nHeight;
+	int nFrames;
+	int nAnimRate;
+	int nSpeed;
+	int nX;
+	int nY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	ptMissileTxt = &sgptDataTables->ptMissilesTxt[nMissile];
+	if (!ptMissileTxt)
+		return FALSE;
+	nOther = SKILL_CLTMISSILE(ptSkill, 2);
+	if (nOther < 0 || nOther >= sgptDataTables->nNumMissiles)
+		nOther = -1;
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (ptTarget)
 	{
-		hPath = ptUnit->ptPath;
-#line 189
-		D2ASSERT(hPath);
-		PathSetTargetCoord(hPath, D2CommonUnitGetX(ptTarget), D2CommonUnitGetY(ptTarget));
-		UnitTurnToFollowed(ptUnit, 1);
+		PathSetTargetCoord(ptUnit->ptPath, ClientUnitGetX(ptTarget), ClientUnitGetY(ptTarget));
+		UnitTurnToFollowed(ptUnit, TRUE);
 	}
-	UnitPathSetExtra(ptUnit, PathGetTargetXRaw((DWORD)ptUnit->ptPath), PathGetTargetYRaw((DWORD)ptUnit->ptPath));
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(398);
-	nUp = ParticleGetUpWhole(ptUnit) + 8;
-	nFrames = ptStats->Param2 + nLevel - 1;
-	nRate = ((int)ptStats->AnimLen << 8) / nFrames;
-	nSpeed = -nUp * 2 / nFrames;
-	for (i = 0; i < 2; i++)
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	if (!ptTarget)
+		UnitPathSetExtra(ptUnit, nX, nY);
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 0x25;
+	tArgs.hSource = ptUnit;
+	tArgs.nX = ClientUnitGetX(ptUnit);
+	tArgs.nY = ClientUnitGetY(ptUnit);
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.nDX = nX;
+	tArgs.nDY = nY;
+	nHeight = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[0], nSkill, nLevel) + ParticleGetUpWhole(ptUnit);
+	nFrames = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[1], nSkill, nLevel) + ptMissileTxt->Param[1];
+	nAnimRate = ptMissileTxt->AnimLen << 8;
+	nSpeed = -nHeight * 2;
+	if (nFrames)
 	{
-		tCreate.dwMissile = 398;
-		if (SeedRand(&ptUnit->tSeed, 2))
-			tCreate.dwMissile = 399;
-		tCreate.nX = (int)D2CommonUnitGetX(ptUnit);
-		tCreate.nY = (int)D2CommonUnitGetY(ptUnit);
-		tCreate.nLevel = nLevel;
-		tCreate.nVelocity = sganEMonVelocityStep[SeedRand(&ptUnit->tSeed, 5)] + ptStats->Vel;
-		tCreate.nDX = (int)PathGetTargetXRaw((DWORD)ptUnit->ptPath);
-		tCreate.nDY = (int)PathGetTargetYRaw((DWORD)ptUnit->ptPath);
-		ptMissile = MissileSpawnFromArgs(&tCreate);
-		if (!ptMissile)
-			continue;
-		hPath = ptMissile->ptPath;
-#line 222
-		D2ASSERTEXPR(hPath);
-		PathSetDistMax(hPath, nFrames);
-		UnitSetMissileAnimRate(ptMissile, nRate);
+		nAnimRate /= nFrames;
+		nSpeed /= nFrames;
+	}
+	tArgs.dwMissile = nMissile;
+	if (nOther > 0 && ClientSeedRand(&ptUnit->tSeed, 2))
+		tArgs.dwMissile = nOther;
+	tArgs.nVelocity = ptMissileTxt->Vel + sganThrowVelocity[ClientSeedRand(&ptUnit->tSeed, 5)];
+	ptMissile = MissileSpawnFromArgs(&tArgs);
+	if (ptMissile)
+	{
+		PathSetDistMax(ptMissile->ptPath, nFrames);
+		UnitSetMissileAnimRate(ptMissile, nAnimRate);
 		MissileSetRange(ptMissile, nFrames);
 		MissileSetRangeLeft(ptMissile, nFrames);
-		ParticleSetPlace(ptMissile, 0, 0, nUp);
+		ParticleSetPlace(ptMissile, 0, 0, nHeight);
 		ParticleUpdate(ptMissile);
-		ParticleSetSpeed(ptMissile, 0, 0, (DWORD)nSpeed, 1);
+		ParticleSetSpeed(ptMissile, 0, 0, nSpeed, 1);
 	}
-}
-
-static void __fastcall SkillsEMonSkill283Use(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptMissile;
-	int nUp;
-	int nRange;
-	int nSpeed;
-
-	ptMissile = MissileSpawnFromOwnerAtTarget(ptUnit, 404, (DWORD)nLevel);
-	nUp = ParticleGetUpWhole(ptUnit) + 40;
-	nRange = (int)MissileGetRange(ptMissile);
-	if (nRange)
-		nSpeed = -(nUp / nRange);
-	else
-		nSpeed = -(nUp / 2);
-	ParticleSetPlace(ptMissile, 0, 0, nUp);
-	ParticleSetSpeed(ptMissile, 0, 0, (DWORD)nSpeed, 1);
-	ParticleUpdate(ptMissile);
-}
-
-static BOOL __fastcall SkillsEMonSkill284Start(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(4631, NULL, 0, 0, 0);
-	SkillsSpawnMissileAtAim(ptUnit, 546, (DWORD)nLevel);
 	return TRUE;
 }
 
-static BOOL __fastcall SkillsEMonSkill285Start(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsEMonSinkDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	int nMissile;
+	int nRange;
+	int nHeight;
+	int nSpeed;
+	int nX;
+	int nY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	ptMissile = MissileSpawnFromOwnerAtTarget(ptUnit, nMissile, nSkill, nLevel);
+	if (!ptMissile)
+		return FALSE;
+	nRange = MissileGetRange(ptMissile);
+	nHeight = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[1], nSkill, nLevel) + ParticleGetUpWhole(ptUnit);
+	if (nRange)
+		nSpeed = -(nHeight / nRange);
+	else
+		nSpeed = -(nHeight / 2);
+	ParticleSetPlace(ptMissile, 0, 0, nHeight);
+	ParticleSetSpeed(ptMissile, 0, 0, nSpeed, 1);
+	ParticleUpdate(ptMissile);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonTauntStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	int nMissile;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (ptSkill->prgsound > 0)
+		SoundInstCreateOrReuse(ptSkill->prgsound, NULL, 0, 0, 0);
+	SkillsSpawnMissileAtAim(ptUnit, 546, nSkill, nLevel);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonCatapultStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	PTMISSILESTXT ptMissileTxt;
+	UNIT *ptMissile;
+	int nMissile;
+	int nFrames;
+	int nFall;
+	int nDX;
+	int nDY;
+	int nFarX;
+	int nFarY;
+	int nStepX;
+	int nStepY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	ptMissileTxt = &sgptDataTables->ptMissilesTxt[nMissile];
+	if (!ptMissileTxt)
+		return FALSE;
+	nDX = 0;
+	nDY = 0;
+	MonsterGetTypeDirection(ptUnit, &nDX, &nDY);
+	if (!nDX && !nDY)
+		return FALSE;
+	ptMissile = SkillsSpawnMissileAtAim(ptUnit, nMissile, nSkill, nLevel);
+	if (!ptMissile)
+		return FALSE;
+	nFrames = ptMissileTxt->nRange;
+	if (nFrames < 1)
+		nFrames = 1;
+	nFall = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[0], nSkill, nLevel);
+	nFarX = -(nDX * nFrames);
+	nFarY = -(nDY * nFrames);
+	DungeonCalcSubtileToScreen(&nFarX, &nFarY);
+	nStepX = nDX;
+	nStepY = nDY;
+	DungeonCalcSubtileToScreen(&nStepX, &nStepY);
+	ParticleSetPlace(ptMissile, nFarX, nFarY, nFall * nFrames);
+	ParticleSetSpeed(ptMissile, nStepX, nStepY, -nFall, 1);
+	ParticleUpdate(ptMissile);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonAtSelfStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	int nMissile;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return TRUE;
+	SkillsMissileAt(ptUnit, nMissile, ClientUnitGetX(ptUnit), ClientUnitGetY(ptUnit), nSkill, nLevel);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonAtSelfDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	int nMissile;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 2);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+		return SkillsMissileAt(ptUnit, nMissile, ClientUnitGetX(ptUnit), ClientUnitGetY(ptUnit), nSkill, 1) != NULL;
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonAtTargetDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	UNIT *ptTarget;
+	int nMissile;
+	int nX;
+	int nY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 2);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+	{
+		ptMissile = SkillsSpawnMissileAtAim(ptUnit, nMissile, nSkill, 1);
+		if (!ptMissile)
+			return FALSE;
+		ptTarget = UnitFindPathTarget(ptUnit);
+		if (ptTarget)
+		{
+			ParticleCreateOnUnit(ptMissile);
+			GfxUnitLoadCelOffsets(ptTarget, 14, &nX, &nY);
+			ParticleSetPlace(ptMissile, nX, 0, -nY);
+		}
+	}
+	return TRUE;
+}
+
+static const int sgaanBurst[2][8] =
+{
+	{ 0, 0, 1, -1, 1, -1, -1, 1 },
+	{ 1, -1, 0, 0, 1, -1, 1, -1 },
+};
+
+static BOOL __fastcall SkillsEMonSpawnTurned(UNIT *ptUnit, int nMissile, int nSkill, int nLevel, BOOL fDead)
+{
+	UNIT *ptMissile;
+	PATH *ptPath;
+	BYTE nDir;
+
+	ptMissile = SkillsMissileAt(ptUnit, nMissile, ClientUnitGetX(ptUnit), ClientUnitGetY(ptUnit), nSkill, nLevel);
+	if (!ptMissile)
+		return FALSE;
+	nDir = UnitGetPathFlagByte(ptUnit);
+	ptPath = ptMissile->ptPath;
+	PathSetFacingImmediate(ptPath, nDir);
+	PathSetFacingFree(ptPath, 0);
+	if (fDead)
+		UnitSetDead(ptMissile);
+	return TRUE;
+}
+
+static BOOL __fastcall SkillsEMonSpawnBurst(UNIT *ptUnit, int nMissile, int nSkill, int nLevel, int nCount)
+{
+	CMISSILEARGS tArgs;
+	int i;
+
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 3;
+	tArgs.hSource = ptUnit;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	tArgs.pfnModify = SkillsSorOnMissileMadeSetPath;
+	if (!SkillsGetAim(ptUnit, &tArgs.nX, &tArgs.nY))
+		return FALSE;
+	for (i = 0; i < nCount; i++)
+	{
+		tArgs.nDX = sgaanBurst[0][i % 8];
+		tArgs.nDY = sgaanBurst[1][i % 8];
+		tArgs.dwModifyArg = i;
+		MissileSpawnFromArgs(&tArgs);
+	}
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonBurstStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	int nMissile;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+		SkillsEMonSpawnTurned(ptUnit, nMissile, nSkill, nLevel, FALSE);
+	nMissile = SKILL_CLTMISSILE(ptSkill, 2);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+		SkillsEMonSpawnBurst(ptUnit, nMissile, nSkill, nLevel, SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[0], nSkill, nLevel));
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonShakeDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	int nStrength;
+	int nBegin;
+	int nHold;
+	int nEnd;
+
+	nStrength = SkillsGetParam(nSkill, 0);
+	nBegin = SkillsGetParam(nSkill, 1) * 1000 / 25;
+	nHold = SkillsGetParam(nSkill, 2) * 1000 / 25;
+	nEnd = SkillsGetParam(nSkill, 3) * 1000 / 25;
+	ViewStartShake(nStrength, nBegin, nHold, nEnd);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonRowDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	PTMISSILESTXT ptMissileTxt;
+	UNIT *ptMissile;
+	int nMissile;
+	int nDist;
+	int nUnitX;
+	int nUnitY;
+	int nDirX;
+	int nDirY;
+	int nStep;
+	int nDelay;
+	int nPos;
+	int nCount;
+	int nRange;
+	int nAnimRate;
+	int nX;
+	int nY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 2);
+	ptMissileTxt = DataTblsGetMissiles(nMissile);
+	if (!ptMissileTxt)
+		return FALSE;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	nDist = UnitUtilGetDistance(ptUnit, nX, nY);
+	if (nDist < 1)
+		nDist = 1;
+	nUnitX = ClientUnitGetX(ptUnit);
+	nUnitY = ClientUnitGetY(ptUnit);
+	nDirX = 100 * (nX - nUnitX) / nDist;
+	nDirY = 100 * (nY - nUnitY) / nDist;
+	nStep = ptMissileTxt->Param[0] < 1 ? 1 : ptMissileTxt->Param[0];
+	nDelay = ptMissileTxt->Param[1] < 1 ? 1 : ptMissileTxt->Param[1];
+	nPos = nStep;
+	nCount = 0;
+	while (nPos < nDist)
+	{
+		ptMissile = SkillsMissileAt(ptUnit, nMissile, nUnitX + nPos * nDirX / 100, nUnitY + nPos * nDirY / 100, nSkill, nLevel);
+		if (ptMissile)
+		{
+			PathSetFacingSmoothed(ptMissile->ptPath, UnitGetPathFlagByte(ptUnit));
+			nRange = MissileGetRange(ptMissile);
+			MissileSetRange(ptMissile, nRange + nCount * nDelay);
+			MissileSetRangeLeft(ptMissile, nRange + nCount * nDelay);
+			MissileSetActivateAt(ptMissile, nRange - nCount * nDelay);
+			ptMissile->dwFlags |= 0x40000;
+		}
+		nPos += nStep;
+		nCount++;
+	}
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+	{
+		ptMissile = SkillsSpawnMissileAtAim(ptUnit, nMissile, nSkill, nLevel);
+		if (!ptMissile)
+			return FALSE;
+		nAnimRate = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[0], nSkill, nLevel);
+		if (nAnimRate > 0)
+			UnitSetMissileAnimRate(ptMissile, nAnimRate);
+		nRange = MissileGetRange(ptMissile);
+		MissileSetRange(ptMissile, nRange + nCount * nDelay);
+		MissileSetRangeLeft(ptMissile, nRange + nCount * nDelay);
+		MissileSetActivateAt(ptMissile, nRange - nCount * nDelay);
+		ptMissile->dwFlags |= 0x40000;
+	}
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonFlameStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	SKILL *hSkill;
+	int nFrames;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	hSkill = UnitGetSkillThirdCached(ptUnit);
+	if (!hSkill)
+		return FALSE;
+	nFrames = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[1], nSkill, nLevel);
+	if (nFrames < 1)
+		nFrames = 1;
+	SkillsSetNodeScratchC(hSkill, GameGetFrame() + nFrames);
+	if (!StatsGetState(ptUnit, STATE_INFERNO))
+		StatsUnitSetActiveStateBit(ptUnit, STATE_INFERNO, TRUE);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonFlameDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	SKILL *hSkill;
+	DWORD dwEnd;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	hSkill = UnitGetSkillThirdCached(ptUnit);
+	if (!hSkill)
+		return FALSE;
+	dwEnd = SkillsGetNodeScratchC(hSkill);
+	if (GameGetFrame() > dwEnd)
+	{
+		StatsUnitSetActiveStateBit(ptUnit, STATE_INFERNO, FALSE);
+		return FALSE;
+	}
+	ptMissile = SkillsSorSpawnInfernoFlame(ptUnit, nSkill, nLevel);
+	if (!ptMissile)
+		return FALSE;
+	ParticleCreateOnUnit(ptMissile);
+	ParticleSetPlace(ptMissile, 0, 0, SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[0], nSkill, nLevel));
+	ParticleSetEndFromBelow(ptMissile, TRUE);
+	if (ptUnit)
+		ptUnit->dwFlags0 &= ~64;
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonKeepPlaceStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	SKILL *hSkill;
+	UNIT *ptTarget;
+
+	hSkill = UnitGetSkillThirdCached(ptUnit);
+	if (!hSkill)
+		return FALSE;
+	ptTarget = UnitFindPathTarget(ptUnit);
+	if (!ptTarget)
+		return FALSE;
+	SkillsSetNodeScratchC(hSkill, ClientUnitGetX(ptTarget));
+	SkillsSetNodeScratchD(hSkill, ClientUnitGetY(ptTarget));
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonKeptPlaceDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	SKILL *hSkill;
+	int nMissile;
+	int nX;
+	int nY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	hSkill = UnitGetSkillThirdCached(ptUnit);
+	if (!hSkill)
+		return FALSE;
+	nX = SkillsGetNodeScratchC(hSkill);
+	nY = SkillsGetNodeScratchD(hSkill);
+	if (!nX || !nY)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+	{
+		ptMissile = SkillsMissileAt(ptUnit, nMissile, nX, nY, nSkill, nLevel);
+		if (!ptMissile)
+			return FALSE;
+		if (ptSkill->prgsound > 0)
+			SoundInstCreateOrReuse(ptSkill->prgsound, ptMissile, 0, 0, 0);
+	}
+	nMissile = SKILL_CLTMISSILE(ptSkill, 2);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+		SkillsMissileAt(ptUnit, nMissile, nX, nY, nSkill, nLevel);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonKeepBodyStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	SKILL *hSkill;
+	UNIT *ptTarget;
+
+	hSkill = UnitGetSkillThirdCached(ptUnit);
+	if (hSkill)
+	{
+		ptTarget = UnitFindPathTarget(ptUnit);
+		if (ptTarget && SkillsUnitTestGuardD(ptTarget))
+		{
+			SkillsSetNodeScratchC(hSkill, ClientUnitGetX(ptTarget));
+			SkillsSetNodeScratchD(hSkill, ClientUnitGetY(ptTarget));
+			SkillsSetNodeScratchE(hSkill, UnitGetClass(ptTarget));
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+BOOL __fastcall SkillsEMonKeptBodyDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	SKILL *hSkill;
+	int nMissile;
+	int nX;
+	int nY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	hSkill = UnitGetSkillThirdCached(ptUnit);
+	if (!hSkill)
+		return FALSE;
+	nX = SkillsGetNodeScratchC(hSkill);
+	nY = SkillsGetNodeScratchD(hSkill);
+	if (!nX || !nY)
+		return FALSE;
+	PathSetTargetCoord(ptUnit->ptPath, nX, nY);
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (nMissile >= 0 && nMissile < sgptDataTables->nNumMissiles)
+		SkillsMissileAt(ptUnit, nMissile, nX, nY, nSkill, nLevel);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonFollowMountDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	UNIT *ptMount;
+
+	ptMount = UnitFindReferenced(ptUnit);
+	if (!ptMount)
+		return FALSE;
+	StepRideHorse(ptUnit, ptMount);
+	return TRUE;
+}
+
+static BOOL __fastcall SkillsEMonTestTrailMissile(UNIT *ptUnit, void *pParam);
+
+BOOL __fastcall SkillsEMonTrailDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	SKILL *hSkill;
+	BOOL fPlace;
+	int nMissile;
+	int nCount;
+	int nMax;
+	int nX;
+	int nY;
+
+	if (UnitGetType(ptUnit) != UNIT_MONSTER)
+		return FALSE;
+	hSkill = SkillsFindByKeyAnyItem(ptUnit, SKILL_VINETRAIL);
+	if (!hSkill)
+	{
+#line 860
+		SkillsSetSkillLevel(ptUnit, SKILL_VINETRAIL, 1, 0, D2_THIS_FILE, __LINE__);
+		hSkill = SkillsFindByKeyAnyItem(ptUnit, SKILL_VINETRAIL);
+		if (!hSkill)
+			return FALSE;
+	}
+#line 868
+	nSkill = SkillsGetNodeType(hSkill, D2_THIS_FILE, __LINE__);
+	nLevel = SkillsCalcNodeLevel(ptUnit, hSkill, TRUE);
+	nCount = SkillsGetNodeScratchC(hSkill);
+	SkillsSetNodeScratchC(hSkill, nCount + 1);
+	nX = SkillsGetNodeScratchD(hSkill);
+	nY = SkillsGetNodeScratchE(hSkill);
+	fPlace = FALSE;
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	if (nCount >= SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[1], nSkill, nLevel))
+		fPlace = TRUE;
+	nMax = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[1], nSkill, nLevel);
+	if ((int)UnitUtilGetDistance(ptUnit, nX, nY) >= nMax)
+		fPlace = TRUE;
+	switch (ptUnit->dwMode)
+	{
+	case 1:
+		if (fPlace)
+		{
+			ptMissile = UnitUtilFindUnitAtPoint(UnitGetPathRoom(ptUnit), ClientUnitGetX(ptUnit), ClientUnitGetY(ptUnit), SkillsEMonTestTrailMissile, NULL, 1);
+			if (ptMissile)
+				ClientKillMissile(ptMissile, NULL, FALSE);
+		}
+		nMissile = SKILL_CLTMISSILE(ptSkill, 4);
+		break;
+	case 2:
+		nMissile = SKILL_CLTMISSILE(ptSkill, 3) + ClientSeedRand(&ptUnit->tSeed, 2);
+		break;
+	default:
+		return TRUE;
+	}
+	if (fPlace && nMissile > 0)
+	{
+		SkillsSetNodeScratchC(hSkill, 0);
+		SkillsSetNodeScratchD(hSkill, ClientUnitGetX(ptUnit));
+		SkillsSetNodeScratchE(hSkill, ClientUnitGetY(ptUnit));
+		SkillsEMonSpawnTurned(ptUnit, nMissile, nSkill, nLevel, TRUE);
+	}
+	return TRUE;
+}
+
+static BOOL __fastcall SkillsEMonTestTrailMissile(UNIT *ptUnit, void *pParam)
+{
+	if (UnitGetType(ptUnit) != UNIT_MISSILE)
+		return FALSE;
+	return UnitGetClass(ptUnit) == 468;
+}
+
+BOOL __fastcall SkillsEMonTargetBleedDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	UNIT *ptTarget;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	if (SKILL_CLTMISSILE(ptSkill, 2) < 0 || SKILL_CLTMISSILE(ptSkill, 2) >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	ptTarget = UnitFindPathTarget(ptUnit);
+	if (!ptTarget)
+		return FALSE;
+	MonsterSpawnBleedMissiles(ptTarget, 3, 0);
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwMissile = SKILL_CLTMISSILE(ptSkill, 2);
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.hSource = ptTarget;
+	tArgs.hSpawnLocation = ptTarget;
+	MissileSpawnFromArgs(&tArgs);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonWallDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	int nMissile;
+	int nCount;
+	int nRange;
+	int nX;
+	int nY;
+	int nDX;
+	int nDY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	nCount = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[0], nSkill, nLevel);
+	nDX = nX - ClientUnitGetX(ptUnit);
+	nDY = nY - ClientUnitGetY(ptUnit);
+	SkillsCalcStepLonger(&nDX, &nDY);
+	SkillsCalcStepTurnShort(&nDX, &nDY);
+	nX += -(nDX * nCount / 2);
+	nY += -(nDY * nCount / 2);
+	nRange = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[1], nSkill, nLevel);
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 32;
+	tArgs.hSource = ptUnit;
+	tArgs.hSpawnLocation = ptUnit;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	tArgs.nRange = nRange;
+	for (; nCount > 0; nCount--)
+	{
+		tArgs.nDX = nX;
+		tArgs.nDY = nY;
+		ptMissile = MissileSpawnFromArgs(&tArgs);
+		if (ptMissile)
+			SkillsSorSetFlameAnimRate(ptMissile, MissileGetRange(ptMissile));
+		nX += nDX;
+		nY += nDY;
+	}
+	if (StatsGetState(ptUnit, STATE_INFERNO))
+	{
+		UnitSetAnimSequencePos(ptUnit, 8);
+		ptUnit->nAnimLength = 0x600;
+	}
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonCrossAimDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	UNIT *ptMissile;
+	int nMissile;
+	int nX;
+	int nY;
+	int nDX;
+	int nDY;
+
+	if (!DataTblsGetSkills(nSkill))
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (nMissile < 0 || nMissile >= sgptDataTables->nNumMissiles)
+		return FALSE;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	ptMissile = SkillsSpawnMissileTowardAim(ptUnit, nMissile, nSkill, nLevel);
+	if (!ptMissile)
+		return FALSE;
+	nDX = nX - ClientUnitGetX(ptUnit);
+	nDY = nY - ClientUnitGetY(ptUnit);
+	MissileSetScratchFirst(ptMissile, -nDY);
+	MissileSetScratchSecond(ptMissile, nDX);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsEMonMissileOnEachDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
 	UNITFINDARGS tArgs;
 	UNITFINDDATA tFind;
@@ -217,9 +780,9 @@ static BOOL __fastcall SkillsEMonSkill285Start(UNIT *ptUnit, int nLevel)
 	int nRange;
 	int i;
 
-	nRadius = (int)SkillsCalcParamFiveByLevel(285, nLevel);
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
+	nRadius = SkillsCalcParamByLevel(285, 4, nLevel);
+	nX = ClientUnitGetX(ptUnit);
+	nY = ClientUnitGetY(ptUnit);
 	memset(&tArgs, 0, sizeof(UNITFINDARGS));
 	tArgs.dwFlags = 12290;
 	tArgs.hExcluded = ptUnit;
@@ -231,591 +794,15 @@ static BOOL __fastcall SkillsEMonSkill285Start(UNIT *ptUnit, int nLevel)
 	UnitFindsFindUnits(&tFind);
 	for (i = 0; i < tFind.nNumUnits; i++)
 	{
-		ptMissile = MissileSpawnAtPosition(ptUnit, 587, (int)D2CommonUnitGetX(tFind.phUnitsArray[i]), (int)D2CommonUnitGetY(tFind.phUnitsArray[i]), 1);
+		ptMissile = SkillsMissileAt(ptUnit, 587, ClientUnitGetX(tFind.phUnitsArray[i]), ClientUnitGetY(tFind.phUnitsArray[i]), nSkill, nLevel);
 		if (ptMissile)
 		{
-			nRange = (int)MissileGetRange(ptMissile);
-			nRange = (int)SeedRand(&ptUnit->tSeed, 20) + nRange - 10;
+			nRange = MissileGetRange(ptMissile);
+			nRange = ClientSeedRand(&ptUnit->tSeed, 20) + nRange - 10;
 			MissileSetRange(ptMissile, nRange);
 			MissileSetRangeLeft(ptMissile, nRange);
 		}
 	}
 	UnitFindsFreeArray(&tFind);
 	return TRUE;
-}
-
-static void __fastcall SkillsEMonSpawnCatapultMissile(UNIT *ptUnit, DWORD dwMissile, int nLevel);
-
-static BOOL __fastcall SkillsEMonSkill287Start(UNIT *ptUnit, int nLevel)
-{
-	SkillsEMonSpawnCatapultMissile(ptUnit, 407, nLevel);
-	return TRUE;
-}
-
-static void __fastcall SkillsEMonSpawnCatapultMissile(UNIT *ptUnit, DWORD dwMissile, int nLevel)
-{
-	UNIT *ptMissile;
-	MISSILESTXT *ptStats;
-	int nDX;
-	int nDY;
-
-	nDX = 0;
-	nDY = 0;
-	MonsterGetTypeDirection(ptUnit, &nDX, &nDY);
-#line 101
-	D2ASSERT(nDX || nDY);
-	ptMissile = SkillsSpawnMissileAtAim(ptUnit, dwMissile, (DWORD)nLevel);
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(dwMissile);
-#line 117
-	D2ASSERTMSG(CATAPULT_FRAMES == ptStats->Range, "CATAPULT_FRAMES == ptStats->nRange");
-	if (ptMissile)
-	{
-		int nPlaceX;
-		int nPlaceY;
-		int nSpeedX;
-		int nSpeedY;
-
-		nPlaceX = -nDX * 25;
-		nPlaceY = -nDY * 25;
-		DungeonCalcSubtileToScreen(&nPlaceX, &nPlaceY);
-		nSpeedX = nDX;
-		nSpeedY = nDY;
-		DungeonCalcSubtileToScreen(&nSpeedX, &nSpeedY);
-		ParticleSetPlace(ptMissile, nPlaceX, nPlaceY, 400);
-		ParticleSetSpeed(ptMissile, (DWORD)nSpeedX, (DWORD)nSpeedY, (DWORD)-16, 1);
-		ParticleUpdate(ptMissile);
-	}
-}
-
-static void __fastcall SkillsEMonSkill286Use(UNIT *ptUnit, int nLevel)
-{
-	DWORD dwY;
-	DWORD dwX;
-
-	if (SkillsGetAimPosition(ptUnit, &dwX, &dwY))
-		MissileSpawnWithParticles(ptUnit, 550, dwX, dwY, (DWORD)nLevel, 0);
-}
-
-static BOOL __fastcall SkillsEMonSkill288Start(UNIT *ptUnit, int nLevel)
-{
-	SkillsEMonSpawnCatapultMissile(ptUnit, 411, nLevel);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsEMonSkill303Start(UNIT *ptUnit, int nLevel)
-{
-	SkillsEMonSpawnCatapultMissile(ptUnit, 416, nLevel);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsEMonSkill304Start(UNIT *ptUnit, int nLevel)
-{
-	SkillsEMonSpawnCatapultMissile(ptUnit, 419, nLevel);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsEMonSkill305Start(UNIT *ptUnit, int nLevel)
-{
-	SkillsEMonSpawnCatapultMissile(ptUnit, 422, nLevel);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsEMonSkill292Start(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptMissile;
-
-	if (ptUnit->eType == UNIT_MONSTER && MonsterUnitGetTypeLocalIndex(ptUnit) == 492)
-	{
-		SoundInstCreateOrReuse(2441, ptUnit, 0, 0, 0);
-		ptMissile = MissileSpawnAtPosition(ptUnit, 451, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), 1);
-		if (ptMissile)
-			UnitSetMissileAnimRate(ptMissile, 192);
-	}
-	if (ptUnit->dwClassId == 544)
-		MissileSpawnAtPosition(ptUnit, 614, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), 1);
-	return TRUE;
-}
-
-static void __fastcall SkillsEMonSkill292Use(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptMissile;
-	UNIT *ptTarget;
-	int nX;
-	int nY;
-
-	if (ptUnit->eType == UNIT_MONSTER && (MonsterUnitGetTypeLocalIndex(ptUnit) == 492 || MonsterUnitGetTypeLocalIndex(ptUnit) == 526))
-	{
-		ptMissile = SkillsSpawnMissileAtAim(ptUnit, 451, 1);
-		if (ptMissile)
-		{
-			UnitSetMissileAnimRate(ptMissile, 192);
-			ptTarget = UnitFindPathTarget(ptUnit);
-			if (ptTarget)
-			{
-				ParticleCreateOnUnit(ptMissile);
-				GfxUnitLoadCelOffsets(ptTarget, 14, &nX, &nY);
-				ParticleSetPlace(ptMissile, nX, 0, -nY);
-			}
-		}
-	}
-	if (ptUnit->eType == UNIT_MONSTER && (MonsterUnitGetTypeLocalIndex(ptUnit) == 544 || MonsterUnitGetTypeLocalIndex(ptUnit) == 570))
-		MissileSpawnAtPosition(ptUnit, 613, (int)D2CommonUnitGetX(ptUnit), (int)D2CommonUnitGetY(ptUnit), 1);
-}
-
-static void __fastcall SkillsEMonSpawnMissileAtSelf(UNIT *hUnit, DWORD dwMissile, DWORD dwAnimRate);
-
-static BOOL __fastcall SkillsEMonSkill294Start(UNIT *ptUnit, int nLevel)
-{
-	CMISSILEARGS tCreate;
-	int nCount;
-	int i;
-
-	SkillsEMonSpawnMissileAtSelf(ptUnit, 469, 192);
-	nCount = SkillsCalcParamOneByLevel(241, nLevel);
-	ptUnit->dwFlags0 |= 64;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 3;
-	tCreate.hSource = ptUnit;
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = 471;
-	tCreate.pfnModify = SkillsSorOnMissileMadeSetPath;
-	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&tCreate.nX, (DWORD *)&tCreate.nY))
-		return TRUE;
-	for (i = 0; i < nCount; i++)
-	{
-		tCreate.nDX = sganEMonSpreadX[i % 8];
-		tCreate.nDY = sganEMonSpreadY[i % 8];
-		tCreate.dwModifyArg = (DWORD)i;
-		MissileSpawnFromArgs(&tCreate);
-	}
-	return TRUE;
-}
-
-static void __fastcall SkillsEMonSpawnMissileAtSelf(UNIT *hUnit, DWORD dwMissile, DWORD dwAnimRate)
-{
-	UNIT *ptMissile;
-	PATH *hPath;
-	BYTE bDir;
-	int eSound;
-	DWORD dwDelay;
-
-#line 478
-	D2ASSERT(hUnit);
-	ptMissile = MissileSpawnAtPosition(hUnit, dwMissile, (int)D2CommonUnitGetX(hUnit), (int)D2CommonUnitGetY(hUnit), 1);
-	if (!ptMissile)
-		return;
-	bDir = UnitGetPathFlagByte(hUnit);
-	hPath = ptMissile->ptPath;
-	PathSetFacingImmediate(hPath, bDir);
-	PathSetFacingFree(hPath, 0);
-	UnitSetMissileAnimRate(ptMissile, dwAnimRate);
-	if (dwMissile != 469)
-		UnitSetDead(ptMissile);
-	eSound = 0;
-	dwDelay = 0;
-	switch (dwMissile)
-	{
-	case 468:
-		eSound = 795;
-		dwDelay = 0;
-		break;
-	case 469:
-		eSound = 786;
-		dwDelay = 6;
-		break;
-	case 466:
-		eSound = 799;
-		dwDelay = 0;
-		break;
-	case 467:
-		eSound = 804;
-		dwDelay = 0;
-		break;
-	}
-	SoundInstCreateOrReuse(eSound, hUnit, dwDelay, 0, 0);
-}
-
-BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel)
-{
-	ptUnit->dwFlags0 |= 14;
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsEMonSkill307Start(UNIT *ptUnit, int nLevel)
-{
-	SkillsEMonSpawnMissileAtSelf(ptUnit, 469, 192);
-	return TRUE;
-}
-
-static void __fastcall SkillsEMonSkill301Use(UNIT *ptUnit, int nLevel)
-{
-	int nShake;
-	int nRise;
-	int nLast;
-
-	nShake = (int)SkillsGetTypeParamOne(301);
-	nRise = (int)SkillsGetTypeParamTwo(301) * 1000 / 25;
-	nLast = (int)SkillsGetTypeParamThree(301) * 1000 / 25;
-	ViewStartShake(nShake, (DWORD)nRise, (DWORD)nLast, (DWORD)((int)SkillsGetTypeParamFour(301) * 1000 / 25));
-	GfxUnitAddOverlay(ptUnit, 197, 2, 0, 0, 0, 0, 0);
-}
-
-static void __fastcall SkillsEMonSkill306Use(UNIT *ptUnit, int nLevel)
-{
-	CMISSILEARGS tCreateMissile;
-	int nCount;
-	int i;
-
-	ptUnit->dwFlags0 |= 64;
-	nCount = SkillsCalcParamThreeByLevel(261, nLevel);
-	memset(&tCreateMissile, 0, sizeof(tCreateMissile));
-	tCreateMissile.dwFlags = 33;
-	tCreateMissile.hSource = ptUnit;
-	tCreateMissile.nX = (int)D2CommonUnitGetX(ptUnit);
-	tCreateMissile.nY = (int)D2CommonUnitGetY(ptUnit);
-	tCreateMissile.nLevel = nLevel;
-	tCreateMissile.dwMissile = 495;
-	tCreateMissile.pfnModify = SkillsSorOnMissileMadeSetPath;
-	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&tCreateMissile.nDX, (DWORD *)&tCreateMissile.nDY))
-		return;
-#line 575
-	D2ASSERTEXPR(tCreateMissile.nDX && tCreateMissile.nDY);
-	for (i = 0; i < nCount; i++)
-	{
-		tCreateMissile.dwModifyArg = (DWORD)i;
-		MissileSpawnFromArgs(&tCreateMissile);
-	}
-}
-
-static void __fastcall SkillsEMonSkill308Use(UNIT *ptUnit, int nLevel)
-{
-	MISSILESTXT *ptStats;
-	UNIT *ptMissile;
-	int nTargetX;
-	int nTargetY;
-	int nDist;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-	int nStep;
-	int nRange;
-	PATH *hPath;
-	int i;
-
-	nTargetX = (int)PathGetTargetXRaw((DWORD)ptUnit->ptPath);
-	nTargetY = (int)PathGetTargetYRaw((DWORD)ptUnit->ptPath);
-	if (!nTargetX && !nTargetY)
-		return;
-	nDist = UnitUtilGetDistance(ptUnit, nTargetX, nTargetY);
-	if (!nDist)
-		nDist = 1;
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(503);
-#line 605
-	D2ASSERT(ptStats);
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
-	nDX = (nTargetX - nX) * 100 / nDist;
-	nDY = (nTargetY - nY) * 100 / nDist;
-#line 611
-	D2ASSERTMSG(ptStats->Param1 > 0, "Death Mauler Trail missile needs a possitive first parameter");
-	D2ASSERTMSG(ptStats->Param2 > 0, "Death Mauler Trail missile needs a possitive second parameter");
-	for (nStep = ptStats->Param1, i = 0; nStep < nDist; nStep += ptStats->Param1, i++)
-	{
-		ptMissile = MissileSpawnAtPosition(ptUnit, 503, nStep * nDX / 100 + nX, nStep * nDY / 100 + nY, 1);
-		if (!ptMissile)
-			continue;
-		hPath = ptMissile->ptPath;
-		PathSetFacingSmoothed(hPath, UnitGetPathFlagByte(ptUnit));
-		nRange = (int)MissileGetRange(ptMissile) - ptStats->Param2 * i;
-		MissileSetRange(ptMissile, nRange);
-		MissileSetRangeLeft(ptMissile, nRange);
-		nRange -= ptStats->Param2 * i;
-		MissileSetActivateAt(ptMissile, nRange);
-		UnitSetMissileAnimRate(ptMissile, 1024);
-	}
-	ptMissile = SkillsSpawnMissileAtAim(ptUnit, 502, 1);
-	if (ptMissile)
-		UnitSetMissileAnimRate(ptMissile, 96);
-}
-
-static BOOL __fastcall SkillsEMonSkill312Start(UNIT *ptUnit, int nLevel)
-{
-	DWORD hSkill;
-	UNIT *ptTarget;
-
-	hSkill = UnitGetSkillThirdCached(ptUnit);
-	ptTarget = UnitFindPathTarget(ptUnit);
-	if (ptTarget && SkillsUnitTestGuardB(ptTarget))
-	{
-		SkillsSetNodeScratchC(hSkill, D2CommonUnitGetX(ptTarget));
-		SkillsSetNodeScratchD(hSkill, D2CommonUnitGetY(ptTarget));
-		return TRUE;
-	}
-	return FALSE;
-}
-
-static void __fastcall SkillsEMonSkill312Use(UNIT *ptUnit, int nLevel)
-{
-	DWORD hSkill;
-	int nX;
-	int nY;
-	UNIT *ptMissile;
-
-	hSkill = UnitGetSkillThirdCached(ptUnit);
-	if (!hSkill)
-		return;
-	nX = (int)SkillsGetNodeScratchC(hSkill);
-	nY = (int)SkillsGetNodeScratchD(hSkill);
-	ptMissile = MissileSpawnAtPosition(ptUnit, 115, nX, nY, (DWORD)nLevel);
-	if (ptMissile)
-		SoundInstCreateOrReuse(2458, ptMissile, 0, 0, 0);
-	MissileSpawnAtPosition(ptUnit, 519, nX, nY, (DWORD)nLevel);
-}
-
-static void __fastcall SkillsEMonSkill311Use(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptMissile;
-
-	ptMissile = SkillsSorSpawnInfernoFlame(ptUnit, 311, nLevel, 523, 524);
-	if (ptMissile)
-	{
-		ParticleCreateOnUnit(ptMissile);
-		ParticleSetPlace(ptMissile, 0, 0, -37);
-		ParticleSetEndFromBelow(ptMissile, 1);
-	}
-	ptUnit->dwFlags0 &= ~64u;
-}
-
-static BOOL __fastcall SkillsEMonSkill314Start(UNIT *ptUnit, int nLevel)
-{
-	DWORD hSkill;
-	UNIT *ptTarget;
-
-	hSkill = UnitGetSkillThirdCached(ptUnit);
-	ptTarget = UnitFindPathTarget(ptUnit);
-	if (ptTarget && SkillsUnitTestGuardD(ptTarget))
-	{
-		SkillsSetNodeScratchC(hSkill, D2CommonUnitGetX(ptTarget));
-		SkillsSetNodeScratchD(hSkill, D2CommonUnitGetY(ptTarget));
-		SkillsSetNodeScratchE(hSkill, ptTarget->dwClassId);
-		return TRUE;
-	}
-	return FALSE;
-}
-
-static void __fastcall SkillsEMonSkill314Use(UNIT *ptUnit, int nLevel)
-{
-	DWORD hSkill;
-	DWORD dwX;
-	DWORD dwY;
-
-	hSkill = UnitGetSkillThirdCached(ptUnit);
-#line 709
-	D2ASSERT(hSkill);
-	dwX = SkillsGetNodeScratchC(hSkill);
-	dwY = SkillsGetNodeScratchD(hSkill);
-	PathSetTargetCoord(ptUnit->ptPath, dwX, dwY);
-	SkillsSpawnMissileAtAim(ptUnit, 115, (DWORD)nLevel);
-	SoundInstCreateOrReuse(2458, ptUnit, 0, 0, 0);
-}
-
-static void __fastcall SkillsEMonSkill316Use(UNIT *ptUnit, int nLevel)
-{
-	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, 555, 65535, (DWORD)nLevel, MissileTblsGetVel(555));
-}
-
-static BOOL __fastcall SkillsEMonSkill317Start(UNIT *ptUnit, int nLevel)
-{
-	return SkillsSorInfernoStartUnused(ptUnit, 317, nLevel);
-}
-
-static void __fastcall SkillsEMonSkill317Use(UNIT *ptUnit, int nLevel)
-{
-	CMISSILEARGS tCreate;
-	UNIT *ptMissile;
-	int nCount;
-	int nX;
-	int nY;
-	int nDX;
-	int nDY;
-	int nRange;
-
-	nCount = (int)SkillsGetTypeParamThree(317);
-	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
-		return;
-	nDX = nX - (int)D2CommonUnitGetX(ptUnit);
-	nDY = nY - (int)D2CommonUnitGetY(ptUnit);
-	SkillsCalcStepLonger(&nDX, &nDY);
-	SkillsCalcStepTurnShort(&nDX, &nDY);
-	nX -= nDX * nCount / 2;
-	nY -= nDY * nCount / 2;
-	nRange = SkillsCalcParamOneByLevel(317, nLevel) >> 1;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 32;
-	tCreate.hSource = ptUnit;
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = 554;
-	tCreate.nRange = nRange;
-	for (; nCount > 0; nCount--)
-	{
-		tCreate.nDX = nX;
-		tCreate.nDY = nY;
-		ptMissile = MissileSpawnFromArgs(&tCreate);
-		if (ptMissile)
-			SkillsSorSetFlameAnimRate(ptMissile, (int)MissileGetRange(ptMissile));
-		nX += nDX;
-		nY += nDY;
-	}
-	if (StatsGetState(ptUnit, 12))
-	{
-		UnitSetAnimSequencePos(ptUnit, 8);
-		ptUnit->nAnimLength = 1536;
-	}
-}
-
-static void __fastcall SkillsEMonSkill318Use(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptMissile;
-	DWORD dwX;
-	DWORD dwY;
-	int nDX;
-	int nDY;
-
-	ptMissile = SkillsSpawnMissileTowardAim(ptUnit, 589, (DWORD)nLevel);
-	if (!ptMissile)
-		return;
-	if (!SkillsGetAimPosition(ptUnit, &dwX, &dwY))
-		return;
-	nDX = (int)dwX - (int)D2CommonUnitGetX(ptUnit);
-	nDY = (int)dwY - (int)D2CommonUnitGetY(ptUnit);
-	MissileSetScratchFirst(ptMissile, (DWORD)-nDY);
-	MissileSetScratchSecond(ptMissile, (DWORD)nDX);
-}
-
-static void __fastcall SkillsEMonSkill294Use(UNIT *ptUnit, int nLevel)
-{
-}
-
-void __fastcall SkillsEMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
-{
-	DWORD hSkill;
-	DWORD dwLight;
-
-	hSkill = UnitGetSkillThirdCached(ptUnit);
-	nSkillId -= SKILL_EMON_FIRST;
-#line 869
-	D2ASSERTEXPR(nSkillId >= 0 && nSkillId < NUM_EXPANSION_MONSTER_SKILLS);
-	if (!hSkill)
-		return;
-	if (sgpctSkillChartMonster[nSkillId].dwMissile != 65535)
-	{
-		SkillsSpawnMissileTowardAim(ptUnit, sgpctSkillChartMonster[nSkillId].dwMissile, (DWORD)nLevel);
-		ptUnit->dwFlags0 |= 64;
-	}
-	ptUnit->dwFlags0 |= 64;
-	if (sgpctSkillChartMonster[nSkillId].pfnDo)
-	{
-#line 881
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpctSkillChartMonster[nSkillId].pfnDo), "sgpctSkillChartMonster[nSkillId].pfnDoSkill");
-		sgpctSkillChartMonster[nSkillId].pfnDo(ptUnit, nLevel);
-	}
-	dwLight = SkillsExchangeSelected(ptUnit, 0);
-	if (dwLight)
-		DLightMapDestroyLight((LIGHT *)dwLight);
-}
-
-void __fastcall SkillsEMonOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
-{
-	DWORD dwSound;
-	DWORD dwOverlay;
-
-	nSkillId -= SKILL_EMON_FIRST;
-#line 903
-	D2ASSERTEXPR(nSkillId >= 0 && nSkillId < NUM_EXPANSION_MONSTER_SKILLS);
-	if (sgpctSkillChartMonster[nSkillId].pfnStart)
-	{
-#line 908
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpctSkillChartMonster[nSkillId].pfnStart), "sgpctSkillChartMonster[nSkillId].pfnStartSkill");
-		if (!sgpctSkillChartMonster[nSkillId].pfnStart(ptUnit, nLevel))
-		{
-			UnitSetSkillThirdCached(ptUnit, 0);
-			if (ptUnit->eType == UNIT_MONSTER)
-				UnitSndChangeMode(ptUnit, 1);
-			return;
-		}
-	}
-	dwSound = MonsterGetSkillStartSound(ptUnit, (DWORD)(nSkillId + SKILL_EMON_FIRST), sgpctSkillChartMonster[nSkillId].dwStartSound, (DWORD)nLevel);
-	if (dwSound)
-		SoundInstCreateOrReuse(dwSound, ptUnit, 0, 0, 0);
-	dwOverlay = (DWORD)sgpctSkillChartMonster[nSkillId].nOverlay;
-	dwOverlay = MonsterSelectSkillOverlay(ptUnit, (DWORD)(nSkillId + SKILL_EMON_FIRST), dwOverlay, (DWORD)nLevel);
-	if (dwOverlay != 0xFFFFFFFF)
-		GfxUnitAddOverlay(ptUnit, dwOverlay, 2, 0, 0, 0, 0, 0);
-	if (sgpctSkillChartMonster[nSkillId].dwMissile != 65535)
-		SkillsSetUnitMissileLight(ptUnit, sgpctSkillChartMonster[nSkillId].dwMissile);
-}
-
-void __fastcall SkillsEMonUpdateRiding(UNIT *ptUnit)
-{
-	UNIT *ptHorse;
-
-	ptHorse = UnitFindReferenced(ptUnit);
-	if (ptHorse)
-		StepRideHorse(ptUnit, ptHorse);
-}
-
-void __fastcall SkillsEMonUpdateTrail(UNIT *hUnit)
-{
-	DWORD hSkill;
-	int nCount;
-	int nX;
-	int nY;
-	BOOL fMove;
-	DWORD dwMissile;
-	UNIT *ptMissile;
-
-#line 966
-	D2ASSERTMSG(hUnit->eType == UNIT_MONSTER, "UnitGetType (hUnit) == UNIT_MONSTER");
-	hSkill = SkillsFindByKeyAnyItem(hUnit, 294);
-	if (!hSkill)
-	{
-		SkillsSetSkillLevel(hUnit, 294, 1, 0);
-		hSkill = SkillsFindByKeyAnyItem(hUnit, 294);
-#line 973
-		D2ASSERT(hSkill);
-	}
-	nCount = (int)SkillsGetNodeScratchC(hSkill);
-	SkillsSetNodeScratchC(hSkill, nCount + 1);
-	nX = (int)SkillsGetNodeScratchD(hSkill);
-	nY = (int)SkillsGetNodeScratchE(hSkill);
-	fMove = FALSE;
-	if (nCount >= 35)
-		fMove = TRUE;
-	if ((DWORD)UnitUtilGetDistance(hUnit, nX, nY) >= 6)
-		fMove = TRUE;
-	switch (hUnit->dwMode)
-	{
-	case 1:
-		if (fMove)
-		{
-			ptMissile = (UNIT *)UnitUtilFindUnitAtPoint(UnitGetPathRoom(hUnit), D2CommonUnitGetX(hUnit), D2CommonUnitGetY(hUnit), SkillsMonTestTrailMissile, 1);
-			if (ptMissile)
-				ClientKillMissile(ptMissile, NULL, FALSE);
-		}
-		dwMissile = 468;
-		break;
-	case 2:
-		dwMissile = SeedRand(&hUnit->tSeed, 2) + 466;
-		break;
-	default:
-		return;
-	}
-	if (!fMove)
-		return;
-	SkillsSetNodeScratchC(hSkill, 0);
-	SkillsSetNodeScratchD(hSkill, D2CommonUnitGetX(hUnit));
-	SkillsSetNodeScratchE(hSkill, D2CommonUnitGetY(hUnit));
-	SkillsEMonSpawnMissileAtSelf(hUnit, dwMissile, 256);
 }

@@ -3,40 +3,40 @@
 
 #include "../D2game.h"
 
-#define A5Q5_STATUES 3
+#define A5Q5_STATUES	3
 
 struct A5Q5RECORD
 {
-	BYTE bDone;
-	BYTE bNpcMessageDone;
-	BYTE unobserved_02[2];
-	BYTE bTimerSet;
-	BYTE unobserved_05[3];
-	DWORD field_08;
-	int nPortals;
-	BYTE bStarted;
-	BYTE bActivatable;
-	BYTE unobserved_12[2];
-	DWORD adwStatueIds[A5Q5_STATUES];
-	DWORD adwAncientIds[A5Q5_STATUES];
-	BYTE abAncientAlive[A5Q5_STATUES];
-	BYTE unobserved_2f;
-	int anStatueModes[A5Q5_STATUES];
-	BYTE abStatueWaking[A5Q5_STATUES];
-	BYTE unobserved_3f;
-	int nSpawned;
-	int nLeft;
-	BYTE bAncientsUp;
-	BYTE unobserved_49;
-	BYTE bDoorOpen;
-	BYTE unobserved_4b;
-	int nAltarMode;
-	DWORD dwAltarId;
-	int nPlayers;
-	BYTE bDoorPending;
-	BYTE unobserved_59[3];
-	DWORD dwDoorId;
-	int nDoorMode;
+ 	BYTE		bDone;
+ 	BYTE		bNpcMessageDone;
+ 	BYTE		unobserved_02[2];
+ 	BYTE		bTimerSet;
+ 	BYTE		unobserved_05[3];
+ 	DWORD		field_08;
+ 	int			nPortals;
+ 	BYTE		bStarted;
+ 	BYTE		bActivatable;
+ 	BYTE		unobserved_12[2];
+ 	DWORD		adwStatueIds[A5Q5_STATUES];
+ 	DWORD		adwAncientIds[A5Q5_STATUES];
+ 	BYTE		abAncientAlive[A5Q5_STATUES];
+ 	BYTE		unobserved_2f;
+ 	int			anStatueModes[A5Q5_STATUES];
+ 	BYTE		abStatueWaking[A5Q5_STATUES];
+ 	BYTE		unobserved_3f;
+ 	int			nSpawned;
+ 	int			nLeft;
+ 	BYTE		bAncientsUp;
+ 	BYTE		unobserved_49;
+ 	BYTE		bDoorOpen;
+ 	BYTE		unobserved_4b;
+ 	int			nAltarMode;
+ 	DWORD		dwAltarId;
+ 	int			nPlayers;
+ 	BYTE		bDoorPending;
+ 	BYTE		unobserved_59[3];
+ 	DWORD		dwDoorId;
+ 	int			nDoorMode;
 };
 typedef struct A5Q5RECORD A5Q5RECORD;
 
@@ -53,6 +53,8 @@ void __fastcall A5Q5ObjInitStatueA(OBJINIT *ptInit);
 void __fastcall A5Q5ObjInitStatueB(OBJINIT *ptInit);
 void __fastcall A5Q5ObjInitStatueC(OBJINIT *ptInit);
 BOOL __fastcall A5Q5OperateStatueA(OBJOPERATE *pObjectParam);
+BOOL __fastcall A5Q5OperateStatueB(OBJOPERATE *pObjectParam);
+BOOL __fastcall A5Q5OperateStatueC(OBJOPERATE *pObjectParam);
 void __fastcall A5Q5ObjInitAltar(OBJINIT *ptInit);
 void __fastcall A5Q5ObjInitDoor(OBJINIT *ptInit);
 BOOL __fastcall A5Q5OperateAltar(OBJOPERATE *pObjectParam);

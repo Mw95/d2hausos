@@ -1,8 +1,6 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\BeltTbls.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\BeltTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
 
@@ -13,7 +11,7 @@ static PTBELTSTXT sgptBeltInitStats;
 
 void __fastcall BeltTblsLoad(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"numboxes", EXCEL_TYPE_BYTE, 0, offsetof(BELTSTXT, numboxes), NULL},
 			{"box1left", EXCEL_TYPE_DWORD, 0, offsetof(BELTSTXT, box[0].left), NULL},
@@ -85,7 +83,7 @@ void __fastcall BeltTblsLoad(HD2ARCHIVE hArchive)
 	int nSize;
 
 	sgptBeltInitStats = (PTBELTSTXT)DataTblsAllocAndTokenize(hArchive, "belts", tDesc, &nSize, sizeof(BELTSTXT));
-#line 105
+#line 106
 	D2ASSERT(nSize / NUM_GAME_RESOLUTIONS == NUM_BELT_STATS);
 }
 
@@ -98,17 +96,17 @@ static __inline PTBELTSTXT BeltTblsGetStats(int nIndex)
 {
 	PTBELTSTXT ptStats;
 
-#line 120
+#line 121
 	D2ASSERT(sgptBeltInitStats);
 	ptStats = sgptBeltInitStats + nIndex;
-#line 121
+#line 122
 	D2ASSERT(sgptBeltInitStats + nIndex);
 	return ptStats;
 }
 
 void __stdcall BeltTblsGetBelt(int nIndex, int nResolution, BELTSTXT *ptBelt)
 {
-#line 130
+#line 131
 	D2ASSERT(sgptBeltInitStats + nIndex);
 	*ptBelt = sgptBeltInitStats[nResolution * NUM_BELT_STATS + nIndex];
 }
@@ -120,7 +118,7 @@ void __stdcall BeltTblsGetBox(int nIndex, int nResolution, BELTBOXTXT *ptBox, in
 
 	ptStats = BeltTblsGetStats(nResolution * NUM_BELT_STATS + nIndex);
 	ptBoxStats = &ptStats->box[nBox];
-#line 142
+#line 143
 	D2ASSERT(ptBoxStats);
 	*ptBox = *ptBoxStats;
 }

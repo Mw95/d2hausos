@@ -1,8 +1,6 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutRoom.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutRoom.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 
 void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
@@ -11,7 +9,7 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 	DRLGLEVEL *ptLevel;
 	PTLEVELSREC ptRecord;
 	PTOUTROOMINFO ptInfo;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	BYTE bAct;
 	DWORD dwFloor;
 	int nWaypoint;
@@ -20,7 +18,7 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 	int nSizeY;
 	int nX;
 	int nY;
-	int i; int nLevelId;
+	int nLevelId;
 
 	ptLevel = ptRoom->ptDrlgLevel;
 	pPool = ptLevel->ptDrlg->pMemPool;
@@ -44,8 +42,7 @@ void __fastcall OutRoomBuildTilesA(ROOM *ptRoom)
 	if (bAct == 0)
 		OutdoorsMarkRoomPaths(ptLevel, ptRoom);
 	RoomTileAllocBlock(ptRoom);
-	for (i = 0; i < (sizeof(tCtx) / 4); i++)
-		((DWORD *)&tCtx)[i] = 0;
+	memset(&tCtx, 0, sizeof(tCtx));
 	tCtx.ptRoom = ptRoom;
 	tCtx.aptOrientationGrids[0] = &ptInfo->tOrientations;
 	tCtx.aptWallGrids[0] = &ptInfo->tWalls;
@@ -130,7 +127,7 @@ ROOM *__fastcall OutRoomNew(DRLGLEVEL *ptLevel, int nX, int nY, int nSizeX, int 
 void __fastcall OutRoomFreeInfo(ROOM *ptRoom)
 {
 	OUTROOMINFO *ptInfo;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 
 	ptInfo = ptRoom->field_20.ptOutdoor;
 	pPool = ptRoom->ptDrlgLevel->ptDrlg->pMemPool;
@@ -150,7 +147,7 @@ void __fastcall OutRoomFreeInfo(ROOM *ptRoom)
 void __fastcall OutRoomFreeGrids(ROOM *ptRoom)
 {
 	OUTROOMINFO *ptInfo;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 
 	ptInfo = ptRoom->field_20.ptOutdoor;
 	if (ptInfo)
@@ -167,12 +164,10 @@ void __fastcall OutRoomFreeGrids(ROOM *ptRoom)
 void __fastcall OutRoomNewInfo(ROOM *ptRoom)
 {
 	OUTROOMINFO *ptInfo;
-	DWORD i;
 
 #line 197
 	ptInfo = (OUTROOMINFO *)D2ALLOCPOOL(ptRoom->ptDrlgLevel->ptDrlg->pMemPool, sizeof(OUTROOMINFO));
-	for (i = 0; i < sizeof(OUTROOMINFO) / sizeof(DWORD); i++)
-		((DWORD *)ptInfo)[i] = 0;
+	memset(ptInfo, 0, sizeof(OUTROOMINFO));
 	ptRoom->field_20.ptOutdoor = ptInfo;
 }
 

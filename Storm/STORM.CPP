@@ -4,7 +4,7 @@ DWORD sgdwStormMemoryLeaks;
 DWORD sgdwStormOption1;
 DWORD sgdwStormOption2;
 DWORD sgdwStormOption4;
-DWORD sgdwStormOptionSpare;
+DWORD sgdwStormOptionSpare; /* STAND-IN: dead data */
 DWORD sgdwStormOptionLog;
 
 static HINSTANCE sghStormInstance = NULL;

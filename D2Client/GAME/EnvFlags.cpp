@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\GAME\\EnvFlags.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\EnvFlags.cpp"
 #include "D2Client.h"
 
 DWORD sgdwEnvFlags = 4;
@@ -44,7 +44,6 @@ DWORD __fastcall EnvTestFlagsEighthBit(void)
 {
 	return sgdwEnvFlags & 128;
 }
-
 
 DWORD __fastcall EnvTestFlagsTenthBit(void)
 {

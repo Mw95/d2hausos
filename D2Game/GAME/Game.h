@@ -6,14 +6,14 @@
 DWORD __fastcall GameFindById(WORD wGameId);
 BOOL __fastcall GameCheckCreatePacket(DWORD dwClientId, SRVPACKET *ptPacket);
 void __fastcall GameReceivePing(DWORD dwClientId, DWORD dwTick, DWORD dwDelay);
-void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bGameType, BYTE bClass, char *szPlrName, WORD wArena, DWORD dwFlags, BYTE bArenaType, BYTE bUnused1, BYTE bUnused2, BYTE bDifficulty, BYTE bLocale);
+void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bGameType, BYTE bClass, char *szPlrName, WORD wArena, DWORD dwFlags, BYTE bArenaType, BYTE bUnused1, BYTE bUnused2, BYTE bDifficulty, BYTE bLocale, DWORD dwUnused1, DWORD dwUnused2);
 void __fastcall GameSendRosterRemoveToAll(GAME *ptGame, CLIENT *ptClient);
 BOOL __fastcall GameValidateJoinAct(DWORD dwClientId);
 void __stdcall GameDropClient(DWORD dwClientId, const char *pszFile, int nLine);
 void __fastcall GameRemoveClient(GAME *ptGame, DWORD dwClientId, const char *pszFile, int nLine);
 void __fastcall GameOnJoinAct(DWORD dwClientId);
-BOOL __fastcall GameJoin(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *pbData, DWORD dwToken, char *szName, DWORD *pdwResult, BYTE bLocale);
-void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, BYTE *pbData, char *szName, DWORD dwResult, BYTE bLocale);
+BOOL __fastcall GameJoin(DWORD dwClientId, WORD wGameId, BYTE bClass, char *szCharName, DWORD dwToken, char *szName, DWORD *pdwResult, BYTE bLocale, DWORD *pdwArg1, DWORD *pdwArg2);
+void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, char *szCharName, char *szName, DWORD dwResult, BYTE bLocale, DWORD dwArg1, DWORD dwArg2);
 BOOL __fastcall GameValidateEndGame(DWORD dwClientId);
 void __fastcall GameOnDisconnect(DWORD dwClientId, DWORD bReason);
 void __fastcall GameOnEndGame(DWORD dwClientId, BOOL bNotify);
@@ -21,7 +21,6 @@ BOOL __fastcall GameValidateDisconnect(DWORD dwClientId);
 GAME *__fastcall GameLockByClient(DWORD dwClientId);
 void __fastcall GameUnlock(GAME *ptGame);
 GAME *__fastcall GameLockByHandle(DWORD dwGame);
-BOOL __fastcall INVENTORYModeCanSaveItem(DWORD dwClientId);
 void __fastcall GameSendGameList(DWORD dwClientId);
 BOOL __fastcall GameReceiveDataChunk(DWORD dwClientId, SRVPACKET *ptPacket);
 
@@ -45,5 +44,12 @@ typedef struct GAMEHANDLEBLOCK GAMEHANDLEBLOCK;
 extern EVENTCALLBACKTABLE *ptEventCallbackTable;
 GAME *__fastcall GameLockFirst(void);
 void __fastcall GameUnlockFirst(void);
+BOOL __fastcall GameCanListGames(DWORD dwClientId);
+BOOL __fastcall GameCanReceiveSave(DWORD dwClientId);
 
+void __stdcall GameKickClient(DWORD dwClientId);
+void __fastcall GameSaveClientAndReport(CLIENT *ptClient, GAME *ptGame);
+void __fastcall GameLeaveClient(GAME *ptGame, CLIENT *ptClient, DWORD bReason);
+
+void __cdecl GameLog(int nLevel, const char *pszFormat, ...);
 #endif

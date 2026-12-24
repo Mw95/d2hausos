@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SSTR.CPP"
+/* The statement logic of SStrHash, SStrHash64, SStrHashBlock and SStrHashPath follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SSTR.CPP"
 #include "Storm.h"
 
 typedef double STRPOWERS[200];
@@ -838,7 +839,7 @@ void __stdcall SStrTokenize(const char **ppszString, char *pszBuffer, DWORD dwBu
 	VALIDATE(ppszString);
 	VALIDATE(*ppszString);
 	*__pnValid &= ((pszBuffer || !dwBufferChars) ? -1 : 0)
-		& (pszWhitespace ? -1 : 0);
+		& (pszWhitespace ? -1 : 0);   /* STAND-IN: validate flag; the two last terms combined at mask level, as SBMP / SGDI */
 	VALIDATEENDVOID;
 	fQuotes = SStrChr(pszWhitespace, '"') != NULL;
 	pszScan = *ppszString;
@@ -909,8 +910,9 @@ DWORD __stdcall SStrHash(const char *pszString, DWORD dwFlags, DWORD dwSeed)
 	pbScan = (const BYTE *)pszString;
 	if ((BYTE)dwFlags & 1)
 	{
-		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
+		while ((dwChar = *pbScan) != 0)
 		{
+			pbScan++;
 			dwHash += dwMix;
 			dwHash ^= sgadwStrHashMix[dwChar >> 4] - sgadwStrHashMix[dwChar & 15];
 			dwMix += dwChar + (dwMix << 5) + dwHash + 3;
@@ -918,8 +920,9 @@ DWORD __stdcall SStrHash(const char *pszString, DWORD dwFlags, DWORD dwSeed)
 	}
 	else
 	{
-		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
+		while ((dwChar = *pbScan) != 0)
 		{
+			pbScan++;
 			if (dwChar >= 'a' && dwChar <= 'z')
 				dwChar -= 32;
 			if (dwChar == '/')
@@ -951,8 +954,9 @@ unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsi
 	pbScan = (const BYTE *)pszString;
 	if ((BYTE)dwFlags & 1)
 	{
-		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
+		while ((dwChar = *pbScan) != 0)
 		{
+			pbScan++;
 			qwHash += qwMix;
 			qwHash ^= sgaqwStrHashMix[dwChar >> 4] - sgaqwStrHashMix[dwChar & 15];
 			qwMix = qwMix * 33 + dwChar + qwHash + 3;
@@ -960,8 +964,9 @@ unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsi
 	}
 	else
 	{
-		for (dwChar = *pbScan++; dwChar; dwChar = *pbScan++)
+		while ((dwChar = *pbScan) != 0)
 		{
+			pbScan++;
 			if (dwChar >= 'a' && dwChar <= 'z')
 				dwChar -= 32;
 			if (dwChar == '/')
@@ -974,6 +979,77 @@ unsigned __int64 __stdcall SStrHash64(const char *pszString, DWORD dwFlags, unsi
 	if (!qwHash)
 		qwHash = 1;
 	return qwHash;
+}
+
+#define SSTRMIX(a, b, c) \
+	(a -= b, a -= c, a ^= c >> 13, \
+	b -= c, b -= a, b ^= a << 8, \
+	c -= a, c -= b, c ^= b >> 13, \
+	a -= b, a -= c, a ^= c >> 12, \
+	b -= c, b -= a, b ^= a << 16, \
+	c -= a, c -= b, c ^= b >> 5, \
+	a -= b, a -= c, a ^= c >> 3, \
+	b -= c, b -= a, b ^= a << 10, \
+	c -= a, c -= b, c ^= b >> 15)
+
+DWORD __fastcall SStrHashBlock(const BYTE *pbData, DWORD dwBytes, DWORD dwSeed)
+{
+	DWORD dwA;
+	DWORD dwB;
+	DWORD dwC;
+	DWORD dwLeft;
+
+	dwLeft = dwBytes;
+	dwA = dwB = 0x9E3779B9;
+	dwC = dwSeed;
+	while (dwLeft >= 12)
+	{
+		dwA += pbData[0] + ((DWORD)pbData[1] << 8) + ((DWORD)pbData[2] << 16) + ((DWORD)pbData[3] << 24);
+		dwB += pbData[4] + ((DWORD)pbData[5] << 8) + ((DWORD)pbData[6] << 16) + ((DWORD)pbData[7] << 24);
+		dwC += pbData[8] + ((DWORD)pbData[9] << 8) + ((DWORD)pbData[10] << 16) + ((DWORD)pbData[11] << 24);
+		SSTRMIX(dwA, dwB, dwC);
+		pbData += 12;
+		dwLeft -= 12;
+	}
+	dwC += dwBytes;
+	switch (dwLeft)
+	{
+		case 11: dwC += (DWORD)pbData[10] << 24;
+		case 10: dwC += (DWORD)pbData[9] << 16;
+		case 9: dwC += (DWORD)pbData[8] << 8;
+		case 8: dwB += (DWORD)pbData[7] << 24;
+		case 7: dwB += (DWORD)pbData[6] << 16;
+		case 6: dwB += (DWORD)pbData[5] << 8;
+		case 5: dwB += pbData[4];
+		case 4: dwA += (DWORD)pbData[3] << 24;
+		case 3: dwA += (DWORD)pbData[2] << 16;
+		case 2: dwA += (DWORD)pbData[1] << 8;
+		case 1: dwA += pbData[0];
+	}
+	SSTRMIX(dwA, dwB, dwC);
+	return dwC;
+}
+
+DWORD __stdcall SStrHashPath(const char *pszString)
+{
+	const BYTE *pbScan;
+	DWORD dwChar;
+	DWORD dwLength;
+	BYTE *pbOut;
+	BYTE abName[1024];
+
+	pbScan = (const BYTE *)pszString;
+	pbOut = abName;
+	for (dwLength = 0; (dwChar = *pbScan++) != 0 && dwLength < 1023; dwLength++)
+	{
+		if (dwChar >= 'a' && dwChar <= 'z')
+			dwChar -= 32;
+		else if (dwChar == '/')
+			dwChar = '\\';
+		*pbOut++ = (BYTE)dwChar;
+	}
+	*pbOut = 0;
+	return SStrHashBlock(abName, dwLength, 0);
 }
 
 void __stdcall SStrUpper(char *pszString)

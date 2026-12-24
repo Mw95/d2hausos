@@ -3,13 +3,13 @@ EXPORTS
     ?GameCloseAll@@YAXXZ @10006 NONAME
     ?GameSendAll@@YGKHH@Z @10005 NONAME
     ?GameUpdateAll@@YGKH@Z @10004 NONAME
-    ?GameProcessMessages@@YGKXZ @10003 NONAME
+    ?GameProcessMessages@@YGXXZ @10003 NONAME
     ?GameCountPlayers@@YGHG@Z @10016 NONAME
     ?PlrMsgSetSaveEnabled@@YIXK@Z @10036 NONAME
     ?GameSetStartAct@@YGKK@Z @10009 NONAME
     ?GameSetSeed@@YGKK@Z @10010 NONAME
     ?GameServerInit@@YAHXZ @10046 NONAME
     ?GameListFree@@YAHXZ @10050 NONAME
-    D2gameOrdinal10002@8 @10002 NONAME
+    ?GameSetDataTable@@YGXPAX0@Z @10002 NONAME
     ?PlayerSetPlayersOverride@@YIXH@Z @10059 NONAME
     ?DebugFindUnit@@YGPAUUNIT@@KK@Z @10025 NONAME

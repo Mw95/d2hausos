@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
+/* The statement logic of ArchiveOpenFile and ArchiveAllocBufferAndRead follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
 #include <windows.h>
 #include "Archive.h"
 #include "Macros.h"
@@ -17,11 +18,8 @@ BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HA
 	if (SafesockOpenStormFile(pszFileName, phFile))
 		return TRUE;
 	dwError = GetLastError();
-	if (fAllowMissing && dwError == ERROR_FILE_NOT_FOUND)
-		return FALSE;
-#line 59
-	ErrorManagerError(3, pszFileName, D2_THIS_FILE, __LINE__);
-	exit(-1);
+	if (!fAllowMissing || dwError != ERROR_FILE_NOT_FOUND)
+		ErrorManagerLog("Error opening file: %s", pszFileName);
 	return FALSE;
 }
 DWORD __fastcall ArchiveCloseFile(HD2ARCHIVE hArchive, HANDLE hFile)
@@ -87,7 +85,8 @@ DWORD __fastcall ArchiveReadFileInto(HD2ARCHIVE hArchive, const char *pszFileNam
 {
 	HANDLE hFile;
 
-	ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE);
+	if (!ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE))
+		return NULL;
 #line 165
 	D2ASSERT(dwDestSize >= ArchiveGetFileSize( hArchive, hFile, NULL ));
 	ArchiveReadFile(hArchive, hFile, pBuffer, dwDestSize);
@@ -101,7 +100,8 @@ void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszF
 	DWORD dwSize;
 	void *pBuffer;
 
-	ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE);
+	if (!ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE))
+		return NULL;
 	dwSize = ArchiveGetFileSize(hArchive, hFile, &dwSizeHigh);
 	pBuffer = ErrorManagerAlloc(dwSize + 800, pszFile, nLine, 0);
 	if (!pBuffer)
@@ -117,7 +117,7 @@ HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive,
 {
 	HD2ARCHIVE hArchive;
 
-#line 492
+#line 495
 	hArchive = (HD2ARCHIVE)D2ALLOC2(sizeof(D2ARCHIVE));
 	hArchive->hStormArchive = NULL;
 	while (!hArchive->hStormArchive)
@@ -127,7 +127,7 @@ HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive,
 			break;
 		if (!pfnRetry || !pfnRetry())
 		{
-#line 510
+#line 513
 			D2FREE2(hArchive);
 			return NULL;
 		}
@@ -192,7 +192,7 @@ void __fastcall ArchiveClose(HD2ARCHIVE hArchive)
 	if (hArchive->hStormArchive)
 		SFileCloseArchive(hArchive->hStormArchive);
 	hArchive->hStormArchive = NULL;
-#line 572
+#line 575
 	D2FREE2(hArchive);
 }
 

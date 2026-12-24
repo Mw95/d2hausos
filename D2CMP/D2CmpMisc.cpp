@@ -4,21 +4,6 @@
 
 #pragma warning(disable : 4035)
 
-DWORD __cdecl GetFirstBit(DWORD dwValue)
-{
-	DWORD dwBit;
-
-	if (!dwValue)
-		return 0;
-	__asm
-	{
-		bsf eax, dwValue
-		inc eax
-		mov dwBit, eax
-	}
-	return dwBit;
-}
-
 void *__fastcall MemVirtualAlloc(DWORD dwSize)
 {
 	return VirtualAlloc(NULL, dwSize, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);

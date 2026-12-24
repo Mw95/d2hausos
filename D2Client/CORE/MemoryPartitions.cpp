@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Core\\MemoryPartitions.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Core\\MemoryPartitions.cpp"
 #include "D2Client.h"
 #include "ErrorManager.h"
 #include "D2Macros.h"
@@ -16,15 +16,17 @@ static int MemClamp(int nValue, int nMin, int nMax)
 	return nResult;
 }
 
-void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
+void __fastcall MemInitCaches(D2POOLSYSTEM *ptMemPool, BOOL fTiles)
 {
 	ERRORMANAGERSYSINFO *pSysInfo;
 	DWORD dwPhysical;
 	DWORD dwFree;
 	DWORD dwSound;
+	DWORD dwTile;
+	DWORD dwSprite;
 
-	pSysInfo = ErrorManagerGetSysInfo();
-#line 52
+	pSysInfo = (ERRORMANAGERSYSINFO *)ErrorManagerGetSysInfo();
+#line 48
 	D2ASSERT(pSysInfo != NULL);
 	dwPhysical = pSysInfo->dwTotalPhysMemory;
 	if (dwPhysical < 23580672)
@@ -34,17 +36,27 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	}
 	dwFree = dwPhysical - 11534336;
 	dwSound = dwFree * 10 / 100;
-	dwSound = MemClamp((int)dwSound, 3145728, 5242880);
+	dwSound = MemClamp(dwSound, 3145728, 5242880);
 	SoundHdrSetWaveBudget(dwSound);
-	if (fArg)
-		D2CMPTileCacheInit(dwArg, 6291456);
-	D2CMPSpriteCacheInit(dwArg, 25165824, 512000, dwFree);
+	dwTile = 6291456;
+	dwSprite = dwFree - dwSound;
+	if (fTiles)
+	{
+		dwSprite -= dwTile;
+		D2CMPTileCacheInit(ptMemPool, dwTile);
+	}
+	dwSprite = (dwSprite - 2097152) / 3;
+	dwSprite = MemClamp(dwSprite, 25165824, 67108864);
+	ErrorManagerLog("Sound Cache Size: %dMB", dwSound >> 20);
+	ErrorManagerLog("Tile Cache Size: %dMB", dwTile >> 20);
+	ErrorManagerLog("Sprite Cache Size: %dMB", dwSprite >> 20);
+	D2CMPSpriteCacheInit(ptMemPool, dwSprite, 512000, dwFree);
 	GfxInit(2097152);
 }
 
-DWORD __fastcall MemShutdownCaches(DWORD dwArg)
+void __fastcall MemShutdownCaches(DWORD ptMemPool)
 {
-	D2CMPTileCacheShutdown(dwArg);
-	D2CMPSpriteCacheShutdown(dwArg);
-	return GfxShutdown();
+	D2CMPTileCacheShutdown(ptMemPool);
+	D2CMPSpriteCacheShutdown(ptMemPool);
+	GfxShutdown();
 }

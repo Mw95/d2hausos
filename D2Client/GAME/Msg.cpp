@@ -1,194 +1,23 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\GAME\\Msg.cpp"
+/* The statement logic of MsgSend follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\Msg.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
+#include <sys/stat.h>	/* FIT: nothing here uses it; MsgSendSavedCharacter needs 21 to 30 names more (a numbering tie) */
 
-extern char sgszServer[260];
-extern char sgszServerType4[260];
-extern DWORD sgdwGameList;
 DWORD sgdwPingTick = 0;
 int sgnProgress = 0;
 
-extern DWORD sgdwMsgBytes;
-extern DWORD sgdwMsgCount;
+static BYTE sgabMsgLast[512] = { 0 };
+static DWORD sgdwMsgLastTick = 0;
 
 #define D2NET_MAX_MESSAGE_SIZE	512
 #define MSG_SAVEPIECE			255
-
-#pragma pack(push, 1)
-struct CMSG_00
-{
- 	BYTE		bCmd;
- 	char		szGameName[16];
- 	BYTE		bGameType;
- 	BYTE		bClass;
- 	BYTE		bArenaType;
- 	BYTE		bDifficulty;
- 	char		szPlrName[16];
- 	WORD		wArena;
- 	DWORD		dwFlags;
- 	BYTE		field_2b;
- 	BYTE		field_2c;
- 	BYTE		bLanguage;
-};
-
-struct CMSG_01
-{
- 	BYTE		bCmd;
- 	DWORD		dwToken;
- 	WORD		wGameId;
- 	BYTE		bClass;
- 	DWORD		field_08;
- 	BYTE		bLanguage;
- 	char		szPlrName[16];
-};
-
-struct CMSG_05
-{
- 	BYTE		bCmd;
- 	BYTE		bSize;
- 	DWORD		dwTotal;
- 	BYTE		abData[256];
-};
-
-struct CMSG_06
-{
- 	BYTE		bCmd;
- 	DWORD		dwTick;
- 	DWORD		dwDelay;
-};
-
-struct CMSG_W
-{
-	BYTE		bCmd;
-	WORD		wArg1;
-};
-
-struct CMSG_WW
-{
-	BYTE		bCmd;
-	WORD		wArg1;
-	WORD		wArg2;
-};
-
-struct CMSG_WWW
-{
-	BYTE		bCmd;
-	WORD		wArg1;
-	WORD		wArg2;
-	WORD		wArg3;
-};
-
-struct CMSG_WWWW
-{
-	BYTE		bCmd;
-	WORD		wArg1;
-	WORD		wArg2;
-	WORD		wArg3;
-	WORD		wArg4;
-};
-
-struct CMSG_D
-{
-	BYTE		bCmd;
-	DWORD		dwArg1;
-};
-
-struct CMSG_DD
-{
-	BYTE		bCmd;
-	DWORD		dwArg1;
-	DWORD		dwArg2;
-};
-
-struct CMSG_DDD
-{
-	BYTE		bCmd;
-	DWORD		dwArg1;
-	DWORD		dwArg2;
-	DWORD		dwArg3;
-};
-
-struct CMSG_DDDD
-{
-	BYTE		bCmd;
-	DWORD		dwArg1;
-	DWORD		dwArg2;
-	DWORD		dwArg3;
-	DWORD		dwArg4;
-};
-
-struct CMSG_55
-{
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwItemId;
- 	BYTE		bY;
- 	BYTE		bX;
-};
-
-struct CMSG_56
-{
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwCursorId;
- 	DWORD		dwItemId;
- 	BYTE		bX;
- 	BYTE		bY;
-};
-
-struct CMSG_57
-{
- 	BYTE		bCmd;
- 	BYTE		bLanguage;
- 	char		szText[256];
-};
-
-struct CMSG_5A
-{
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	char		szText[258];
-};
-
-struct CMSG_5B
-{
- 	BYTE		bCmd;
- 	BYTE		bIcon;
- 	BYTE		bColor1;
- 	BYTE		bColor2;
-};
-
-struct CMSG_5C
-{
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwRank;
- 	char		szName[16];
-};
-
-struct CMSG_5D
-{
- 	BYTE		bCmd;
- 	BYTE		bCommand;
- 	BYTE		bFlagState;
- 	DWORD		dwUnitId;
-};
-
-struct CMSG_5E
-{
- 	BYTE		bCmd;
- 	BYTE		bCommand;
- 	DWORD		dwUnitId;
-};
-#pragma pack(pop)
-
-int __fastcall MsgSetProgress(int nPart, int nWhole);
 
 void __fastcall MsgSendCreateGame(const char *pszGameName, DWORD dwArg)
 {
 	CMSG_00 tMsg;
 
-	tMsg.bCmd = 100;
+	tMsg.bCmd = 102;
 	SStrCopy(tMsg.szGameName, pszGameName, 2147483647);
 	switch (gnGameType)
 	{
@@ -222,16 +51,16 @@ void __fastcall MsgSendCreateGame(const char *pszGameName, DWORD dwArg)
 	tMsg.field_2c = sgptInitParams->field_1ea[2];
 	tMsg.bDifficulty = sgptInitParams->bDifficulty;
 	SStrCopy(tMsg.szPlrName, gszPlrName, 2147483647);
-	D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_00));
+	D2NetSendToServer(0, &tMsg, sizeof(CMSG_00));
 	sgdwMsgBytes += sizeof(CMSG_00);
 	sgdwMsgCount++;
 }
 
 void __fastcall MsgSendJoinAct(BYTE *pbCmd)
 {
-	BYTE bCmd = 104;
+	BYTE bCmd = 106;
 
-	D2NetSendToServer(0, (const BYTE *)&bCmd, 1);
+	D2NetSendToServer(0, &bCmd, 1);
 	sgdwMsgBytes += 1;
 	sgdwMsgCount++;
 }
@@ -244,21 +73,21 @@ void __fastcall MsgSendPing(void)
 	if (dwTick - sgdwPingTick < 5000)
 		return;
 	sgdwPingTick = dwTick;
-	tMsg.bCmd = 106;
+	tMsg.bCmd = 108;
 	tMsg.dwTick = GetTickCount();
 	tMsg.dwDelay = GameGetPingMean() >> 1;
-	D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_06));
+	D2NetSendToServer(0, &tMsg, sizeof(CMSG_06));
 	sgdwMsgBytes += sizeof(CMSG_06);
 	sgdwMsgCount++;
 }
 
 DWORD __fastcall MsgSendEndGameAndLeave(void)
 {
-	BYTE bCmd = 102;
+	BYTE bCmd = 104;
 	CLIENTCOMINT *ptComInt;
 	int nGameType;
 
-	D2NetSendToServer(0, (const BYTE *)&bCmd, 1);
+	D2NetSendToServer(0, &bCmd, 1);
 	sgdwMsgBytes += 1;
 	nGameType = gnGameType;
 	sgdwMsgCount++;
@@ -275,14 +104,14 @@ DWORD __fastcall MsgSendEndGameAndLeave(void)
 		if (ptComInt)
 			nGameType = ptComInt->field_98();
 	}
-	return (DWORD)nGameType;
+	return nGameType;
 }
 
 void __fastcall MsgSendJoinGame(WORD wGameId, DWORD dwToken)
 {
 	CMSG_01 tMsg;
 
-	tMsg.bCmd = 101;
+	tMsg.bCmd = 103;
 	tMsg.dwToken = dwToken;
 	tMsg.wGameId = wGameId;
 	tMsg.field_08 = GameGetComInt()->field_58();
@@ -292,8 +121,17 @@ void __fastcall MsgSendJoinGame(WORD wGameId, DWORD dwToken)
 	else
 		tMsg.bClass = gbPlayerType;
 	SStrCopy(tMsg.szPlrName, gszPlrName, 2147483647);
-	D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_01));
+	D2NetSendToServer(0, &tMsg, sizeof(CMSG_01));
 	sgdwMsgBytes += sizeof(CMSG_01);
+	sgdwMsgCount++;
+}
+
+void __fastcall MsgSendGameList(void)
+{
+	BYTE bCmd = 99;
+
+	D2NetSendToServer(0, &bCmd, 1);
+	sgdwMsgBytes += 1;
 	sgdwMsgCount++;
 }
 
@@ -342,7 +180,7 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	int nLen;
 	int i, j;
 
-#line 396
+#line 401
 	D2ASSERT(gszPlrName[0] != '\0');
 	SafesockGetSavePath(szPath, 1024);
 	sprintf(szFile, "%s%s.d2s", szPath, gszPlrName);
@@ -357,13 +195,13 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 		{
 			nSize = ftell(pFile);
 			fseek(pFile, 0, 0);
-#line 416
+#line 421
 			pbData = (BYTE *)D2ALLOC2(nSize);
 			fread(pbData, nSize, 1, pFile);
 			fclose(pFile);
 		}
 	}
-#line 467
+#line 472
 	D2ASSERT(pbData);
 	if (fShow)
 		MsgDrawProgressWait(0, 0);
@@ -371,49 +209,82 @@ void __fastcall MsgSendSavedCharacter(BOOL fShow)
 	nPieces = nSize / MSG_SAVEPIECE;
 	for (i = 0; i < nPieces; i++)
 	{
-		tMsg.bCmd = 105;
+		tMsg.bCmd = 107;
 		tMsg.dwTotal = nSize;
 		tMsg.bSize = MSG_SAVEPIECE;
 		for (j = 0; j < MSG_SAVEPIECE; j++)
 			tMsg.abData[j] = *pb++;
-		D2NetSendToServer(0, (const BYTE *)&tMsg, sizeof(CMSG_05));
+		D2NetSendToServer(0, &tMsg, sizeof(CMSG_05));
 		sgdwMsgBytes += sizeof(CMSG_05);
 		sgdwMsgCount++;
 		if (fShow)
 			MsgDrawProgressWait(i, nPieces);
 	}
 	nRest = nSize - nPieces * MSG_SAVEPIECE;
-	tMsg.bCmd = 105;
+	tMsg.bCmd = 107;
 	tMsg.dwTotal = nSize;
 	tMsg.bSize = (BYTE)nRest;
 	for (j = 0; j < nRest; j++)
 		tMsg.abData[j] = *pb++;
 	nLen = nRest + 7;
-	D2NetSendToServer(0, (const BYTE *)&tMsg, nLen);
+	D2NetSendToServer(0, &tMsg, nLen);
 	sgdwMsgBytes += nLen;
 	sgdwMsgCount++;
-#line 515
+#line 520
 	D2FREE2(pbData);
 	MsgSetProgress(nPieces, nPieces);
 }
 
-static inline void MsgSend(const void *pMsg, int nLen)
+static void __fastcall MsgSend(const void *pMsg, int nLen);
+
+void __fastcall MsgSendCommand(BYTE bCmd)
+{
+	BYTE bMsg;
+
+	bMsg = bCmd;
+	MsgSend(&bMsg, 1);
+}
+
+static void __fastcall MsgSend(const void *pMsg, int nLen)
 {
 	BYTE abBuffer[D2NET_MAX_MESSAGE_SIZE];
+	DWORD dwTick;
 
-#line 526
+#line 531
 	D2ASSERT(nLen < (D2NET_MAX_MESSAGE_SIZE ));
+	dwTick = GetTickCount();
+	switch (*(const BYTE *)pMsg)
+	{
+	case 5:
+	case 6:
+	case 7:
+	case 8:
+	case 9:
+	case 10:
+	case 12:
+	case 13:
+	case 14:
+	case 15:
+	case 16:
+	case 17:
+		if (dwTick - sgdwMsgLastTick < 50 && !memcmp(sgabMsgLast, pMsg, nLen))
+			return;
+		break;
+	case 58:
+		break;
+	default:
+		if (dwTick - sgdwMsgLastTick < 200 && !memcmp(sgabMsgLast, pMsg, nLen))
+			return;
+		break;
+	}
+	memcpy(sgabMsgLast, pMsg, nLen);
+	sgdwMsgLastTick = dwTick;
 	memcpy(abBuffer, pMsg, nLen);
 	if (D2NetSendToServer(1, abBuffer, nLen))
 	{
 		sgdwMsgBytes += nLen;
 		sgdwMsgCount++;
 	}
-}
-
-void __fastcall MsgSendCommand(BYTE bCmd)
-{
-	MsgSend(&bCmd, 1);
 }
 
 void __fastcall MsgSendCommandWord(BYTE bCmd, WORD wArg1)
@@ -462,8 +333,8 @@ void __fastcall MsgSendCommandDword(BYTE bCmd, DWORD dwArg1)
 {
 	CMSG_D tMsg;
 
-	tMsg.dwArg1 = dwArg1;
 	tMsg.bCmd = bCmd;
+	tMsg.dwArg1 = dwArg1;
 	MsgSend(&tMsg, sizeof(CMSG_D));
 }
 
@@ -534,21 +405,12 @@ void __fastcall MsgSendChat(const CMSG_NAMED *ptRecord)
 	abMsg[1] = ptRecord->bKind;
 	abMsg[2] = ptRecord->field_02;
 	pbPos = abMsg + 3;
-	pbPos += SStrCopy(pbPos, ptRecord->abText, 256) + 1;
+	pbPos += SStrCopy((char *)pbPos, (const char *)ptRecord->abText, 256) + 1;
 	if (ptRecord->szName)
-		pbPos += SStrCopy(pbPos, ptRecord->szName, 16) + 1;
+		pbPos += SStrCopy((char *)pbPos, ptRecord->szName, 16) + 1;
 	else
 		*pbPos++ = '\0';
 	*pbPos = '\0';
 	nLen = pbPos - abMsg + 1;
 	MsgSend(abMsg, nLen);
-}
-
-void __fastcall MsgSendGameList(void)
-{
-	BYTE bCmd = 99;
-
-	D2NetSendToServer(0, (const BYTE *)&bCmd, 1);
-	sgdwMsgBytes += 1;
-	sgdwMsgCount++;
 }

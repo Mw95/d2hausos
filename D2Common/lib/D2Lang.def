@@ -1,10 +1,10 @@
 LIBRARY D2Lang
 EXPORTS
     ?strncpy@Unicode@@SIPAU1@PAU1@PBU1@H@Z
-    @D2LangOrdinal10003@4 @10003 NONAME
-    D2LangOrdinal10013@8 @10013 NONAME
-    D2LangOrdinal10007 @10007 NONAME
-    @D2LangOrdinal10004@4 @10004 NONAME
+    ?StrGetStringByKey@@YIPAUUnicode@@PBD@Z @10003 NONAME
+    ?StrGetStringIdByKey@@YGGPBDPAPAUUnicode@@@Z @10013 NONAME
+    ?StrGetUseLanguage@@YI?AW4ELANGUAGE@@XZ @10007 NONAME
+    ?StrGetStringByIndex@@YIPAUUnicode@@G@Z @10004 NONAME
     ??0Unicode@@QAE@G@Z DATA
     ??4Unicode@@QAEAAU0@ABU0@@Z DATA
     ??BUnicode@@QBEGXZ DATA
@@ -36,7 +36,6 @@ EXPORTS
     ?strncoll@Unicode@@SIHPBU1@0H@Z DATA
     ?strnicmp@Unicode@@SIHPBU1@0I@Z DATA
     ?strstr@Unicode@@SIPAU1@PBU1@0@Z DATA
-    ?strstri@Unicode@@SIPBU1@PBU1@0@Z DATA
     ?sys2Unicode@Unicode@@SIPAU1@PAU1@PBDH@Z DATA
     ?sysWidth@Unicode@@SIKPBU1@H@Z DATA
     ?toLower@Unicode@@QBE?AU1@XZ DATA
@@ -51,3 +50,5 @@ EXPORTS
     ?utfnwidth@Unicode@@SIIPBU1@H@Z DATA
     ?utfwidth@Unicode@@QBEHXZ DATA
     ?win2Unicode@Unicode@@SIPAU1@PAU1@PBDH@Z DATA
+    ?strncmp@Unicode@@SIHPBU1@0I@Z DATA
+    ?strstri@Unicode@@SIPAU1@PBU1@0@Z DATA

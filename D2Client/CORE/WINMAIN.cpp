@@ -1,14 +1,11 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\CORE\\WINMAIN.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\CORE\\WINMAIN.CPP"
 #include "D2Client.h"
 #include "D2Macros.h"
-
-extern BYTE sgbVideoBusy;
-extern BYTE sgbPlaySecondVideo;
 
 int gnAppMode = 3;
 static const char *const sgpszTitle = "Diablo II";
 
-extern const char *const gpszTitle100ee01c = "Diablo II";
+extern const char *const gpszTitle100ee01c = "Diablo II";   /* STAND-IN: dead data */
 
 static BOOL __stdcall ClientCmdHelp(CLIENTCMDARG *ptArg, DWORD dwArg);
 static BOOL __stdcall ClientCmdPrecache(CLIENTCMDARG *ptArg, DWORD dwArg);
@@ -22,7 +19,7 @@ static const PFNCLIENTSTART sgapfnStart[1] =
 	LngCmdLine,
 };
 
-static const CLIENTCMDOPTION sgatCmdOptions[8] =
+static const CMDARG sgatCmdOptions[8] =
 {
 	{ 0, -1, "?", ClientCmdHelp },
 	{ 0, -1, "h", ClientCmdHelp },
@@ -34,9 +31,9 @@ static const CLIENTCMDOPTION sgatCmdOptions[8] =
 	{ 0, -1, "p", ClientCmdPlay },
 };
 
-static const char *sgapszGen100f53ac[5] =
+static const char *sgapszGen100f53ac[4] =   /* STAND-IN: dead data */
 {
-	NULL, NULL, "GEN", (const char *)1, "D2GEN.LOG",
+	NULL, "GEN", (const char *)1, "D2GEN.LOG",
 };
 
 extern const char *const sgapszUsage[1] =
@@ -77,19 +74,8 @@ static const char *sgapszAppModeNames[11] =
 	"Test",
 	"Composite",
 };
-static struct
-{
-	const char *pszDefaultGameDescription;
-	BOOL fExitOnReturn;
-} sgtAppNameBlock =
-{
-	"",
-	1,
-};
-typedef const char *T_sgpszDefaultGameDescription;
-#define sgpszDefaultGameDescription (*(T_sgpszDefaultGameDescription *)((BYTE *)&sgtAppNameBlock + 0))
-typedef BOOL T_sgfExitOnReturn;
-#define sgfExitOnReturn (*(T_sgfExitOnReturn *)((BYTE *)&sgtAppNameBlock + 4))
+static const char *sgpszDefaultGameDescription = "";
+static BOOL sgfExitOnReturn = 1;
 char sgszExePath[260];
 int sganModeStack[APPMODE_STACK_SIZE];
 INIT_PARAMS *sgptInitParams;
@@ -98,29 +84,6 @@ int sgnStatus;
 HACCEL sghAccelTable;
 BOOL sgfUsageTold;
 int sgnLastAppmode;
-
-void __fastcall ClientSetLeaveAfterVideo(void)
-{
-	sgbLeaveAfterVideo = 1;
-}
-
-void __fastcall ClientResetVideoState(void)
-{
-	sgbLeaveAfterVideo = 0;
-	sgbFastCpu = CpuIsSlow() == 0;
-	sgbPlaySecondVideo = 0;
-	sgbVideoBusy = 0;
-}
-
-void __fastcall ClientSetPlaySecondVideo(void)
-{
-	sgbPlaySecondVideo = 1;
-}
-
-BYTE __fastcall ClientGetVideoBusy(void)
-{
-	return sgbVideoBusy;
-}
 
 void __fastcall ClientAppModePush(int nMode)
 {
@@ -258,12 +221,6 @@ const char * __fastcall ClientGetGamePassword(void)
 	return NULL;
 }
 
-const char * __cdecl ClientGetGameDescription(void)
-{
-	if (sgptInitParams)
-		return (const char *)&sgptInitParams->field_21b[23];
-	return sgpszDefaultGameDescription;
-}
 const char * __fastcall ClientGetServerIp(void)
 {
 	const char *psz;
@@ -287,21 +244,25 @@ void __fastcall ClientSetCharacterDied(void)
 	sgptInitParams->wCharFlags |= 8;
 }
 
+/* STAND-IN: dead function: in the image until 1.06b (no /OPT:REF there), without a caller in 1.14d at the same place */
 void __cdecl ClientExit(void)
 {
 	gnAppMode = APPMODE_EXIT;
 }
+
 void __fastcall ClientSetExitOnReturn(BOOL fValue)
 {
 	sgfExitOnReturn = fValue;
 }
 
+/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place */
 BOOL __fastcall ClientGetExitOnReturn(void)
 {
 	return sgfExitOnReturn;
 }
-static BOOL __stdcall ClientCmdLineError(DWORD dwArg);
-static void __stdcall ClientCmdLineUnknown(DWORD dwArg);
+
+static BOOL __stdcall ClientCmdLineError(const char *pszArgument);
+static void __stdcall ClientCmdLineUnknown(CMDERROR *ptError);
 
 static __inline BOOL ClientReadCmdLine(INIT_PARAMS *ptParams)
 {
@@ -317,7 +278,7 @@ static __inline BOOL ClientReadCmdLine(INIT_PARAMS *ptParams)
 	if (!GameOptionsCopy(ptParams))
 		return FALSE;
 	if (SRegLoadString("Diablo II", "Default Command Line", 0, szCmdLine, 260))
-		SCmdProcess(szCmdLine, 0, ClientCmdLineError, ClientCmdLineUnknown);
+		SCmdProcess(szCmdLine, 0, ClientCmdLineError, (PFNCMDERROR)ClientCmdLineUnknown);
 	{
 		DWORD dwSize;
 
@@ -347,7 +308,7 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	D2WinCreateParent();
 	D2WinSetWindowProc(ClientWndProc);
 	sghAccelTable = LoadAcceleratorsA(sghDllInst, MAKEINTRESOURCEA(101));
-	if (!StrNewTableRaw((DWORD)D2WinArchiveGetArchive(), 0, FogIsExpansion()))
+	if (!StrNewTable(D2WinArchiveGetArchive(), 0, FogIsExpansion()))
 		return 0;
 	{
 		char szLocale[4];
@@ -397,19 +358,16 @@ int __stdcall ClientMain(HINSTANCE hInstance, INIT_PARAMS *ptParams)
 	return nResult;
 }
 
-static BOOL __stdcall ClientCmdLineError(DWORD dwArg)
+static BOOL __stdcall ClientCmdLineError(const char *pszArgument)
 {
 	ClientUsage();
 	return FALSE;
 }
 
-static void __stdcall ClientCmdLineUnknown(DWORD dwArg)
+static void __stdcall ClientCmdLineUnknown(CMDERROR *ptError)
 {
 	ClientUsage();
 }
-
-void __fastcall ChatOnResolutionChange(DWORD dwMode);
-void __fastcall UIOnResolutionChange(DWORD dwMode);
 
 void __fastcall ClientSetResolution(DWORD dwMode)
 {

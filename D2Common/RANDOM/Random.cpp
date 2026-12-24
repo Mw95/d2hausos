@@ -1,20 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\RANDOM\\Random.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\RANDOM\\Random.cpp"
 #include <time.h>
 #include "../D2Common.h"
-#include "D2Macros.h"
+#include "Macros.h"
 
-#define SEED_MULTIPLIER 1791398085
 #define SEED_CARRY 666
-
-static inline DWORD SeedAdvance(D2SEED *ptSeed)
-{
-	unsigned __int64 qwNext;
-
-	qwNext = (unsigned __int64)ptSeed->dwLow * SEED_MULTIPLIER + ptSeed->dwHigh;
-	ptSeed->dwLow = (DWORD)qwNext;
-	ptSeed->dwHigh = (DWORD)(qwNext >> 32);
-	return ptSeed->dwLow;
-}
 
 DWORD __fastcall SeedInvent(DWORD nSalt)
 {
@@ -25,11 +14,6 @@ void __fastcall SeedInit(D2SEED *ptSeed)
 {
 	ptSeed->dwLow = 1;
 	ptSeed->dwHigh = SEED_CARRY;
-}
-
-DWORD __fastcall SeedNext(D2SEED *ptSeed)
-{
-	return SeedAdvance(ptSeed);
 }
 
 void __fastcall SeedSet(D2SEED *ptSeed, DWORD dwSeed)
@@ -62,34 +46,4 @@ DWORD __fastcall SeedGetHigh(D2SEED *ptSeed)
 
 void __fastcall SeedNothing(void)
 {
-}
-
-int __fastcall SeedBetween(D2SEED *ptSeed, int nLowBound, int nHighBound)
-{
-	DWORD dwRange;
-
-#line 205
-	D2ASSERT(nHighBound > nLowBound);
-	dwRange = nHighBound - nLowBound;
-	if (dwRange & (dwRange - 1))
-		return SeedAdvance(ptSeed) % dwRange + nLowBound;
-	return (SeedAdvance(ptSeed) & (dwRange - 1)) + nLowBound;
-}
-
-DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax)
-{
-	if ((int)nMax <= 0)
-		return 0;
-	if (nMax & (nMax - 1))
-		return SeedAdvance(ptSeed) % nMax;
-	return SeedAdvance(ptSeed) & (nMax - 1);
-}
-
-void __stdcall GuildNothing(DWORD dwUnused1)
-{
-}
-
-DWORD __fastcall RandomNothingZero(void)
-{
-	return 0;
 }

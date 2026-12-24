@@ -1,19 +1,24 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\OverlayTbls.cpp"
+/* The statement logic of the getters follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\OverlayTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
 
-static PTOVERLAYTXT sgptOverlayStats = NULL;
-static int sgnNumOverlayStats = 0;
+static __inline PTOVERLAYTXT __fastcall OverlayGetRec(int eOverlay)
+{
+	if (eOverlay >= 0 && eOverlay < sgptDataTables->nNumOverlays)
+		return sgptDataTables->ptOverlayTxt + eOverlay;
+	return NULL;
+}
 
 void __fastcall OverlayTblsLoad(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 	{
+		{ "overlay", EXCEL_TYPE_ADDNAMEWORD, 0, offsetof(OVERLAYTXT, overlay), &sgtDataTables.ptOverlayIndex },
 		{ "Filename", EXCEL_TYPE_STRING, 64, offsetof(OVERLAYTXT, Filename), NULL },
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(OVERLAYTXT, version), NULL },
 		{ "Frames", EXCEL_TYPE_DWORD, 0, offsetof(OVERLAYTXT, Frames), NULL },
 		{ "PreDraw", EXCEL_TYPE_BYTE, 0, offsetof(OVERLAYTXT, PreDraw), NULL },
 		{ "1ofN", EXCEL_TYPE_DWORD, 0, offsetof(OVERLAYTXT, nOneOfN), NULL },
@@ -39,33 +44,25 @@ void __fastcall OverlayTblsLoad(HD2ARCHIVE hArchive)
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 
-	sgptOverlayStats = (PTOVERLAYTXT)DataTblsAllocAndTokenize(hArchive, "overlay", tDesc, (int *)&sgnNumOverlayStats, sizeof(OVERLAYTXT));
-	if (sgnNumOverlayStats != NUM_OVERLAY_CLASSES)
-#line 55
-		D2WARNMSG("Your code does not match your xls data");
+#line 56
+	sgtDataTables.ptOverlayIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
+	sgtDataTables.ptOverlayTxt = (PTOVERLAYTXT)DataTblsAllocAndTokenize(hArchive, "overlay", tDesc, &sgtDataTables.nNumOverlays, sizeof(OVERLAYTXT));
 }
 
 void __fastcall OverlayTblsFree(void)
 {
-	DataTblsFreeBlock(sgptOverlayStats);
-}
-
-PTOVERLAYTXT __stdcall OverlayTblsGetOverlay(int eOverlay)
-{
-#line 69
-	D2ASSERT(sgptOverlayStats);
-#line 70
-	D2ASSERT(eOverlay < sgnNumOverlayStats);
-	return &sgptOverlayStats[eOverlay];
+	ExcelIndexFree(sgtDataTables.ptOverlayIndex);
+	DataTblsFreeBlock(sgtDataTables.ptOverlayTxt);
+	sgtDataTables.ptOverlayTxt = NULL;
 }
 
 int __stdcall OverlayTblsGetFrames(int eOverlay)
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 80
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+		return 0;
 	return ptStats->Frames;
 }
 
@@ -73,9 +70,9 @@ int __stdcall OverlayTblsGetPreDraw(int eOverlay)
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 91
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+		return 0;
 	return ptStats->PreDraw;
 }
 
@@ -83,9 +80,9 @@ int __stdcall OverlayTblsGetXoffset(int eOverlay)
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 102
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+		return 0;
 	return ptStats->Xoffset;
 }
 
@@ -93,9 +90,9 @@ int __stdcall OverlayTblsGetYoffset(int eOverlay)
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 113
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+		return 0;
 	return ptStats->Yoffset;
 }
 
@@ -103,9 +100,9 @@ int __stdcall OverlayTblsGetTrans(int eOverlay)
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 124
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+		return 0;
 	return ptStats->Trans;
 }
 
@@ -113,25 +110,31 @@ BOOL __stdcall OverlayTblsGetLight(int eOverlay, int *pnInitRadius, int *pnRadiu
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 136
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+	{
+		*pnInitRadius = 0;
+		*pnRadius = 0;
+		*pbRed = 0;
+		*pbGreen = 0;
+		*pbBlue = 0;
+		return FALSE;
+	}
 	*pnInitRadius = ptStats->InitRadius;
 	*pnRadius = ptStats->Radius;
 	*pbRed = ptStats->Red;
 	*pbGreen = ptStats->Green;
 	*pbBlue = ptStats->Blue;
 	return *pnRadius || *pnInitRadius;
-
 }
 
 int __stdcall OverlayTblsGet1ofN(int eOverlay)
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 153
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+		return 0;
 	return ptStats->nOneOfN;
 }
 
@@ -139,8 +142,8 @@ int __stdcall OverlayTblsGetDir(int eOverlay)
 {
 	PTOVERLAYTXT ptStats;
 
-	ptStats = &sgptOverlayStats[eOverlay];
-#line 164
-	D2ASSERT(ptStats);
+	ptStats = OverlayGetRec(eOverlay);
+	if (ptStats == NULL)
+		return 0;
 	return ptStats->Dir;
 }

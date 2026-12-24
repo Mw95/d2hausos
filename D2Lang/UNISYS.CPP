@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Lang\\Unicode\\UNISYS.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Lang\\Unicode\\UNISYS.CPP"
 #include "D2Lang.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,12 +28,12 @@ struct SYSMAPPAIR
 	WORD wUnit;
 };
 
-static WORD sgwSysMapCount;
-static SYSMAPPAIR *sgptSysMapCodes;
-static BYTE *sgpbLeadRanges;
-static char sgszSysMappingName[40];
-static WORD *sgpwSysMapLookup;
-static BYTE sgbNumLeadBytes;
+static WORD sgwSysMapCount = 0;
+static SYSMAPPAIR *sgptSysMapPairs = 0;
+static BYTE *sgpbLeadRanges = 0;
+static char sgszSysMapName[40] = { 0 };
+static WORD *sgpwSysMapIndex = 0;
+static BYTE sgbNumLeadRanges = 0;
 
 void __fastcall Unicode::unloadSysMap(void)
 {
@@ -42,15 +42,15 @@ void __fastcall Unicode::unloadSysMap(void)
 		delete[] sgpbLeadRanges;
 		sgpbLeadRanges = NULL;
 	}
-	if (sgptSysMapCodes)
+	if (sgptSysMapPairs)
 	{
-		delete[] sgptSysMapCodes;
-		sgptSysMapCodes = NULL;
+		delete[] sgptSysMapPairs;
+		sgptSysMapPairs = NULL;
 	}
-	if (sgpwSysMapLookup)
+	if (sgpwSysMapIndex)
 	{
-		delete[] sgpwSysMapLookup;
-		sgpwSysMapLookup = NULL;
+		delete[] sgpwSysMapIndex;
+		sgpwSysMapIndex = NULL;
 	}
 }
 
@@ -111,10 +111,10 @@ int __fastcall Unicode::loadSysMap(HD2ARCHIVE hArchive, const char *pszFileName)
 	memcpy(sgpbLeadRanges, pbCur, *pbNumRanges * 2);
 	pbCur += *pbNumRanges * 2;
 
-	if (sgptSysMapCodes)
-		delete[] sgptSysMapCodes;
-	sgptSysMapCodes = new SYSMAPPAIR[*pwCount];
-	if (!sgptSysMapCodes)
+	if (sgptSysMapPairs)
+		delete[] sgptSysMapPairs;
+	sgptSysMapPairs = new SYSMAPPAIR[*pwCount];
+	if (!sgptSysMapPairs)
 	{
 #line 162
 		D2FREE2(pbFile);
@@ -122,16 +122,16 @@ int __fastcall Unicode::loadSysMap(HD2ARCHIVE hArchive, const char *pszFileName)
 	}
 	for (i = 0; i < *pwCount; i++)
 	{
-		ptPair = &sgptSysMapCodes[i];
+		ptPair = &sgptSysMapPairs[i];
 		ptPair->wSysCode = pbCur[0];
 		ptPair->wUnit = pbCur[2];
 		pbCur += 4;
 	}
 
-	if (sgpwSysMapLookup)
-		delete[] sgpwSysMapLookup;
-	sgpwSysMapLookup = new WORD[*pwCount];
-	if (!sgpwSysMapLookup)
+	if (sgpwSysMapIndex)
+		delete[] sgpwSysMapIndex;
+	sgpwSysMapIndex = new WORD[*pwCount];
+	if (!sgpwSysMapIndex)
 	{
 #line 180
 		D2FREE2(pbFile);
@@ -139,13 +139,13 @@ int __fastcall Unicode::loadSysMap(HD2ARCHIVE hArchive, const char *pszFileName)
 	}
 	for (i = 0; i < *pwCount; i++)
 	{
-		sgpwSysMapLookup[i] = *(WORD *)pbCur;
+		sgpwSysMapIndex[i] = *(WORD *)pbCur;
 		pbCur += 2;
 	}
 
 	sgwSysMapCount = *pwCount;
-	sgbNumLeadBytes = *pbNumRanges;
-	::strcpy(sgszSysMappingName, szName);
+	sgbNumLeadRanges = *pbNumRanges;
+	::strcpy(sgszSysMapName, szName);
 #line 194
 	D2FREE2(pbFile);
 	return 1;
@@ -161,7 +161,7 @@ Unicode *__fastcall Unicode::sys2Unicode(Unicode *pszDst, const char *pszSrc, in
 	int nMid;
 	int j;
 
-	if (!sgpwSysMapLookup)
+	if (!sgpwSysMapIndex)
 		return win2Unicode(pszDst, pszSrc, nCount);
 	for (nUnits = 0; nUnits < nCount; nUnits++)
 	{
@@ -169,7 +169,7 @@ Unicode *__fastcall Unicode::sys2Unicode(Unicode *pszDst, const char *pszSrc, in
 			break;
 		if ((BYTE)*pszSrc >= 32)
 		{
-			for (j = 0; j < sgbNumLeadBytes; j++)
+			for (j = 0; j < sgbNumLeadRanges; j++)
 			{
 				if (sgpbLeadRanges[j * 2] <= (BYTE)*pszSrc && (BYTE)*pszSrc <= sgpbLeadRanges[j * 2 + 1])
 					goto Single;
@@ -189,31 +189,31 @@ Unicode *__fastcall Unicode::sys2Unicode(Unicode *pszDst, const char *pszSrc, in
 		{
 			nLo = 0;
 			nHi = sgwSysMapCount - 1;
-			if (wCode < sgptSysMapCodes[sgpwSysMapLookup[0]].wSysCode || wCode > sgptSysMapCodes[sgpwSysMapLookup[nHi]].wSysCode)
+			if (wCode < sgptSysMapPairs[sgpwSysMapIndex[0]].wSysCode || wCode > sgptSysMapPairs[sgpwSysMapIndex[nHi]].wSysCode)
 				nMid = -1;
 			else
 			{
-				if (wCode == sgptSysMapCodes[sgpwSysMapLookup[nHi]].wSysCode)
+				if (wCode == sgptSysMapPairs[sgpwSysMapIndex[nHi]].wSysCode)
 					nMid = nHi;
 				else
 				{
 					nMid = nHi >> 1;
 					do
 					{
-						if (wCode < sgptSysMapCodes[sgpwSysMapLookup[nMid]].wSysCode)
+						if (wCode < sgptSysMapPairs[sgpwSysMapIndex[nMid]].wSysCode)
 							nHi = nMid;
 						else
 							nLo = nMid;
 						nMid = (nHi + nLo) >> 1;
 					} while (nHi - nLo > 1);
-					if (sgptSysMapCodes[sgpwSysMapLookup[nMid]].wSysCode != wCode)
+					if (sgptSysMapPairs[sgpwSysMapIndex[nMid]].wSysCode != wCode)
 						nMid = -1;
 				}
 			}
 			if (nMid < 0)
 				nUnit = -1;
 			else
-				nUnit = sgptSysMapCodes[sgpwSysMapLookup[nMid]].wUnit;
+				nUnit = sgptSysMapPairs[sgpwSysMapIndex[nMid]].wUnit;
 		}
 		if (nUnit < 0)
 			nUnits--;
@@ -233,7 +233,7 @@ char *__fastcall Unicode::unicode2Sys(char *pszDst, const Unicode *pszSrc, int n
 	int nBytes;
 	int j;
 
-	if (!sgptSysMapCodes)
+	if (!sgptSysMapPairs)
 		return unicode2Win(pszDst, pszSrc, nCount);
 	for (nBytes = 0; nBytes < nCount; pszSrc++)
 	{
@@ -244,7 +244,7 @@ char *__fastcall Unicode::unicode2Sys(char *pszDst, const Unicode *pszSrc, int n
 		else
 		{
 			tKey.wUnit = pszSrc->wUnit;
-			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapCodes, sgwSysMapCount, sizeof(SYSMAPPAIR), UnisysComparePairs);
+			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapPairs, sgwSysMapCount, sizeof(SYSMAPPAIR), UnisysComparePairs);
 			if (!ptFound)
 				continue;
 			nCode = ptFound->wSysCode;
@@ -255,7 +255,7 @@ char *__fastcall Unicode::unicode2Sys(char *pszDst, const Unicode *pszSrc, int n
 		{
 			if ((BYTE)nCode < 32)
 				goto Single;
-			for (j = 0; j < sgbNumLeadBytes; j++)
+			for (j = 0; j < sgbNumLeadRanges; j++)
 			{
 				if (sgpbLeadRanges[j * 2] <= (BYTE)nCode && (BYTE)nCode <= sgpbLeadRanges[j * 2 + 1])
 					goto Single;
@@ -286,7 +286,7 @@ unsigned long __fastcall Unicode::sysWidth(const Unicode *pszStr, int nCount)
 	int i;
 	int j;
 
-	if (!sgptSysMapCodes)
+	if (!sgptSysMapPairs)
 		return strlen(pszStr);
 	nBytes = 0;
 	for (i = 0; i < nCount; i++)
@@ -298,7 +298,7 @@ unsigned long __fastcall Unicode::sysWidth(const Unicode *pszStr, int nCount)
 		else
 		{
 			tKey.wUnit = pszStr[i].wUnit;
-			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapCodes, sgwSysMapCount, sizeof(SYSMAPPAIR), UnisysComparePairs);
+			ptFound = (SYSMAPPAIR *)bsearch(&tKey, sgptSysMapPairs, sgwSysMapCount, sizeof(SYSMAPPAIR), UnisysComparePairs);
 			if (!ptFound)
 				continue;
 			nCode = ptFound->wSysCode;
@@ -310,14 +310,14 @@ unsigned long __fastcall Unicode::sysWidth(const Unicode *pszStr, int nCount)
 			if ((BYTE)nCode < 32)
 				goto OneByte;
 			j = 0;
-			if (j < sgbNumLeadBytes)
+			if (j < sgbNumLeadRanges)
 			{
 				while (1)
 				{
 					if (sgpbLeadRanges[j * 2] <= (BYTE)nCode && (BYTE)nCode <= sgpbLeadRanges[j * 2 + 1])
 						break;
 					j++;
-					if (j >= sgbNumLeadBytes)
+					if (j >= sgbNumLeadRanges)
 						goto TwoBytes;
 				}
 			OneByte:
@@ -338,7 +338,7 @@ unsigned long __fastcall Unicode::unicodeWidth(const char *pszStr, int nBytes)
 	int j;
 	BYTE bByte;
 
-	if (!sgpwSysMapLookup)
+	if (!sgpwSysMapIndex)
 		return ::strlen(pszStr);
 	nUnits = 0;
 	nPos = 0;
@@ -349,7 +349,7 @@ unsigned long __fastcall Unicode::unicodeWidth(const char *pszStr, int nBytes)
 			break;
 		if (bByte >= 32)
 		{
-			for (j = 0; j < sgbNumLeadBytes; j++)
+			for (j = 0; j < sgbNumLeadRanges; j++)
 			{
 				if (sgpbLeadRanges[j * 2] <= bByte && bByte <= sgpbLeadRanges[j * 2 + 1])
 					goto OneByte;

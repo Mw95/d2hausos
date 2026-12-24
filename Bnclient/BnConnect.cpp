@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
+/* The statement logic of BnConnectEnterChat follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2BNClient\\BnConnect.cpp"
 #include "Bnclient.h"
 #include "Macros.h"
 #include "Fog.h"
@@ -18,6 +19,7 @@ LONG sglPumps = 0;
 BOOL sgfConnected = 0;
 BOOL sgfAbort = 0;
 LONG sglConnectThreads = 0;
+BOOL sgfEmailWanted = 0;
 
 static BOOL BnConnectIsLost(void)
 {
@@ -259,7 +261,7 @@ DWORD WINAPI GetServersList(LPVOID pArg)
 	for (swapA = 0, nLast = nCount - 1; swapA < nLast; swapA++)
 	{
 		swapB = rand() * (nLast - swapA) / 32768 + swapA;
-#line 446
+#line 429
 		D2ASSERT(swapA <= swapB);
 		BnConnectDebugPrint("%d <-> %d SWAP", swapA, swapB);
 		dwSwap = *(u_long *)ppszAddress[swapA];
@@ -396,12 +398,13 @@ HANDLE __fastcall BnConnectConnect(void)
 	CacheOpen();
 	BnConnectReset();
 	BnAuthInit();
+	sgfEmailWanted = FALSE;
 	return CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)BattleConnectFastest, NULL, 0, &dwThreadId);
 }
 
 void __fastcall BnConnectGetStage(int *pState)
 {
-#line 655
+#line 640
 	D2ASSERT(pState != NULL);
 	*pState = sgnStage;
 }
@@ -494,11 +497,13 @@ BOOL __fastcall BnConnectChangePasswordResult(DWORD *pdwResult)
 	return FALSE;
 }
 
-BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, BOOL fClassic)
+BOOL __fastcall BnConnectEnterChat(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, DWORD dwFlags)
 {
+	BnNewsSetProduct(dwFlags & 1);
 	BnConnectClearMessage(10);
 	BnSendEnterChat(pszFirst, pszSecond, dwThird);
-	BnSendJoinChannel(pszFourth, TRUE, fClassic);
+	if (dwFlags & 2)
+		BnSendJoinChannel(pszFourth, TRUE, dwFlags & 1);
 	BnConnectWaitMessage(10);
 	if (BnConnectIsCancelled())
 	{

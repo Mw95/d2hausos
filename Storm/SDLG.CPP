@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SDLG.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SDLG.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -1269,7 +1269,6 @@ INT_PTR __stdcall SDlgDefDialogProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 BOOL __fastcall SDlgDestroy(void)
 {
 	TIMERREC *ptTimer;
-	BITMAPREC *ptBitmap;
 
 	SDlgSetCursor(NULL, NULL, NULL, DLG_CURSOR_ARROW);
 	while ((ptTimer = sgtDlgTimers.Head()) != NULL)
@@ -1439,7 +1438,7 @@ BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWOR
 {
 	VALIDATEBEGIN;
 	*__pnValid &= ((hWnd || (pszClass && *pszClass)) ? -1 : 0)
-		& ((dwMask != 0) ? -1 : 0);
+		& ((dwMask != 0) ? -1 : 0);   /* STAND-IN: validate flag */
 	VALIDATE(!(dwMask & 0xFFFF0000));
 	VALIDATEEND;
 	if (pszClass == NULL)
@@ -1488,9 +1487,9 @@ BOOL __stdcall SDlgSetBitmap(HWND hWnd, HWND hParent, const char *pszClass, DWOR
 		}
 		if (prc == NULL || fOverrun)
 		{
-			ptBitmap->tSourceRect.right = nWidth;
 			ptBitmap->tSourceRect.left = 0;
 			ptBitmap->tSourceRect.top = 0;
+			ptBitmap->tSourceRect.right = nWidth;
 			ptBitmap->tSourceRect.bottom = nHeight;
 		}
 		SStrCopy(ptBitmap->szClass, pszClass, sizeof(ptBitmap->szClass));

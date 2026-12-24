@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Sound\\Src\\D2SoundUtil.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Sound\\Src\\D2SoundUtil.cpp"
 #include <math.h>
 #include <stdlib.h>
 #include "D2Sound.h"
@@ -14,7 +14,7 @@ float __stdcall D2SoundUtilRatioToDecibels(float fMin, float fMax, float fValue)
 
 	if (fMin + 0.0001f >= fValue)
 		return -10000.0f;
-	if (!(fMax - 0.0001f > fValue))
+	if (fMax - 0.0001f <= fValue)
 		return 0.0f;
 	fLow = fMin;
 	fHigh = fMax;
@@ -30,7 +30,7 @@ float __stdcall D2SoundUtilMillibelsToGain(float fMillibels)
 {
 	if (fMillibels + 0.0001f > 0.0f)
 		return 1.0f;
-	if (!(fMillibels - 0.0001f >= -10000.0f))
+	if (fMillibels - 0.0001f < -10000.0f)
 		return 0.0f;
 	return pow(10.0, fMillibels * 0.0005f);
 }

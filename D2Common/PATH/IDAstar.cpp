@@ -1,9 +1,10 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\PATH\\IDAstar.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\PATH\\IDAstar.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
+#include "PathLocal.h"
 
+#include "../DRLG/DrlgSeed.h"
+#include "../MinMax.h"
 
 #define MAXPROOM	50000
 #define IDASTAR_MAX_NODES	900
@@ -74,16 +75,13 @@ struct IDASTARCONTEXT
 typedef struct IDASTARCONTEXT IDASTARCONTEXT, *PTIDASTARCONTEXT;
 
 static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nThreshold, PTPATHINFO ptPathInfo);
-static void __fastcall IDAstarTurn(PTIDASTARNODE ptNode, PTIDASTARCONTEXT ptContext);
 
-static __inline int ABS(int nValue)	{ return nValue < 0 ? -nValue : nValue; }
-
-static __inline int IDAstarEstimate(struct TARGETCOORD tFrom, struct TARGETCOORD tTo)
+static int IDAstarEstimate(struct TARGETCOORD tFrom, struct TARGETCOORD tTo)
 {
 	int nDX, nDY;
 
-	nDX = ABS((int)tTo.wX - (int)tFrom.wX);
-	nDY = ABS((int)tTo.wY - (int)tFrom.wY);
+	nDX = D2CommonAbs(tTo.wX - tFrom.wX);
+	nDY = D2CommonAbs(tTo.wY - tFrom.wY);
 	return (nDX < nDY ? nDX : nDY) + (nDX > nDY ? nDX : nDY) * 2;
 }
 
@@ -118,7 +116,7 @@ static PTIDASTARNODE IDAstarRunPasses(PTIDASTARCONTEXT ptContext, PTIDASTARNODE 
 
 static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 {
-	DWORD adwSteps[MAXPATHLEN];
+	struct TARGETCOORD atSteps[MAXPATHLEN];
 	PTIDASTARNODE ptNode;
 	PTIDASTARNODE ptParent;
 	int nDX, nDY;
@@ -126,12 +124,12 @@ static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 	int nSteps;
 	int nCount;
 	int nResult;
-	DWORD *pdwDest;
+	struct TARGETCOORD *ptDest;
 
 	nResult = 0;
 	if (ptFound != NULL)
 	{
-		pdwDest = &ptPathInfo->ptPath->adwSteps[1];
+		ptDest = ptPathInfo->ptPath->atSteps;
 		nSteps = 0;
 		nPrevDX = -2;
 		nPrevDY = -2;
@@ -146,7 +144,7 @@ static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 			nDY = ptNode->tCoord.wY - ptParent->tCoord.wY;
 			if (nDX != nPrevDX || nDY != nPrevDY)
 			{
-				adwSteps[MAXPATHLEN - 1 - nSteps] = *(DWORD *)&ptNode->tCoord;
+				atSteps[MAXPATHLEN - 1 - nSteps] = ptNode->tCoord;
 				nSteps++;
 				nPrevDX = nDX;
 				nPrevDY = nDY;
@@ -154,7 +152,7 @@ static int IDAstarBuildSteps(PTIDASTARNODE ptFound, PTPATHINFO ptPathInfo)
 		}
 		if (nSteps > 1 && nSteps < MAXPATHLEN)
 		{
-			memcpy(pdwDest, &adwSteps[MAXPATHLEN - nSteps], nSteps * sizeof(DWORD));
+			memcpy(ptDest, &atSteps[MAXPATHLEN - nSteps], nSteps * sizeof(struct TARGETCOORD));
 			nCount = nSteps;
 		}
 		else
@@ -179,7 +177,6 @@ int __fastcall IDAstarFindPath(PTPATHINFO ptPathInfo)
 	struct TARGETCOORD tTarget;
 	int nCells;
 	int nDir;
-	int i;
 
 	ptPathInfo->bTargetRange *= 2;
 	DungeonRoomCopyRects(ptPathInfo->hRoomStart, &tArea);
@@ -237,7 +234,7 @@ int __fastcall IDAstarFindPath(PTPATHINFO ptPathInfo)
 	if (ptPathInfo->ePathType == 16)
 	{
 		tContext.fRandom = TRUE;
-		tContext.ptSeed = (D2SEED *)&ptPathInfo->ptPath->hUnit->tSeed;
+		tContext.ptSeed = &ptPathInfo->ptPath->hUnit->tSeed;
 	}
 	tStart = ptPathInfo->tStartCoord;
 	tTarget = ptPathInfo->tTargetCoord;
@@ -253,8 +250,7 @@ int __fastcall IDAstarFindPath(PTPATHINFO ptPathInfo)
 	tRootInit.ptParent = NULL;
 	tContext.nNodes = 1;
 	tRootInit.pnTurn = sgcanIDAstarTurns[0];
-	for (i = 0; i < 7; i++)
-		((DWORD *)&tContext.atNodes[0])[i] = 0;
+	memset(&tContext.atNodes[0], 0, sizeof(tContext.atNodes[0]));
 	tContext.ptRoot = &tContext.atNodes[0];
 
 	ptFound = IDAstarRunPasses(&tContext, &tRootInit, tRootInit.nDistance, ptPathInfo);
@@ -290,13 +286,12 @@ static __inline PTIDASTARNODE IDAstarNextTry(PTIDASTARNODE ptNode, PTIDASTARCONT
 	return ptNode;
 }
 
-static __inline BOOL IDAstarOutside(PTIDASTARCONTEXT ptContext, struct TARGETCOORD tCoord)
+static BOOL IDAstarInside(PTIDASTARCONTEXT ptContext, struct TARGETCOORD tCoord)
 {
-	return tCoord.wX < ptContext->wMinX || tCoord.wX > ptContext->wMaxX ||
-		tCoord.wY < ptContext->wMinY || tCoord.wY > ptContext->wMaxY;
+	return tCoord.wX >= ptContext->wMinX && tCoord.wX <= ptContext->wMaxX && tCoord.wY >= ptContext->wMinY && tCoord.wY <= ptContext->wMaxY;
 }
 
-extern int IDAstarStepCost(PTIDASTARNODE ptNode, struct TARGETCOORD tNext);   __inline int IDAstarStepCost(PTIDASTARNODE ptNode, struct TARGETCOORD tNext)
+static __inline int IDAstarStepCost(PTIDASTARNODE ptNode, struct TARGETCOORD tNext)
 {
 	if (ptNode->tCoord.wX == tNext.wX || ptNode->tCoord.wY == tNext.wY)
 		return 2;
@@ -344,7 +339,7 @@ static PTIDASTARNODE __fastcall IDAstarSearch(PTIDASTARCONTEXT ptContext, int nT
 			return ptNode;
 		if (++nMoves > 10000)
 			return NULL;
-		if (IDAstarOutside(ptContext, ptNode->tCoord))
+		if (!IDAstarInside(ptContext, ptNode->tCoord))
 			return ptNode;
 		tNext.wX = (WORD)(ptNode->tCoord.wX + sgctIDAstarDirOffsets[ptNode->nDir].nX);
 		tNext.wY = (WORD)(ptNode->tCoord.wY + sgctIDAstarDirOffsets[ptNode->nDir].nY);

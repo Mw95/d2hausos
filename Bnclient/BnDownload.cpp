@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2BNClient\\BnDownload.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2BNClient\\BnDownload.cpp"
 #include "Bnclient.h"
 #include "Macros.h"
 #include "Fog.h"
@@ -309,8 +309,8 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 			SFileCloseFile(hFile);
 			memset(&tWork, 0, sizeof(tWork));
 			tWork.wType = 1;
-			tWork.wLength = sizeof(bLocale);
-			tWork.abData[0] = bLocale;
+			tWork.wLength = sizeof(DWORD);
+			*(DWORD *)tWork.abData = bLocale;
 			if (pfnExtraWork(&tWork))
 				BnConnectSend(75, &tWork, tWork.wLength + offsetof(BNEXTRAWORK, abData));
 			else
@@ -335,7 +335,7 @@ static void __fastcall BnDownloadProcess(DWORD dwKind, DWORD dwFlags, DWORD dwFi
 		gtGateways.UpdateGatewaysFromIni(pszIni);
 #line 586
 		SMemFree(pszIni, D2_THIS_FILE, __LINE__, 0);
-		gtGateways.Unload();
+		gtGateways.SaveAndUnload();
 		return;
 	}
 }
@@ -439,7 +439,7 @@ static unsigned __stdcall DOWNLOADTOANY(void *pArg)
 	int nOption;
 	int nTimeout;
 	char bSelector;
-	DWORD headersize;	/* name from the original's assert text (1.05) */
+	DWORD headersize;
 	DWORD dwGot;
 	DWORD dwRest;
 	int nRecv;
@@ -768,7 +768,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 	DWORD dwBytes;
 	BYTE *pbList;
 
-#line 1199
+#line 1202
 	D2ASSERT(upgradestatus);
 	char szDir[260] = "";
 	GetModuleFileNameA(NULL, szDir, sizeof(szDir));
@@ -786,15 +786,13 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 		}
 	}
 	*p = 0;
-	char szPatches[1024] = "";
-	if (!SRegLoadData("Patch", "Patches", 2, szPatches, sizeof(szPatches) - 1, 0) || !szPatches[0])
+	char szPatches[1024] = { 0 };
+	if (!SRegLoadData("Patch", "Patches", 2, szPatches, sizeof(szPatches) - 2, 0) || !szPatches[0])
 	{
 		*upgradestatus = 0;
 		return FALSE;
 	}
 	char szCommands[1024] = "";
-	szPatches[sizeof(szPatches) - 2] = 0;
-	szPatches[sizeof(szPatches) - 1] = 0;
 	pszCommand = szCommands;
 	for (pszPatch = szPatches; *pszPatch; pszPatch += SStrLen(pszPatch) + 1)
 	{
@@ -815,7 +813,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 		if (SFileOpenFileEx(hArchive, "Prepatch.lst", 0, &hFile))
 		{
 			dwBytes = SFileGetFileSize(hFile, 0);
-#line 1263
+#line 1264
 			pbList = (BYTE *)SMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 			if (SFileReadFile(hFile, pbList, dwBytes, 0, 0))
 			{
@@ -850,7 +848,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 						pszCommand += SStrCopy(pszCommand, szPath, 2147483647) + 1;
 				}
 			}
-#line 1316
+#line 1317
 			SMemFree(pbList, D2_THIS_FILE, __LINE__, 0);
 			SFileCloseFile(hFile);
 		}
@@ -868,6 +866,7 @@ static BOOL __fastcall BnDownloadRunPatch(int *upgradestatus)
 		pszCommand += SStrLen(pszCommand) + 1;
 	}
 	*pszCommand = 0;
+	gtGateways.SaveAndUnload();
 	for (pszCur = szCommands; *pszCur; pszCur += SStrLen(pszCur) + 1)
 	{
 		SMemZero(&tStartup, sizeof(tStartup));
@@ -895,7 +894,7 @@ static void BnDownloadExtract(HANDLE hArchive, const char *pszFile, const char *
 	if (!SFileOpenFileEx(hArchive, pszFile, 0, &hFile))
 		return;
 	dwBytes = SFileGetFileSize(hFile, 0);
-#line 1408
+#line 1396
 	pbData = (BYTE *)SMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
 	if (SFileReadFile(hFile, pbData, dwBytes, 0, 0))
 	{
@@ -906,7 +905,7 @@ static void BnDownloadExtract(HANDLE hArchive, const char *pszFile, const char *
 			SafesockCloseHandle(hOut);
 		}
 	}
-#line 1423
+#line 1411
 	SMemFree(pbData, D2_THIS_FILE, __LINE__, 0);
 	SFileCloseFile(hFile);
 }
@@ -946,7 +945,7 @@ unsigned long __fastcall BnDownloadPatch(const char *pszList, DWORD dwLength)
 	SMemCopy(sgabPatchList, pszList, dwLength);
 	sgdwPatchPercent = 0;
 	sgtLock.Leave();
-	SRegSaveData("Patch", "Patches", 130, pszList, dwLength);
+	SRegSaveData("Patch", "Patches", 130, pszList, dwLength + 1);
 	tNone.dwLowDateTime = 0;
 	tNone.dwHighDateTime = 0;
 	if (!pszList || !*pszList)
@@ -962,7 +961,7 @@ unsigned long __fastcall BnDownloadPatch(const char *pszList, DWORD dwLength)
 		}
 		CacheFree(pbData, dwBytes);
 	}
-#line 1696
+#line 1692
 	ptRequest = (BNDOWNLOAD *)SMemAlloc(sizeof(BNDOWNLOAD), D2_THIS_FILE, __LINE__, 0);
 	if (!ptRequest)
 		return 0;

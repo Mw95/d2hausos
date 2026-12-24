@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\STRANS.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\STRANS.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -374,14 +374,14 @@ void __fastcall STransBuildRuns(const BYTE *pbBits, int nWidth, int nHeight, DWO
 	pbScan = pbStart;
 	for (nRows = nAreaHeight; nRows; nRows--)
 	{
-		nLeft = nAreaWidth - 1;
 		bCopy = 0;
 		bSkip = 0;
 		fOpaque = TRUE;
-		if (nAreaWidth)
+		nLeft = nAreaWidth;
+		while (nLeft)
 		{
-			do
 			{
+				nLeft--;
 				fThis = *pbScan++ != bColorKey;
 				fAgain = FALSE;
 				if (fThis == fOpaque)
@@ -415,7 +415,6 @@ void __fastcall STransBuildRuns(const BYTE *pbBits, int nWidth, int nHeight, DWO
 					fOpaque = TRUE;
 				}
 			}
-			while (nLeft-- != 0);
 		}
 		dwSize += 2;
 		if (pbDest)
@@ -493,7 +492,7 @@ BOOL __stdcall STransCreateMaskInclusive(const BYTE *pbBits, int nWidth, int nHe
 		rcArea.bottom = prcArea->bottom + 1;
 		prcArea = &rcArea;
 	}
-	return STransCreateMaskInclusive(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans);
+	return STransCreateMask(pbBits, nWidth, nHeight, dwBitDepth, prcArea, dwColorKey, pptTrans);
 }
 
 BOOL __stdcall STransDelete(TRANS *ptTrans)
@@ -583,9 +582,9 @@ BOOL __stdcall STransInvertMask(TRANS *ptSource, TRANS **pptTrans)
 	dwAlloc = ptSource->dwUsedSize + ptSource->dwHeight * 2 - ptSource->dwRunsOffset;
 #line 813
 	pbData = (BYTE *)SMemAlloc(dwAlloc, D2_THIS_FILE, __LINE__, 0);
+	dwSize = 0;
 	pbRuns = ptSource->pbData + ptSource->dwRunsOffset;
 	pbOut = pbData;
-	dwSize = 0;
 	for (dwRows = ptSource->dwHeight; dwRows--; )
 	{
 		bSkip = 0;
@@ -801,11 +800,9 @@ BOOL __stdcall STransCombineMasks(TRANS *ptTrans1, TRANS *ptTrans2, int nX, int 
 	atRuns[1].pb = ptTrans2->pbData + ptTrans2->dwRunsOffset;
 	if (nY < 0)
 	{
-		nSkip = -nY;
-		do
+		for (nSkip = nY; nSkip < 0; nSkip++)
 			while (*atRuns[1].pw++)
 				;
-		while (--nSkip);
 	}
 	STransTakeBuffer(&tBuf);
 	tOut.pb = tBuf.pbData;
@@ -856,7 +853,7 @@ BOOL __stdcall STransCombineMasks(TRANS *ptTrans1, TRANS *ptTrans2, int nX, int 
 						fEnded2 = TRUE;
 						break;
 					}
-					for (nPart2 = 0; nPart2 < 2; nPart2++)
+					for (nPart2 = 0; nPart2 <= 1; nPart2++)
 					{
 						nTake = nCount < anRuns[1][nPart2] ? nCount : anRuns[1][nPart2];
 						anRuns[1][nPart2] -= nTake;
@@ -896,7 +893,7 @@ BOOL __stdcall STransCombineMasks(TRANS *ptTrans1, TRANS *ptTrans2, int nX, int 
 								nCount = anRuns[0][nPart1];
 							abOut[nOut] = (BYTE)nCount;
 							anRuns[0][nPart1] -= nCount;
-							for (nPart2 = 0; nPart2 < 2; nPart2++)
+							for (nPart2 = 0; nPart2 <= 1; nPart2++)
 								if (anTable[nPart2])
 								{
 									nTake = nCount < anRuns[1][nPart2] ? nCount : anRuns[1][nPart2];

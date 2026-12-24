@@ -10,7 +10,7 @@
 #include "D2LaunchImports.h"
 
 #define MAX_CHILDREN 64
-#define NUM_CONTROLS 274
+#define NUM_CONTROLS 333
 
 enum
 {
@@ -34,6 +34,7 @@ typedef BOOL(__fastcall *PFNCOMINTTEXT3)(const char *pszFirst, const char *pszSe
 typedef HANDLE(__fastcall *PFNCOMINTHANDLE)(void);
 typedef void(__fastcall *PFNCOMINTVOID)(void);
 struct D2COMINTREALMS;
+typedef char(__fastcall *PFNCOMINTCHAR)(void);
 struct D2COMINTREPLY;
 typedef D2COMINTREALMS *(__fastcall *PFNCOMINTREALMS)(const char *pszText);
 typedef D2COMINTREPLY *(__fastcall *PFNCOMINTREPLY)(const char *pszRealm, const char *pszText);
@@ -63,9 +64,6 @@ struct D2COMINT
 	PFNCOMINTVALUE pfnGetVersion;
 	PFNCOMINTTEXT2 pfnCreateAccount;
 	PFNCOMINTGET pfnCreateAccountResult;
-	PFNCOMINTCHARS pfnRequestCharacterList;
-	DWORD unobserved_68;
-	PFNCOMINTTEXT pfnDeleteCharacter;
 	PFNCOMINTVALUE pfnIsConnected;
 	DWORD unobserved_74;
 	PFNCOMINTVOID pfnCancelDownload;
@@ -75,6 +73,12 @@ struct D2COMINT
 	PFNCOMINTGATEWAYS pfnGetGateways;
 	PFNCOMINTTEXT3 pfnChangePassword;
 	PFNCOMINTGET pfnChangePasswordResult;
+	DWORD unobserved_a4[3];
+	PFNCOMINTCHAR pfnGetVersionChar;
+	PFNCOMINTVALUE pfnGetEmailWanted;
+	PFNCOMINTTEXT pfnSendEmail;
+	PFNCOMINTTEXT2 pfnResetPassword;
+	PFNCOMINTTEXT3 pfnChangeEmail;
 };
 
 struct D2LAUNCHERRINFO
@@ -98,19 +102,12 @@ struct D2COMINTREALMS
 	char abEntries[1];
 };
 
-struct D2LAUNCHSHARDINFO
-{
-	DWORD adwInfo[7];
-};
-
 struct D2LAUNCHSHARD
 {
-	D2LAUNCHSHARDINFO tInfo;
 	char *pszName;
 	char *pszDescription;
 };
 
-/* as in D2MCPClient */
 struct D2MCPCONNECT
 {
 	DWORD field_00;
@@ -122,7 +119,7 @@ struct D2MCPCONNECT
 	DWORD field_18;
 	DWORD field_1c;
 	DWORD field_20;
-	DWORD field_24; /* four DWORDs, new in 1.09 (D2MCPConnect copies 200 bytes) */
+	DWORD field_24;
 	DWORD field_28;
 	DWORD field_2c;
 	DWORD field_30;
@@ -138,12 +135,6 @@ struct D2COMINTREPLY
 
 #define BNET_ACCOUNT(ptParams) ((char *)&(ptParams)->abAccountLogin[0])
 #define BNET_PASSWORD(ptParams) ((char *)&(ptParams)->abAccountLogin[24])
-
-struct D2LAUNCHBAR
-{
-	D2WINTEXTBOXBAR tBar;
-	DWORD field_0c;
-};
 
 enum D2CHARSELTYPE
 {
@@ -165,13 +156,14 @@ struct D2CHARSELENTRY
 	WORD wField126;
 	WORD wGuildFlags;
 	char szGuildTag[4];
-	BYTE bEmblemIcon;
+	BYTE bLadder;
 	BYTE bEmblemColor1;
 	BYTE bEmblemColor2;
 	BYTE unobserved_131[3];
 	int eType;
 	D2COMPOSITEUNIT *hUnit;
 	ULARGE_INTEGER uTime;
+	DWORD dwExpires;
 	D2CHARSELENTRY *ptNext;
 };
 
@@ -179,6 +171,7 @@ struct SAVEHEADER;
 typedef SAVEHEADER TPLAYERtSaveHeader;
 
 typedef void(__fastcall *PFNLAUNCHPENDING)(void);
+typedef BOOL(__stdcall *PFNLAUNCHBUTTON)(_PARAMS *ptMsg);
 
 enum
 {
@@ -251,6 +244,22 @@ void __fastcall MainMenusSetPending(PFNLAUNCHPENDING pfnPending);
 void __fastcall MainMenusSetWaitMark(BOOL fUnused);
 BOOL __fastcall MainMenusGetWaitMark(void);
 
+BOOL __stdcall BNetOnMailOk(_PARAMS *ptMsg);
+BOOL __stdcall BNetOnMailSkip(_PARAMS *ptMsg);
+BOOL __stdcall BNetOnMailCancel(_PARAMS *ptMsg);
+void __fastcall BNetOpenMail(void);
+BOOL __stdcall BNetMailLoop(DWORD dwPass);
+BOOL __fastcall BNetMailCancelled(void);
+void __fastcall BNetOpenResetPassword(void);
+BOOL __stdcall BNetOnResetPasswordOk(_PARAMS *ptMsg);
+BOOL __stdcall BNetOnAccountSettings(_PARAMS *ptMsg);
+void __fastcall BNetOpenAccountSettings(void);
+BOOL __stdcall BNetOnChangePassword(_PARAMS *ptMsg);
+BOOL __stdcall BNetOnResetPassword(_PARAMS *ptMsg);
+BOOL __stdcall BNetOnChangeMail(_PARAMS *ptMsg);
+BOOL __stdcall BNetOnLogin(_PARAMS *ptMsg);
+void __fastcall BNetOpenChangeMail(void);
+BOOL __stdcall BNetOnChangeMailOk(_PARAMS *ptMsg);
 
 extern D2WIN_STRUCT sgatControls[NUM_CONTROLS];
 BOOL __stdcall MainMenusMcpLoopCreateCharacter(DWORD dwPass);
@@ -268,7 +277,10 @@ void __fastcall MainMenusParmBox(const Unicode *pwszTitle, const Unicode *pwszTe
 void __fastcall MainMenusCancelBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfter, BOOL fOk);
 void __fastcall MainMenusMessageBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfter);
 void __fastcall MainMenusOkBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfter);
+void __fastcall MainMenusAskBox(const Unicode *pwszTitle, const Unicode *pwszText, int okButtonString, int nCancelText, PFNLAUNCHBUTTON pfnOk, PFNLAUNCHBUTTON pfnCancel, BOOL fEnter, BOOL fEscape);
+BOOL __stdcall MainMenusOnAskClose(_PARAMS *ptMsg);
 BOOL __stdcall MainMenusAccountFilter(void *hEditBox, int nPos, char *pchKey);
+void __fastcall MainMenusSetAccountHelp(BOOL fShow);
 void __fastcall MainMenusOpenChangePassword(void);
 void __fastcall MainMenusCancelWait(void);
 BOOL __fastcall MainMenusWaitCancelled(void);
@@ -374,13 +386,6 @@ BOOL __fastcall MainMenusIsDoubleClick(_PARAMS *ptMsg);
 int __fastcall MainMenusGetShardCount(void);
 void __fastcall MainMenusLoadShards(void);
 const char *__fastcall MainMenusGetShardName(int index);
-void __fastcall MainMenusJoinAnswer(const BYTE *pbMessage, int nSize);
-const char * __fastcall MainMenusGetShardDescription(int index);
-void __fastcall MainMenusRestart(void);
-void __fastcall MainMenusPickGateway(void);
-void __stdcall MainMenusRestorePalette(void);
-void __fastcall MainMenusCreditsPad(void);
-BOOL __fastcall MainMenusCreditsLoad(DWORD dwUnused);
 int __fastcall MainMenusConnectRealm(const char *pszRealm, BOOL fAsync);
 BOOL __stdcall MainMenusRealmLoop(DWORD dwPass);
 int __fastcall MainMenusRealmState(void);

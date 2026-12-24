@@ -11,7 +11,7 @@ void __fastcall SUnitUpdateClients(GAME *ptGame, UNIT *ptUnit, GAMEROOM *hPrevRo
 void __fastcall SUnitFreeTiles(GAME *ptGame);
 void __fastcall SUnitWarp(GAME *ptGame, UNIT *hTarget, UNIT *hTile);
 void __fastcall SUnitInitSeed(UNIT *ptUnit, D2SEED *ptSeed);
-UNIT *__fastcall SUnitCreate(DWORD eType, DWORD dwClassId, int nX, int nY, GAME *ptGame, GAMEROOM *hRoom, DWORD dwFlags, DWORD dwMode, DWORD dwUnitId);
+UNIT *__fastcall SUnitCreate(DWORD eType, DWORD dwClassId, int nX, int nY, GAME *ptGame, GAMEROOM *hRoom, WORD wFlags, DWORD dwMode, DWORD dwUnitId);
 UNIT *__fastcall SUnitFind(GAME *ptGame, DWORD eType, DWORD dwId);
 UNIT *__fastcall SUnitGetOwner(GAME *ptGame, UNIT *ptUnit);
 void __fastcall SUnitPlace(UNIT *ptUnit, int nX, int nY, GAME *ptGame, GAMEROOM *hRoom, BOOL bNoFlag);
@@ -31,10 +31,13 @@ void __fastcall SUnitLinkPortals(UNIT *ptFirst, UNIT *ptSecond);
 UNIT *__fastcall SUnitGetPortalTarget(GAME *ptGame, UNIT *ptPortal);
 UNIT *__fastcall SUnitIterate(GAME *ptGame, DWORD eType, void *pArg, PFNSUNITITERATE pfnIterate);
 void __fastcall SUnitForEachPlayer(GAME *ptGame, PFNSUNITCALLBACK pfnIterate, void *pArg);
-void __fastcall UnitSetEventList(UNIT *ptUnit, struct EVENT **phEvents);
-struct EVENT **__fastcall UnitGetEventList(UNIT *ptUnit);
+void __fastcall UnitSetEventList(UNIT *ptUnit, struct EVENT *ptEvents);
+struct EVENT *__fastcall UnitGetEventList(UNIT *ptUnit);
 void __fastcall SUnitClearModeEvents(GAME *ptGame, UNIT *hUnit);
 void __fastcall SUnitScheduleModeEvents(GAME *ptGame, UNIT *hUnit);
+void __fastcall SUnitRewindModeEvents(GAME *ptGame, UNIT *hUnit, int nPercent);
+void __fastcall SUnitDelayModeEvents(GAME *ptGame, UNIT *hUnit, int nFrames);
+void __fastcall SUnitSetModeFrame(GAME *ptGame, UNIT *hUnit, int nStart);
 void __fastcall SUnitSetStandingEvent(GAME *ptGame, UNIT *hUnit);
 void __fastcall SUnitGetInfo(UNIT *ptUnit, GAMEUNITINFO *ptInfo);
 UNIT *__fastcall SUnitGetInteractUnit(GAME *ptGame, UNIT *hUnit);
@@ -59,4 +62,5 @@ WORD __fastcall SUnitGetParty(UNIT *hUnit);
 
 UNIT *__fastcall SUnitGetLastAttacker(GAME *ptGame, UNIT *hUnit);
 
+BOOL __fastcall SUnitDmgSetFlag(DAMAGE *ptDamage, DWORD dwFlag);
 #endif

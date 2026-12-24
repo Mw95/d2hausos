@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\Party.cpp"
+/* The statement logic of UIPartyTestLevelForHostile and UIPartyDrawHint follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\Party.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
 
@@ -28,9 +29,6 @@ struct PARTYREC
 };
 #pragma pack(pop)
 
-extern int gnUiPanelX;
-extern int gnUiPanelY;
-
 static WORD sgawPartyHostileHints[2][4] = { { 10115, 10111, 10113, 10110 }, { 10115, 10112, 10114, 10110 } };
 static WORD sgawPartyLootHints[2][4] = { { 10121, 10119, 10117, 10116 }, { 10121, 10120, 10118, 10116 } };
 static DWORD sgadwRosterPartyIds[8] = {0};
@@ -56,18 +54,14 @@ static void __fastcall UIPartyDrawPartyBars(void);
 static void __fastcall UIPartyDrawButtonHints(void);
 static void __fastcall UIPartyDrawHintFrame(WORD wStr1, WORD wStr2, int nX, BOOL fTwo);
 static void __fastcall UIPartyDrawBoxHints(void);
-static BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight);
+BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight);
 static void __fastcall UIPartyDrawHint(WORD wStr1, WORD wStr2, int nX, int nUnused, int nY1, int nY2, DWORD dwColor);
-BOOL __fastcall RosterTestOwnHostileToEntry(ROSTERINFO *ptRoster);
-BOOL __fastcall RosterTestEntryLootToOwn(ROSTERINFO *ptRoster);
-BOOL __fastcall RosterTestOwnLootToEntry(ROSTERINFO *ptRoster);
-BOOL __fastcall RosterTestEntryMale(ROSTERINFO *ptRoster);
 
 PARTYREC * __fastcall UIPartyFindRow(DWORD dwUnitId)
 {
 	PARTYREC *ptRec;
 
-	for (ptRec = sgptPartyRows; ptRec; ptRec = ptRec->ptNext)
+	for (ptRec = sgptPartyRows; ptRec != NULL; ptRec = ptRec->ptNext)
 		if (ptRec->dwUnitId == dwUnitId)
 			return ptRec;
 	return NULL;
@@ -78,13 +72,13 @@ void __fastcall UIPartySetHintFrameColorRed(void)
 	sgbHintFrameColor = D2WinPaletteGetColor(255, 0, 0);
 }
 
-DWORD __fastcall UIPartySetHintFrameColorBlack(void)
+BYTE __fastcall UIPartySetHintFrameColorBlack(void)
 {
-	DWORD dwColor;
+	BYTE bColor;
 
-	dwColor = D2WinPaletteGetColor(0, 0, 0);
-	sgbHintFrameColor = (BYTE)dwColor;
-	return dwColor;
+	bColor = D2WinPaletteGetColor(0, 0, 0);
+	sgbHintFrameColor = bColor;
+	return bColor;
 }
 
 void __fastcall UIPartyFreeRows(void)
@@ -92,10 +86,10 @@ void __fastcall UIPartyFreeRows(void)
 	PARTYREC *ptRec;
 	PARTYREC *ptNext;
 
-	for (ptRec = sgptPartyRows; ptRec; ptRec = ptNext)
+	for (ptRec = sgptPartyRows; ptRec != NULL; ptRec = ptNext)
 	{
 		ptNext = ptRec->ptNext;
-#line 263
+#line 264
 		D2FREE2(ptRec);
 	}
 	sgptPartyRows = NULL;
@@ -124,10 +118,10 @@ void __fastcall UIPartyRebuildRows(void)
 	UIPartyFreeRows();
 	nY = 90;
 	ptRoster = RosterGetNext(RosterGetNext(NULL));
-	for (nRows = 0; ptRoster || nRows > 8; nRows++)
+	for (nRows = 0; ptRoster != NULL || nRows > 8; nRows++)
 	{
 		ptLast = sgptPartyRows;
-#line 332
+#line 333
 		ptRec = (PARTYREC *)D2ALLOC2(sizeof(PARTYREC));
 		memset(ptRec, 0, 209);
 		ptRec->nTextY = nY + 13;
@@ -140,11 +134,11 @@ void __fastcall UIPartyRebuildRows(void)
 		pszName = RosterGetName(ptRoster);
 		strcpy(ptRec->szDisplayName, pszName);
 		ptRec->dwClassId = RosterGetClass(ptRoster);
-		ptRec->nLevel = (int)RosterGetLevel(ptRoster);
+		ptRec->nLevel = RosterGetLevel(ptRoster);
 		ptRec->dwLevelId = RosterGetLevelId(ptRoster);
-		if (ptLast)
+		if (ptLast != NULL)
 		{
-			while (ptLast->ptNext)
+			while (ptLast->ptNext != NULL)
 				ptLast = ptLast->ptNext;
 			ptLast->ptNext = ptRec;
 		}
@@ -156,19 +150,27 @@ void __fastcall UIPartyRebuildRows(void)
 	return;
 }
 
+/* STAND-IN: dead function: without a caller in 1.14d; the lines 333 - 529 around it are the same in 1.10 */
+BOOL __fastcall UIPartyTestLevelForHostile(void)
+{
+	return (int)RosterGetLevel(RosterGetNext(NULL)) >= 9;
+}
+
 int __fastcall UIPartyCalcCenteredTextX(DWORD wStr, int nX)
 {
 	Unicode wszText[100];
 
-	D2LangUnicodestrcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(wStr));
+	Unicode::strcpy(wszText, StrGetStringByIndex(wStr));
 	return nX - D2WinFontGetTextWidth(wszText) / 2;
 }
 
 static void UIPartyDrawBackground(void)
 {
 	D2CELCONTEXT tCelContext;
+	int i;
 
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.hCelFile = sghParty;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -185,24 +187,24 @@ static void UIPartyDrawOwnName(void)
 {
 	UNIT *ptPlayer;
 	const char *pszName;
-	WORD *pwszName;
+	Unicode *pwszName;
 	unsigned int nLength;
 
 	ptPlayer = UnitGetPlayer();
-	if (!ptPlayer)
+	if (ptPlayer == NULL)
 		return;
 	pszName = RosterGetPlayerName(ptPlayer);
-	if (!pszName)
+	if (pszName == NULL)
 		return;
-	nLength = D2LangUnicodeunicodenwidth(pszName, (int)strlen(pszName)) + 1;
+	nLength = Unicode::unicodenwidth(pszName, strlen(pszName)) + 1;
 	if (nLength > 11)
 		if (nLength >= 14) D2WinFontSet(6); else D2WinFontSet(0);
-#line 528
-	pwszName = (WORD *)D2ALLOC2(2 * nLength);
-	D2LangUnicodetoUnicode(pwszName, pszName, (int)nLength);
+#line 529
+	pwszName = (Unicode *)D2ALLOC2(2 * nLength);
+	Unicode::toUnicode(pwszName, pszName, nLength);
 	UICharDrawTextCentered(gnUiPanelX + 20, 31 - gnUiPanelY, gnUiPanelX + 190, pwszName, 0);
 	D2WinFontSet(0);
-#line 537
+#line 538
 	D2FREE2(pwszName);
 }
 
@@ -224,7 +226,7 @@ static void UIPartyDrawRows(void)
 	wFirstParty = RosterGetSharedParty(ptFirst);
 	ptRoster = RosterGetNext(ptFirst);
 	nRows = 0;
-	while (ptRec && ptRoster && nRows < 8)
+	while (ptRec != NULL && ptRoster != NULL && nRows < 8)
 	{
 		fSameParty = FALSE;
 		dwColor = 0;
@@ -239,14 +241,14 @@ static void UIPartyDrawRows(void)
 			else
 				dwColor = 8;
 		}
-		if (RosterTestEntryHostileToOwn(ptRoster))
+		if (RosterTestEntryHostileToOwn(ptRoster) != FALSE)
 			dwColor = 1;
 		D2WinFontSet(0);
 		if (wParty == 65535) UIPartyDrawRowName(ptRec->szDisplayName, nY, dwColor, FALSE);
 		else UIPartyDrawRowName(ptRec->szDisplayName, nY, dwColor, TRUE);
 		UIPartyDrawRowClass(ptRec->dwClassId, nY + 12, dwColor);
 		UIPartyDrawRowLevel(ptRec->nLevel, nY + 12, dwColor);
-		if (fSameParty && ptRec->dwLevelId)
+		if (fSameParty != FALSE && ptRec->dwLevelId != 0)
 			UIPartyDrawRowLevelName(ptRec, nY, dwColor);
 		UIPartyDrawRowButtonAndBoxes(ptRec, nY);
 		if (wFirstParty == wParty)
@@ -269,7 +271,7 @@ static void UIPartyDrawLeaveButton(void)
 	if (RosterGetSharedParty(ptFirst) != 65535)
 	{
 		UIPartyDrawCelFrame(sghPartyButtons, 227, 35, 0);
-		UICharDrawTextCentered(gnUiPanelX + 227, 33 - gnUiPanelY, gnUiPanelX + 280, (const WORD *)D2LangStrGetStringByIndex(4152), 2);
+		UICharDrawTextCentered(gnUiPanelX + 227, 33 - gnUiPanelY, gnUiPanelX + 280, StrGetStringByIndex(4152), 2);
 	}
 	D2WinFontSet(1);
 }
@@ -277,8 +279,10 @@ static void UIPartyDrawLeaveButton(void)
 static void UIPartyDrawCloseButton(void)
 {
 	D2CELCONTEXT tCelContext;
+	int i;
 
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = (sgdwCloseButtonHeld != 0) + 10;
@@ -295,15 +299,17 @@ void __fastcall UIPartyDraw(void)
 	UIPartyDrawButtonHints();
 	UIPartyDrawBoxHints();
 	UIPartyDrawPartyBars();
-	if (UIPartyCursorInBox(278, 421, 32, 32))
-		D2WinFontSetHoverText(D2LangStrGetStringByIndex(4143), gnUiPanelX + 293, 386 - gnUiPanelY, 0, 1);
+	if (UIPartyCursorInBox(278, 421, 32, 32) != FALSE)
+		D2WinFontSetHoverText(StrGetStringByIndex(4143), gnUiPanelX + 293, 386 - gnUiPanelY, 0, 1);
 }
 
 static void __fastcall UIPartyDrawCelFrame(HCELFILE hCel, int nX, int nY, DWORD dwFrame)
 {
 	D2CELCONTEXT tCelContext;
+	int i;
 
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = hCel;
 	tCelContext.dwFrame = dwFrame;
@@ -315,42 +321,41 @@ static void __fastcall UIPartyDrawRowLevel(int nLevel, int nY, DWORD dwColor)
 	Unicode wszText[100];
 	Unicode wszNumber[10];
 	char szNumber[100];
-	WORD *pw;
 
-	D2LangUnicodestrncpy(wszText, (const WORD *)D2LangStrGetStringByIndex(3368), 20);
-	D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3997));
-	D2LangUnicodestrcat(wszText, (const WORD *)D2LangStrGetStringByIndex(3995));
+	Unicode::strncpy(wszText, StrGetStringByIndex(3368), 20);
+	Unicode::strcat(wszText, StrGetStringByIndex(3997));
+	Unicode::strcat(wszText, StrGetStringByIndex(3995));
 	wsprintfA(szNumber, "%2u", nLevel);
-	D2LangUnicodewin2Unicode(wszNumber, szNumber, 9);
-	D2LangUnicodestrcat(wszText, wszNumber);
+	Unicode::win2Unicode(wszNumber, szNumber, 9);
+	Unicode::strcat(wszText, wszNumber);
 	D2WinFontDrawText(wszText, gnUiPanelX + 266, nY - gnUiPanelY, dwColor, 0);
 }
 
 static void __fastcall UIPartyDrawRowName(const char *pszName, int nY, DWORD dwColor, BOOL fInParty)
 {
 	Unicode wszName[100];
-	WORD *pwszEnd;
+	Unicode *pwszEnd;
 
-	D2LangUnicodetoUnicode(wszName, pszName, 100);
-	pwszEnd = (WORD *)&wszName[99];
+	Unicode::toUnicode(wszName, pszName, 100);
+	pwszEnd = &wszName[99];
 	char szDots[5] = "...";
 	Unicode wszDots[5];
-	if (fInParty)
+	if (fInParty != FALSE)
 	{
 		if (D2WinFontGetTextWidth(wszName) > 95)
 		{
 			while (D2WinFontGetTextWidth(wszName) > 95)
 				*--pwszEnd = 0;
-			D2LangUnicodetoUnicode(wszDots, szDots, 5);
-			D2LangUnicodestrcat(wszName, wszDots);
+			Unicode::toUnicode(wszDots, szDots, 5);
+			Unicode::strcat(wszName, wszDots);
 		}
 	}
 	else if (D2WinFontGetTextWidth(wszName) > 135)
 	{
 		while (D2WinFontGetTextWidth(wszName) > 135)
 			*--pwszEnd = 0;
-		D2LangUnicodetoUnicode(wszDots, szDots, 5);
-		D2LangUnicodestrcat(wszName, wszDots);
+		Unicode::toUnicode(wszDots, szDots, 5);
+		Unicode::strcat(wszName, wszDots);
 	}
 	D2WinFontDrawText(wszName, gnUiPanelX + 36, nY - gnUiPanelY - 2, dwColor, 0);
 }
@@ -385,7 +390,7 @@ static void __fastcall UIPartyDrawRowClass(DWORD dwClass, int nY, DWORD dwColor)
 	default:
 		return;
 	}
-	D2WinFontDrawText(D2LangStrGetStringByIndex(wStr), gnUiPanelX + 36, nY - gnUiPanelY, dwColor, 0);
+	D2WinFontDrawText(StrGetStringByIndex(wStr), gnUiPanelX + 36, nY - gnUiPanelY, dwColor, 0);
 }
 
 static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwState, int nY, BOOL fSameParty, WORD wParty)
@@ -401,7 +406,7 @@ static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwSt
 	case 1:
 		if (wParty == 65535)
 			return;
-		if (fSameParty)
+		if (fSameParty != FALSE)
 		{
 			wStr = 4148;
 			dwColor = 2;
@@ -431,7 +436,7 @@ static void __fastcall UIPartyDrawRowButtonText(ROSTERINFO *ptRoster, DWORD dwSt
 		return;
 	}
 	nLeft += gnUiPanelX;
-	UICharDrawTextCentered(nLeft, nY - gnUiPanelY - 2, nLeft + 53, (const WORD *)D2LangStrGetStringByIndex(wStr), dwColor);
+	UICharDrawTextCentered(nLeft, nY - gnUiPanelY - 2, nLeft + 53, StrGetStringByIndex(wStr), dwColor);
 }
 
 static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
@@ -439,14 +444,14 @@ static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
 	D2CELCONTEXT tCelContext;
 	PARTYBUTTON *ptButton;
 	UNIT *ptPlayer;
-	DWORD dwRoom;
-	DWORD dwColor;
+	GAMEROOM *hRoom;
 	DWORD dwFrame;
 	BOOL fRed;
 	int i;
 
 	ptPlayer = UnitGetPlayer();
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.dwDirection = 0;
 	for (i = 0, ptButton = ptRec->atButtons; i < 5; i++, ptButton++)
 	{
@@ -465,7 +470,7 @@ static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
 			case 2:
 				if (dwFrame < 12 || dwFrame > 15)
 					tCelContext.dwFrame = 12;
-				if (ClientTestHardcore())
+				if (ClientTestHardcore() != 0)
 					D2GfxScaleDrawCel(&tCelContext, ptButton->nX + gnUiPanelX, ptButton->nY - gnUiPanelY, -1, 5, 0);
 				break;
 			case 3:
@@ -486,16 +491,15 @@ static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
 		if (ptButton->dwButtonIndex != 1)
 			continue;
 		fRed = FALSE;
-		dwRoom = UnitGetPathRoom(ptPlayer);
-		if (!dwRoom || !DungeonRoomIsTown(dwRoom))
+		hRoom = UnitGetPathRoom(ptPlayer);
+		if (hRoom == NULL || DungeonRoomIsTown(hRoom) == FALSE)
 			fRed = TRUE;
-		if (ptRec->nLevel < 9 && !PlayerListGetFlagsMasked(ptPlayer->dwId, ptRec->dwUnitId, 8))
+		if (ptRec->nLevel < 9 && PlayerListGetFlagsMasked(UnitGetId(ptPlayer), ptRec->dwUnitId, 8) == 0)
 			fRed = TRUE;
-		if ((int)RosterGetLevel(RosterGetNext(NULL)) < 9 || fRed)
+		if ((int)RosterGetLevel(RosterGetNext(NULL)) < 9 || fRed != FALSE)
 		{
-			dwColor = D2WinPaletteGetColor(255, 0, 0);
-			sgbHintFrameColor = (BYTE)dwColor;
-			GfxDrawRect(ptButton->nX + gnUiPanelX, ptButton->nY - gnUiPanelY - 19, 20, 20, dwColor, 1);
+			sgbHintFrameColor = D2WinPaletteGetColor(255, 0, 0);
+			GfxDrawRect(ptButton->nX + gnUiPanelX, ptButton->nY - gnUiPanelY - 19, 20, 20, sgbHintFrameColor, 1);
 		}
 	}
 }
@@ -503,23 +507,23 @@ static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
 static void __fastcall UIPartyDrawRowLevelName(PARTYREC *ptRec, int nY, DWORD dwColor)
 {
 	Unicode wszText[255];
-	WORD *pwszEnd;
+	Unicode *pwszEnd;
 	Unicode wLast;
 	int nMaxWidth;
 
-	D2LangUnicodestrcpy(wszText, UIGetLevelName(ptRec->dwLevelId));
-	pwszEnd = (WORD *)&wszText[254];
+	Unicode::strcpy(wszText, UIGetLevelName(ptRec->dwLevelId));
+	pwszEnd = &wszText[254];
 	if (D2WinFontGetTextWidth(wszText) > 140)
 	{
-		wLast = wszText[D2LangUnicodestrlen(wszText) - 1];
+		wLast = wszText[Unicode::strlen(wszText) - 1];
 		char szDots[5] = "....";
 		Unicode wszDots[5];
-		D2LangUnicodetoUnicode(wszDots, szDots, 5);
+		Unicode::toUnicode(wszDots, szDots, 5);
 		wszDots[3] = wLast;
 		nMaxWidth = 139 - D2WinFontGetTextWidth(wszDots);
 		while (D2WinFontGetTextWidth(wszText) > nMaxWidth)
 			*--pwszEnd = 0;
-		D2LangUnicodestrcat(wszText, wszDots);
+		Unicode::strcat(wszText, wszDots);
 	}
 	D2WinFontDrawText(wszText, gnUiPanelX + 126, nY - gnUiPanelY + 12, dwColor, 0);
 }
@@ -531,11 +535,12 @@ static void __fastcall UIPartyDrawPartyBars(void)
 	DWORD *pdwParty;
 	int nY;
 	int i;
+	int j;
 
 	ptRoster = RosterGetNext(NULL);
 	for (i = 0; i < 8; i++)
 		sgadwRosterPartyIds[i] = 65535;
-	if (ptRoster)
+	if (ptRoster != NULL)
 	{
 		pdwParty = sgadwRosterPartyIds;
 		do
@@ -543,14 +548,15 @@ static void __fastcall UIPartyDrawPartyBars(void)
 			*pdwParty = RosterGetSharedParty(ptRoster);
 			ptRoster = RosterGetNext(ptRoster);
 			pdwParty++;
-		} while (ptRoster);
+		} while (ptRoster != NULL);
 	}
 	nY = 67;
 	for (i = 0; i < 7; i++, nY += 38)
 	{
 		if (sgadwRosterPartyIds[i + 1] == sgadwRosterPartyIds[i] || sgadwRosterPartyIds[i] == 65535)
 			continue;
-		memset(&tCelContext, 0, sizeof(tCelContext));
+		for (j = 0; j < 18; j++)
+			((DWORD *)&tCelContext)[j] = 0;
 		tCelContext.hCelFile = sghPartyBar;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -560,12 +566,12 @@ static void __fastcall UIPartyDrawPartyBars(void)
 	}
 }
 
-static BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight)
+BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight)
 {
 	int nCursorX, nCursorY;
 
-	nCursorX = (int)CursorGetX();
-	nCursorY = (int)CursorGetY();
+	nCursorX = CursorGetX();
+	nCursorY = CursorGetY();
 	if (nCursorX >= gnUiPanelX + nX && nCursorX <= gnUiPanelX + nX + nWidth && nCursorY >= nY - gnUiPanelY - nHeight && nCursorY <= nY - gnUiPanelY)
 		return TRUE;
 	return FALSE;
@@ -581,39 +587,39 @@ static void __fastcall UIPartyDrawButtonHints(void)
 
 	ptRec = sgptPartyRows;
 	ptFirst = RosterGetNext(NULL);
-	sgbHintFrameColor = (BYTE)D2WinPaletteGetColor(0, 0, 0);
+	sgbHintFrameColor = D2WinPaletteGetColor(0, 0, 0);
 	if (RosterGetSharedParty(ptFirst) != 65535)
 	{
-		nCursorX = (int)CursorGetX();
-		nCursorY = (int)CursorGetY();
+		nCursorX = CursorGetX();
+		nCursorY = CursorGetY();
 		if (nCursorX >= gnUiPanelX + 227 && nCursorX <= gnUiPanelX + 280 && nCursorY >= 24 - gnUiPanelY && nCursorY <= 35 - gnUiPanelY)
 		{
 			UIPartyDrawHintFrame(4120, 0, 213, FALSE);
 			{
 				int nLeft_ = UIPartyCalcCenteredTextX(4120, 213);
-				D2WinFontDrawText(D2LangStrGetStringByIndex(4120), gnUiPanelX + nLeft_, 55 - gnUiPanelY, 0, 0);
+				D2WinFontDrawText(StrGetStringByIndex(4120), gnUiPanelX + nLeft_, 55 - gnUiPanelY, 0, 0);
 			}
 		}
 	}
 	ptRoster = RosterGetNext(ptFirst);
-	while (ptRec)
+	while (ptRec != NULL)
 	{
 		nBottom = ptRec->atButtons[0].nY;
 		nLeft = ptRec->atButtons[0].nX;
-		nCursorX = (int)CursorGetX();
-		nCursorY = (int)CursorGetY();
-		if (nCursorX >= gnUiPanelX + nLeft && nCursorX <= gnUiPanelX + nLeft + 53 && nCursorY >= nBottom - gnUiPanelY - 20 && nCursorY <= nBottom - gnUiPanelY && !ptRec->atButtons[0].dwButtonIndex)
+		nCursorX = CursorGetX();
+		nCursorY = CursorGetY();
+		if (nCursorX >= gnUiPanelX + nLeft && nCursorX <= gnUiPanelX + nLeft + 53 && nCursorY >= nBottom - gnUiPanelY - 20 && nCursorY <= nBottom - gnUiPanelY && ptRec->atButtons[0].dwButtonIndex == 0)
 		{
 			if (ptRec->atButtons[0].dwButtonState == 0)
 			{
 				UIPartyDrawHintFrame(4100, 4101, 218, TRUE);
 				{
 					int nLeft_ = UIPartyCalcCenteredTextX(4100, 218);
-					D2WinFontDrawText(D2LangStrGetStringByIndex(4100), gnUiPanelX + nLeft_, 50 - gnUiPanelY, 0, 0);
+					D2WinFontDrawText(StrGetStringByIndex(4100), gnUiPanelX + nLeft_, 50 - gnUiPanelY, 0, 0);
 				}
 				{
 					int nLeft_ = UIPartyCalcCenteredTextX(4101, 218);
-					D2WinFontDrawText(D2LangStrGetStringByIndex(4101), gnUiPanelX + nLeft_, 65 - gnUiPanelY, 0, 0);
+					D2WinFontDrawText(StrGetStringByIndex(4101), gnUiPanelX + nLeft_, 65 - gnUiPanelY, 0, 0);
 				}
 			}
 			else if (ptRec->atButtons[0].dwButtonState == 2)
@@ -621,11 +627,11 @@ static void __fastcall UIPartyDrawButtonHints(void)
 				UIPartyDrawHintFrame(4102, 4103, 218, TRUE);
 				{
 					int nLeft_ = UIPartyCalcCenteredTextX(4102, 218);
-					D2WinFontDrawText(D2LangStrGetStringByIndex(4102), gnUiPanelX + nLeft_, 50 - gnUiPanelY, 0, 0);
+					D2WinFontDrawText(StrGetStringByIndex(4102), gnUiPanelX + nLeft_, 50 - gnUiPanelY, 0, 0);
 				}
 				{
 					int nLeft_ = UIPartyCalcCenteredTextX(4103, 218);
-					D2WinFontDrawText(D2LangStrGetStringByIndex(4103), gnUiPanelX + nLeft_, 65 - gnUiPanelY, 0, 0);
+					D2WinFontDrawText(StrGetStringByIndex(4103), gnUiPanelX + nLeft_, 65 - gnUiPanelY, 0, 0);
 				}
 			}
 			else if (ptRec->atButtons[0].dwButtonState == 4)
@@ -633,16 +639,16 @@ static void __fastcall UIPartyDrawButtonHints(void)
 				UIPartyDrawHintFrame(4104, 4105, 218, TRUE);
 				{
 					int nLeft_ = UIPartyCalcCenteredTextX(4104, 218);
-					D2WinFontDrawText(D2LangStrGetStringByIndex(4104), gnUiPanelX + nLeft_, 50 - gnUiPanelY, 0, 0);
+					D2WinFontDrawText(StrGetStringByIndex(4104), gnUiPanelX + nLeft_, 50 - gnUiPanelY, 0, 0);
 				}
 				{
 					int nLeft_ = UIPartyCalcCenteredTextX(4105, 218);
-					D2WinFontDrawText(D2LangStrGetStringByIndex(4105), gnUiPanelX + nLeft_, 65 - gnUiPanelY, 0, 0);
+					D2WinFontDrawText(StrGetStringByIndex(4105), gnUiPanelX + nLeft_, 65 - gnUiPanelY, 0, 0);
 				}
 			}
 		}
 		ptRec = ptRec->ptNext;
-		if (ptRoster)
+		if (ptRoster != NULL)
 			ptRoster = RosterGetNext(ptRoster);
 	}
 }
@@ -653,18 +659,18 @@ static void __fastcall UIPartyDrawHintFrame(WORD wStr1, WORD wStr2, int nX, BOOL
 	int nWidth1, nWidth2;
 	int nY, nHeight;
 
-	D2LangUnicodestrcpy(wszText1, (const WORD *)D2LangStrGetStringByIndex(wStr1));
+	Unicode::strcpy(wszText1, StrGetStringByIndex(wStr1));
 	nWidth1 = D2WinFontGetTextWidth(wszText1);
 	nWidth2 = 0;
-	if (wStr2)
+	if (wStr2 != 0)
 	{
 		Unicode wszText2[100];
-		D2LangUnicodestrcpy(wszText2, (const WORD *)D2LangStrGetStringByIndex(wStr2));
+		Unicode::strcpy(wszText2, StrGetStringByIndex(wStr2));
 		nWidth2 = D2WinFontGetTextWidth(wszText2);
 	}
 	nY = 35;
 	nHeight = 30;
-	if (!fTwo)
+	if (fTwo == FALSE)
 	{
 		nY = 42;
 		nHeight = 15;
@@ -681,7 +687,7 @@ static void __fastcall UIPartyDrawBoxHints(void)
 	UNIT *ptPlayer;
 	ROSTERINFO *ptRoster;
 	PARTYBUTTON *ptButton;
-	DWORD dwRoom;
+	GAMEROOM *hRoom;
 	const char *pszName;
 	BOOL fInTown;
 	BOOL fOwnHostile, fOwnLoot, fEntryHostile, fEntryLoot;
@@ -694,17 +700,17 @@ static void __fastcall UIPartyDrawBoxHints(void)
 	ptRec = sgptPartyRows;
 	ptRoster = RosterGetNext(NULL);
 	ptPlayer = UnitGetPlayer();
-	dwRoom = UnitGetPathRoom(ptPlayer);
+	hRoom = UnitGetPathRoom(ptPlayer);
 	fInTown = FALSE;
 	ptRoster = RosterGetNext(ptRoster);
-	sgbHintFrameColor = (BYTE)D2WinPaletteGetColor(0, 0, 0);
-	if (dwRoom && DungeonRoomIsTown(dwRoom))
+	sgbHintFrameColor = D2WinPaletteGetColor(0, 0, 0);
+	if (hRoom != NULL && DungeonRoomIsTown(hRoom) != FALSE)
 		fInTown = TRUE;
-	while (ptRec)
+	while (ptRec != NULL)
 	{
 		nTextY = ptRec->nTextY;
-		nCursorX = (int)CursorGetX();
-		nCursorY = (int)CursorGetY();
+		nCursorX = CursorGetX();
+		nCursorY = CursorGetY();
 		if (nCursorX >= gnUiPanelX + 36 && nCursorX <= gnUiPanelX + 140 && nCursorY >= nTextY - gnUiPanelY - 26 && nCursorY <= nTextY - gnUiPanelY)
 		{
 			dwColor1 = 0;
@@ -714,61 +720,61 @@ static void __fastcall UIPartyDrawBoxHints(void)
 			Unicode wszName[128];
 			nHeight = 16;
 			pszName = RosterGetName(ptRoster);
-			if (!pszName)
+			if (pszName == NULL)
 			{
 				char szName[128];
 
 				strcpy(szName, "ERROR PLAYER NAME");
 				pszName = szName;
 			}
-			D2LangUnicodetoUnicode(wszName, pszName, 128);
+			Unicode::toUnicode(wszName, pszName, 128);
 			fOwnHostile = RosterTestOwnHostileToEntry(ptRoster);
 			fOwnLoot = RosterTestOwnLootToEntry(ptRoster);
 			fEntryHostile = RosterTestEntryHostileToOwn(ptRoster);
 			fEntryLoot = RosterTestEntryLootToOwn(ptRoster);
 			if (fOwnHostile == fEntryHostile)
 			{
-				if (RosterTestEntryMale(ptRoster))
-					D2LangUnicodestrcpy(wszLine1, (const WORD *)D2LangStrGetStringByIndex(sgawPartyHostileHints[0][fOwnHostile * 2 + fEntryHostile]));
+				if (RosterTestEntryMale(ptRoster) != FALSE)
+					Unicode::strcpy(wszLine1, StrGetStringByIndex(sgawPartyHostileHints[0][fOwnHostile * 2 + fEntryHostile]));
 				else
-					D2LangUnicodestrcpy(wszLine1, (const WORD *)D2LangStrGetStringByIndex(sgawPartyHostileHints[1][fOwnHostile * 2 + fEntryHostile]));
+					Unicode::strcpy(wszLine1, StrGetStringByIndex(sgawPartyHostileHints[1][fOwnHostile * 2 + fEntryHostile]));
 			}
 			else
 			{
-				if (RosterTestEntryMale(ptRoster))
-					D2LangUnicodesprintf(128, wszLine1, D2LangStrGetStringByIndex(sgawPartyHostileHints[0][fOwnHostile * 2 + fEntryHostile]), wszName);
+				if (RosterTestEntryMale(ptRoster) != FALSE)
+					Unicode::sprintf(128, wszLine1, StrGetStringByIndex(sgawPartyHostileHints[0][fOwnHostile * 2 + fEntryHostile]), wszName);
 				else
-					D2LangUnicodesprintf(128, wszLine1, D2LangStrGetStringByIndex(sgawPartyHostileHints[1][fOwnHostile * 2 + fEntryHostile]), wszName);
+					Unicode::sprintf(128, wszLine1, StrGetStringByIndex(sgawPartyHostileHints[1][fOwnHostile * 2 + fEntryHostile]), wszName);
 			}
-			if (ClientTestHardcore())
+			if (ClientTestHardcore() != 0)
 			{
 				nHeight = 30;
 				if (fOwnLoot == fEntryLoot)
 				{
-					if (RosterTestEntryMale(ptRoster))
-						D2LangUnicodestrcpy(wszLine2, (const WORD *)D2LangStrGetStringByIndex(sgawPartyLootHints[0][fOwnLoot * 2 + fEntryLoot]));
+					if (RosterTestEntryMale(ptRoster) != FALSE)
+						Unicode::strcpy(wszLine2, StrGetStringByIndex(sgawPartyLootHints[0][fOwnLoot * 2 + fEntryLoot]));
 					else
-						D2LangUnicodestrcpy(wszLine2, (const WORD *)D2LangStrGetStringByIndex(sgawPartyLootHints[1][fOwnLoot * 2 + fEntryLoot]));
+						Unicode::strcpy(wszLine2, StrGetStringByIndex(sgawPartyLootHints[1][fOwnLoot * 2 + fEntryLoot]));
 				}
 				else
 				{
-					if (RosterTestEntryMale(ptRoster))
-						D2LangUnicodesprintf(128, wszLine2, D2LangStrGetStringByIndex(sgawPartyLootHints[0][fOwnLoot * 2 + fEntryLoot]), wszName);
+					if (RosterTestEntryMale(ptRoster) != FALSE)
+						Unicode::sprintf(128, wszLine2, StrGetStringByIndex(sgawPartyLootHints[0][fOwnLoot * 2 + fEntryLoot]), wszName);
 					else
-						D2LangUnicodesprintf(128, wszLine2, D2LangStrGetStringByIndex(sgawPartyLootHints[1][fOwnLoot * 2 + fEntryLoot]), wszName);
+						Unicode::sprintf(128, wszLine2, StrGetStringByIndex(sgawPartyLootHints[1][fOwnLoot * 2 + fEntryLoot]), wszName);
 				}
 			}
-			if (fOwnHostile)
+			if (fOwnHostile != FALSE)
 				dwColor1 = 8;
-			if (fEntryHostile)
+			if (fEntryHostile != FALSE)
 				dwColor1 = 1;
-			if (fOwnLoot)
+			if (fOwnLoot != FALSE)
 				dwColor2 = 9;
-			if (fEntryLoot)
+			if (fEntryLoot != FALSE)
 				dwColor2 = 4;
 			nWidth1 = D2WinFontGetTextWidth(wszLine1) + 10;
 			nWidth2 = D2WinFontGetTextWidth(wszLine2) + 10;
-			GfxDrawRect(gnUiPanelX + 36, 35 - gnUiPanelY, nWidth1 > nWidth2 ? nWidth1 : nWidth2, nHeight, sgbHintFrameColor, 2);
+			GfxDrawRect(gnUiPanelX + 36, 35 - gnUiPanelY, ClientMax(nWidth1, nWidth2), nHeight, sgbHintFrameColor, 2);
 			D2WinFontDrawText(wszLine1, gnUiPanelX + 41, 50 - gnUiPanelY, dwColor1, 0);
 			D2WinFontDrawText(wszLine2, gnUiPanelX + 41, 65 - gnUiPanelY, dwColor2, 0);
 		}
@@ -778,20 +784,20 @@ static void __fastcall UIPartyDrawBoxHints(void)
 			{
 				nBottom = ptButton->nY;
 				nLeft = ptButton->nX;
-				nCursorX = (int)CursorGetX();
-				nCursorY = (int)CursorGetY();
+				nCursorX = CursorGetX();
+				nCursorY = CursorGetY();
 				if (nCursorX < gnUiPanelX + nLeft || nCursorX > gnUiPanelX + nLeft + 20 || nCursorY < nBottom - gnUiPanelY - 20 || nCursorY > nBottom - gnUiPanelY)
 					continue;
 				if (ptButton->dwButtonIndex == 1)
 				{
 					if ((int)RosterGetLevel(RosterGetNext(NULL)) >= 9 && ptRec->nLevel >= 9)
 					{
-						if (!fInTown)
+						if (fInTown == FALSE)
 						{
 							UIPartyDrawHint(4121, 0, 110, 0, 55, 0, 1);
 							return;
 						}
-						if (RosterTestHostileToEntry(ptRoster))
+						if (RosterTestHostileToEntry(ptRoster) != 0)
 							UIPartyDrawHint(4108, 4109, 110, 0, 50, 65, 0);
 						else
 							UIPartyDrawHint(4106, 4107, 110, 0, 50, 65, 0);
@@ -802,9 +808,9 @@ static void __fastcall UIPartyDrawBoxHints(void)
 				}
 				else if (ptButton->dwButtonIndex == 2)
 				{
-					if (ClientTestHardcore())
+					if (ClientTestHardcore() != 0)
 					{
-						if (RosterTestLootAllowed(ptRoster))
+						if (RosterTestLootAllowed(ptRoster) != 0)
 							UIPartyDrawHint(4112, 4113, 255, 0, 50, 65, 0);
 						else
 							UIPartyDrawHint(4110, 4111, 255, 0, 50, 65, 0);
@@ -813,7 +819,7 @@ static void __fastcall UIPartyDrawBoxHints(void)
 				}
 				else if (ptButton->dwButtonIndex == 3)
 				{
-					if (RosterTestHearOff(ptRoster))
+					if (RosterTestHearOff(ptRoster) != 0)
 						UIPartyDrawHint(4114, 4115, 276, 0, 50, 65, 0);
 					else
 						UIPartyDrawHint(4116, 4117, 276, 0, 50, 65, 0);
@@ -821,7 +827,7 @@ static void __fastcall UIPartyDrawBoxHints(void)
 				}
 				else if (ptButton->dwButtonIndex == 4)
 				{
-					if (RosterTestSquelched(ptRoster))
+					if (RosterTestSquelched(ptRoster) != 0)
 						UIPartyDrawHint(4119, 0, 296, 0, 55, 0, 0);
 					else
 						UIPartyDrawHint(4118, 0, 296, 0, 55, 0, 0);
@@ -830,22 +836,24 @@ static void __fastcall UIPartyDrawBoxHints(void)
 			}
 		}
 		ptRec = ptRec->ptNext;
-		if (ptRoster)
+		if (ptRoster != NULL)
 			ptRoster = RosterGetNext(ptRoster);
 	}
 }
 
 static void __fastcall UIPartyDrawHint(WORD wStr1, WORD wStr2, int nX, int nUnused, int nY1, int nY2, DWORD dwColor)
 {
-	if (!wStr2)
+	if (wStr2 == 0)
 	{
 		UIPartyDrawHintFrame(wStr1, 0, nX, FALSE);
-		D2WinFontDrawText(D2LangStrGetStringByIndex(wStr1), gnUiPanelX + UIPartyCalcCenteredTextX(wStr1, nX), nY1 - gnUiPanelY, dwColor, 0);
+		D2WinFontDrawText(StrGetStringByIndex(wStr1), gnUiPanelX + UIPartyCalcCenteredTextX(wStr1, nX), nY1 - gnUiPanelY, dwColor, 0);
 		return;
 	}
 	UIPartyDrawHintFrame(wStr1, wStr2, nX, TRUE);
-	D2WinFontDrawText(D2LangStrGetStringByIndex(wStr1), gnUiPanelX + UIPartyCalcCenteredTextX(wStr1, nX), nY1 - gnUiPanelY, dwColor, 0);
-	D2WinFontDrawText(D2LangStrGetStringByIndex(wStr2), gnUiPanelX + UIPartyCalcCenteredTextX(wStr2, nX), nY2 - gnUiPanelY, dwColor, 0);
+	int nLeft = UIPartyCalcCenteredTextX(wStr1, nX);
+	D2WinFontDrawText(StrGetStringByIndex(wStr1), gnUiPanelX + nLeft, nY1 - gnUiPanelY, dwColor, 0);
+	nLeft = UIPartyCalcCenteredTextX(wStr2, nX);
+	D2WinFontDrawText(StrGetStringByIndex(wStr2), gnUiPanelX + nLeft, nY2 - gnUiPanelY, dwColor, 0);
 }
 
 void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
@@ -853,17 +861,17 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 	PARTYREC *ptRec;
 	UNIT *ptPlayer;
 	ROSTERINFO *ptRoster;
-	DWORD dwRoom;
+	GAMEROOM *hRoom;
 	int nCursorX, nX, nY, i;
 	int nLeft, nBottom;
 	DWORD dwFrame;
 
-	nCursorX = (int)CursorGetX();
+	nCursorX = CursorGetX();
 	ptRoster = RosterGetNext(RosterGetNext(NULL));
 	ptRec = sgptPartyRows;
 	ptPlayer = UnitGetPlayer();
-	nX = (int)CursorGetX();
-	nY = (int)CursorGetY();
+	nX = CursorGetX();
+	nY = CursorGetY();
 	if (nX >= gnUiPanelX + 278 && nX <= gnUiPanelX + 310 && nY >= 389 - gnUiPanelY && nY <= 421 - gnUiPanelY)
 	{
 		sgdwCloseButtonHeld = 1;
@@ -874,7 +882,7 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 	}
 	if (nCursorX < gnScreenWidth / 2)
 	{
-		if (ptRec)
+		if (ptRec != NULL)
 		for (;;)
 		{
 			for (i = 0; i < 5; i++)
@@ -883,8 +891,8 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 				{
 					nBottom = ptRec->atButtons[i].nY;
 					nLeft = ptRec->atButtons[i].nX;
-					nX = (int)CursorGetX();
-					nY = (int)CursorGetY();
+					nX = CursorGetX();
+					nY = CursorGetY();
 					if (nX < gnUiPanelX + nLeft || nX > gnUiPanelX + nLeft + 20 || nY < nBottom - gnUiPanelY - 20 || nY > nBottom - gnUiPanelY)
 						continue;
 					if (ptRec->atButtons[i].dwButtonIndex == 1)
@@ -898,13 +906,13 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 						}
 						if (ptRec->atButtons[i].dwButtonIndex == 1)
 						{
-							dwRoom = UnitGetPathRoom(ptPlayer);
-							if (!dwRoom || !DungeonRoomIsTown(dwRoom))
+							hRoom = UnitGetPathRoom(ptPlayer);
+							if (hRoom == NULL || DungeonRoomIsTown(hRoom) == FALSE)
 								continue;
 						}
 					}
 					dwFrame = ptRec->atButtons[i].dwFrame;
-					if (ptRec->atButtons[i].dwPressed)
+					if (ptRec->atButtons[i].dwPressed != 0)
 						continue;
 					ptRec->atButtons[i].dwFrame = dwFrame + 1;
 					ptRec->atButtons[i].dwPressed = 1;
@@ -916,8 +924,8 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 				}
 				nBottom = ptRec->atButtons[i].nY;
 				nLeft = ptRec->atButtons[i].nX;
-				nX = (int)CursorGetX();
-				nY = (int)CursorGetY();
+				nX = CursorGetX();
+				nY = CursorGetY();
 				if (nX < gnUiPanelX + nLeft || nX > gnUiPanelX + nLeft + 53 || nY < nBottom - gnUiPanelY - 20 || nY > nBottom - gnUiPanelY)
 					continue;
 				if (ptRec->atButtons[i].dwButtonState != 1)
@@ -930,9 +938,9 @@ void __stdcall UIPartyOnLButtonDown(_PARAMS *ptMsg)
 				return;
 			}
 			ptRec = ptRec->ptNext;
-			if (ptRoster)
+			if (ptRoster != NULL)
 				ptRoster = RosterGetNext(ptRoster);
-			if (!ptRec)
+			if (ptRec == NULL)
 				break;
 		}
 		ptMsg->dwHandled = 1;
@@ -951,21 +959,21 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 	UNIT *ptPlayer;
 	ROSTERINFO *ptFirst;
 	ROSTERINFO *ptRoster;
-	DWORD dwRoom;
+	GAMEROOM *hRoom;
 	DWORD dwSet;
 	int nCursorX, nX, nY, i;
 	int nLeft, nBottom;
 	DWORD dwFrame;
 
-	nCursorX = (int)CursorGetX();
+	nCursorX = CursorGetX();
 	ptFirst = RosterGetNext(NULL);
 	ptRec = sgptPartyRows;
 	sgdwCloseButtonHeld = 0;
 	ptPlayer = UnitGetPlayer();
 	if (nCursorX < gnScreenWidth / 2)
 	{
-		nX = (int)CursorGetX();
-		nY = (int)CursorGetY();
+		nX = CursorGetX();
+		nY = CursorGetY();
 		if (nX >= gnUiPanelX + 278 && nX <= gnUiPanelX + 310 && nY >= 389 - gnUiPanelY && nY <= 421 - gnUiPanelY)
 		{
 			UIChangeState(22, 1, 0);
@@ -975,8 +983,8 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 			SMsgBreakHandlerChain(ptMsg);
 			return;
 		}
-		nX = (int)CursorGetX();
-		nY = (int)CursorGetY();
+		nX = CursorGetX();
+		nY = CursorGetY();
 		if (nX >= gnUiPanelX + 227 && nX <= gnUiPanelX + 280 && nY >= 24 - gnUiPanelY && nY <= 35 - gnUiPanelY && RosterGetSharedParty(ptFirst) != 65535)
 		{
 			RosterLeaveParty();
@@ -986,14 +994,14 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 			SMsgBreakHandlerChain(ptMsg);
 			return;
 		}
-		if (sgdwRowBoxHeld)
+		if (sgdwRowBoxHeld != 0)
 		{
 			ptRoster = RosterGetNext(ptFirst);
-			if (ptRoster)
+			if (ptRoster != NULL)
 			{
 				while (1)
 				{
-					if (!ptRec)
+					if (ptRec == NULL)
 						break;
 					for (i = 0; i < 5; i++)
 					{
@@ -1001,8 +1009,8 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 						{
 							nBottom = ptRec->atButtons[i].nY;
 							nLeft = ptRec->atButtons[i].nX;
-							nX = (int)CursorGetX();
-							nY = (int)CursorGetY();
+							nX = CursorGetX();
+							nY = CursorGetY();
 							if (nX < gnUiPanelX + nLeft || nX > gnUiPanelX + nLeft + 20 || nY < nBottom - gnUiPanelY - 20 || nY > nBottom - gnUiPanelY)
 								continue;
 							if (ptRec->atButtons[i].dwButtonIndex == 1)
@@ -1016,8 +1024,8 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 								}
 								if (ptRec->atButtons[i].dwButtonIndex == 1)
 								{
-									dwRoom = UnitGetPathRoom(ptPlayer);
-									if (!dwRoom || !DungeonRoomIsTown(dwRoom))
+									hRoom = UnitGetPathRoom(ptPlayer);
+									if (hRoom == NULL || DungeonRoomIsTown(hRoom) == FALSE)
 										continue;
 								}
 							}
@@ -1029,7 +1037,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 								dwSet = RosterTestHostileToEntry(ptRoster);
 								break;
 							case 2:
-								if (ClientTestHardcore())
+								if (ClientTestHardcore() != 0)
 								{
 									RosterToggleLootAllowed(ptRoster);
 									dwSet = RosterTestLootAllowed(ptRoster);
@@ -1043,9 +1051,9 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 								RosterToggleSquelched(ptRoster);
 								dwSet = RosterTestSquelched(ptRoster);
 								ptComInt = (CLIENTCOMINT *)ClientGetComInt();
-								if (ptComInt)
+								if (ptComInt != NULL)
 								{
-									if (dwSet)
+									if (dwSet != 0)
 										strcpy(szCommand, "/squelch ");
 									else
 										strcpy(szCommand, "/unsquelch ");
@@ -1055,7 +1063,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 								break;
 							}
 							dwFrame = ptRec->atButtons[i].dwFrame;
-							if (dwSet)
+							if (dwSet != 0)
 							{
 								dwFrame += 2;
 								ptRec->atButtons[i].dwFrame = dwFrame;
@@ -1068,8 +1076,8 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 						}
 						nBottom = ptRec->atButtons[i].nY;
 						nLeft = ptRec->atButtons[i].nX;
-						nX = (int)CursorGetX();
-						nY = (int)CursorGetY();
+						nX = CursorGetX();
+						nY = CursorGetY();
 						if (nX < gnUiPanelX + nLeft || nX > gnUiPanelX + nLeft + 53 || nY < nBottom - gnUiPanelY - 20 || nY > nBottom - gnUiPanelY)
 							continue;
 						if (ptRec->atButtons[i].dwButtonState != 1)
@@ -1082,7 +1090,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 							RosterOnButtonPressed(ptRoster);
 							dwState = RosterGetButton(ptRoster);
 							ptEntry = UIPartyFindRow(dwUnitId);
-#line 1250
+#line 1251
 							D2ASSERT(ptEntry != NULL);
 							ptEntry->atButtons[i].dwButtonState = dwState;
 						}
@@ -1094,7 +1102,7 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 					}
 					ptRec = ptRec->ptNext;
 					ptRoster = RosterGetNext(ptRoster);
-					if (!ptRoster)
+					if (ptRoster == NULL)
 						break;
 				}
 			}
@@ -1102,9 +1110,9 @@ void __stdcall UIPartyOnLButtonUp(_PARAMS *ptMsg)
 		}
 		else
 		{
-			for (; ptRec; ptRec = ptRec->ptNext)
+			for (; ptRec != NULL; ptRec = ptRec->ptNext)
 				for (i = 0; i < 5; i++)
-					if (ptRec->atButtons[i].dwPressed)
+					if (ptRec->atButtons[i].dwPressed != 0)
 					{
 						ptRec->atButtons[i].dwFrame--;
 						ptRec->atButtons[i].dwPressed = 0;
@@ -1130,33 +1138,34 @@ void __fastcall UIPartyLoadCels(void)
 
 void __fastcall UIPartyUnloadCels(void)
 {
-	if (sghParty)
+	if (sghParty != NULL)
 	{
 		ArchiveFreeCel(sghParty);
 		sghParty = NULL;
 	}
-	if (sghPartyButtons)
+	if (sghPartyButtons != NULL)
 	{
 		ArchiveFreeCel(sghPartyButtons);
 		sghPartyButtons = NULL;
 	}
-	if (sghPartyBoxes)
+	if (sghPartyBoxes != NULL)
 	{
 		ArchiveFreeCel(sghPartyBoxes);
 		sghPartyBoxes = NULL;
 	}
-	if (sghGoldButton)
+	if (sghGoldButton != NULL)
 	{
 		ArchiveFreeCel(sghGoldButton);
 		sghGoldButton = NULL;
 	}
-	if (sghPartyBar)
+	if (sghPartyBar != NULL)
 	{
 		ArchiveFreeCel(sghPartyBar);
 		sghPartyBar = NULL;
 	}
 }
 
+/* STAND-IN: dead function (1.14d has it without a caller, 0049c160; in the image until 1.06b) */
 HCELFILE __fastcall UIPartyGetGoldButtonCel(void)
 {
 	return sghGoldButton;

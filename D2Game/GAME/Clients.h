@@ -38,7 +38,6 @@ char *__fastcall ClientGetName(CLIENT *ptClient);
 BOOL __fastcall ClientsIsInState(DWORD dwClientId, DWORD dwState);
 void __fastcall ClientsUpdatePing(DWORD dwClientId, DWORD dwTick, DWORD dwDelay);
 BOOL __fastcall ClientsIdIsFree(DWORD dwClientId, char *pszName);
-BOOL __fastcall ClientsGetNameById(DWORD dwClientId, char *pszName);
 DWORD __fastcall ClientsGetIdByName(const char *szName);
 BOOL __fastcall ClientsNameIsFree(const char *szName, char *pszName);
 BOOL __fastcall ClientsAppendData(DWORD dwClientId, const BYTE *pbData, int nLength, int nTotal, BOOL fDataRequested, DWORD dwUnused6, DWORD dwUnused7);
@@ -47,6 +46,8 @@ DWORD __fastcall ClientTestDataSending(CLIENT *ptClient);
 void __fastcall ClientSetHost(CLIENT *ptClient);
 DWORD __fastcall ClientIsHost(CLIENT *ptClient);
 CLIENT *__fastcall ClientsGetFirst(GAME *ptGame);
+CLIENT *__fastcall ClientsGetNext(CLIENT *ptClient);
+void __fastcall ClientGetGuildEmblem(CLIENT *ptClient, BYTE *pbEmblemIcon, BYTE *pbEmblemColor1, BYTE *pbEmblemColor2);
 CLIENTSENTSTATS *__fastcall ClientGetSentStats(CLIENT *hClient);
 DWORD __fastcall ClientTestFlags(CLIENT *ptClient, WORD wMask);
 
@@ -56,4 +57,39 @@ void __fastcall ClientSetPair(CLIENT *ptClient, int nIndex, int nSkillId, DWORD 
 
 void __fastcall ClientSetStep(CLIENT *ptClient, int nLow, int nHigh);
 
+int __fastcall ClientLoadCharacter(CLIENT *ptClient, GAME *ptGame, DWORD dwArg, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
+BYTE __fastcall ClientsGetWeaponSwitch(CLIENT *ptClient);
+void __fastcall ClientsSetWeaponSwitch(CLIENT *ptClient, BYTE bSwitch);
+void __fastcall ClientsSetExpLoss(CLIENT *ptClient, int nExpLoss);
+void __fastcall ClientSetLifeManaUnit(CLIENT *ptClient, UNIT *hUnit);
+void __fastcall ClientChangeFlags(CLIENT *ptClient, WORD wMask, BOOL bSet);
+int __fastcall ClientsGetExpLoss(CLIENT *ptClient);
+DWORD __fastcall ClientGetClass(CLIENT *ptClient);
+void __fastcall ClientSetClass(CLIENT *ptClient, DWORD dwClass);
+void __fastcall ClientSetFlags(CLIENT *ptClient, WORD wFlags);
+void __fastcall ClientSetPlayerUnit(CLIENT *ptClient, UNIT *hUnit);
+BYTE __fastcall ClientGetCharTemplate(CLIENT *ptClient);
+BYTE * __fastcall ClientGetBuffer(CLIENT *ptClient);
+int __fastcall ClientGetBufferUsed(CLIENT *ptClient);
+void __fastcall ClientSetBuffer(CLIENT *ptClient, const BYTE *pbData, int nSize);
+void __fastcall ClientSetDataSending(CLIENT *ptClient);
+void __fastcall ClientGetPair(CLIENT *ptClient, int nIndex, int *pnSkillId, DWORD *pdwHand, DWORD *pdwItemId);
+void __fastcall ClientMarkNew(CLIENT *ptClient);
+void __fastcall ClientSetGuildField(CLIENT *ptClient, WORD wValue);
+void __fastcall ClientSetGuildTag(CLIENT *ptClient, const DWORD *pdwValue);
+void __fastcall ClientSetGuildName(CLIENT *ptClient, const char *pszValue);
+void __fastcall ClientSetGuildEmblem(CLIENT *ptClient, BYTE bEmblemIcon, BYTE bEmblemColor1, BYTE bEmblemColor2);
+
+void __fastcall ClientQueueAppend(CLIENT *ptClient, CLIENTNODE178 *ptNode);
+void __fastcall ClientQueuePushFront(CLIENT *ptClient, CLIENTNODE178 *ptNode);
+CLIENTNODE178 *__fastcall ClientQueuePop(CLIENT *ptClient);
+CLIENTNODE178 *__fastcall ClientGetQueueTail(CLIENT *ptClient);
+CLIENTNODE178 *__fastcall ClientGetQueueHead(CLIENT *ptClient);
+void __fastcall ClientGetAccount(CLIENT *ptClient, char *szOut);
+void __fastcall ClientGetTokenResult(CLIENT *ptClient, DWORD *pdwOut);
+void __fastcall ClientGetDatabase(CLIENT *ptClient, DWORD *pdwOut);
+void __fastcall ClientSetDatabase(CLIENT *ptClient, DWORD dwDatabase);
+void __fastcall ClientMarkLongMove(GAME *ptGame, UNIT *hUnit);
+BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit);
+void __fastcall GuildsClientCreated(CLIENT *ptClient, int nRank, BOOL fNew);
 #endif

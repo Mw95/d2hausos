@@ -65,9 +65,11 @@ struct INIT_PARAMS
 	BYTE bNoSave;
 	DWORD dwSeed;
 	BYTE bCheats;
+	BYTE bTeen;
 	BYTE bNoSound;
 	BYTE bQuests;
 	BYTE field_1f9;
+	BYTE bBuild;
 	DWORD dwComInt;
 	BYTE abGameToken[4];
 	char szRealm[24];
@@ -79,6 +81,13 @@ struct INIT_PARAMS
 	BYTE field_335;
 	BYTE abChannel[32];
 	BYTE abFirstChannel[32];
+	BYTE abCharGfx[16];
+	BYTE abCharColors[16];
+	BYTE bCharLevel;
+	BYTE bCharLadder;
+	DWORD dwPasswordHash;
+	DWORD dwPasswordLength;
+	WORD wCharSaveFlags;
 };
 #pragma pack(pop)
 

@@ -1,16 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\UNITS\\UnitFinds.cpp"
+/* The statement logic of UnitFindsTestUnitNearRoom, UnitFindsFindUnits and UnitFindsTestUnit follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\UNITS\\UnitFinds.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "../GameNumbers.h"
+#include "Macros.h"
 #include "UnitsLocal.h"
-
-struct UNITFINDSRECORD
-{
-	void *pPool;
-	void *phUnitsArray;
-};
-typedef struct UNITFINDSRECORD UNITFINDSRECORD, *PTUNITFINDSRECORD;
 
 void __stdcall UnitFindsNothingFirst(DWORD dwUnused1, DWORD dwUnused2, DWORD dwUnused3, DWORD dwUnused4)
 {
@@ -22,63 +15,36 @@ void __stdcall UnitFindsNothingSecond(DWORD dwUnused1, DWORD dwUnused2, DWORD dw
 
 #define UNIT_FIND_ARRAY_SIZE 15
 
+static __inline BOOL UnitReadFlag0(PTUNIT ptUnit, DWORD dwFlag)
+{
+	if (ptUnit == NULL)
+		return FALSE;
+	return (ptUnit->dwFlags0 & dwFlag) != 0;
+}
 
 struct UNITFINDARGS;
 
-typedef BOOL(__fastcall *PFNUNITFIND)(PTUNIT, struct UNITFINDARGS *);
-
-struct UNITFINDARGS
-{
-	DWORD dwFlags;
-	BYTE unobserved_4[4];
-	PTUNIT hExcluded;
-	int nX;
-	int nY;
-	int nDistance;
-	int nMaxMatches;
-	int nMatches;
-	DWORD *pFieldPair;
-	PFNUNITFIND pfnFind;
-};
-typedef struct UNITFINDARGS UNITFINDARGS, *PTUNITFINDARGS;
-
-struct UNITFINDDATA
-{
-	void *pPool;
-	PTUNIT *phUnitsArray;
-	PTDUNGEONROOM hRoom;
-	PFNUNITTEST pfnUnitTest;
-	DWORD dwData;
-	DWORD dwFlags;
-	DWORD nNumUnits;
-	DWORD nMaxUnits;
-	int nX;
-	int nY;
-	int nRadius;
-};
-typedef struct UNITFINDDATA UNITFINDDATA, *PTUNITFINDDATA;
-
 BOOL __stdcall UnitFindsTestRoomsNear(PTUNIT hDestUnit, PTUNIT hSrcUnit)
 {
-	PTDUNGEONROOM hSrcRoom, hDestRoom;
-	PTDUNGEONROOM *pppNear;
-	DWORD dwNumNear;
-	DWORD i;
+	PTGAMEROOM hSrcRoom, hDestRoom;
+	PTGAMEROOM *pppNear;
+	int nNumNear;
+	int i;
 
 #line 24
 	D2ASSERT(hDestUnit);
 #line 25
 	D2ASSERT(hSrcUnit);
 
-	hSrcRoom = (PTDUNGEONROOM)UnitGetPathRoom(hSrcUnit);
+	hSrcRoom = UnitGetPathRoom(hSrcUnit);
 	if (hSrcRoom == NULL)
 		return FALSE;
-	hDestRoom = (PTDUNGEONROOM)UnitGetPathRoom(hDestUnit);
+	hDestRoom = UnitGetPathRoom(hDestUnit);
 	if (hDestRoom == NULL)
 		return FALSE;
 
-	DungeonRoomGetNear((PTGAMEROOM)hSrcRoom, (GAMEROOM ***)&pppNear, &dwNumNear);
-	for (i = 0; (int)i < (int)dwNumNear; i++)
+	DungeonRoomGetNear(hSrcRoom, &pppNear, &nNumNear);
+	for (i = 0; i < nNumNear; i++)
 	{
 		if (pppNear[i] == hDestRoom)
 			return TRUE;
@@ -86,23 +52,23 @@ BOOL __stdcall UnitFindsTestRoomsNear(PTUNIT hDestUnit, PTUNIT hSrcUnit)
 	return FALSE;
 }
 
-PTUNIT __stdcall UnitFindsTestUnitNearRoom(PTDUNGEONROOM hRoom, DWORD dwUnitType, DWORD dwClassId)
+PTUNIT __stdcall UnitFindsTestUnitNearRoom(PTGAMEROOM hRoom, DWORD dwUnitType, DWORD dwClassId)
 {
-	PTDUNGEONROOM *pppNear;
-	DWORD dwNumNear;
-	DWORD i;
+	PTGAMEROOM *pppNear;
+	int nNumNear;
+	int i;
 
 #line 49
 	D2ASSERT(hRoom);
 
-	DungeonRoomGetNear((PTGAMEROOM)hRoom, (GAMEROOM ***)&pppNear, &dwNumNear);
-	for (i = 0; (int)i < (int)dwNumNear; i++)
+	DungeonRoomGetNear(hRoom, &pppNear, &nNumNear);
+	for (i = 0; i < nNumNear; i++)
 	{
 		PTUNIT ptUnit;
 
 		for (ptUnit = pppNear[i]->ptUnitFirst; ptUnit != NULL; ptUnit = ptUnit->ptRoomNext)
 		{
-			if (ptUnit->eType == dwUnitType && ptUnit->dwClassId == dwClassId)
+			if (UnitGetType(ptUnit) == dwUnitType && UnitGetClass(ptUnit) == (int)dwClassId)
 				return ptUnit;
 		}
 	}
@@ -117,7 +83,7 @@ DWORD __stdcall UnitFindsSearchRoom(PTGAMEROOM hRoom, PTUNIT *paUnits, PFNUNITTE
 	ptUnit = hRoom->ptUnitFirst;
 	nUnitIndex = 0;
 #line 114
-	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnUnitTest), "pfnUnitTest");
+	D2ASSERTCODE(pfnUnitTest);
 	for (;;)
 	{
 		if (ptUnit == NULL)
@@ -139,8 +105,8 @@ DWORD __stdcall UnitFindsSearchRoom(PTGAMEROOM hRoom, PTUNIT *paUnits, PFNUNITTE
 
 PTUNIT __stdcall UnitFindsFindNearestUnit(PTUNIT hUnit, int nX, int nY, int nMaxDist, PFNUNITTEST pfnUnitTest)
 {
-	PTDUNGEONROOM *pppNear;
-	DWORD dwNumNear;
+	PTGAMEROOM *pppNear;
+	int nNumNear;
 	PTUNIT ptBest;
 	int nBestDist;
 	int i;
@@ -148,19 +114,19 @@ PTUNIT __stdcall UnitFindsFindNearestUnit(PTUNIT hUnit, int nX, int nY, int nMax
 	PTUNIT ptUnit;
 	int nDist;
 
-	DWORD hRoom = UnitGetPathRoom(hUnit);
+	PTGAMEROOM hRoom = UnitGetPathRoom(hUnit);
 #line 144
 	D2ASSERT(hRoom);
-	DungeonRoomGetNear((PTGAMEROOM)hRoom, (GAMEROOM ***)&pppNear, &dwNumNear);
+	DungeonRoomGetNear(hRoom, &pppNear, &nNumNear);
 	ptBest = NULL;
 	nBestDist = 65535;
 	if (nMaxDist == 0)
 		nMaxDist = 65536;
 #line 159
-	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnUnitTest), "pfnUnitTest");
-	for (i = 0; i < (int)dwNumNear; i++)
+	D2ASSERTCODE(pfnUnitTest);
+	for (i = 0; i < nNumNear; i++)
 	{
-		DungeonRoomCopyRects((PTGAMEROOM)pppNear[i], atCoords);
+		DungeonRoomCopyRects(pppNear[i], atCoords);
 		if (nX + nMaxDist >= atCoords[0].nX)
 		{
 			if (nY + nMaxDist < atCoords[0].nY && nY - nMaxDist > atCoords[0].nY + atCoords[0].nHeight)
@@ -186,7 +152,7 @@ PTUNIT __stdcall UnitFindsFindNearestUnit(PTUNIT hUnit, int nX, int nY, int nMax
 	return ptBest;
 }
 
-void __stdcall UnitFindsInit(void *pPool, PTUNITFINDDATA ufData, DWORD dwRoom, DWORD dwX, DWORD dwY, DWORD dwRadius, DWORD dwUnitTest, DWORD dwData)
+void __stdcall UnitFindsInit(struct D2POOLSYSTEM *pPool, PTUNITFINDDATA ufData, PTGAMEROOM hRoom, DWORD dwX, DWORD dwY, DWORD dwRadius, DWORD dwUnitTest, DWORD dwData)
 {
 #line 226
 	D2ASSERT(ufData);
@@ -197,12 +163,12 @@ void __stdcall UnitFindsInit(void *pPool, PTUNITFINDDATA ufData, DWORD dwRoom, D
 	memset(ufData->phUnitsArray, 0, UNIT_FIND_ARRAY_SIZE * sizeof(DWORD));
 	ufData->nNumUnits = 0;
 	ufData->dwFlags = 0;
-	ufData->hRoom = (PTDUNGEONROOM)dwRoom;
-	ufData->nX = (int)dwX;
-	ufData->nY = (int)dwY;
+	ufData->hRoom = hRoom;
+	ufData->nX = dwX;
+	ufData->nY = dwY;
 	ufData->pPool = pPool;
 	ufData->nMaxUnits = UNIT_FIND_ARRAY_SIZE;
-	ufData->nRadius = (int)dwRadius;
+	ufData->nRadius = dwRadius;
 	ufData->pfnUnitTest = (PFNUNITTEST)dwUnitTest;
 	ufData->dwData = dwData;
 }
@@ -228,69 +194,65 @@ static inline void UnitFindsGrowArray(PTUNITFINDDATA ufData)
 	ufData->nMaxUnits = dwNewMax;
 }
 
+static __inline BOOL UnitFindsIsInsideRoom(PTGAMEROOM hRoom, int nX, int nY, int nRadius)
+{
+	GAMERECT atCoords[2];
+
+	DungeonRoomCopyRects(hRoom, atCoords);
+	return nX - nRadius > atCoords[0].nX && nY - nRadius > atCoords[0].nY && nX + nRadius < atCoords[0].nX + atCoords[0].nWidth && nY + nRadius < atCoords[0].nY + atCoords[0].nHeight;
+}
+
+static __inline BOOL UnitFindsIsNearRoom(PTGAMEROOM hRoom, int nX, int nY, int nRadius)
+{
+	GAMERECT atCoords[2];
+
+	DungeonRoomCopyRects(hRoom, atCoords);
+	if (nX + nRadius >= atCoords[0].nX)
+		return nY + nRadius >= atCoords[0].nY || nY - nRadius <= atCoords[0].nY + atCoords[0].nHeight;
+	if (nX - nRadius <= atCoords[0].nX + atCoords[0].nWidth)
+		return nY + nRadius >= atCoords[0].nY || nY - nRadius <= atCoords[0].nY + atCoords[0].nHeight;
+	return FALSE;
+}
 
 DWORD __stdcall UnitFindsFindUnits(PTUNITFINDDATA ufData)
 {
-	GAMERECT atCoords[2];
-	PTDUNGEONROOM *pppRooms;
-	DWORD dwNumRooms;
+	PTGAMEROOM *pppRooms;
+	int nNumRooms;
 	DWORD dwCount;
 	DWORD i;
 	PTUNIT ptUnit;
 	PTUNIT ptNext;
 	BOOL fMatch;
-	int nX;
-	int nY;
-	int nRadius;
 
 #line 266
 	D2ASSERT(ufData);
 	if (!ufData->hRoom)
 	{
-		ErrorManagerLog(" ----- RJS NOTE: Would have crashed, see code at UnitFindCullRange.");
 		ufData->nNumUnits = 0;
 		return 0;
 	}
-	nRadius = ufData->nRadius;
-	nY = ufData->nY;
-	nX = ufData->nX;
-	DungeonRoomCopyRects((PTGAMEROOM)ufData->hRoom, atCoords);
-	if (nX - nRadius > atCoords[0].nX && nY - nRadius > atCoords[0].nY && nX + nRadius < atCoords[0].nX + atCoords[0].nWidth && nY + nRadius < atCoords[0].nY + atCoords[0].nHeight)
+	if (UnitFindsIsInsideRoom(ufData->hRoom, ufData->nX, ufData->nY, ufData->nRadius))
 	{
 		pppRooms = &ufData->hRoom;
-		dwNumRooms = 1;
+		nNumRooms = 1;
 	}
 	else
-		DungeonRoomGetNear((PTGAMEROOM)ufData->hRoom, (GAMEROOM ***)&pppRooms, &dwNumRooms);
+		DungeonRoomGetNear(ufData->hRoom, &pppRooms, &nNumRooms);
 
 	dwCount = 0;
-	for (i = 0; i < dwNumRooms; i++)
+	for (i = 0; i < nNumRooms; i++)
 	{
 		if ((ufData->dwFlags & 8192) && DungeonRoomIsTown(pppRooms[i]))
 			continue;
-		nRadius = ufData->nRadius;
-		nY = ufData->nY;
-		nX = ufData->nX;
-		DungeonRoomCopyRects((PTGAMEROOM)pppRooms[i], atCoords);
-		if (nX + nRadius >= atCoords[0].nX)
-		{
-			if (nY + nRadius < atCoords[0].nY && nY - nRadius > atCoords[0].nY + atCoords[0].nHeight)
-				continue;
-		}
-		else
-		{
-			if (nX - nRadius > atCoords[0].nX + atCoords[0].nWidth)
-				continue;
-			if (nY + nRadius < atCoords[0].nY && nY - nRadius > atCoords[0].nY + atCoords[0].nHeight)
-				continue;
-		}
+		if (!UnitFindsIsNearRoom(pppRooms[i], ufData->nX, ufData->nY, ufData->nRadius))
+			continue;
 		for (ptUnit = pppRooms[i]->ptUnitFirst; ptUnit != NULL; ptUnit = ptNext)
 		{
 			ptNext = ptUnit->ptRoomNext;
 			if (ufData->pfnUnitTest != NULL)
 			{
-#line 313
-				D2ASSERTMSG(!IsBadCodePtr((FARPROC)ufData->pfnUnitTest), "ufData->pfnUnitTest");
+#line 318
+				D2ASSERTCODE(ufData->pfnUnitTest);
 				fMatch = ufData->pfnUnitTest(ptUnit, ufData->dwData);
 			}
 			else
@@ -314,35 +276,33 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	int nDY;
 	int nX;
 	int nY;
-	PTMONSTATS ptMonStats;
-	DWORD dwRoom;
-	DWORD eType;
+	PTMISSILESTXT ptMissile;
+	PTGAMEROOM hRoom;
 	DWORD dwMode;
 
-	eType = hUnit->eType;
-	nX = (int)UnitGetX(hUnit);
-	nY = (int)UnitGetY(hUnit);
-	nDX = nX - ptData->nX;
-	nDY = nY - ptData->nY;
-#line 355
-	D2ASSERT(ptData);
+	if (ptData == NULL)
+		return FALSE;
 	if ((ptData->dwFlags & 64) && ptData->nMatches >= ptData->nMaxMatches)
 		return FALSE;
-	if (nDX * nDX + nDY * nDY > ptData->nDistance * ptData->nDistance)
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
+	nDX = nX - ptData->nX;
+	nDY = nY - ptData->nY;
+	if (nDY * nDY + nDX * nDX > ptData->nDistance * ptData->nDistance)
 		return FALSE;
 
-	switch (eType)
+	switch (UnitGetType(hUnit))
 	{
 	case UNIT_PLAYER:
 		if (!(ptData->dwFlags & 1))
 			return FALSE;
-		dwMode = hUnit->dwMode;
+		dwMode = UnitGetMode(hUnit);
 		if (ptData->dwFlags & 4096)
 		{
-			if (dwMode != 17)
+			if (dwMode != PLRMODE_DEAD)
 				return FALSE;
 		}
-		else if (dwMode == 17 || dwMode == 0)
+		else if (dwMode == PLRMODE_DEAD || dwMode == PLRMODE_DEATH)
 			return FALSE;
 		if (hUnit == ptData->hExcluded)
 			return FALSE;
@@ -350,20 +310,16 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	case UNIT_MONSTER:
 		if (!(ptData->dwFlags & 2))
 			return FALSE;
-		dwMode = hUnit->dwMode;
+		dwMode = UnitGetMode(hUnit);
 		if (ptData->dwFlags & 4096)
 		{
-			if (dwMode != 12)
+			if (dwMode != MONMODE_DEAD)
 				return FALSE;
 		}
-		else if (dwMode == 12 || dwMode == 0)
+		else if (dwMode == MONMODE_DEAD || dwMode == MONMODE_DEATH)
 			return FALSE;
-		if (ptData->dwFlags & 4)
-		{
-			ptMonStats = MonsterTblsGetStats(hUnit->dwClassId);
-			if (!ptMonStats->bLUndead && !ptMonStats->bHUndead)
-				return FALSE;
-		}
+		if ((ptData->dwFlags & 4) && !MonsterRegionUnitIsUndead(hUnit))
+			return FALSE;
 		break;
 	case UNIT_OBJECT:
 		if (!(ptData->dwFlags & 16))
@@ -372,7 +328,10 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 	case UNIT_MISSILE:
 		if (!(ptData->dwFlags & 8))
 			return FALSE;
-		if (((PTMISSILETBLREC)MissileTblsGetMissile(hUnit->dwClassId))->Explosion)
+		ptMissile = MissilesGetRec(UnitGetClass(hUnit));
+		if (ptMissile == NULL)
+			return FALSE;
+		if (ptMissile->abFlags[0] & gdwBitMasks[MISSILESTXT_FLAG_Explosion])
 			return FALSE;
 		break;
 	case UNIT_ITEM:
@@ -383,33 +342,26 @@ BOOL __stdcall UnitFindsTestUnit(PTUNIT hUnit, PTUNITFINDARGS ptData)
 		return FALSE;
 	}
 
-	if ((ptData->dwFlags & 128) && !(hUnit->dwFlags0 & 4))
+	if ((ptData->dwFlags & 128) && !UnitReadFlag0(hUnit, 4))
 		return FALSE;
-	if ((ptData->dwFlags & 1024) && !(hUnit->dwFlags0 & 8))
+	if ((ptData->dwFlags & 1024) && !UnitReadFlag0(hUnit, 8))
 		return FALSE;
-	if ((ptData->dwFlags & 256) && DungeonRoomIsTown((PTDUNGEONROOM)UnitGetPathRoom(hUnit)))
+	if ((ptData->dwFlags & 256) && DungeonRoomIsTown(UnitGetPathRoom(hUnit)))
 		return FALSE;
 	if (ptData->dwFlags & 512)
 	{
-		nX = (int)UnitGetX(hUnit);
-		nY = (int)UnitGetY(hUnit);
-		dwRoom = UnitGetPathRoom(hUnit);
-		if (dwRoom)
+		hRoom = UnitGetPathRoom(hUnit);
+		if (hRoom)
 		{
 			while (FieldTblsStep(ptData->pFieldPair, &nX, &nY))
 			{
-				if (CollisnTestPoint((PTGAMEROOM)dwRoom, nX, nY, 4) == 4)
+				if (CollisnTestPoint(hRoom, nX, nY, 4) == 4)
 					return FALSE;
 			}
 		}
 	}
-	if (ptData->dwFlags & 2048)
-	{
-#line 487
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)ptData->pfnFind), "ptData->pfnFind");
-		if (ptData->pfnFind(hUnit, ptData))
-			return FALSE;
-	}
+	if ((ptData->dwFlags & 2048) && ptData->pfnFind(hUnit, ptData))
+		return FALSE;
 	ptData->nMatches++;
 	return TRUE;
 }

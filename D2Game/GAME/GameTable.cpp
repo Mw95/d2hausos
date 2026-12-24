@@ -22,7 +22,7 @@ template <class T> inline void SReallocData(TSGrowableArray<T> *ptArray, DWORD d
 		ptOldData[i].~T();
 	ptArray->m_alloc = dwAlloc;
 	ptArray->m_data = (T *)STORM_REALLOC(ptOldData, dwAlloc * sizeof(T), TAG_EXPLICITLIST, 16);
-	if (!ptArray->m_data)
+	if (ptArray->m_data == NULL)
 	{
 		ptArray->m_data = (T *)STORM_ALLOC(dwAlloc * sizeof(T), TAG_EXPLICITLIST, 0);
 		if (ptOldData)

@@ -1,7 +1,7 @@
 #ifndef D2RE_D2LAUNCH_LINKNAMES_H
 #define D2RE_D2LAUNCH_LINKNAMES_H
 
-/* FIT: the compiler orders uninitialised variables by a hash of their names. These suffixes, found by search, give the original's order;
+/* FIT: the compiler orders uninitialised variables by a hash of their names. These suffixes, found by search, give 1.10's order in CharSel.cpp;
    the real names are not known. Every other suffix is out: no byte needs it. */
 
 #define sgptFrameNew sgptFrameNew_dk

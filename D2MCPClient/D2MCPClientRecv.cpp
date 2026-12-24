@@ -101,6 +101,7 @@ struct D2MCPREPLY12
 static D2MCPLADDERDATA sgtLadder = {0};
 static int sgnLadderReceived = 0;
 static int sgnLadderTotal = 0;
+/* STAND-IN: unread data of the original: 8 bytes at 0x6fa02c78 */
 D2MCPLADDERBLOCK gtLadderBlock = {0};
 
 BOOL __fastcall D2MCPOnNothing(BYTE *pbMsg, DWORD dwLength)
@@ -358,7 +359,7 @@ BOOL __fastcall D2MCPOnLadderChunk(BYTE *pbMsg, DWORD dwLength)
 	WORD wTotal;
 	WORD wChunk;
 	WORD wOffset;
-	BYTE *pbData;
+	BYTE *pbData = sgtLadder.abLadder;
 	int nType;
 	int nCount;
 	int nSize;
@@ -390,7 +391,6 @@ BOOL __fastcall D2MCPOnLadderChunk(BYTE *pbMsg, DWORD dwLength)
 		return TRUE;
 	if (sgtLadder.pfnLadderDone)
 		sgtLadder.pfnLadderDone();
-	pbData = sgtLadder.abLadder;
 	do
 	{
 		nType = *(int *)pbData;
@@ -465,6 +465,7 @@ static D2MCPRECV sgapfnPollHandlers[D2MCP_NUM_MESSAGES] =
 	NULL,
 	D2MCPOnCharacterData,
 	D2MCPOnUpgradeCharacterReply,
+	D2MCPOnCharacterData,
 };
 
 static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
@@ -473,7 +474,7 @@ static D2MCPRECV sgapfnSocketHandlers[D2MCP_NUM_MESSAGES] =
 	D2MCPOnHandshakeReply,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 	NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-	NULL, NULL, NULL, NULL, NULL, NULL,
+	NULL, NULL, NULL, NULL, NULL, NULL, NULL,
 };
 
 BOOL __fastcall D2MCPDispatchPoll(BYTE *pbMsg, DWORD dwLength)

@@ -1,174 +1,167 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Skills\\SkillsSor.cpp"
-#include "D2Client.h"
+/* The statement logic of all functions but SkillsSorOnMissileMadeSetPath follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Skills\\SkillsSor.cpp"
+#include "../D2Client.h"
+#include "../DataTbls.h"
+#include "../TblInlines.h"
+#include "../MonInlines.h"
 #include "D2Macros.h"
-#include "DataTbls.h"
+#include "SkillFuncs.h"
+#include "../UNIT/UnitEvent.h"
 
-#define NUM_SORCERESS_SKILLS		30
-#define SKILL_SORCERESS_FIRST		36
+#define SKILLSSOR_TESTMISSILE(nMissile)	((nMissile) >= 0 && (nMissile) < sgptDataTables->nNumMissiles)
+#define STATE_INFERNO	12
+#define STATE_BLAZE		13
 
-BOOL __fastcall SkillsSorInfernoStartUnused(UNIT *ptUnit, int nSkillId, int nLevel);
-static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState);
-static BOOL __fastcall SkillsSorOnInfernoStart(UNIT *ptUnit, int nLevel);
-UNIT * __fastcall SkillsSorSpawnInfernoFlame(UNIT *ptUnit, int nSkillId, int nLevel, DWORD dwMissile, DWORD dwMissile2);
-void __fastcall SkillsSorSetFlameAnimRate(UNIT *ptMissile, int nRange);
-static void __fastcall SkillsSorOnInfernoUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIndex);
-void __fastcall SkillsSorOnChargedBoltUse(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsSorOnFrozenArmorStart(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsSorOnShiverArmorStart(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsSorOnChillingArmorStart(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsSorOnHydraStart(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsSorOnTelekinesisStart(UNIT *ptUnit, int nLevel);
-static BOOL __fastcall SkillsSorOnEnergyShieldStart(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnNovaUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnFireWallUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnChainLightningUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnMeteorUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnBlizzardUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnFrozenOrbUse(UNIT *ptUnit, int nLevel);
-static void __fastcall SkillsSorOnEnchantUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorOnFrostNovaUse(UNIT *ptUnit, int nLevel);
-void __fastcall SkillsSorUpdateShiverArmor(UNIT *ptUnit);
-void __fastcall SkillsSorUpdateBlaze(UNIT *ptUnit);
-void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsSorOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel);
-void __fastcall SkillsSorSpawnReturnFire(UNIT *ptMissile, UNIT *ptTarget);
-BOOL __fastcall SkillsTestMissileAimFree(UNIT *ptUnit, int eMissile);
+static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState, STATLIST *hList);
 
-static const SKILLCLASS sgatSorceressSkills[NUM_SORCERESS_SKILLS] =
+void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIndex)
 {
-	{ 2399, 29, NULL, 58, NULL },
-	{ 0, -1, NULL, 65535, NULL },
-	{ 2398, 34, NULL, 65535, SkillsSorOnChargedBoltUse },
-	{ 2397, 31, NULL, 59, NULL },
-	{ 2397, 31, SkillsSorOnFrozenArmorStart, 65535, NULL },
-	{ 0, -1, SkillsSorOnInfernoStart, 65535, SkillsSorOnInfernoUse },
-	{ 2398, 34, NULL, 65535, NULL },
-	{ 2398, 186, SkillsSorOnTelekinesisStart, 65535, NULL },
-	{ 2397, 32, NULL, 65535, SkillsSorOnFrostNovaUse },
-	{ 2397, 31, NULL, 91, NULL },
-	{ 2399, 30, NULL, 67, NULL },
-	{ 2399, 30, NULL, 62, NULL },
-	{ 2398, 34, NULL, 65535, SkillsSorOnNovaUse },
-	{ 2398, 34, NULL, 98, NULL },
-	{ 2397, 32, SkillsSorOnShiverArmorStart, 65535, NULL },
-	{ 2399, 30, NULL, 65535, SkillsSorOnFireWallUse },
-	{ 2403, -1, NULL, 65535, SkillsSorOnEnchantUse },
-	{ 2398, 34, NULL, 65535, SkillsSorOnChainLightningUse },
-	{ 2441, 45, NULL, 65535, NULL },
-	{ 2397, 32, NULL, 96, NULL },
-	{ 2399, 30, NULL, 65535, SkillsSorOnMeteorUse },
-	{ 2443, 186, NULL, 65535, NULL },
-	{ 2398, 186, SkillsSorOnEnergyShieldStart, 65535, NULL },
-	{ 2397, 33, NULL, 65535, SkillsSorOnBlizzardUse },
-	{ 2397, 33, SkillsSorOnChillingArmorStart, 65535, NULL },
-	{ 0, -1, NULL, 65535, NULL },
-	{ 2399, 30, SkillsSorOnHydraStart, 65535, NULL },
-	{ 0, -1, NULL, 65535, NULL },
-	{ 2397, 33, NULL, 65535, SkillsSorOnFrozenOrbUse },
-	{ 0, -1, NULL, 65535, NULL },
-};
+	struct PATH *ptPath;
+	int nRange;
 
-BOOL __fastcall SkillsSorInfernoStartUnused(UNIT *ptUnit, int nSkillId, int nLevel)
+	if (!ptMissile)
+		return;
+	nRange = MissileGetRange(ptMissile);
+	if (nRange >= 78)
+	{
+		nRange = 77;
+		MissileSetRange(ptMissile, nRange);
+		MissileSetRangeLeft(ptMissile, nRange);
+	}
+	ptPath = ptMissile->ptPath;
+	SeedSet(&ptMissile->tSeed, PathGetTargetX(ptPath) + dwMissileIndex);
+	PathSetType(ptPath, 10);
+	PathSetDistMax(ptPath, nRange);
+	PathCompute(ptPath, ptMissile, 0);
+}
+
+BOOL __fastcall SkillsSorChargedBoltDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	DWORD hList;
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	int nMissile;
+	int nCount;
+	int i;
 
-	hList = StatsFindListByState(ptUnit, 12);
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	nCount = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[0], nSkill, nLevel);
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 0x21;
+	tArgs.hSource = ptUnit;
+	tArgs.nX = ClientUnitGetX(ptUnit);
+	tArgs.nY = ClientUnitGetY(ptUnit);
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	tArgs.pfnModify = SkillsSorOnMissileMadeSetPath;
+	if (!SkillsGetAim(ptUnit, &tArgs.nDX, &tArgs.nDY))
+		return FALSE;
+	for (i = 0; i < nCount; i++)
+	{
+		tArgs.dwModifyArg = i;
+		MissileSpawnFromArgs(&tArgs);
+	}
+	return TRUE;
+}
+
+static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState, STATLIST *hList)
+{
+	StatsUnitSetActiveStateBit(ptUnit, dwState, 0);
+}
+
+BOOL __fastcall SkillsSorInfernoStart(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	STATLIST *hList;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	if (!StatsGetState(ptUnit, STATE_INFERNO))
+	{
+		if (ptSkill->prgoverlay > 0 && ptSkill->prgoverlay < sgptDataTables->nNumOverlays)
+			GfxUnitAddOverlay(ptUnit, ptSkill->prgoverlay, 2, 0, 0, 0, 0, 0);
+		if (ptSkill->prgsound > 0)
+			SoundInstCreateOrReuse(ptSkill->prgsound, NULL, 0, 0, 0);
+	}
+	hList = StatsFindListByState(ptUnit, STATE_INFERNO);
 	if (!hList)
 	{
-		hList = StatsAllocList(0, 2, 20, ptUnit->eType, ptUnit->dwId);
+		hList = StatsAllocList(0, 2, 21, UnitGetType(ptUnit), UnitGetId(ptUnit));
 		if (!hList)
 			return FALSE;
-		StatsUnitLinkList(ptUnit, hList);
+		StatsUnitLinkList(ptUnit, hList, TRUE);
 		StatsSetListRemoveCallback(hList, SkillsSorOnStateListEnd);
-		StatsSetListState(hList, 12);
-		D2CommonStatsUnitSetActiveStateBit(ptUnit, 12, 1);
+		StatsSetListState(hList, STATE_INFERNO);
+		StatsUnitSetActiveStateBit(ptUnit, STATE_INFERNO, 1);
 		return TRUE;
 	}
 	UnitSetAnimSequencePos(ptUnit, 8);
 	ptUnit->nAnimLength = 1280;
-	StatsSetListEndFrame(hList, 6);
+	StatsSetListEndFrame(hList, 7);
 	return TRUE;
 }
-
-static void __fastcall SkillsSorOnStateListEnd(UNIT *ptUnit, DWORD dwState)
-{
-	D2CommonStatsUnitSetActiveStateBit(ptUnit, dwState, 0);
-}
-
-static BOOL __fastcall SkillsSorOnInfernoStart(UNIT *ptUnit, int nLevel)
-{
-	DWORD hList;
-
-	hList = StatsFindListByState(ptUnit, 12);
-	if (!hList)
-	{
-		hList = StatsAllocList(0, 2, 20, ptUnit->eType, ptUnit->dwId);
-		if (!hList)
-			return FALSE;
-		StatsUnitLinkList(ptUnit, hList);
-		StatsSetListRemoveCallback(hList, SkillsSorOnStateListEnd);
-		StatsSetListState(hList, 12);
-		D2CommonStatsUnitSetActiveStateBit(ptUnit, 12, 1);
-		return TRUE;
-	}
-	UnitSetAnimSequencePos(ptUnit, 8);
-	ptUnit->nAnimLength = 1280;
-	StatsSetListEndFrame(hList, 6);
-	return TRUE;
-}
-
 
 void __fastcall SkillsSorSetFlameAnimRate(UNIT *ptMissile, int nRange)
 {
-	MISSILESTXT *ptStats;
+	PTMISSILESTXT ptStats;
 
-	ptStats = (MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId);
-#line 86
-	D2ASSERT(ptStats);
-#line 87
-	D2ASSERT(nRange);
-	UnitSetMissileAnimRate(ptMissile, ((int)ptStats->AnimLen << 8) / nRange);
+	if (UnitGetType(ptMissile) != UNIT_MISSILE || !nRange)
+		return;
+	ptStats = DataTblsGetMissiles(ptMissile->dwClassId);
+	if (!ptStats)
+		return;
+	UnitSetMissileAnimRate(ptMissile, (ptStats->AnimLen << 8) / nRange);
 }
 
-static __inline BOOL SkillsSorTestMonster359(UNIT *ptUnit)
+UNIT *__fastcall SkillsSorSpawnInfernoFlame(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	if (ptUnit->eType != UNIT_MONSTER)
-		return FALSE;
-	if (MonsterUnitGetTypeLocalIndex(ptUnit) != 359)
-		return FALSE;
-	return TRUE;
-}
-
-UNIT * __fastcall SkillsSorSpawnInfernoFlame(UNIT *ptUnit, int nSkillId, int nLevel, DWORD dwMissile, DWORD dwMissile2)
-{
-	CMISSILEARGS tCreate;
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	int nMissile;
+	int nOther;
+	int nRange;
 	int nX;
 	int nY;
-	int nRange;
-	UNIT *ptMissile;
-	DWORD dwMissileId;
 
-	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
 		return NULL;
-	dwMissileId = SeedRand(&ptUnit->tSeed, 2) ? dwMissile : dwMissile2;
-	nRange = SkillsCalcParamOneByLevel(nSkillId, nLevel);
-	memset(&tCreate, 0, sizeof(tCreate));
-	nRange >>= 1;
-	tCreate.dwFlags = 32800;
-	tCreate.dwMissile = dwMissileId;
-	tCreate.nDX = nX;
-	tCreate.hSource = ptUnit;
-	tCreate.hSpawnLocation = ptUnit;
-	tCreate.nLevel = nLevel;
-	tCreate.nDY = nY;
-	tCreate.nRange = nRange;
-	ptMissile = MissileSpawnFromArgs(&tCreate);
-	if (ptMissile)
-		SkillsSorSetFlameAnimRate(ptMissile, nRange);
-	if (StatsGetState(ptUnit, 12))
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return NULL;
+	nOther = SKILL_CLTMISSILE(ptSkill, 2);
+	if (!SKILLSSOR_TESTMISSILE(nOther))
+		nOther = -1;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return NULL;
+	if (nOther >= 0 && ClientSeedRand(&ptUnit->tSeed, 2))
+		nMissile = nOther;
+	nRange = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[0], nSkill, nLevel);
+	if (nRange < 1)
+		nRange = 1;
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 0x8020;
+	tArgs.hSource = ptUnit;
+	tArgs.hSpawnLocation = ptUnit;
+	tArgs.dwMissile = nMissile;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.nDX = nX;
+	tArgs.nDY = nY;
+	tArgs.nRange = nRange;
+	ptMissile = MissileSpawnFromArgs(&tArgs);
+	SkillsSorSetFlameAnimRate(ptMissile, nRange);
+	if (StatsGetState(ptUnit, STATE_INFERNO))
 	{
-		if (!SkillsSorTestMonster359(ptUnit))
+		if (ptUnit->hAnimSequence)
 		{
 			UnitSetAnimSequencePos(ptUnit, 8);
 			ptUnit->nAnimLength = 1280;
@@ -179,382 +172,421 @@ UNIT * __fastcall SkillsSorSpawnInfernoFlame(UNIT *ptUnit, int nSkillId, int nLe
 	return ptMissile;
 }
 
-static void __fastcall SkillsSorOnInfernoUse(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsSorInfernoDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	SkillsSorSpawnInfernoFlame(ptUnit, SKILL_INFERNO, nLevel, MISSILE_INFERNOFLAME1, 61);
+	return SkillsSorSpawnInfernoFlame(ptUnit, nSkill, nLevel) != NULL;
 }
 
-void __fastcall SkillsSorOnMissileMadeSetPath(UNIT *ptMissile, DWORD dwMissileIndex)
+BOOL __fastcall SkillsSorTelekinesisStart(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	struct PATH *ptPath;
+	PTSKILLSTXT ptSkill;
+	UNIT *ptTarget;
+	GAMEROOM *hRoom;
 	int nRange;
 
-	if (!ptMissile)
-		return;
-	nRange = (int)MissileGetRange(ptMissile);
-	if (nRange >= 78)
-	{
-		nRange = 77;
-		MissileSetRange(ptMissile, nRange);
-		MissileSetRangeLeft(ptMissile, nRange);
-	}
-	ptPath = ptMissile->ptPath;
-	SeedSet(&ptMissile->tSeed, PathGetTargetXRaw((DWORD)ptPath) + dwMissileIndex);
-	PathSetType(ptPath, 10);
-	PathSetDistMax(ptPath, nRange);
-	PathCompute(ptPath, ptMissile);
-}
-
-void __fastcall SkillsSorOnChargedBoltUse(UNIT *ptUnit, int nLevel)
-{
-	CMISSILEARGS tCreateMissile;
-	int nCount;
-	int i;
-
-	ptUnit->dwFlags0 |= 64;
-	nCount = SkillsCalcParamOneByLevel(SKILL_CHARGED_BOLT, nLevel);
-	memset(&tCreateMissile, 0, sizeof(tCreateMissile));
-	tCreateMissile.dwFlags = 33;
-	tCreateMissile.hSource = ptUnit;
-	tCreateMissile.nX = (int)D2CommonUnitGetX(ptUnit);
-	tCreateMissile.nY = (int)D2CommonUnitGetY(ptUnit);
-	tCreateMissile.nLevel = nLevel;
-	tCreateMissile.dwMissile = 56;
-	tCreateMissile.pfnModify = SkillsSorOnMissileMadeSetPath;
-	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&tCreateMissile.nDX, (DWORD *)&tCreateMissile.nDY))
-		return;
-#line 229
-	D2ASSERT(tCreateMissile.nDX && tCreateMissile.nDY);
-	for (i = 0; i < nCount; i++)
-	{
-		tCreateMissile.dwModifyArg = (DWORD)i;
-		MissileSpawnFromArgs(&tCreateMissile);
-	}
-}
-
-static BOOL __fastcall SkillsSorOnFrozenArmorStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2423, ptUnit, 8, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsSorOnShiverArmorStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsSorOnChillingArmorStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2440, ptUnit, 8, 0, 0);
-	return TRUE;
-}
-
-static BOOL __fastcall SkillsSorOnHydraStart(UNIT *ptUnit, int nLevel)
-{
-	int nY;
-	int nX;
-	DWORD hRoom;
-
-	hRoom = UnitGetPathRoom(ptUnit);
-	if (!hRoom)
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
 		return FALSE;
-	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
-		return FALSE;
-	hRoom = (DWORD)D2CommonDungeonFindRoomGame(hRoom, nX, nY);
-	if (!hRoom)
-		return FALSE;
-	return !DungeonRoomIsTown(hRoom);
-}
-
-
-static BOOL __fastcall SkillsSorOnTelekinesisStart(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptTarget;
-
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!ptTarget)
 		return FALSE;
-	if ((int)UnitGetProximityMetric(ptUnit, ptTarget) > (int)SkillsGetTypeParamOne(SKILL_TELEKINESIS))
+	nRange = SkillsCalcSkillsFormula(ptUnit, ptSkill->aurarangecalc, nSkill, nLevel);
+	nRange *= nRange;
+	if (PathDistanceSquared(ClientUnitGetX(ptUnit), ClientUnitGetY(ptUnit), ClientUnitGetX(ptTarget), ClientUnitGetY(ptTarget)) > nRange)
 		return FALSE;
-	if ((int)ptTarget->eType >= 0 && (int)ptTarget->eType <= 1)
+	switch ((int)UnitGetType(ptTarget))
 	{
-		if (DungeonRoomIsTown(UnitGetPathRoom(ptUnit)))
+	case UNIT_PLAYER:
+	case UNIT_MONSTER:
+		hRoom = UnitGetPathRoom(ptUnit);
+		if (!hRoom || DungeonRoomIsTown(hRoom))
 			return FALSE;
-		if (DungeonRoomIsTown(UnitGetPathRoom(ptTarget)))
+		hRoom = UnitGetPathRoom(ptTarget);
+		if (!hRoom || DungeonRoomIsTown(hRoom))
 			return FALSE;
 		if (!UnitTestSelectEnemy(ptUnit, ptTarget))
 			return FALSE;
+		break;
 	}
-	SoundInstCreateOrReuse(2442, ptUnit, 8, 0, 0);
-	return TRUE;
-}
-static BOOL __fastcall SkillsSorOnEnergyShieldStart(UNIT *ptUnit, int nLevel)
-{
-	SoundInstCreateOrReuse(2404, ptUnit, 8, 0, 0);
 	return TRUE;
 }
 
-void __fastcall SkillsSorOnNovaUse(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsSorNovaDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	ptUnit->dwFlags0 |= 64;
-	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_NOVA, 65535, (DWORD)nLevel, MissileTblsGetVel(MISSILE_NOVA));
+	PTSKILLSTXT ptSkill;
+	int nMissile;
+	int nVelocity;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	nVelocity = MissileTblsGetVel(nMissile, nLevel);
+	nVelocity += SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[0], nSkill, nLevel);
+	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, nMissile, -1, nSkill, nLevel, nVelocity);
+	return TRUE;
 }
 
-void __fastcall SkillsSorOnFireWallUse(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsSorFireWallDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	CMISSILEARGS tCreate;
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	PTMISSILESTXT ptStats;
+	GAMEROOM *hRoom;
+	int nMissile;
+	int nMiddle;
+	int nDX;
+	int nDY;
 	int nX;
 	int nY;
-	DWORD hRoom;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	ptStats = DataTblsGetMissiles(nMissile);
+	if (!ptStats)
+		return FALSE;
+	nMiddle = ptStats->SubMissile[0];
+	if (!SKILLSSOR_TESTMISSILE(nMiddle))
+		return FALSE;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	if (!SkillsTestMissileAimFree(ptUnit, nMissile))
+		return FALSE;
+	hRoom = UnitGetPathRoom(ptUnit);
+	if (!hRoom)
+		return FALSE;
+	hRoom = DLightMapFindRoom(hRoom, nX, nY);
+	if (!SKILLS_TESTFLAG(ptSkill, SKILLSTXT_FLAG_InTown) && DungeonRoomIsTown(hRoom))
+		return FALSE;
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 0x21;
+	tArgs.hSource = ptUnit;
+	tArgs.nX = nX;
+	tArgs.nY = nY;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	nDX = ClientUnitGetX(ptUnit) - nX;
+	nDY = ClientUnitGetY(ptUnit) - nY;
+	tArgs.nDX = nX - nDY;
+	tArgs.nDY = nY + nDX;
+	MissileSpawnFromArgs(&tArgs);
+	tArgs.nDX = nX + nDY;
+	tArgs.nDY = nY - nDX;
+	MissileSpawnFromArgs(&tArgs);
+	tArgs.nDX = 0;
+	tArgs.nDY = 0;
+	tArgs.dwFlags = 1;
+	tArgs.dwMissile = nMiddle;
+	MissileSpawnFromArgs(&tArgs);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsSorChainLightningDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	int nMissile;
+	int nJumps;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	nJumps = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[0], nSkill, nLevel);
+	ptMissile = SkillsSpawnMissileTowardAim(ptUnit, nMissile, nSkill, nLevel);
+	if (!ptMissile)
+		return FALSE;
+	MissileSetScratchFirst(ptMissile, nJumps);
+	return TRUE;
+}
+
+BOOL __fastcall SkillsSorChainFromTargetDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	UNIT *ptMissile;
+	UNIT *ptTarget;
+	int nMissile;
+	int nJumps;
 	int nDX;
 	int nDY;
 
-	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
-		return;
-	if (!SkillsTestMissileAimFree(ptUnit, 68))
-		return;
-	hRoom = UnitGetPathRoom(ptUnit);
-	if (DungeonRoomIsTown(D2CommonDungeonFindRoomGame(hRoom, nX, nY)))
-		return;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 33;
-	tCreate.hSource = ptUnit;
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = 68;
-	nDX = (int)D2CommonUnitGetX(ptUnit) - nX;
-	nDY = (int)D2CommonUnitGetY(ptUnit) - nY;
-	tCreate.nDX = nX - nDY;
-	tCreate.nDY = nDX + nY;
-	MissileSpawnFromArgs(&tCreate);
-	tCreate.nDX = nDY + nX;
-	tCreate.nDY = nY - nDX;
-	MissileSpawnFromArgs(&tCreate);
-	tCreate.nDX = 0;
-	tCreate.nDY = 0;
-	tCreate.dwFlags = 1;
-	tCreate.dwMissile = 69;
-	MissileSpawnFromArgs(&tCreate);
-}
-
-void __fastcall SkillsSorOnChainLightningUse(UNIT *ptUnit, int nLevel)
-{
-	DWORD dwValue;
-	UNIT *ptMissile;
-
-	dwValue = (DWORD)((int)SkillsCalcParamThreeByLevel(SKILL_CHAIN_LIGHTNING, nLevel) / 5);
-	ptUnit->dwFlags0 |= 64;
-	ptMissile = SkillsSpawnMissileTowardAim(ptUnit, MISSILE_CHAINLIGHTNING, (DWORD)nLevel);
-	if (ptMissile)
-		MissileSetScratchFirst(ptMissile, dwValue);
-}
-
-
-void __fastcall SkillsSorOnMeteorUse(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptMissile;
-
-	ptUnit->dwFlags0 |= 64;
-	if (!SkillsTestMissileAimFree(ptUnit, MISSILE_METEORCENTER))
-		return;
-	ptMissile = SkillsSpawnMissileAtAim(ptUnit, MISSILE_METEORCENTER, (DWORD)nLevel);
-	if (!ptMissile)
-		return;
-	if (ptMissile->field_84)
-		DLightMapSetRadiusNow((LIGHT *)ptMissile->field_84, 4);
-	SoundInstCreateOrReuse(2437, ptMissile, 0, 0, 0);
-}
-
-void __fastcall SkillsSorOnBlizzardUse(UNIT *ptUnit, int nLevel)
-{
-	ptUnit->dwFlags0 |= 64;
-	if (SkillsTestMissileAimFree(ptUnit, MISSILE_BLIZZARDCENTER))
-		SkillsSpawnMissileAtAim(ptUnit, MISSILE_BLIZZARDCENTER, (DWORD)nLevel);
-}
-
-void __fastcall SkillsSorOnFrozenOrbUse(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptMissile;
-
-	ptUnit->dwFlags0 |= 64;
-	ptMissile = SkillsSpawnMissileTowardAim(ptUnit, MISSILE_FROZENORB, (DWORD)nLevel);
-	if (ptMissile)
-		MissileSetScratchFirst(ptMissile, 0);
-}
-
-static void __fastcall SkillsSorOnEnchantUse(UNIT *ptUnit, int nLevel)
-{
-	UNIT *ptTarget;
-
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	nJumps = SkillsCalcSkillsFormula(ptUnit, ptSkill->calc[0], nSkill, nLevel);
+	nDX = 0;
+	nDY = 0;
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (ptTarget)
-		UnitTestSelectEnemy(ptUnit, ptTarget);
+	{
+		nDX = ClientUnitGetX(ptTarget) - ClientUnitGetX(ptUnit);
+		nDY = ClientUnitGetY(ptTarget) - ClientUnitGetY(ptUnit);
+	}
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 0x21;
+	tArgs.hSource = ptUnit;
+	tArgs.nX = ClientUnitGetX(ptUnit) + nDX;
+	tArgs.nY = ClientUnitGetY(ptUnit) + nDY;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	if (!SkillsGetAim(ptUnit, &tArgs.nDX, &tArgs.nDY) || !tArgs.nDX || !tArgs.nDY)
+		return FALSE;
+	ptMissile = MissileSpawnFromArgs(&tArgs);
+	if (!ptMissile)
+		return FALSE;
+	MissileSetScratchFirst(ptMissile, nJumps);
+	return TRUE;
 }
 
-void __fastcall SkillsSorOnFrostNovaUse(UNIT *ptUnit, int nLevel)
+BOOL __fastcall SkillsSorAtFreeAimDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	ptUnit->dwFlags0 |= 64;
-	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_FROSTNOVA, 65535, (DWORD)nLevel, MissileTblsGetVel(MISSILE_FROSTNOVA));
+	int nMissile;
+
+	if (!DataTblsGetSkills(nSkill))
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	if (!SkillsTestMissileAimFree(ptUnit, nMissile))
+		return FALSE;
+	return SkillsSpawnMissileAtAim(ptUnit, nMissile, nSkill, nLevel) != NULL;
 }
 
-void __fastcall SkillsSorUpdateShiverArmor(UNIT *ptUnit)
+BOOL __fastcall SkillsSorHydraStart(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	DWORD hSkill;
-	int nCount;
+	PTSKILLSTXT ptSkill;
+	GAMEROOM *hRoom;
 	int nX;
 	int nY;
-	DWORD *ptSeed;
 
-	hSkill = SkillsFindByKeyAnyItem(ptUnit, 50);
-	if (!hSkill)
-		return;
-	nCount = (int)SkillsGetNodeScratchC(hSkill);
-	SkillsSetNodeScratchC(hSkill, nCount + 1);
-	if (nCount % 10)
-		return;
-	ptSeed = &ptUnit->tSeed;
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nX += (int)SeedRand(ptSeed, 10) - 5;
-	nY = (int)D2CommonUnitGetY(ptUnit);
-	nY += (int)SeedRand(ptSeed, 10) - 5;
-	MissileSpawnWithParticles(ptUnit, MISSILE_SPARKLE, (DWORD)nX, (DWORD)nY, 1, SeedRand(ptSeed, 3));
+	hRoom = UnitGetPathRoom(ptUnit);
+	if (!hRoom)
+		return FALSE;
+	if (!SkillsGetAim(ptUnit, &nX, &nY))
+		return FALSE;
+	hRoom = DLightMapFindRoom(hRoom, nX, nY);
+	if (!hRoom)
+		return FALSE;
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	if (!SKILLS_TESTFLAG(ptSkill, SKILLSTXT_FLAG_InTown) && DungeonRoomIsTown(hRoom))
+		return FALSE;
+	return TRUE;
 }
+
+BOOL __fastcall SkillsSorTowardAimDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	int nMissile;
+
+	if (!DataTblsGetSkills(nSkill))
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	SkillsMarkDone(ptUnit);
+	return SkillsSpawnMissileTowardAim(ptUnit, nMissile, nSkill, nLevel) != NULL;
+}
+
 void __fastcall SkillsSorUpdateBlaze(UNIT *ptUnit)
 {
-	CMISSILEARGS tCreate;
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	STATLIST *hList;
+	int nSkill;
 	int nLevel;
+	int nMissile;
 	int nX;
 	int nY;
-	PATH *ptPath;
 
-	ptPath = ptUnit->ptPath;
-	if (!StepTestSquareCrossed(ptPath))
+	if (!ptUnit->ptPath)
 		return;
-	if (ptUnit->eType == UNIT_MONSTER)
-		nLevel = (int)SkillsCalcNodeLevel(ptUnit, SkillsFindByKeyAnyItem(ptUnit, 187), 1);
-	else
-		nLevel = (int)SkillsCalcNodeLevel(ptUnit, SkillsFindByKeyAnyItem(ptUnit, 46), 1);
-	UnitGetPathRoom(ptUnit);
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
+	if (!StepTestSquareCrossed(ptUnit->ptPath))
+		return;
+	hList = StatsFindListByState(ptUnit, STATE_BLAZE);
+	if (!hList)
+		return;
+	nSkill = StatsListGetValueA(hList, 350, 0);
+	nLevel = StatsListGetValueA(hList, 351, 0);
+	if (nSkill <= 0 || nSkill >= sgptDataTables->nNumSkills)
+		return;
+	if (nLevel < 0)
+		nLevel = 1;
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return;
 	if (DungeonRoomIsTown(UnitGetPathRoom(ptUnit)))
 		return;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 33;
-	tCreate.hSource = ptUnit;
-	tCreate.nX = nX;
-	tCreate.nY = nY;
-	tCreate.nLevel = nLevel;
-	switch (SeedRand(&ptUnit->tSeed, 3))
+	nX = ClientUnitGetX(ptUnit);
+	nY = ClientUnitGetY(ptUnit);
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 0x21;
+	tArgs.hSource = ptUnit;
+	tArgs.nX = nX;
+	tArgs.nY = nY;
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (SKILL_CLTMISSILE(ptSkill, 2) >= 0)
 	{
-	case 0:
-		tCreate.dwMissile = 104;
-		break;
-	case 1:
-		tCreate.dwMissile = 105;
-		break;
-	case 2:
-		tCreate.dwMissile = 69;
-		break;
+		if (SKILL_CLTMISSILE(ptSkill, 3) >= 0)
+		{
+			switch (ClientSeedRand(&ptUnit->tSeed, 3))
+			{
+			case 0:
+				tArgs.dwMissile = SKILL_CLTMISSILE(ptSkill, 2);
+				MissileSpawnFromArgs(&tArgs);
+				return;
+			case 1:
+				tArgs.dwMissile = SKILL_CLTMISSILE(ptSkill, 3);
+				break;
+			}
+		}
+		else if (!ClientSeedRand(&ptUnit->tSeed, 2))
+			tArgs.dwMissile = SKILL_CLTMISSILE(ptSkill, 2);
 	}
-	MissileSpawnFromArgs(&tCreate);
+	MissileSpawnFromArgs(&tArgs);
 }
 
-void __fastcall SkillsSorOnThunderStormHit(UNIT *ptUnit, UNIT *ptTarget, int nLevel, DWORD dwSeed, DWORD dwY, int nCharges)
+BOOL __fastcall SkillsSorThunderStormDo(UNIT *ptUnit, int nSkill, int nLevel)
 {
-	CMISSILEARGS tCreate;
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
 	UNIT *ptMissile;
+	UNIT *ptTarget;
+	int nMissile;
 
-	if (!ptUnit || !ptTarget)
-		return;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 1;
-	tCreate.hSource = ptUnit;
-	tCreate.nX = D2CommonUnitGetX(ptTarget);
-	tCreate.nY = D2CommonUnitGetY(ptTarget);
-	tCreate.dwMissile = 166;
-	tCreate.nLevel = nLevel;
-	ptMissile = MissileSpawnFromArgs(&tCreate);
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	ptTarget = UnitFindPathTarget(ptUnit);
+	if (!ptTarget)
+		return FALSE;
+	if (!ptUnit)
+		return FALSE;
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 1;
+	tArgs.hSource = ptUnit;
+	tArgs.nX = ClientUnitGetX(ptTarget);
+	tArgs.nY = ClientUnitGetY(ptTarget);
+	tArgs.nSkill = nSkill;
+	tArgs.nLevel = nLevel;
+	tArgs.dwMissile = nMissile;
+	ptMissile = MissileSpawnFromArgs(&tArgs);
 	if (ptMissile)
 	{
 		ParticleSetPlace(ptMissile, 0, 0, 280);
-		ParticleSetSpeed(ptMissile, 0, 0, (DWORD)-40, 1);
+		ParticleSetSpeed(ptMissile, 0, 0, -40, 1);
 	}
-	EnvStartLightning(0);
-	GfxUnitAddOverlay(ptTarget, 1, 2, 0, 0, 0, 0, 0);
+	EnvStartLightning(FALSE);
+	if (ptSkill->prgoverlay > 0)
+		GfxUnitAddOverlay(ptTarget, ptSkill->prgoverlay, 2, 0, 0, 0, 0, 0);
+	return TRUE;
 }
 
-void __fastcall SkillsSorOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
+int __fastcall SkillsSorOnHitReturnFire(int nEvent, UNIT *ptUnit, UNIT *ptOther, DWORD dwArg, DWORD dwSkill, DWORD dwLevel)
 {
-	DWORD hSkill;
-	DWORD dwLight;
-
-	hSkill = UnitGetSkillThirdCached(ptUnit);
-	nSkillId -= SKILL_SORCERESS_FIRST;
-#line 730
-	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_SORCERESS_SKILLS);
-	if (!hSkill)
-		return;
-	if (sgatSorceressSkills[nSkillId].dwMissile != 65535)
-	{
-		SkillsSpawnMissileTowardAim(ptUnit, sgatSorceressSkills[nSkillId].dwMissile, (DWORD)nLevel);
-		ptUnit->dwFlags0 |= 64;
-	}
-	if (sgatSorceressSkills[nSkillId].pfnDo)
-		sgatSorceressSkills[nSkillId].pfnDo(ptUnit, nLevel);
-	else
-		ptUnit->dwFlags0 |= 64;
-	dwLight = SkillsExchangeSelected(ptUnit, 0);
-	if (dwLight)
-		DLightMapDestroyLight((LIGHT *)dwLight);
-}
-
-void __fastcall SkillsSorOnSkillStart(UNIT *ptUnit, int nSkillId, int nLevel)
-{
-	nSkillId -= SKILL_SORCERESS_FIRST;
-#line 758
-	D2ASSERT(nSkillId >= 0 && nSkillId < NUM_SORCERESS_SKILLS);
-	if (sgatSorceressSkills[nSkillId].pfnStart && !sgatSorceressSkills[nSkillId].pfnStart(ptUnit, nLevel))
-	{
-		UnitSetSkillThirdCached(ptUnit, 0);
-		if (ptUnit->eType == UNIT_PLAYER)
-			UnitSndChangeMode(ptUnit, 1);
-		if (ptUnit->eType == UNIT_MONSTER)
-			UnitSndChangeMode(ptUnit, 1);
-		return;
-	}
-	if (sgatSorceressSkills[nSkillId].dwStartSound)
-		SoundInstCreateOrReuse(sgatSorceressSkills[nSkillId].dwStartSound, ptUnit, 0, 0, 0);
-	if (sgatSorceressSkills[nSkillId].nOverlay != -1)
-		GfxUnitAddOverlay(ptUnit, (DWORD)sgatSorceressSkills[nSkillId].nOverlay, 2, 0, 0, 0, 0, 0);
-	if (sgatSorceressSkills[nSkillId].dwMissile != 65535)
-		SkillsSetUnitMissileLight(ptUnit, sgatSorceressSkills[nSkillId].dwMissile);
-}
-
-void __fastcall SkillsSorSpawnReturnFire(UNIT *ptMissile, UNIT *ptTarget)
-{
-	CMISSILEARGS tCreate;
+	CMISSILEARGS tArgs;
+	PTSKILLSTXT ptSkill;
+	PTMISSILESTXT ptStats;
 	UNIT *ptOwner;
-	DWORD hList;
+	int nMissile;
 
-	ptOwner = UnitFindReferenced(ptMissile);
-	hList = StatsFindListByState(ptTarget, 20);
-	if (!ptOwner || !hList)
-		return;
-	if (!UnitTestSelectEnemy(ptTarget, ptOwner))
-		return;
-	if (!((MISSILESTXT *)MissileTblsGetMissile(ptMissile->dwClassId))->ReturnFire)
-		return;
-	memset(&tCreate, 0, sizeof(tCreate));
-	tCreate.dwFlags = 32;
-	tCreate.hSource = ptTarget;
-	tCreate.hSpawnLocation = ptTarget;
-	tCreate.nLevel = (int)StatsListGetValueA(hList, 168);
-	tCreate.dwMissile = 264;
-	tCreate.nDX = (int)D2CommonUnitGetX(ptOwner);
-	tCreate.nDY = (int)D2CommonUnitGetY(ptOwner);
-	MissileSpawnFromArgs(&tCreate);
-	GfxUnitAddOverlay(ptTarget, 44, 2, 0, 0, 0, 0, 0);
+	if (nEvent)
+		return 0;
+	if (!ptUnit || !ptOther)
+		return 0;
+	ptOwner = UnitFindReferenced(ptOther);
+	if (!ptOwner)
+		return 0;
+	if (!UnitTestSelectEnemy(ptUnit, ptOwner))
+		return 0;
+	ptStats = DataTblsGetMissiles(ptOther->dwClassId);
+	if (!SKILLS_TESTFLAG(ptStats, MISSILESTXT_FLAG_ReturnFire))
+		return 0;
+	ptSkill = DataTblsGetSkills(dwSkill);
+	if (!ptSkill)
+		return 0;
+	nMissile = SKILL_CLTMISSILE(ptSkill, 1);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return 0;
+	memset(&tArgs, 0, sizeof(CMISSILEARGS));
+	tArgs.dwFlags = 32;
+	tArgs.hSource = ptUnit;
+	tArgs.hSpawnLocation = ptUnit;
+	tArgs.nSkill = dwSkill;
+	tArgs.nLevel = dwLevel;
+	tArgs.dwMissile = nMissile;
+	tArgs.nDX = ClientUnitGetX(ptOwner);
+	tArgs.nDY = ClientUnitGetY(ptOwner);
+	MissileSpawnFromArgs(&tArgs);
+	if (ptSkill->cltoverlaya >= 0 && ptSkill->cltoverlaya < sgptDataTables->nNumOverlays)
+		GfxUnitAddOverlay(ptUnit, ptSkill->cltoverlaya, 2, 0, 0, 0, 0, 0);
+	return 1;
+}
+
+BOOL __fastcall SkillsSorSparkleDo(UNIT *ptUnit, int nSkill, int nLevel)
+{
+	PTSKILLSTXT ptSkill;
+	D2SEED *ptSeed;
+	SKILL *hSkill;
+	int nMissile;
+	int nPause;
+	int nRadius;
+	int nHeight;
+	int nTurn;
+	int nX;
+	int nY;
+
+	ptSkill = DataTblsGetSkills(nSkill);
+	if (!ptSkill)
+		return FALSE;
+	nMissile = SkillsAssGetMissile(ptUnit, nSkill);
+	if (!SKILLSSOR_TESTMISSILE(nMissile))
+		return FALSE;
+	hSkill = SkillsFindByKeyAnyItem(ptUnit, nSkill);
+	if (!hSkill)
+		return FALSE;
+	nPause = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[0], nSkill, nLevel);
+	if (nPause <= 0)
+		return FALSE;
+	nRadius = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[1], nSkill, nLevel);
+	if (nRadius <= 0)
+		return FALSE;
+	nHeight = SkillsCalcSkillsFormula(ptUnit, ptSkill->cltcalc[2], nSkill, nLevel);
+	if (nHeight <= 0)
+		return FALSE;
+	nTurn = SkillsGetNodeScratchC(hSkill);
+	SkillsSetNodeScratchC(hSkill, nTurn + 1);
+	if (nTurn % nPause)
+		return TRUE;
+	ptSeed = (D2SEED *)&ptUnit->tSeed;
+	if (!ptSeed)
+		return FALSE;
+	nX = ClientUnitGetX(ptUnit) + ClientSeedRand(ptSeed, nRadius * 2 + 1) - nRadius;
+	nY = ClientUnitGetY(ptUnit) + ClientSeedRand(ptSeed, nRadius * 2 + 1) - nRadius;
+	SkillsMissileArc(ptUnit, nMissile, 0, 0, nX, nY, nSkill, nLevel, ClientSeedRand(ptSeed, nHeight));
+	return TRUE;
 }

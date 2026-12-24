@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2BNClient\\BNetGW.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2BNClient\\BNetGW.cpp"
 #define BNGATEWAYACCESS_API __declspec(dllexport)
 #include "Bnclient.h"
 #include "Macros.h"
@@ -32,7 +32,7 @@ void __stdcall BNGatewayAccess::Load()
 	{
 		BnclientLogPrintf("Obsolete gateway list (%d) - autodeleting", regionListVersion);
 		fChosen = FALSE;
-		Unload();
+		SaveAndUnload();
 		SRegDeleteValue("Configuration", "Diablo II Battle.net gateways", 2);
 	}
 	if (!regionList)
@@ -107,7 +107,7 @@ void BNGatewayAccess::PickClosestZone(int nBias)
 	SetCurGateway(nBest);
 }
 
-void __stdcall BNGatewayAccess::Unload()
+void __stdcall BNGatewayAccess::SaveAndUnload()
 {
 	char *p, *pList;
 	const char *pszValue;
@@ -375,7 +375,7 @@ void __stdcall BNGatewayAccess::UpdateGatewaysFromIni(char *pszIni)
 		BnclientLogPrintf("Parsing new gateway list (version %d)", dwVersion);
 		nBias = regionList ? GMT(CurGateway()) * 60 : GetSystemTimeZone();
 		fChosen = FALSE;
-		Unload();
+		SaveAndUnload();
 		fOverride = FALSE;
 		fChosen = TRUE;
 		regionListVersion = dwVersion;
@@ -435,7 +435,7 @@ void __stdcall BNGatewayAccess::UpdateGatewaysFromIni(char *pszIni)
 		regionList = buffer;
 		regionListSize = bufferlength;
 		PickClosestZone(nBias);
-		Unload();
+		SaveAndUnload();
 		Load();
 	}
 }

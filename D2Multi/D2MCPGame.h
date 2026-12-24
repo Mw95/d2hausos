@@ -1,7 +1,6 @@
 #ifndef D2MCPGAME_H
 #define D2MCPGAME_H
 
-/* the realm's game records, for the files that call D2MCPClient */
 #include "D2MCPClient.h"
 
 struct D2MCPGAMECREATE

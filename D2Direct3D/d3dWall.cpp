@@ -1,6 +1,6 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dWall.cpp"
+/* The statement logic of D3DDrawWallLit (its place as an inner function) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Direct3D\\Src\\d3dWall.cpp"
 #include "d3dCaches.h"
-#include "Storm.h"
 #include "D2Direct3DImports.h"
 #include "Macros.h"
 #define NUMBER_OF_SUPPORTED_TILE_TYPES	10
@@ -312,7 +312,7 @@ static inline BOOL D3DWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *pd
 
 static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary);
 
-BOOL __fastcall D3DDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+static inline BOOL D3DWallDraw(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
 {
 	BOOL fDrawn;
 
@@ -330,7 +330,10 @@ BOOL __fastcall D3DDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLi
 	return fDrawn;
 }
 
-extern int PLACEHOLDER_WallCounterPad00; extern int PLACEHOLDER_WallCounterPad01; extern int PLACEHOLDER_WallCounterPad02; extern int PLACEHOLDER_WallCounterPad03; extern int PLACEHOLDER_WallCounterPad04; extern int PLACEHOLDER_WallCounterPad05; extern int PLACEHOLDER_WallCounterPad06; extern int PLACEHOLDER_WallCounterPad07; extern int PLACEHOLDER_WallCounterPad08; extern int PLACEHOLDER_WallCounterPad09; extern int PLACEHOLDER_WallCounterPad10; extern int PLACEHOLDER_WallCounterPad11; extern int PLACEHOLDER_WallCounterPad12; extern int PLACEHOLDER_WallCounterPad13; extern int PLACEHOLDER_WallCounterPad14; extern int PLACEHOLDER_WallCounterPad15; extern int PLACEHOLDER_WallCounterPad16; extern int PLACEHOLDER_WallCounterPad17; extern int PLACEHOLDER_WallCounterPad18; extern int PLACEHOLDER_WallCounterPad19; extern int PLACEHOLDER_WallCounterPad20; extern int PLACEHOLDER_WallCounterPad21; extern int PLACEHOLDER_WallCounterPad22; extern int PLACEHOLDER_WallCounterPad23; extern int PLACEHOLDER_WallCounterPad24; extern int PLACEHOLDER_WallCounterPad25; extern int PLACEHOLDER_WallCounterPad26; extern int PLACEHOLDER_WallCounterPad27; extern int PLACEHOLDER_WallCounterPad28; extern int PLACEHOLDER_WallCounterPad29; extern int PLACEHOLDER_WallCounterPad30; extern int PLACEHOLDER_WallCounterPad31; extern int PLACEHOLDER_WallCounterPad32;
+BOOL __fastcall D3DDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+{
+	return D3DWallDraw(pTile, nX, nY, pdwLight, nBoundary, bAlpha);
+}
 
 static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
 {
@@ -440,18 +443,8 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, 
 
 BOOL __fastcall D3DDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
-	BOOL fDrawn;
+	BYTE bAlpha;
 
-	fDrawn = FALSE;
-	if (D3DWallLoadTile(pTile))
-	{
-		D3DSetBlendMode(1);
-		D3DSetAlphaMode(1);
-		D3DSetFilterMode(1);
-		if (D3DGetPerspective())
-			fDrawn = D3DWallDrawLitPerspective(pTile, nX, nY, pdwLight, 255, nBoundary);
-		else
-			fDrawn = D3DWallDrawLit(pTile, nX, nY, pdwLight, 255, nBoundary);
-	}
-	return fDrawn;
+	bAlpha = 255;
+	return D3DWallDraw(pTile, nX, nY, pdwLight, nBoundary, bAlpha);
 }

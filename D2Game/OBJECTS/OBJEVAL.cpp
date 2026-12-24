@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\OBJECTS\\OBJEVAL.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\OBJECTS\\OBJEVAL.CPP"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
@@ -7,46 +7,19 @@
 #include "../UNIT/SUnitDmg.h"
 #include "../SKILLS/Skills.h"
 
-BYTE __fastcall ObjectRegenerateModes(void)
-{
-	return 2;
-}
-
-void __fastcall ObjectEvalSetLinkValue(UNIT *hObject, int nValue)
-{
-	OBJLINKS *ptLinks;
-
-	ptLinks = (OBJLINKS *)UnitGetObjectLinks(hObject);
-	if (ptLinks)
-		ptLinks->nValue = nValue;
-}
-
-int __fastcall ObjectEvalGetLinkValue(UNIT *hObject)
-{
-	OBJLINKS *ptLinks;
-
-	ptLinks = (OBJLINKS *)UnitGetObjectLinks(hObject);
-	if (ptLinks)
-		return ptLinks->nValue;
-	return -1;
-}
-
 static DWORD ObjectEvalRollDamage(UNIT *hObject, DWORD nMinD  , DWORD nMaxD  )
 {
 	DWORD dwRoll;
-	MISSOBJECTSTXT *ptObjectData;
+	OBJECTSTXT *ptObjectData;
 	DWORD dwDamage;
 
-#line 17
+#line 20
 	D2ASSERT(nMinD <= nMaxD);
 	nMaxD = nMaxD - nMinD + 256;
-	if (nMaxD)
-		dwRoll = SeedRand(&hObject->tSeed, nMaxD);
-	else
-		dwRoll = 0;
-	ptObjectData = (MISSOBJECTSTXT *)ObjTblsGetObject(hObject->dwClassId);
-	dwDamage = (dwRoll + nMinD) * ptObjectData->bDamage / 100;
-#line 24
+	dwRoll = SeedRoll(&hObject->tSeed, nMaxD) + nMinD;
+	ptObjectData = ObjTblsGetObject(UnitGetClass(hObject));
+	dwDamage = dwRoll * ptObjectData->bDamage / 100;
+#line 27
 	D2WARN(ptObjectData->bDamage);
 	return dwDamage;
 }
@@ -57,140 +30,59 @@ void __fastcall ObjectEvalDamageEnemy(GAME *ptGame, UNIT *hObject, UNIT *hEnemy,
 	int nLife;
 	int nMinD;
 	int nMaxD;
-	int nStat12;
-	int nRoll;
+	int nEnemyLevel;
 	int nChance;
 	DWORD dwDamage;
 	DAMAGE tDamage;
-	int i;
 	D2SEED *ptSeed;
 
-	hRoom = (GAMEROOM *)UnitGetPathRoom(hEnemy);
+	hRoom = UnitGetPathRoom(hEnemy);
 	DungeonRoomGetLevelId(hRoom);
-	if (DungeonRoomIsTown((DUNGEONROOM *)hRoom))
+	if (DungeonRoomIsTown(hRoom))
 		return;
 	if (UnitTestLineBlockedIgnoring(hEnemy, hObject, 2052))
 		return;
 	ptSeed = &hObject->tSeed;
-#line 61
+#line 63
 	D2ASSERT(hEnemy != NULL);
-	nLife = StatsUnitGetValue(hEnemy, 6);
-	nRoll = nLife >> 5;
-	if (nRoll > 1)
-		nMinD = nRoll;
-	else
-		nMinD = 1;
-	nRoll = nMinD + 1;
-	if ((nLife >> 3) > nRoll)
-		nMaxD = (nLife >> 3);
-	else
-		nMaxD = nRoll;
-	nStat12 = StatsUnitGetValue(hEnemy, 12);
+	nLife = StatsUnitGetValue(hEnemy, STATS_HITPOINTS, 0);
+	nMinD = max(nLife >> 5, 1);
+	nMaxD = max(nLife >> 3, nMinD + 1);
+	nEnemyLevel = StatsUnitGetValue(hEnemy, STATS_LEVEL, 0);
 
-	nChance = nStat12 >> 2;
-	nChance = ((BYTE)((nChance ? (int)SeedRand(ptSeed, nChance) : 0) + nStat12) - (StatsUnitGetValue(hEnemy, 2) >> 1) * 5 - nStat12)
-		* 2 - StatsUnitGetValue(hEnemy, 31) + 125;
+	nChance = nEnemyLevel >> 2;
+	nChance = ((BYTE)(nEnemyLevel + SeedRoll(ptSeed, nChance)) - (StatsUnitGetValue(hEnemy, STATS_DEXTERITY, 0) >> 1) * 5 - nEnemyLevel)
+		* 2 - StatsUnitGetValue(hEnemy, STATS_ARMORCLASS, 0) + 125;
 	if (nChance < 65)
 		nChance = 65;
-	if ((int)SeedRand(&hObject->tSeed, 100) >= nChance)
+	if (SeedRoll(&hObject->tSeed, 100) >= nChance)
 		return;
 	dwDamage = ObjectEvalRollDamage(hObject, nMinD, nMaxD);
 	if (!dwDamage)
 		return;
-	memset(&tDamage, 0, sizeof(tDamage));
+	memset(&tDamage, 0, sizeof(DAMAGE));
 	switch (nType)
 	{
 	case 1:
-		tDamage.nFireDamage = (int)dwDamage;
+		tDamage.nFireDamage = dwDamage;
 		tDamage.dwHitClass = 32;
 		break;
 	case 2:
-		tDamage.nLightningDamage = (int)dwDamage;
+		tDamage.nLightningDamage = dwDamage;
 		tDamage.dwHitClass = 64;
 		break;
 	case 3:
-		tDamage.nColdDamage = (int)dwDamage;
+		tDamage.nColdDamage = dwDamage;
 		tDamage.dwHitClass = 48;
 		break;
 	default:
-		tDamage.nPhysicalDamage = (int)dwDamage;
+		tDamage.nPhysicalDamage = dwDamage;
 		break;
 	}
 	tDamage.wFlags = 1;
-	if (!StatsGetState(hEnemy, 54))
+	if (!StatsGetState(hEnemy, STATE_UNINTERRUPTABLE))
 		tDamage.wFlags |= 4;
 	SUnitDmgResist(ptGame, hObject, hEnemy, &tDamage);
 	SUnitDmgApply(ptGame, hObject, hEnemy, 0, &tDamage);
 	SUnitDmgReact(ptGame, hObject, hEnemy, &tDamage);
-}
-
-void __fastcall ObjectEvalUpdate(GAME *ptGame, UNIT *hObject)
-{
-	WORD wMode;
-	int nEnv;
-
-	wMode = (WORD)hObject->dwMode;
-	if (hObject->dwClassId == 399)
-	{
-		switch (wMode)
-		{
-		case 0:
-		case 2:
-			break;
-		default:
-			return;
-		}
-		EventAdd(ptGame, hObject, 8, (int)SeedRand(ObjectRgnGetSeed(ptGame, (GAMEROOM *)UnitGetPathRoom(hObject)), 250) + ptGame->nFrame + 25);
-		UnitSetMode(hObject, 1);
-		EventAdd(ptGame, hObject, 1, (int)((DWORD)((MISSOBJECTSTXT *)ObjTblsGetObject(hObject->dwClassId))->FrameCnt[1] >> 8) + ptGame->nFrame + 1);
-		return;
-	}
-	nEnv = EnvGetCycleValue(ptGame->ptAct[0]);
-	switch (nEnv)
-	{
-	case 0:
-		if (wMode == 2 || wMode == 1)
-			UnitSetMode(hObject, 0);
-		EventAdd(ptGame, hObject, 8, ptGame->nFrame + 1000);
-		return;
-	case 1:
-	case 2:
-	case 3:
-		if (wMode == 0)
-		{
-			UnitSetMode(hObject, 1);
-			EventAdd(ptGame, hObject, 1, (int)((DWORD)((MISSOBJECTSTXT *)ObjTblsGetObject(hObject->dwClassId))->FrameCnt[1] >> 8) + ptGame->nFrame + 1);
-		}
-		EventAdd(ptGame, hObject, 8, ptGame->nFrame + 1000);
-		return;
-	}
-	EventAdd(ptGame, hObject, 8, ptGame->nFrame + 600);
-}
-
-void __fastcall ObjectEvalOpenRedPortal(GAME *ptGame, UNIT *hObject)
-{
-	int nLevelId;
-	int nDest;
-	UNIT *hPortal;
-	BYTE bFlags;
-
-	nLevelId = (int)DungeonRoomGetLevelId((GAMEROOM *)UnitGetPathRoom(hObject));
-	nDest = 127;
-	switch (nLevelId)
-	{
-	case 111:
-		nDest = 125;
-		break;
-	case 112:
-		nDest = 126;
-		break;
-	}
-	hPortal = SkillsOpenPortalEnd(ptGame, hObject, nDest, nLevelId);
-	if (hPortal)
-	{
-		bFlags = (BYTE)(UnitGetObjectFlags(hPortal) | 3);
-		UnitSetObjectFlags(hPortal, bFlags);
-	}
-	DungeonRoomSetHold((GAMEROOM *)UnitGetPathRoom(hObject), 0);
-	DungeonRoomSetHold((GAMEROOM *)UnitGetPathRoom(hPortal), 0);
 }

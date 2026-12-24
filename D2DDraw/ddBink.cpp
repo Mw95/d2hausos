@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2DDraw\\Src\\ddBink.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2DDraw\\Src\\ddBink.cpp"
 #include "ddCore.h"
 #include "Storm.h"
 #include "D2DDrawImports.h"
@@ -15,7 +15,7 @@ struct BINK
 static DWORD sgnBinkX = 0;
 static DWORD sgnBinkY = 0;
 static BINK *sgptBink = NULL;
-static void *PLACEHOLDER_UnreferencedData_10018a74 = NULL;
+static void *sgpBinkUnread = NULL;
 static DWORD sgdwBinkSurfaceType = 0;
 static BOOL sgfBinkStop = FALSE;
 static BOOL sgfBinkQuit = FALSE;

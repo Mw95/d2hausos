@@ -47,6 +47,15 @@ class HASHKEY_NONE;
 typedef struct HCELLIST__ { int unused; } *HCELLIST;
 typedef struct HLOCKEDCELLIST__ { int unused; } *HLOCKEDCELLIST;
 
+#define STORM_ITERATE(T, tList, ptElement) \
+	for (T *ptElement = (tList).Head(), *ptIterateDelete = NULL; (INT_PTR)ptElement > 0; \
+		ptIterateDelete \
+			? (ptElement = (tList).FreeElement(ptElement), \
+				ptElement = (INT_PTR)ptIterateDelete > 0 ? ptElement : NULL, \
+				ptIterateDelete = NULL, \
+				ptElement) \
+			: ptElement = (tList).LinkNext(ptElement))
+
 template <class T> class TSGetLink;
 template <class T> class TSGetExplicitLink;
 template <class T, class TGetLink> struct TSList;
@@ -282,7 +291,7 @@ public:
 	{
 		DWORD i;
 
-		for (i = 0; i < Count(); i++)
+		for (i = 0; i < m_count; i++)
 			Destruct(&(*this)[i]);
 		if (m_data)
 			STORM_FREE(Ptr(), STORM_TYPENAME(T));
@@ -341,7 +350,10 @@ template <class T, class TCD> inline void SReallocData(TSGrowableArray<T, TCD> *
 		ptArray->m_data = (T *)STORM_ALLOC(dwAlloc * sizeof(T), STORM_TYPENAME(T), 0);
 		if (ptOldData)
 		{
-			dwMove = dwAlloc < ptArray->m_count ? dwAlloc : ptArray->m_count;
+			if (dwAlloc < ptArray->m_count)
+				dwMove = dwAlloc;
+			else
+				dwMove = ptArray->m_count;
 			for (i = 0; i < dwMove; i++)
 			{
 				TCD::CopyConstruct(&ptArray->m_data[i], &ptOldData[i]);
@@ -508,7 +520,7 @@ public:
 				m_fullness -= 3;
 			else
 				m_fullness = 0;
-			for (T *ptEntry = m_slotlistarray[dwSlot].Head(), *ptDelete = NULL; (INT_PTR)ptEntry > 0; ptDelete ? (ptEntry = m_slotlistarray[dwSlot].FreeElement(ptEntry), ptEntry = (INT_PTR)ptDelete > 0 ? ptEntry : NULL, ptDelete = NULL, ptEntry) : ptEntry = m_slotlistarray[dwSlot].LinkNext(ptEntry))
+			STORM_ITERATE(T, m_slotlistarray[dwSlot], ptEntry)
 			{
 				if (++m_fullness > 13)
 				{
@@ -527,7 +539,7 @@ public:
 	}
 	T *Ptr(UINT dwHashVal, const K &tKey)
 	{
-		for (T *ptElement = m_slotlistarray[dwHashVal & m_hashmask].Head(), *ptDelete = NULL; (INT_PTR)ptElement > 0; ptDelete ? (ptElement = m_slotlistarray[dwHashVal & m_hashmask].FreeElement(ptElement), ptElement = (INT_PTR)ptDelete > 0 ? ptElement : NULL, ptDelete = NULL, ptElement) : ptElement = m_slotlistarray[dwHashVal & m_hashmask].LinkNext(ptElement))
+		STORM_ITERATE(T, m_slotlistarray[dwHashVal & m_hashmask], ptElement)
 		{
 			DWORD dwElementHash = ptElement->m_hashval;
 

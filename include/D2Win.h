@@ -1,7 +1,6 @@
 #ifndef D2WIN_IMPORTS_H
 #define D2WIN_IMPORTS_H
 
-/* The functions D2Win.dll exports, in the order of its ordinals; the types are the exporter's (D2Win/), the names mostly ours */
 #include <windows.h>
 
 struct _PARAMS;
@@ -96,7 +95,7 @@ BOOL __fastcall D2WinClearTextBox(void *hChild);
 const Unicode *__fastcall D2WinTextBoxGetSelectedLine(void *hChild);
 int __fastcall D2WinTextBoxGetSelectedNum(void *hChild);
 int __fastcall D2WinTextBoxSetSelectedNum(void *hChild, int nLine);
-BOOL __fastcall D2WinTextBoxAddColorLineUnicode(void *hChild, const Unicode *pwszText, DWORD dwColor, BYTE bBroken);
+BOOL __fastcall D2WinTextBoxAddColorLineUnicode(void *hChild, const Unicode *pwszText, DWORD dwColor, BYTE bBroken, int nIndent);
 int __fastcall D2WinTextBoxGetNumLines(void *hChild);
 BOOL __fastcall D2WinTextBoxSetTop(void *hChild, int nLine);
 int __fastcall D2WinTextBoxGetTop(void *hChild);
@@ -251,5 +250,8 @@ void __fastcall D2WinScrollbarSetPageStep(void *hChild, int nPageStep);
 int __fastcall D2WinTextBoxScrollbarGetPageStep(void *hChild);
 void __fastcall D2WinTextBoxScrollbarSetPageStep(void *hChild, int nPageStep);
 BOOL __cdecl D2WinArchiveAskExpansionDisc(void);
+PFNFONTHOVERTEXT __fastcall D2WinFontGetSetHoverText(void);
+PFNFONTTEXTSIZE __fastcall D2WinFontGetGetTextSize(void);
+void __fastcall D2WinTextBoxSetNarrowLineGap(BOOL fNarrow);
 
 #endif

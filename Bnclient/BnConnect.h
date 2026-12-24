@@ -62,4 +62,6 @@ static __inline int BnConnectSendMessage(BYTE bMessage, const void *pData, DWORD
 	return SafesockSend(sgptConnection, (const char *)abBuffer, dwSize);
 }
 
+extern BOOL sgfEmailWanted;
+
 #endif

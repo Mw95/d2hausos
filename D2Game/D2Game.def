@@ -2,11 +2,11 @@ LIBRARY D2Game
 EXPORTS
     ?ArenaGetUnwrittenValue@@YAKXZ @10001 NONAME
     ?GameSetDataTable@@YGXPAU?$TSExportTableSync@UGAME@@UHASHKEY_NONE@@@@PAX@Z @10002 NONAME
-    ?GameProcessMessages@@YGKXZ @10003 NONAME
+    ?GameProcessMessages@@YGXXZ @10003 NONAME
     ?GameUpdateAll@@YGKH@Z @10004 NONAME
     ?GameSendAll@@YGKHH@Z @10005 NONAME
     ?GameCloseAll@@YAXXZ @10006 NONAME
-    ?GameReceiveData@@YGKKPAEGGKKPAK@Z @10007 NONAME
+    ?GameReceiveData@@YGKKPAEGGKKPAKK@Z @10007 NONAME
     ?GameSetFps@@YGHH@Z @10008 NONAME
     ?GameSetStartAct@@YGKK@Z @10009 NONAME
     ?GameSetSeed@@YGKK@Z @10010 NONAME
@@ -32,7 +32,7 @@ EXPORTS
     ?SUnitDmgRollRange@@YGHPAUUNIT@@PAH1@Z @10033 NONAME
     ?GuildsSpawnRankObject@@YIXPAUGAME@@HE@Z @10034 NONAME
     ?DebugQuestsClearGate@@YAXXZ @10035 NONAME
-    ?PlrMsgSetSaveEnabled@@YIXK@Z @10036 NONAME
+    ?PlrSaveSetEnabled@@YIXK@Z @10036 NONAME
     ?QuestsGetPickedSet@@YGKPAUGAME@@@Z @10037 NONAME
     ?QuestsTestQuest@@YGHPAUGAME@@H@Z @10038 NONAME
     ?TaskInitTimer@@YAXXZ @10039 NONAME
@@ -56,4 +56,6 @@ EXPORTS
     ?GameGetExpansionCount@@YGHXZ @10057 NONAME
     ?GameGetExpansionClientCount@@YGHXZ @10058 NONAME
     ?PlayerSetPlayersOverride@@YIXH@Z @10059 NONAME
-    ?GameGetInfoByName@@YGHPBDPAUGAMEINFO@@@Z @10060 NONAME
+    ?GameExportEmpty1@@YGXXZ @10060 NONAME
+    ?GameExportEmpty2@@YGXXZ @10061 NONAME
+    ?GameExportEcho@@YGKK@Z @10062 NONAME

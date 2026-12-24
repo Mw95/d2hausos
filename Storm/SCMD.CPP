@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SCMD.CPP"
+/* The statement logic of the list follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SCMD.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -70,11 +71,7 @@ struct CMDARG
 	PFNCMDCALLBACK pfnCallback;
 };
 
-typedef char CMDEMPTY[4];
-
 static BOOL sgfCmdOptionalArg = FALSE;
-static CMDEMPTY sgszCmdNoArgument = {0};
-static char sgszCmdNoName[4] = {0};
 
 #define SMEM_ZERO 8
 
@@ -124,13 +121,11 @@ BOOL __stdcall SCmdIsArgumentSet(DWORD dwId)
 	CMDDEF *ptDef;
 	CMDLIST *ptList;
 	int nList;
-	int nFirst;
 
 	for (nList = 0; nList <= 1; nList++)
 	{
 		ptList = nList ? &sgtCmdOptions : &sgtCmdArgList;
-		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
+		for (ptDef = ptList->Head(); (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
 			if (ptDef->dwId == dwId)
 				return ptDef->fSet;
 	}
@@ -142,13 +137,11 @@ BOOL __fastcall SCmdDestroy(void)
 	CMDDEF *ptDef;
 	CMDLIST *ptList;
 	int nList;
-	int nFirst;
 
 	for (nList = 0; nList <= 1; nList++)
 	{
 		ptList = SCmdList(nList);
-		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (SCmdList(nList))->LinkNext(ptDef))
+		for (ptDef = ptList->Head(); (INT_PTR)ptDef > 0; ptDef = (SCmdList(nList))->LinkNext(ptDef))
 			if ((ptDef->dwFlags & CMD_KIND) == CMD_KIND_STRING && ptDef->dwValue)
 			{
 #line 530
@@ -172,13 +165,11 @@ DWORD __stdcall SCmdGetNum(DWORD dwId)
 	CMDDEF *ptDef;
 	CMDLIST *ptList;
 	int nList;
-	int nFirst;
 
 	for (nList = 0; nList <= 1; nList++)
 	{
 		ptList = nList ? &sgtCmdOptions : &sgtCmdArgList;
-		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
+		for (ptDef = ptList->Head(); (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
 			if (ptDef->dwId == dwId)
 				return ptDef->dwValue;
 	}
@@ -190,7 +181,6 @@ BOOL __stdcall SCmdGetString(DWORD dwId, char *pszBuffer, DWORD dwBufferChars)
 	CMDDEF *ptDef;
 	CMDLIST *ptList;
 	int nList;
-	int nFirst;
 
 	if (pszBuffer)
 		*pszBuffer = 0;
@@ -201,8 +191,7 @@ BOOL __stdcall SCmdGetString(DWORD dwId, char *pszBuffer, DWORD dwBufferChars)
 	for (nList = 0; nList <= 1; nList++)
 	{
 		ptList = nList ? &sgtCmdOptions : &sgtCmdArgList;
-		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptDef = (CMDDEF *)nFirst; (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
+		for (ptDef = ptList->Head(); (INT_PTR)ptDef > 0; ptDef = (nList ? &sgtCmdOptions : &sgtCmdArgList)->LinkNext(ptDef))
 			if (ptDef->dwId == dwId)
 			{
 				if (ptDef->dwValue)
@@ -237,7 +226,7 @@ BOOL __stdcall SCmdProcess(const char *pszCommandLine, BOOL fSkipFirst, PFNCMDEX
 			ptArg = SCmdNextOf(ptArg);
 	}
 	if (pfnError && !fResult)
-		SCmdError(pfnError, CMD_ERROR_SYNTAX, sgszCmdNoArgument);
+		SCmdError(pfnError, CMD_ERROR_SYNTAX, "");
 	return fResult;
 }
 
@@ -340,7 +329,6 @@ static BOOL __fastcall SCmdSetValue(CMDDEF *ptDef, const char *pszValue, int *pn
 	CMDDEF *ptOther;
 	CMDLIST *ptList;
 	int nList;
-	int nFirst;
 
 	*pnUsed = 0;
 	switch (ptDef->dwFlags & CMD_KIND)
@@ -373,9 +361,8 @@ static BOOL __fastcall SCmdSetValue(CMDDEF *ptDef, const char *pszValue, int *pn
 	for (nList = 0; nList <= 1; nList++)
 	{
 		ptList = SCmdList(nList);
-		nFirst = StormMax((int)ptList->m_terminator.m_next, 0);
-		for (ptOther = (CMDDEF *)nFirst; (INT_PTR)ptOther > 0; ptOther = (SCmdList(nList))->LinkNext(ptOther))
-			if (ptOther->dwId == ptDef->dwId && !((ptOther->dwFlags ^ ptDef->dwFlags) & CMD_KIND) && ptOther != ptDef)
+		for (ptOther = ptList->Head(); (INT_PTR)ptOther > 0; ptOther = (SCmdList(nList))->LinkNext(ptOther))
+			if (ptOther->dwId == ptDef->dwId && (ptOther->dwFlags & CMD_KIND) == (ptDef->dwFlags & CMD_KIND) && ptOther != ptDef)
 			{
 				ptOther->fSet = TRUE;
 				if ((ptOther->dwFlags & CMD_KIND) == CMD_KIND_STRING)
@@ -605,7 +592,7 @@ BOOL __stdcall SCmdRegisterArgument(DWORD dwFlags, DWORD dwId, const char *pszNa
 	int nLength;
 
 	if (!pszName)
-		pszName = sgszCmdNoName;
+		pszName = "";
 	nLength = (int)SStrLen(pszName);
 	VALIDATEBEGIN;
 	VALIDATE(nLength < (int)sizeof(ptDef->szName));

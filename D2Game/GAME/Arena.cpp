@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\GAME\\Arena.cpp"
+/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Arena.cpp"
 #include "../D2game.h"
 #include "../StormNew.h"
 #include "D2Macros.h"
 #include "Arena.h"
-#include "Game.h"
 #include "Clients.h"
 #include "SCmd.h"
 
@@ -12,7 +12,7 @@ static __inline ARENA *ArenaGetChecked(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ptGame->ptArena;
-#line 37
+#line 39
 	D2ASSERT(ptArena);
 	return ptArena;
 }
@@ -20,14 +20,12 @@ static __inline ARENA *ArenaGetChecked(GAME *ptGame)
 void __fastcall ArenaNew(GAME *ptGame, WORD wUnused, DWORD dwFlags, BYTE bType)
 {
 	ARENA *ptArena;
-	int i;
 
-#line 48
+#line 50
 	ptArena = (ARENA *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(ARENA));
-	for (i = 0; i < (int)(sizeof(ARENA) / sizeof(DWORD)); i++)
-		((DWORD *)ptArena)[i] = 0;
+	memset(ptArena, 0, sizeof(ARENA));
 	ptGame->ptArena = ptArena;
-	ptArena->dwFlags = dwFlags & 1145287;
+	ptArena->dwFlags = dwFlags & 3242439;
 	ptArena->bType = bType;
 }
 
@@ -35,7 +33,7 @@ void __fastcall ArenaFree(GAME *ptGame)
 {
 	if (ptGame->ptArena)
 	{
-#line 62
+#line 64
 		D2FREEPOOL(ptGame->pMemPool, ptGame->ptArena);
 		ptGame->ptArena = NULL;
 	}
@@ -45,14 +43,12 @@ void __fastcall ArenaUnitNew(GAME *ptGame, UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
 	PLRINFO *ptPlayerInfo;
-	int i;
 
-#line 69
+#line 71
 	ptArenaUnit = (ARENAUNIT *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(ARENAUNIT));
-	for (i = 0; i < (int)(sizeof(ARENAUNIT) / sizeof(DWORD)); i++)
-		((DWORD *)ptArenaUnit)[i] = 0;
-	ptPlayerInfo = (PLRINFO *)UnitGetPlrInfo(hUnit);
-#line 72
+	memset(ptArenaUnit, 0, sizeof(ARENAUNIT));
+	ptPlayerInfo = UnitGetPlrInfo(hUnit);
+#line 74
 	D2ASSERT(ptPlayerInfo);
 	ptPlayerInfo->ptArenaUnit = ptArenaUnit;
 }
@@ -61,25 +57,25 @@ void __fastcall ArenaUnitFree(GAME *ptGame, UNIT *hUnit)
 {
 	PLRINFO *ptPlayerInfo;
 
-	ptPlayerInfo = (PLRINFO *)UnitGetPlrInfo(hUnit);
-#line 80
+	ptPlayerInfo = UnitGetPlrInfo(hUnit);
+#line 82
 	D2ASSERT(ptPlayerInfo);
 	if (ptPlayerInfo->ptArenaUnit)
 	{
-#line 85
+#line 87
 		D2FREEPOOL(ptGame->pMemPool, ptPlayerInfo->ptArenaUnit);
 		ptPlayerInfo->ptArenaUnit = NULL;
 	}
 }
 
-DWORD __fastcall ArenaGetField00(GAME *ptGame)
+DWORD __fastcall ArenaGetLevelId(GAME *ptGame)
 {
 	ARENA *ptArena;
 
 	ptArena = ptGame->ptArena;
-#line 97
+#line 99
 	D2ASSERT(ptArena);
-	return ptArena->field_00;
+	return ptArena->dwLevelId;
 }
 
 static __inline DWORD ArenaGetScoreType(GAME *ptGame)
@@ -87,14 +83,50 @@ static __inline DWORD ArenaGetScoreType(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ptGame->ptArena;
-#line 106
+#line 108
 	D2ASSERT(ptArena);
-	return ptArena->field_04;
+	return ptArena->dwScoreType;
 }
 
 #define NUM_ARENA_SCORES	7
 
 static void __fastcall ArenaAddScore(GAME *ptGame, UNIT *hDestUnit, UNIT *hSrcUnit, int eScore);
+
+void __fastcall ArenaUnitKilled(GAME *ptGame, UNIT *hKiller, UNIT *hUnit)
+{
+	ARENAUNIT *ptArenaUnit;
+	PLRINFO *ptPlrInfo;
+
+	if (ptGame->ptArena == NULL)
+		return;
+	switch (UnitGetType(hKiller))
+	{
+	case UNIT_PLAYER:
+		ptPlrInfo = UnitGetPlrInfo(hKiller);
+		ptArenaUnit = ptPlrInfo->ptArenaUnit;
+#line 172
+		D2ASSERT(ptArenaUnit);
+		if (hKiller == hUnit)
+		{
+			ArenaAddScore(ptGame, hKiller, hKiller, 0);
+			return;
+		}
+		if (UnitGetType(hUnit) == UNIT_PLAYER)
+		{
+			ArenaAddScore(ptGame, hKiller, hUnit, 1);
+			ArenaAddScore(ptGame, hKiller, hUnit, 2);
+			ArenaAddScore(ptGame, hUnit, hKiller, 4);
+			ArenaAddScore(ptGame, hUnit, hKiller, 5);
+		}
+		else if (UnitGetType(hUnit) == UNIT_MONSTER)
+			ArenaAddScore(ptGame, hKiller, hUnit, 3);
+		break;
+	case UNIT_MONSTER:
+		if (UnitGetType(hUnit) == UNIT_PLAYER)
+			ArenaAddScore(ptGame, hUnit, hKiller, 6);
+		break;
+	}
+}
 
 static void __fastcall ArenaAddScore(GAME *ptGame, UNIT *hDestUnit, UNIT *hSrcUnit, int eScore)
 {
@@ -104,13 +136,13 @@ static void __fastcall ArenaAddScore(GAME *ptGame, UNIT *hDestUnit, UNIT *hSrcUn
 	int *pnScores;
 	PLRINFO *ptInfo;
 
-#line 113
+#line 115
 	D2ASSERT(UnitGetType ( hDestUnit ) == UNIT_PLAYER);
-	ptArenaUnit = ((PLRINFO *)UnitGetPlrInfo(hDestUnit))->ptArenaUnit;
-#line 117
+	ptArenaUnit = (UnitGetPlrInfo(hDestUnit))->ptArenaUnit;
+#line 119
 	D2ASSERT(ptArenaUnit);
 	pnScores = (int *)ArenaGetArena(ArenaGetScoreType(ptGame));
-#line 123
+#line 125
 	D2ASSERT(eScore < NUM_ARENA_SCORES);
 	switch (eScore)
 	{
@@ -123,67 +155,31 @@ static void __fastcall ArenaAddScore(GAME *ptGame, UNIT *hDestUnit, UNIT *hSrcUn
 		break;
 	case 2:
 	case 5:
-		ptInfo = (PLRINFO *)UnitGetPlrInfo(hSrcUnit);
+		ptInfo = UnitGetPlrInfo(hSrcUnit);
 		ptSrcArenaUnit = ptInfo->ptArenaUnit;
-#line 138
+#line 140
 		D2ASSERT(ptSrcArenaUnit);
 		ptArenaUnit->nScore += pnScores[eScore] * ptSrcArenaUnit->nScore / 100;
 		break;
 	}
-	ptArenaUnit->field_04 = 1;
+	ptArenaUnit->fSendScore = 1;
 	ptArena = ptGame->ptArena;
-#line 146
+#line 148
 	D2ASSERT(ptArena);
 	ptArena->dwFlags |= 1024;
 	UnitRoomAddToChangedList(hSrcUnit);
-}
-
-void __fastcall ArenaUnitKilled(GAME *ptGame, UNIT *hKiller, UNIT *hUnit)
-{
-	ARENAUNIT *ptArenaUnit;
-	PLRINFO *ptPlrInfo;
-
-	if (!ptGame->ptArena)
-		return;
-	switch (hKiller->eType)
-	{
-	case UNIT_PLAYER:
-		ptPlrInfo = (PLRINFO *)UnitGetPlrInfo(hKiller);
-		ptArenaUnit = ptPlrInfo->ptArenaUnit;
-#line 170
-		D2ASSERT(ptArenaUnit);
-		if (hKiller == hUnit)
-		{
-			ArenaAddScore(ptGame, hKiller, hKiller, 0);
-			return;
-		}
-		if (hUnit->eType == UNIT_PLAYER)
-		{
-			ArenaAddScore(ptGame, hKiller, hUnit, 1);
-			ArenaAddScore(ptGame, hKiller, hUnit, 2);
-			ArenaAddScore(ptGame, hUnit, hKiller, 4);
-			ArenaAddScore(ptGame, hUnit, hKiller, 5);
-		}
-		else if (hUnit->eType == UNIT_MONSTER)
-			ArenaAddScore(ptGame, hKiller, hUnit, 3);
-		break;
-	case UNIT_MONSTER:
-		if (hUnit->eType == UNIT_PLAYER)
-			ArenaAddScore(ptGame, hUnit, hKiller, 6);
-		break;
-	}
 }
 
 void __fastcall ArenaUnitClear(GAME *ptGame, UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
 
-#line 195
+#line 197
 	D2ASSERT(UnitGetType ( hUnit ) == UNIT_PLAYER);
-	ptArenaUnit = ((PLRINFO *)UnitGetPlrInfo(hUnit))->ptArenaUnit;
-#line 199
+	ptArenaUnit = (UnitGetPlrInfo(hUnit))->ptArenaUnit;
+#line 201
 	D2ASSERT(ptArenaUnit);
-	ptArenaUnit->field_04 = 0;
+	ptArenaUnit->fSendScore = 0;
 }
 
 void __fastcall ArenaClearTagSendFlag(GAME *ptGame)
@@ -192,24 +188,23 @@ void __fastcall ArenaClearTagSendFlag(GAME *ptGame)
 		ptGame->ptArena->dwFlags &= ~1024;
 }
 
-extern DWORD ArenaUnitGetTagGate(UNIT *hUnit);
-__inline DWORD ArenaUnitGetTagGate(UNIT *hUnit)
+static __inline DWORD ArenaUnitGetTagGate(UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
 
-	ptArenaUnit = ((PLRINFO *)UnitGetPlrInfo(hUnit))->ptArenaUnit;
-#line 217
+	ptArenaUnit = (UnitGetPlrInfo(hUnit))->ptArenaUnit;
+#line 219
 	D2ASSERT(ptArenaUnit);
-	return ptArenaUnit->field_04;
+	return ptArenaUnit->fSendScore;
 }
 
-extern WORD ArenaUnitGetTag(UNIT *hUnit);
-__inline WORD ArenaUnitGetTag(UNIT *hUnit)
+static __inline WORD ArenaUnitGetTag(UNIT *hUnit);
+static __inline WORD ArenaUnitGetTag(UNIT *hUnit)
 {
 	ARENAUNIT *ptArenaUnit;
 
-	ptArenaUnit = ((PLRINFO *)UnitGetPlrInfo(hUnit))->ptArenaUnit;
-#line 227
+	ptArenaUnit = (UnitGetPlrInfo(hUnit))->ptArenaUnit;
+#line 229
 	D2ASSERT(ptArenaUnit);
 	return (WORD)ptArenaUnit->nScore;
 }
@@ -220,7 +215,7 @@ void __fastcall ArenaSendTagsToClient(GAME *ptGame, CLIENT *ptClient)
 	UNIT *hOwnUnit;
 	CLIENT *ptOther;
 
-	if (!ptGame->ptArena || !(ptGame->ptArena->dwFlags & 1024))
+	if (ptGame->ptArena == NULL || !(ptGame->ptArena->dwFlags & 1024))
 		return;
 	hUnit = ClientGetPlayerUnit(ptClient, FALSE);
 	if (hUnit && ArenaUnitGetTagGate(hUnit))
@@ -278,7 +273,9 @@ DWORD __fastcall ArenaHasGuild(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ArenaGetChecked(ptGame);
-	return (ptArena->dwFlags >> 16) & 1;
+	if (ptArena->dwFlags & 0x10000)
+		return TRUE;
+	return FALSE;
 }
 
 DWORD __fastcall ArenaGetFlags(GAME *ptGame)
@@ -286,14 +283,55 @@ DWORD __fastcall ArenaGetFlags(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ptGame->ptArena;
-#line 311
+#line 313
 	D2ASSERT(ptArena);
 	return ptArena->dwFlags;
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053fd70, 0053fda0): lines 323 and 333 behind ArenaGetFlags' 313, which is 1.10's */
+DWORD __fastcall ArenaTestFlags(GAME *ptGame, DWORD dwFlags)
+{
+	ARENA *ptArena;
+
+	ptArena = ptGame->ptArena;
+#line 323
+	D2ASSERT(ptArena);
+	return ptArena->dwFlags & dwFlags;
+}
+
+void __fastcall ArenaSetFlags(GAME *ptGame, DWORD dwFlags, BOOL fSet)
+{
+	ARENA *ptArena;
+
+	ptArena = ptGame->ptArena;
+#line 333
+	D2ASSERT(ptArena);
+	if (fSet)
+		ptArena->dwFlags |= dwFlags;
+	else
+		ptArena->dwFlags &= ~dwFlags;
 }
 
 BOOL __fastcall ArenaUnitAlwaysFalse(GAME *ptGame, UNIT *hUnit)
 {
 	return FALSE;
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053fe00, 0053fe40), in the row of the other readers */
+DWORD __fastcall ArenaTestFlag40(GAME *ptGame)
+{
+	ARENA *ptArena;
+
+	ptArena = ArenaGetChecked(ptGame);
+	return (ptArena->dwFlags >> 6) & 1;
+}
+
+DWORD __fastcall ArenaTestFlag80(GAME *ptGame)
+{
+	ARENA *ptArena;
+
+	ptArena = ArenaGetChecked(ptGame);
+	return (ptArena->dwFlags >> 7) & 1;
 }
 
 DWORD __fastcall ArenaTestCharTemplate(GAME *ptGame)
@@ -309,17 +347,16 @@ DWORD __fastcall ArenaGetType(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ptGame->ptArena;
-#line 368
+#line 370
 	D2ASSERT(ptArena);
 	return ptArena->bType;
 }
 
-BOOL __fastcall ArenaStringIsTerminated(const char *psz, int nMax)
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053fed0), in the row of the other readers */
+DWORD __fastcall ArenaTestFlag200(GAME *ptGame)
 {
-	int i;
+	ARENA *ptArena;
 
-	for (i = 0; i < nMax; i++)
-		if (!*psz++)
-			return TRUE;
-	return FALSE;
+	ptArena = ArenaGetChecked(ptGame);
+	return (ptArena->dwFlags >> 9) & 1;
 }

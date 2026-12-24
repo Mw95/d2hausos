@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SVID.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SVID.CPP"
 #include "Storm.h"
 #include "StormTpl.h"
 
@@ -337,7 +337,6 @@ BOOL __stdcall SVidPlayBegin(const char *pszName, void *pvBuffer, RECT *prc, SIZ
 	VIDSMACK *ptVidSmack;
 	SMACKBUF *ptBuffer;
 	HDC hDC;
-	int i;
 
 	if (phVideo)
 		*phVideo = NULL;
@@ -429,18 +428,17 @@ BOOL __stdcall SVidPlayBegin(const char *pszName, void *pvBuffer, RECT *prc, SIZ
 		if ((int)(ptVidSmack->ptSmack->dwHeight * 2) > nHeight)
 			ptVideo->fDoubleHeight = FALSE;
 		if (dwFlags & VID_CENTER_TALL)
-			ptVidSmack->dwTopRows = (DWORD)(nHeight - ptVideo->ptVidSmack->ptSmack->dwHeight * (ptVideo->fDoubleHeight + 1)) >> 1;
+			ptVidSmack->dwTopRows = (DWORD)(nHeight - (ptVideo->fDoubleHeight + 1) * ptVidSmack->ptSmack->dwHeight) >> 1;
 		else
 			ptVidSmack->dwTopRows = 0;
 		if (dwFlags & VID_DOUBLE_WIDE)
 		{
 			ptVideo->fWideBuffer = ptVideo->fDoubleHeight && (dwFlags & VID_INTERLACE) && (dwFlags & VID_BLEND);
 			ptVideo->ptVidSmack->ptBuffer = sgptVidSmackFns->pfnSmackBufferOpen(NULL, 4, ptVideo->ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVideo->ptVidSmack->ptSmack->dwHeight, ptVideo->ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVideo->ptVidSmack->ptSmack->dwHeight);
-			ptVidSmack = ptVideo->ptVidSmack;
-			ptBuffer = ptVidSmack->ptBuffer;
+			ptBuffer = ptVideo->ptVidSmack->ptBuffer;
 			if (!ptBuffer)
 				break;
-			sgptVidSmackFns->pfnSmackToBuffer(ptVidSmack->ptSmack, 0, 0, ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVidSmack->ptSmack->dwHeight, ptBuffer->pbBits, 0);
+			sgptVidSmackFns->pfnSmackToBuffer(ptVideo->ptVidSmack->ptSmack, 0, 0, ptVideo->ptVidSmack->ptSmack->dwWidth * (ptVideo->fWideBuffer + 1), ptVideo->ptVidSmack->ptSmack->dwHeight, ptBuffer->pbBits, 0);
 		}
 		else
 			ptVideo->fWideBuffer = FALSE;
@@ -618,8 +616,8 @@ BOOL __stdcall SVidPlayBeginFromMemory(const BYTE *pbData, DWORD dwSize, void *p
 	VALIDATE(dwSize != 0);
 	VALIDATE(pvBuffer || !(dwFlags & VID_BUFFER));
 	VALIDATE(ptSize || !pvBuffer);
-	if (!(__nValid & (!ptPal || ptPal->dwSize == sizeof(VIDPALETTE) ? -1 : 0)))
-	{ SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } }
+	if (!(__nValid & (!ptPal || ptPal->dwSize == sizeof(VIDPALETTE) ? -1 : 0)))   /* STAND-IN: validate flag */
+	{ SErrSetLastError(ERROR_INVALID_PARAMETER); return 0; } } while (0);
 	SStrCopy(szPath, ".", 2147483647);
 	szFile[0] = 0;
 	GetTempPathA(MAX_PATH, szPath);
@@ -995,7 +993,6 @@ void __fastcall SVidReleaseDest(VIDEOREC *ptVideo)
 
 BOOL __stdcall SVidPlayEnd(VIDEOREC *ptVideo)
 {
-	int i;
 
 	VALIDATEBEGIN;
 	VALIDATE(ptVideo);

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\Safesock.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\Safesock.cpp"
 #include "FogLocal.h"
 #include <winsock.h>
 #include <stdio.h>
@@ -264,6 +264,17 @@ BOOL __fastcall SafesockGetPeerName(SAFESOCK *ptSock, SOCKADDR *ptAddress, int *
 	return nResult != SOCKET_ERROR;
 }
 
+BOOL __fastcall SafesockGetSocketName(SAFESOCK *ptSock, SOCKADDR *ptAddress, int *pnLength)
+{
+	int nResult;
+
+#line 555
+	FOG_ENTER_CRITICAL_SECTION(&ptSock->tLock);
+	nResult = getsockname(ptSock->hSocket, ptAddress, pnLength);
+	LeaveCriticalSection(&ptSock->tLock);
+	return nResult != SOCKET_ERROR;
+}
+
 const char *__fastcall SafesockGetLocalAddress(void)
 {
 	SOCKADDR_IN tLocal;
@@ -324,28 +335,26 @@ const char *__fastcall SafesockResolve(const char *pszHost)
 	WSADATA tWsaData;
 	HOSTENT *ptHost;
 	int nField1, nField2, nField3, nField4;
+	BOOL fCleanup = FALSE;
 
 	if (sscanf(pszHost, "%d.%d.%d.%d", &nField1, &nField2, &nField3, &nField4) == 4)
 		return pszHost;
 	ptHost = gethostbyname(pszHost);
-	if (!ptHost)
+	if (!ptHost || !ptHost->h_addr_list || !ptHost->h_addr_list[0])
 	{
-		if (WSAGetLastError() == WSANOTINITIALISED)
-		{
-			if (WSAStartup(257, &tWsaData))
-				return NULL;
-		}
-		else
+		if (WSAGetLastError() != WSANOTINITIALISED || WSAStartup(257, &tWsaData))
 			return NULL;
 		ptHost = gethostbyname(pszHost);
-		if (!ptHost)
+		if (!ptHost || !ptHost->h_addr_list || !ptHost->h_addr_list[0])
 		{
 			WSACleanup();
 			return NULL;
 		}
-		WSACleanup();
+		fCleanup = TRUE;
 	}
 	strcpy(sgszLocalAddress, inet_ntoa(*(struct in_addr *)ptHost->h_addr_list[0]));
+	if (fCleanup)
+		WSACleanup();
 	return sgszLocalAddress;
 }
 

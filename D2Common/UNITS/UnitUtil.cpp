@@ -1,9 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\UNITS\\UnitUtil.cpp"
+/* The statement logic of UnitUtilIsWithinRange and both searches follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\UNITS\\UnitUtil.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
-
+#include "../GameNumbers.h"
+#include "Macros.h"
+#include "UnitsLocal.h"
 
 static const int sgnUnitOverlapTable[8][8] =
 {
@@ -26,16 +26,16 @@ DWORD __stdcall UnitCalcEdgeDistance(HUNIT hUnitA, HUNIT hUnitB)
 	DWORD dwDist;
 	int nHalfSum, nT;
 
-	nT = (int)UnitGetX(hUnitB) - (int)UnitGetX(hUnitA);
+	nT = UnitReadX(hUnitB) - UnitReadX(hUnitA);
 	nDX = nT < 0 ? -nT : nT;
-	nT = (int)UnitGetY(hUnitB) - (int)UnitGetY(hUnitA);
+	nT = UnitReadY(hUnitB) - UnitReadY(hUnitA);
 	nDY = nT < 0 ? -nT : nT;
-	nSizeA = (int)UnitGetSizeX(hUnitA);
-	nSizeB = (int)UnitGetSizeX(hUnitB);
+	nSizeA = UnitGetSizeX(hUnitA);
+	nSizeB = UnitGetSizeX(hUnitB);
 
 	if (nDX < 8 && nDY < 8 && nSizeA < 4 && nSizeB < 4)
 	{
-		dwDist = (DWORD)sgnUnitOverlapTable[nDY][nDX];
+		dwDist = sgnUnitOverlapTable[nDY][nDX];
 		if ((int)dwDist < 0)
 			return 0;
 		if (nSizeA == 3 || nSizeB == 3)
@@ -47,14 +47,14 @@ DWORD __stdcall UnitCalcEdgeDistance(HUNIT hUnitA, HUNIT hUnitB)
 	}
 	else
 	{
-		nHalfSum = (int)(UnitGetSizeX(hUnitA) >> 1) +
-			(int)(UnitGetSizeX(hUnitB) >> 1);
+		nHalfSum = (UnitGetSizeX(hUnitA) >> 1) +
+			(UnitGetSizeX(hUnitB) >> 1);
 		if (nHalfSum < 0)
 			nHalfSum = -nHalfSum;
 		nDX -= nHalfSum;
 
-		nHalfSum = (int)(UnitGetSizeX(hUnitA) >> 1) +
-			(int)(UnitGetSizeX(hUnitB) >> 1);
+		nHalfSum = (UnitGetSizeX(hUnitA) >> 1) +
+			(UnitGetSizeX(hUnitB) >> 1);
 		if (nHalfSum < 0)
 			nHalfSum = -nHalfSum;
 		nDY -= nHalfSum;
@@ -63,7 +63,7 @@ DWORD __stdcall UnitCalcEdgeDistance(HUNIT hUnitA, HUNIT hUnitB)
 			nDX = 0;
 		if (nDY < 0)
 			nDY = 0;
-		dwDist = (nDX > nDY) ? (DWORD)(nDY + nDX * 2) : (DWORD)(nDX + nDY * 2);
+		dwDist = (nDX > nDY) ? (nDY + nDX * 2) : (nDX + nDY * 2);
 	}
 	return dwDist;
 }
@@ -76,12 +76,12 @@ DWORD __stdcall UnitGetProximityMetric(HUNIT hUnitA, HUNIT hUnitB)
 	int nSizeB;
 	int nDist;
 
-	nDist = (int)UnitGetX(hUnitB) - (int)UnitGetX(hUnitA);
+	nDist = UnitReadX(hUnitB) - UnitReadX(hUnitA);
 	nDX = nDist < 0 ? -nDist : nDist;
-	nDist = (int)UnitGetY(hUnitB) - (int)UnitGetY(hUnitA);
+	nDist = UnitReadY(hUnitB) - UnitReadY(hUnitA);
 	nDY = nDist < 0 ? -nDist : nDist;
-	nSizeA = (int)UnitGetSizeX(hUnitA);
-	nSizeB = (int)UnitGetSizeX(hUnitB);
+	nSizeA = UnitGetSizeX(hUnitA);
+	nSizeB = UnitGetSizeX(hUnitB);
 
 	nDX = nDX - nSizeA / 2 - nSizeB / 2;
 	nDY = nDY - nSizeA / 2 - nSizeB / 2;
@@ -90,17 +90,17 @@ DWORD __stdcall UnitGetProximityMetric(HUNIT hUnitA, HUNIT hUnitB)
 	if (nDY < 0)
 		nDY = 0;
 	if (nDX > nDY)
-		return (DWORD)((nDY + nDX * 2) / 2);
-	return (DWORD)((nDX + nDY * 2) / 2);
+		return ((nDY + nDX * 2) / 2);
+	return ((nDX + nDY * 2) / 2);
 }
 
-int __stdcall UnitUtilGetDistance(void *hUnit, int nX, int nY)
+int __stdcall UnitUtilGetDistance(PTUNIT hUnit, int nX, int nY)
 {
 	int nDx, nDy, nT, nCombined;
 
-	nT = nX - (int)UnitGetX((HUNIT)hUnit);
+	nT = nX - UnitReadX(hUnit);
 	nDx = nT < 0 ? -nT : nT;
-	nT = nY - (int)UnitGetY((HUNIT)hUnit);
+	nT = nY - UnitReadY(hUnit);
 	nDy = nT < 0 ? -nT : nT;
 	if (nDx < 0)
 		nDx = 0;
@@ -113,196 +113,247 @@ int __stdcall UnitUtilGetDistance(void *hUnit, int nX, int nY)
 	return nCombined / 2;
 }
 
-BOOL __stdcall UnitUtilIsWithinRange(void *hUnit, GAMECOORD *ptCoord, DWORD dwRange)
+BOOL __stdcall UnitUtilIsWithinRange(PTUNIT hUnit, GAMECOORD *ptCoord, int nRange)
 {
 	int nDx, nDy, nT;
-	DWORD dwCombined, dwDist;
 
-	nT = (int)ptCoord->dwX - (int)UnitGetX((HUNIT)hUnit);
+	nT = ptCoord->dwX - UnitReadX(hUnit);
 	nDx = nT < 0 ? -nT : nT;
-	nT = (int)ptCoord->dwY - (int)UnitGetY((HUNIT)hUnit);
+	nT = ptCoord->dwY - UnitReadY(hUnit);
 	nDy = nT < 0 ? -nT : nT;
-	nDx -= (int)(UnitGetSizeX((HUNIT)hUnit) >> 1);
-	nDy -= (int)(UnitGetSizeY((HUNIT)hUnit) >> 1);
-	if (nDx > nDy)
-		dwCombined = (DWORD)(nDy + nDx * 2);
-	else
-		dwCombined = (DWORD)(nDx + nDy * 2);
-	dwDist = dwCombined >> 1;
-	return dwRange >= dwDist;
+	return nDy * nDy + nDx * nDx <= nRange * nRange;
 }
 
-static int sgnFootprintCells[9][2] =
+static __inline BOOL UnitUtilCanBeFound(PTUNIT ptUnit)
 {
-	{ 0, 0 }, { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 }, { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 },
-};
-static int sgnFootprintCellCount[4] = { 0, 1, 5, 9 };
-
-
-static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM hRoom, int nX, int nY, int nSrcSize, PFNUNITUTILTEST pfnTest);
-
-PTUNIT __stdcall UnitUtilFindOverlappingUnit(PTUNIT hUnit, PFNUNITUTILTEST pfnTest)
-{
-	int nSrcSize;
-
-	nSrcSize = (int)UnitGetSizeX(hUnit);
-	if (nSrcSize == 0)
-		return NULL;
-#line 235
-	D2ASSERT(nSrcSize < 4);
-	return UnitUtilFindUnitInFootprint(hUnit, (PTDUNGEONROOM)UnitGetPathRoom(hUnit), (int)UnitGetX(hUnit), (int)UnitGetY(hUnit), nSrcSize, pfnTest);
+	switch (ptUnit->eType)
+	{
+	case UNIT_PLAYER:
+		return UnitGetMode(ptUnit) != PLRMODE_DEATH && UnitGetMode(ptUnit) != PLRMODE_DEAD;
+	case UNIT_MONSTER:
+		return UnitGetMode(ptUnit) != MONMODE_DEATH && UnitGetMode(ptUnit) != MONMODE_DEAD;
+	case UNIT_OBJECT:
+		return FALSE;
+	case UNIT_MISSILE:
+		return TRUE;
+	case UNIT_ITEM:
+		return FALSE;
+	}
+	return FALSE;
 }
 
-static PTUNIT __fastcall UnitUtilFindUnitInFootprint(PTUNIT hUnit, PTDUNGEONROOM hRoom, int nX, int nY, int nSrcSize, PFNUNITUTILTEST pfnTest)
+static __inline BOOL UnitUtilIsPointNearRoom(PTGAMEROOM hRoom, int nX, int nY, int nBorder)
 {
-	int nSrcCells;
-	PTDUNGEONROOM *pppNear;
-	DWORD dwNumNear;
-	int i;
-	int nCellX;
-	int nCellY;
-	DWORD j;
 	GAMERECT atCoords[2];
+
+	DungeonRoomCopyRects(hRoom, atCoords);
+	if (nX + nBorder >= atCoords[0].nX)
+		return nY + nBorder >= atCoords[0].nY || nY - nBorder <= atCoords[0].nY + atCoords[0].nHeight;
+	if (nX - nBorder <= atCoords[0].nX + atCoords[0].nWidth)
+		return nY + nBorder >= atCoords[0].nY || nY - nBorder <= atCoords[0].nY + atCoords[0].nHeight;
+	return FALSE;
+}
+
+PTUNIT __stdcall UnitUtilFindOverlappingUnit(PTUNIT hUnit, PFNUNITUTILTEST pfnTest, void *pParam)
+{
+	BOOL fMeet;
+	int nDX;
+	int nDY;
+	int nT;
+	PTGAMEROOM hRoom;
+	PTGAMEROOM *pppNear;
+	int nNumNear;
 	PTUNIT ptUnit;
+	int nSize;
 	int nTestSize;
-	int nTestCells;
+	int nX;
+	int nY;
 	int nUnitX;
 	int nUnitY;
-	int k;
-	int *pnCell;
-	int *pnTest;
+	int j;
 
-#line 179
-	D2ASSERT(nSrcSize < 4);
-	nSrcCells = sgnFootprintCellCount[nSrcSize];
-	pnCell = sgnFootprintCells[0];
-#line 184
-	D2ASSERT(hRoom);
-	DungeonRoomGetNear((PTGAMEROOM)hRoom, (GAMEROOM ***)&pppNear, &dwNumNear);
-#line 190
-	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnTest), "pfnTest");
-	for (i = 0; i < nSrcCells; i++)
+	nSize = UnitGetSizeX(hUnit);
+	if (nSize <= 0 || nSize >= 4)
+		return NULL;
+	nSize = (nSize - 1) * 3;
+	hRoom = UnitGetPathRoom(hUnit);
+	if (hRoom == NULL)
+		return NULL;
+	nX = UnitReadX(hUnit);
+	nY = UnitReadY(hUnit);
+	DungeonRoomGetNear(hRoom, &pppNear, &nNumNear);
+	for (j = 0; j < nNumNear; j++)
 	{
-		nCellX = nX + *pnCell++;
-		nCellY = nY + *pnCell++;
-		for (j = 0; j < dwNumNear; j++)
+		if (!UnitUtilIsPointNearRoom(pppNear[j], nX, nY, 2))
+			continue;
+		for (ptUnit = pppNear[j]->ptUnitFirst; ptUnit != NULL; ptUnit = ptUnit->ptRoomNext)
 		{
-			DungeonRoomCopyRects((PTGAMEROOM)pppNear[j], atCoords);
-			if (nCellX + 2 >= atCoords[0].nX)
+			if (!UnitUtilCanBeFound(ptUnit))
+				continue;
+			nTestSize = UnitGetSizeX(ptUnit);
+			if (nTestSize >= 3)
+				nTestSize = 3;
+			else if (nTestSize <= 0)
+				continue;
+			nUnitX = UnitReadX(ptUnit);
+			nUnitY = UnitReadY(ptUnit);
+			fMeet = FALSE;
+			switch (nSize + nTestSize)
 			{
-				if (nCellY + 2 < atCoords[0].nY && nCellY - 2 > atCoords[0].nY + atCoords[0].nHeight)
-					continue;
+			case 1:
+				if (nX == nUnitX && nY == nUnitY && ptUnit != hUnit && pfnTest(ptUnit, pParam))
+					return ptUnit;
+				break;
+			case 2:
+			case 4:
+				nT = nX - nUnitX;
+				nDX = nT < 0 ? -nT : nT;
+				nT = nY - nUnitY;
+				nDY = nT < 0 ? -nT : nT;
+				if (nDX + nDY <= 1)
+					fMeet = TRUE;
+				break;
+			case 5:
+				nT = nX - nUnitX;
+				nDX = nT < 0 ? -nT : nT;
+				nT = nY - nUnitY;
+				nDY = nT < 0 ? -nT : nT;
+				if (nDX + nDY <= 2)
+					fMeet = TRUE;
+				break;
+			case 3:
+			case 7:
+				if (nX >= nUnitX - 1 && nX <= nUnitX + 1 && nY >= nUnitY - 1 && nY <= nUnitY + 1)
+					fMeet = TRUE;
+				break;
+			case 6:
+			case 8:
+				nT = nX - nUnitX;
+				nDX = nT < 0 ? -nT : nT;
+				nT = nY - nUnitY;
+				nDY = nT < 0 ? -nT : nT;
+				if (nDX <= 2 && nDY <= 1 || nDY <= 2 && nDX <= 1)
+					fMeet = TRUE;
+				break;
+			case 9:
+				if (nX >= nUnitX - 2 && nX <= nUnitX + 2 && nY >= nUnitY - 2 && nY <= nUnitY + 2)
+					fMeet = TRUE;
+				break;
 			}
-			else
-			{
-				if (nCellX - 2 > atCoords[0].nX + atCoords[0].nWidth)
-					continue;
-				if (nCellY + 2 < atCoords[0].nY && nCellY - 2 > atCoords[0].nY + atCoords[0].nHeight)
-					continue;
-			}
-			for (ptUnit = pppNear[j]->ptUnitFirst; ptUnit != NULL; ptUnit = ptUnit->ptRoomNext)
-			{
-				if (ptUnit == hUnit)
-					continue;
-				if (!pfnTest(ptUnit))
-					continue;
-				nTestSize = (int)UnitGetSizeX(ptUnit);
-				if (nTestSize == 0)
-					continue;
-#line 206
-				D2ASSERT(nTestSize < 4);
-				nTestCells = sgnFootprintCellCount[nTestSize];
-				pnTest = sgnFootprintCells[0];
-				nUnitX = (int)UnitGetX(ptUnit);
-				nUnitY = (int)UnitGetY(ptUnit);
-				for (k = 0; k < nTestCells; pnTest++, k++)
-				{
-					if (nCellX == nUnitX + *pnTest++ && nCellY == nUnitY + *pnTest)
-						return ptUnit;
-				}
-			}
+			if (fMeet && ptUnit != hUnit && pfnTest(ptUnit, pParam))
+				return ptUnit;
 		}
 	}
 	return NULL;
 }
 
-PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTDUNGEONROOM hRoom, int nX, int nY, PFNUNITUTILTEST pfnTest, int nSize)
+PTUNIT __stdcall UnitUtilFindUnitAtPoint(PTGAMEROOM hRoom, int nX, int nY, PFNUNITUTILTEST pfnTest, void *pParam, int nSize)
 {
-	PTDUNGEONROOM *pppNear;
-	DWORD dwNumNear;
-	DWORD j;
-	GAMERECT atCoords[2];
+	BOOL fMeet;
+	int nDX;
+	int nDY;
+	int nT;
+	PTGAMEROOM *pppNear;
+	int nNumNear;
 	PTUNIT ptUnit;
 	int nTestSize;
-	int nTestCells;
 	int nUnitX;
 	int nUnitY;
-	int k;
-	int *pnTest;
-
-#line 266
-	D2ASSERTMSG(!IsBadCodePtr((FARPROC)pfnTest), "pfnTest");
-	if (nSize != 1)
-		return UnitUtilFindUnitInFootprint(NULL, hRoom, nX, nY, nSize, pfnTest);
+	int j;
 
 	if (hRoom == NULL)
 		return NULL;
-	DungeonRoomGetNear((PTGAMEROOM)hRoom, (GAMEROOM ***)&pppNear, &dwNumNear);
-	for (j = 0; j < dwNumNear; j++)
+	if (nSize <= 0 || nSize >= 4)
+		return NULL;
+	nSize = (nSize - 1) * 3;
+	DungeonRoomGetNear(hRoom, &pppNear, &nNumNear);
+	for (j = 0; j < nNumNear; j++)
 	{
-		DungeonRoomCopyRects((PTGAMEROOM)pppNear[j], atCoords);
-		if (nX + 2 >= atCoords[0].nX)
-		{
-			if (nY + 2 < atCoords[0].nY && nY - 2 > atCoords[0].nY + atCoords[0].nHeight)
-				continue;
-		}
-		else
-		{
-			if (nX - 2 > atCoords[0].nX + atCoords[0].nWidth)
-				continue;
-			if (nY + 2 < atCoords[0].nY && nY - 2 > atCoords[0].nY + atCoords[0].nHeight)
-				continue;
-		}
+		if (!UnitUtilIsPointNearRoom(pppNear[j], nX, nY, 2))
+			continue;
 		for (ptUnit = pppNear[j]->ptUnitFirst; ptUnit != NULL; ptUnit = ptUnit->ptRoomNext)
 		{
-			switch (ptUnit->eType)
-			{
-			case UNIT_PLAYER:
-				if (ptUnit->dwMode == 0 || ptUnit->dwMode == 17)
-					continue;
-				break;
-			case UNIT_MONSTER:
-				if (ptUnit->dwMode == 0 || ptUnit->dwMode == 12)
-					continue;
-				break;
-			}
-			if (!pfnTest(ptUnit))
+			if (!UnitUtilCanBeFound(ptUnit))
 				continue;
-			nTestSize = (int)UnitGetSizeX(ptUnit);
-			if (nTestSize == 0)
+			nTestSize = UnitGetSizeX(ptUnit);
+			if (nTestSize >= 3)
+				nTestSize = 3;
+			else if (nTestSize <= 0)
 				continue;
-#line 289
-			D2ASSERT(nTestSize < 4);
-			nTestCells = sgnFootprintCellCount[nTestSize];
-			pnTest = sgnFootprintCells[0];
-			nUnitX = (int)UnitGetX(ptUnit);
-			nUnitY = (int)UnitGetY(ptUnit);
-			for (k = 0; k < nTestCells; pnTest++, k++)
+			nUnitX = UnitReadX(ptUnit);
+			nUnitY = UnitReadY(ptUnit);
+			fMeet = FALSE;
+			switch (nSize + nTestSize)
 			{
-				if (nX == nUnitX + *pnTest++ && nY == nUnitY + *pnTest)
+			case 1:
+				if (nX == nUnitX && nY == nUnitY && pfnTest(ptUnit, pParam))
 					return ptUnit;
+				break;
+			case 2:
+			case 4:
+				nT = nX - nUnitX;
+				nDX = nT < 0 ? -nT : nT;
+				nT = nY - nUnitY;
+				nDY = nT < 0 ? -nT : nT;
+				if (nDX + nDY <= 1)
+					fMeet = TRUE;
+				break;
+			case 5:
+				nT = nX - nUnitX;
+				nDX = nT < 0 ? -nT : nT;
+				nT = nY - nUnitY;
+				nDY = nT < 0 ? -nT : nT;
+				if (nDX + nDY <= 2)
+					fMeet = TRUE;
+				break;
+			case 3:
+			case 7:
+				if (nX >= nUnitX - 1 && nX <= nUnitX + 1 && nY >= nUnitY - 1 && nY <= nUnitY + 1)
+					fMeet = TRUE;
+				break;
+			case 6:
+			case 8:
+				nT = nX - nUnitX;
+				nDX = nT < 0 ? -nT : nT;
+				nT = nY - nUnitY;
+				nDY = nT < 0 ? -nT : nT;
+				if (nDX <= 2 && nDY <= 1 || nDY <= 2 && nDX <= 1)
+					fMeet = TRUE;
+				break;
+			case 9:
+				if (nX >= nUnitX - 2 && nX <= nUnitX + 2 && nY >= nUnitY - 2 && nY <= nUnitY + 2)
+					fMeet = TRUE;
+				break;
 			}
+			if (fMeet && pfnTest(ptUnit, pParam))
+				return ptUnit;
 		}
 	}
 	return NULL;
+}
+
+static __inline void UnitUtilSetKeptCmdPending(UNIT *ptUnit, BOOL fPending)
+{
+	PTPLRINFO ptInfo;
+
+	if (UnitGetType(ptUnit) == UNIT_PLAYER)
+	{
+		ptInfo = ptUnit->uTypeData.ptPlrInfo;
+		if (ptInfo != NULL)
+			ptInfo->dwKeptCmdPending = fPending;
+	}
 }
 
 void __fastcall UnitUtilSetTestCallback(UNIT *ptUnit, void *pfnTest, DWORD dwKeptTargetType, DWORD dwKeptTargetId)
 {
-#line 316
-	D2ASSERT(ptUnit);
-	ptUnit->nKeptCmd = (DWORD)pfnTest;
-	ptUnit->dwKeptCmdPending = 1;
-	ptUnit->dwKeptTargetType = dwKeptTargetType;
-	ptUnit->dwKeptTargetId = dwKeptTargetId;
+	if (UnitGetType(ptUnit) != UNIT_PLAYER)
+		return;
+	UnitUtilSetKeptCmdPending(ptUnit, TRUE);
+	if (UnitGetType(ptUnit) == UNIT_PLAYER && ptUnit->uTypeData.ptPlrInfo != 0)
+	{
+		ptUnit->uTypeData.ptPlrInfo->dwKeptCmdPending = TRUE;
+		ptUnit->uTypeData.ptPlrInfo->nKeptCmd = (DWORD)pfnTest;
+		ptUnit->uTypeData.ptPlrInfo->dwKeptTargetType = dwKeptTargetType;
+		ptUnit->uTypeData.ptPlrInfo->dwKeptTargetId = dwKeptTargetId;
+	}
 }

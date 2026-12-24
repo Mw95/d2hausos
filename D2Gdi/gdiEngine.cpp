@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Gdi\\Src\\gdiEngine.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Gdi\\Src\\gdiEngine.cpp"
 #include "gdiCore.h"
 #include <stdarg.h>
 #include "Macros.h"
@@ -94,40 +94,29 @@ void __fastcall GdiFillSpan(int nX1, int nY1, int nX2, int nY2, BYTE bValue, int
 	DWORD x;
 	int nMaxX;
 	int nMaxY;
-	int nLeft;
-	int nRight;
-	int nTop;
-	int nBottom;
 
 	pbTable = GdiGetEnvValue(nEnvIndex, &dwKind);
 	nMaxX = gnBufferWidth - 1;
-	nX1 = nX1 > 0 ? nX1 : 0;
-	nLeft = nX1 < nMaxX ? nX1 : nMaxX;
-	nX2 = nX2 > 0 ? nX2 : 0;
-	nRight = nX2 < nMaxX ? nX2 : nMaxX;
-	if (nLeft == nRight)
+	nX1 = min(max(nX1, 0), nMaxX);
+	nX2 = min(max(nX2, 0), nMaxX);
+	if (nX1 == nX2)
 		return;
 	nMaxY = gnBufferHeight - 1;
-	nTop = nY1 > 0 ? nY1 : 0;
-	if (nTop >= nMaxY)
-		nTop = nMaxY;
-	nBottom = nY2 > 0 ? nY2 : 0;
-	if (nBottom < nMaxY)
-		nMaxY = nBottom;
-	nBottom = nMaxY;
-	if (nTop == nBottom)
+	nY1 = min(max(nY1, 0), nMaxY);
+	nY2 = min(max(nY2, 0), nMaxY);
+	if (nY1 == nY2)
 		return;
 #line 50
-	D2ASSERTMSG(nBottom > nTop, "nY2 > nY1");
-	pbRow = gpbOffscreenBuffer + gnBufferWidth * nTop + nLeft;
-	dwRows = nBottom - nTop;
+	D2ASSERT(nY2 > nY1);
+	pbRow = gpbOffscreenBuffer + gnBufferWidth * nY1 + nX1;
+	dwRows = nY2 - nY1;
 	switch (dwKind)
 	{
 	case 1:
 		while (dwRows--)
 		{
 			pbPixel = pbRow;
-			x = nRight - nLeft;
+			x = nX2 - nX1;
 			while (x--)
 			{
 				*pbPixel = pbTable[*pbPixel];
@@ -140,7 +129,7 @@ void __fastcall GdiFillSpan(int nX1, int nY1, int nX2, int nY2, BYTE bValue, int
 		while (dwRows--)
 		{
 			pbPixel = pbRow;
-			x = nRight - nLeft;
+			x = nX2 - nX1;
 			while (x--)
 			{
 				*pbPixel = pbTable[(*pbPixel << 8) + bValue];
@@ -152,7 +141,7 @@ void __fastcall GdiFillSpan(int nX1, int nY1, int nX2, int nY2, BYTE bValue, int
 	default:
 		while (dwRows--)
 		{
-			memset(pbRow, bValue, nRight - nLeft);
+			memset(pbRow, bValue, nX2 - nX1);
 			pbRow += gnBufferWidth;
 		}
 		break;

@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Lang\\Unicode\\STRSUP.CPP"
+/* The statement logic of Unicode::strncmp follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Lang\\Unicode\\STRSUP.CPP"
 #include "D2Lang.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +24,20 @@ int __fastcall Unicode::strcmp(const Unicode *pszStr1, const Unicode *pszStr2)
 	if (wSecond > wFirst)
 		return -1;
 	return wSecond < wFirst;
+}
+int __fastcall Unicode::strncmp(const Unicode *pszStr1, const Unicode *pszStr2, unsigned int nCount)
+{
+	unsigned short wFirst;
+	unsigned short wSecond;
+
+	while (pszStr1->wUnit && pszStr2->wUnit && nCount--)
+	{
+		wFirst = (pszStr1++)->wUnit;
+		wSecond = (pszStr2++)->wUnit;
+		if (wFirst != wSecond)
+			return wFirst < wSecond ? -1 : 1;
+	}
+	return 0;
 }
 int __fastcall Unicode::stricmp(const Unicode *pszStr1, const Unicode *pszStr2)
 {
@@ -66,7 +81,9 @@ Unicode * __fastcall Unicode::strchr(const Unicode *pszStr, Unicode tChar)
 {
 	while (pszStr->wUnit && pszStr->wUnit != tChar)
 		pszStr++;
-	return pszStr->wUnit ? (Unicode *)pszStr : NULL;
+	if (!pszStr->wUnit)
+		return NULL;
+	return (Unicode *)pszStr;
 }
 Unicode * __fastcall Unicode::strcat(Unicode *pszDst, const Unicode *pszSrc)
 {
@@ -174,8 +191,6 @@ Unicode * __fastcall Unicode::strstri(const Unicode *pszStr, const Unicode *pszS
 Unicode * __fastcall Unicode::strstr(const Unicode *pszStr, const Unicode *pszSub)
 {
 	int nMatched;
-	unsigned short wStr;
-	unsigned short wSub;
 
 	if (!pszStr || !pszSub)
 		return NULL;
@@ -186,12 +201,8 @@ Unicode * __fastcall Unicode::strstr(const Unicode *pszStr, const Unicode *pszSu
 		if (!pszStr->wUnit)
 			return NULL;
 		nMatched = 0;
-		while (1)
+		while (*pszStr == *pszSub && *pszStr && *pszSub)
 		{
-			wStr = pszStr->wUnit;
-			wSub = pszSub->wUnit;
-			if (wStr != wSub || !wStr || !wSub)
-				break;
 			pszStr++;
 			pszSub++;
 			nMatched++;
@@ -208,48 +219,43 @@ void __cdecl Unicode::sprintf(int nMax, Unicode *pszDst, const Unicode *pszForma
 {
 	va_list pArgs;
 	DWORD dwArg;
-	WORD wUnit;
 	WORD wPercent[4];
 	char szNumber[16];
 	const Unicode *puCurrent;
 	const Unicode *puFound;
 	const Unicode *pszArg;
-	Unicode *pszEnd;
 	Unicode tSpec;
 	int nLen;
 	int nArgLen;
-	int nRemain;
 
 	if (!pszFormat)
 		return;
 	dwArg = *(DWORD *)(&pszFormat + 1);
 	nLen = 0;
-	puCurrent = NULL;
 	pszDst->wUnit = 0;
-	if (!pszFormat->wUnit)
+	puCurrent = NULL;
+	if (!*pszFormat)
 		return;
+	wPercent[0] = '%';
+	wPercent[1] = 0;
 	va_start(pArgs, pszFormat);
-	for (;;)
+	do
 	{
 		tSpec = 0;
-		wPercent[0] = '%';
-		wPercent[1] = 0;
 		puFound = strstr(pszFormat, (Unicode *)wPercent);
 		if (puFound)
 		{
 			puCurrent = puFound;
 			tSpec = puCurrent[1];
 		}
-		while (pszFormat != puCurrent && (wUnit = pszFormat->wUnit) != 0)
+		while (pszFormat != puCurrent && *pszFormat)
 		{
 			if (nLen >= nMax)
 			{
 				pszDst[-1].wUnit = 0;
 				return;
 			}
-			pszDst->wUnit = wUnit;
-			pszDst++;
-			pszFormat++;
+			*pszDst++ = *pszFormat++;
 			nLen++;
 		}
 		if (nLen >= nMax)
@@ -262,7 +268,7 @@ void __cdecl Unicode::sprintf(int nMax, Unicode *pszDst, const Unicode *pszForma
 			pszDst->wUnit = 0;
 			return;
 		}
-#line 255
+#line 269
 		D2ASSERT(puCurrent);
 		switch (tSpec)
 		{
@@ -293,17 +299,7 @@ void __cdecl Unicode::sprintf(int nMax, Unicode *pszDst, const Unicode *pszForma
 				nLen += nArgLen;
 				break;
 			}
-			nRemain = nMax - nLen - 1;
-			pszEnd = pszDst;
-			while (pszEnd->wUnit)
-				pszEnd++;
-			while (nRemain-- && (wUnit = pszArg->wUnit) != 0)
-			{
-				pszEnd->wUnit = wUnit;
-				pszEnd++;
-				pszArg++;
-			}
-			pszEnd->wUnit = 0;
+			strncat(pszDst, pszArg, nMax - nLen - 1);
 			return;
 		case '%':
 			if (nLen + 1 >= nMax)
@@ -316,14 +312,12 @@ void __cdecl Unicode::sprintf(int nMax, Unicode *pszDst, const Unicode *pszForma
 			strcpy(pszDst, (Unicode *)wPercent);
 			return;
 		default:
-#line 326
+#line 340
 			ErrorManagerHalt("Unknown format specifier in Unicode::sprintf", D2_THIS_FILE, __LINE__);
 			exit(-1);
 		}
 		pszFormat += 2;
 		pArgs += sizeof(DWORD);
 		dwArg = *(DWORD *)pArgs;
-		if (!pszFormat->wUnit)
-			return;
-	}
+	} while (*pszFormat);
 }

@@ -1,10 +1,7 @@
 #ifndef D2NET_IMPORTS_H
 #define D2NET_IMPORTS_H
 
-/* The functions D2Net.dll exports, in the order of its ordinals; the types are the exporter's (D2Net/), the names mostly ours */
 #include <windows.h>
-
-
 
 typedef DWORD(WINAPI *D2NETGETVALUE)(SOCKET hSocket);
 typedef int(WINAPI *D2NETSENDTOSERVER)(BYTE bQueue, const BYTE *pbData, int nSize);
@@ -45,5 +42,9 @@ void __stdcall D2NetServerHackUnlistIP(in_addr tAddress, const char *pszFile, in
 void __stdcall D2NetServerDisconnectIP(in_addr tAddress, const char *pszFile, int nLine);
 DWORD __stdcall D2NetServerSetHook(int nHook, DWORD dwHook);
 void __stdcall D2NetServerAddFilter(DWORD dwValue, int nFilter);
+DWORD __stdcall D2NetServerGetClientSocket(SOCKET hSocket);
+DWORD __stdcall D2NetServerGetClientAddress(SOCKET hSocket);
+D2NETSENDTOSERVER __cdecl D2NetGetSendToServer(void);
+D2NETGETVALUE __cdecl D2NetGetServerGetValue(void);
 
 #endif

@@ -1,7 +1,6 @@
 #ifndef D2LANG_IMPORTS_H
 #define D2LANG_IMPORTS_H
 
-/* The functions D2Lang.dll exports, in the order of its ordinals; the types are the exporter's (D2Lang/), the names mostly ours */
 #include <windows.h>
 #include <ctype.h>
 
@@ -26,7 +25,6 @@ enum ELANGUAGE
 	LANGUAGE_ENGLISH_KOREAN
 };
 
-/* D2Lang's class for wide text, as D2Lang.h has it; its members are exported by name */
 struct __declspec(dllimport) Unicode
 {
  	unsigned short	wUnit;

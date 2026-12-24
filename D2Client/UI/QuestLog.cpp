@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\QuestLog.cpp"
+/* The statement logic of UIQuestLogResetActSelections follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\QuestLog.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
@@ -120,597 +121,602 @@ static QUESTLOGRECT sgatCloseButtonRects[4] =
 	{ gnScreenWidth / 2 + 40, gnScreenWidth / 2 + 75, gnScreenHeight - 195, gnScreenHeight - 160, gnScreenHeight - 198 },
 };
 
-static const char *sgapszQuestPictureNames[27] =
+static struct
 {
-	"a1q1",
-	"a1q2",
-	"a1q3",
-	"a1q4",
-	"a1q5",
-	"a1q6",
-	"a2q1",
-	"a2q2",
-	"a2q3",
-	"a2q4",
-	"a2q5",
-	"a2q6",
-	"a3q1",
-	"a3q2",
-	"a3q3",
-	"a3q4",
-	"a3q5",
-	"a3q6",
-	"a4q1",
-	"a4q2",
-	"a4q3",
-	"a5q1",
-	"a5q2",
-	"a5q3",
-	"a5q4",
-	"a5q5",
-	"a5q6",
-};
-static QUESTLOGDESC sgatQuestDescs[28] =
+	const char *apszPictures[27];
+	QUESTLOGDESC atDescs[28];
+} sgtQuestLogTexts =
 {
 	{
-		3714,
-		76,
-		4,
-		{
-			{ 3735, 64 },
-			{ 3736, 64 },
-			{ 3737, 64 },
-			{ 3738, 64 },
-			{ 3740, 64 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3740, 64 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 64 },
-		},
+		"a1q1",
+		"a1q2",
+		"a1q3",
+		"a1q4",
+		"a1q5",
+		"a1q6",
+		"a2q1",
+		"a2q2",
+		"a2q3",
+		"a2q4",
+		"a2q5",
+		"a2q6",
+		"a3q1",
+		"a3q2",
+		"a3q3",
+		"a3q4",
+		"a3q5",
+		"a3q6",
+		"a4q1",
+		"a4q2",
+		"a4q3",
+		"a5q1",
+		"a5q2",
+		"a5q3",
+		"a5q4",
+		"a5q5",
+		"a5q6",
 	},
 	{
-		3715,
-		92,
-		2,
 		{
-			{ 3741, 81 },
-			{ 3742, 81 },
-			{ 3743, 81 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3743, 81 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 81 },
+			3714,
+			76,
+			4,
+			{
+				{ 3735, 64 },
+				{ 3736, 64 },
+				{ 3737, 64 },
+				{ 3738, 64 },
+				{ 3740, 64 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3740, 64 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 64 },
+			},
 		},
-	},
-	{
-		3716,
-		163,
-		65535,
 		{
-			{ 3755, 146 },
-			{ 3756, 146 },
-			{ 3733, 146 },
-			{ 3732, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3757, 163 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 146 },
+			3715,
+			92,
+			2,
+			{
+				{ 3741, 81 },
+				{ 3742, 81 },
+				{ 3743, 81 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3743, 81 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 81 },
+			},
 		},
-	},
-	{
-		3717,
-		123,
-		65535,
 		{
-			{ 3744, 97 },
-			{ 3745, 97 },
-			{ 3746, 97 },
-			{ 3747, 97 },
-			{ 3748, 97 },
-			{ 3749, 97 },
-			{ 3734, 97 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3750, 97 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 97 },
+			3716,
+			163,
+			65535,
+			{
+				{ 3755, 146 },
+				{ 3756, 146 },
+				{ 3733, 146 },
+				{ 3732, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3757, 163 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 146 },
+			},
 		},
-	},
-	{
-		3718,
-		127,
-		65535,
 		{
-			{ 3751, 127 },
-			{ 3754, 127 },
-			{ 3752, 127 },
-			{ 3753, 127 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 127 },
+			3717,
+			123,
+			65535,
+			{
+				{ 3744, 97 },
+				{ 3745, 97 },
+				{ 3746, 97 },
+				{ 3747, 97 },
+				{ 3748, 97 },
+				{ 3749, 97 },
+				{ 3734, 97 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3750, 97 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 97 },
+			},
 		},
-	},
-	{
-		3719,
-		184,
-		9,
 		{
-			{ 3758, 166 },
-			{ 3759, 166 },
-			{ 3761, 166 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3760, 166 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 184 },
+			3718,
+			127,
+			65535,
+			{
+				{ 3751, 127 },
+				{ 3754, 127 },
+				{ 3752, 127 },
+				{ 3753, 127 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 127 },
+			},
 		},
-	},
-	{
-		923,
-		334,
-		2,
 		{
-			{ 941, 304 },
-			{ 942, 304 },
-			{ 943, 304 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 943, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 304 },
+			3719,
+			184,
+			9,
+			{
+				{ 3758, 166 },
+				{ 3759, 166 },
+				{ 3761, 166 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3760, 166 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 184 },
+			},
 		},
-	},
-	{
-		924,
-		339,
-		65535,
 		{
-			{ 944, 3725 },
-			{ 945, 335 },
-			{ 946, 338 },
-			{ 948, 3725 },
-			{ 947, 339 },
-			{ 947, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3730, 3725 },
-			{ 947, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 339 },
+			923,
+			334,
+			2,
+			{
+				{ 941, 304 },
+				{ 942, 304 },
+				{ 943, 304 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 943, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 304 },
+			},
 		},
-	},
-	{
-		925,
-		3725,
-		65535,
 		{
-			{ 950, 3725 },
-			{ 951, 3725 },
-			{ 952, 348 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 952, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			924,
+			339,
+			65535,
+			{
+				{ 944, 3725 },
+				{ 945, 335 },
+				{ 946, 338 },
+				{ 948, 3725 },
+				{ 947, 339 },
+				{ 947, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3730, 3725 },
+				{ 947, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 339 },
+			},
 		},
-	},
-	{
-		926,
-		3725,
-		65535,
 		{
-			{ 954, 3725 },
-			{ 953, 373 },
-			{ 953, 377 },
-			{ 955, 377 },
-			{ 956, 396 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 956, 396 },
-			{ 3728, 396 },
-			{ 3727, 3725 },
-			{ 3726, 396 },
+			925,
+			3725,
+			65535,
+			{
+				{ 950, 3725 },
+				{ 951, 3725 },
+				{ 952, 348 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 952, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		927,
-		3725,
-		65535,
 		{
-			{ 957, 3725 },
-			{ 958, 3725 },
-			{ 3726, 3725 },
-			{ 959, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 959, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			926,
+			3725,
+			65535,
+			{
+				{ 954, 3725 },
+				{ 953, 373 },
+				{ 953, 377 },
+				{ 955, 377 },
+				{ 956, 396 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 956, 396 },
+				{ 3728, 396 },
+				{ 3727, 3725 },
+				{ 3726, 396 },
+			},
 		},
-	},
-	{
-		928,
-		442,
-		4,
 		{
-			{ 960, 430 },
-			{ 962, 431 },
-			{ 10943, 431 },
-			{ 964, 431 },
-			{ 965, 302 },
-			{ 966, 442 },
-			{ 961, 396 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 965, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 442 },
+			927,
+			3725,
+			65535,
+			{
+				{ 957, 3725 },
+				{ 958, 3725 },
+				{ 3726, 3725 },
+				{ 959, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 959, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		929,
-		3725,
-		65535,
 		{
-			{ 967, 465 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
+			928,
+			442,
+			4,
+			{
+				{ 960, 430 },
+				{ 962, 431 },
+				{ 11030, 431 },
+				{ 964, 431 },
+				{ 965, 302 },
+				{ 966, 442 },
+				{ 961, 396 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 965, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 442 },
+			},
 		},
-	},
-	{
-		930,
-		564,
-		65535,
 		{
-			{ 968, 549 },
-			{ 969, 549 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3730, 3725 },
-			{ 3729, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			929,
+			3725,
+			65535,
+			{
+				{ 967, 465 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+			},
 		},
-	},
-	{
-		931,
-		548,
-		65535,
 		{
-			{ 970, 543 },
-			{ 971, 543 },
-			{ 972, 543 },
-			{ 973, 543 },
-			{ 974, 543 },
-			{ 975, 548 },
-			{ 976, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			930,
+			564,
+			65535,
+			{
+				{ 968, 549 },
+				{ 969, 549 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3730, 3725 },
+				{ 3729, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		932,
-		587,
-		65535,
 		{
-			{ 993, 3725 },
-			{ 977, 571 },
-			{ 978, 571 },
-			{ 979, 571 },
-			{ 980, 587 },
-			{ 981, 587 },
-			{ 3730, 3725 },
-			{ 3729, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 587 },
+			931,
+			548,
+			65535,
+			{
+				{ 970, 543 },
+				{ 971, 543 },
+				{ 972, 543 },
+				{ 973, 543 },
+				{ 974, 543 },
+				{ 975, 548 },
+				{ 976, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		933,
-		3725,
-		4,
 		{
-			{ 982, 3725 },
-			{ 983, 527 },
-			{ 984, 529 },
-			{ 985, 531 },
-			{ 986, 534 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			932,
+			587,
+			65535,
+			{
+				{ 993, 3725 },
+				{ 977, 571 },
+				{ 978, 571 },
+				{ 979, 571 },
+				{ 980, 587 },
+				{ 981, 587 },
+				{ 3730, 3725 },
+				{ 3729, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 587 },
+			},
 		},
-	},
-	{
-		934,
-		3725,
-		3,
 		{
-			{ 994, 3725 },
-			{ 987, 594 },
-			{ 988, 594 },
-			{ 989, 594 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 989, 594 },
-			{ 3728, 626 },
-			{ 3727, 3725 },
-			{ 3726, 626 },
+			933,
+			3725,
+			4,
+			{
+				{ 982, 3725 },
+				{ 983, 527 },
+				{ 984, 529 },
+				{ 985, 531 },
+				{ 986, 534 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 986, 534 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		935,
-		3725,
-		4,
 		{
-			{ 995, 3725 },
-			{ 990, 628 },
-			{ 991, 628 },
-			{ 992, 628 },
-			{ 935, 628 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			934,
+			3725,
+			3,
+			{
+				{ 994, 3725 },
+				{ 987, 594 },
+				{ 988, 594 },
+				{ 989, 594 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 989, 594 },
+				{ 3728, 626 },
+				{ 3727, 3725 },
+				{ 3726, 626 },
+			},
 		},
-	},
-	{
-		937,
-		675,
-		65535,
 		{
-			{ 996, 670 },
-			{ 997, 670 },
-			{ 998, 670 },
-			{ 999, 675 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 999, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 676 },
+			935,
+			3725,
+			4,
+			{
+				{ 995, 3725 },
+				{ 990, 628 },
+				{ 991, 628 },
+				{ 992, 628 },
+				{ 935, 628 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		938,
-		3725,
-		65535,
 		{
-			{ 1004, 681 },
-			{ 1005, 681 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			937,
+			675,
+			65535,
+			{
+				{ 996, 670 },
+				{ 997, 670 },
+				{ 998, 670 },
+				{ 999, 675 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 999, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 676 },
+			},
 		},
-	},
-	{
-		939,
-		3725,
-		65535,
 		{
-			{ 1000, 678 },
-			{ 1001, 678 },
-			{ 1002, 678 },
-			{ 1000, 679 },
-			{ 3725, 3725 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			938,
+			3725,
+			65535,
+			{
+				{ 1004, 681 },
+				{ 1005, 681 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		22618,
-		3725,
-		65535,
 		{
-			{ 22619, 20077 },
-			{ 22620, 20077 },
-			{ 22621, 20077 },
-			{ 21786, 20090 },
-			{ 3725, 3725 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 21786, 20090 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			939,
+			3725,
+			65535,
+			{
+				{ 1000, 678 },
+				{ 1001, 678 },
+				{ 1002, 678 },
+				{ 1000, 679 },
+				{ 3725, 3725 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		22622,
-		3725,
-		65535,
 		{
-			{ 22623, 20096 },
-			{ 22624, 20104 },
-			{ 22625, 20096 },
-			{ 22626, 20096 },
-			{ 21789, 20096 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 22625, 20096 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			22618,
+			3725,
+			65535,
+			{
+				{ 22619, 20077 },
+				{ 22620, 20077 },
+				{ 22621, 20077 },
+				{ 21786, 20090 },
+				{ 3725, 3725 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 21786, 20090 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		22627,
-		3725,
-		65535,
 		{
-			{ 22628, 20116 },
-			{ 21788, 20116 },
-			{ 22629, 20116 },
-			{ 22630, 20116 },
-			{ 22631, 20116 },
-			{ 22632, 20116 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 22631, 20116 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			22622,
+			3725,
+			65535,
+			{
+				{ 22623, 20096 },
+				{ 22624, 20104 },
+				{ 22625, 20096 },
+				{ 22626, 20096 },
+				{ 21789, 20096 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 22625, 20096 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		22633,
-		3725,
-		65535,
 		{
-			{ 22634, 20137 },
-			{ 21787, 20137 },
-			{ 22635, 20137 },
-			{ 22636, 20137 },
-			{ 21790, 20148 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 21790, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			22627,
+			3725,
+			65535,
+			{
+				{ 22628, 20116 },
+				{ 21788, 20116 },
+				{ 22629, 20116 },
+				{ 22630, 20116 },
+				{ 22631, 20116 },
+				{ 22632, 20116 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 22631, 20116 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		22637,
-		3725,
-		3,
 		{
-			{ 22638, 20153 },
-			{ 22639, 20153 },
-			{ 22640, 20002 },
-			{ 22639, 20002 },
-			{ 3725, 3725 },
-			{ 3729, 3725 },
-			{ 3730, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 22639, 20002 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			22633,
+			3725,
+			65535,
+			{
+				{ 22634, 20137 },
+				{ 21787, 20137 },
+				{ 22635, 20137 },
+				{ 22636, 20137 },
+				{ 21790, 20148 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 21790, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
-	},
-	{
-		22641,
-		3725,
-		65535,
 		{
-			{ 21792, 20169 },
-			{ 21881, 20169 },
-			{ 22643, 20169 },
-			{ 22644, 20169 },
-			{ 22645, 20169 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3725, 3725 },
-			{ 3728, 3725 },
-			{ 3728, 3725 },
-			{ 3727, 3725 },
-			{ 3726, 3725 },
+			22637,
+			3725,
+			3,
+			{
+				{ 22638, 20153 },
+				{ 22639, 20153 },
+				{ 22640, 20002 },
+				{ 22639, 20002 },
+				{ 3725, 3725 },
+				{ 3729, 3725 },
+				{ 3730, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 22639, 20002 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
+		},
+		{
+			22641,
+			3725,
+			65535,
+			{
+				{ 21792, 20169 },
+				{ 21881, 20169 },
+				{ 22643, 20169 },
+				{ 22644, 20169 },
+				{ 22645, 20169 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3725, 3725 },
+				{ 3728, 3725 },
+				{ 3728, 3725 },
+				{ 3727, 3725 },
+				{ 3726, 3725 },
+			},
 		},
 	},
 };
@@ -727,33 +733,33 @@ static int sgaanActPictureRanges[5][2] = { { 0, 5 }, { 6, 11 }, { 12, 17 }, { 18
 static QUESTLOGQUEST sgatQuestLogQuests[41] =
 {
 	{ 0, 0, 0, 0, NULL, 37, 0 },
-	{ 1, 0, 0, 0, &sgatQuestDescs[0], 1, 1 },
-	{ 1, 1, 1, 0, &sgatQuestDescs[1], 2, 2 },
-	{ 1, 2, 4, 0, &sgatQuestDescs[2], 3, 3 },
-	{ 1, 3, 2, 0, &sgatQuestDescs[3], 4, 4 },
-	{ 1, 4, 3, 0, &sgatQuestDescs[4], 5, 5 },
-	{ 1, 5, 5, 0, &sgatQuestDescs[5], 6, 6 },
+	{ 1, 0, 0, 0, &sgtQuestLogTexts.atDescs[0], 1, 1 },
+	{ 1, 1, 1, 0, &sgtQuestLogTexts.atDescs[1], 2, 2 },
+	{ 1, 2, 4, 0, &sgtQuestLogTexts.atDescs[2], 3, 3 },
+	{ 1, 3, 2, 0, &sgtQuestLogTexts.atDescs[3], 4, 4 },
+	{ 1, 4, 3, 0, &sgtQuestLogTexts.atDescs[4], 5, 5 },
+	{ 1, 5, 5, 0, &sgtQuestLogTexts.atDescs[5], 6, 6 },
 	{ 0, 0, 0, 0, NULL, 37, 7 },
 	{ 0, 0, 0, 1, NULL, 37, 8 },
-	{ 1, 6, 0, 1, &sgatQuestDescs[6], 8, 9 },
-	{ 1, 7, 1, 1, &sgatQuestDescs[7], 9, 10 },
-	{ 1, 8, 2, 1, &sgatQuestDescs[8], 10, 11 },
-	{ 1, 9, 3, 1, &sgatQuestDescs[9], 11, 12 },
-	{ 1, 10, 4, 1, &sgatQuestDescs[10], 12, 13 },
-	{ 1, 11, 5, 1, &sgatQuestDescs[11], 13, 14 },
+	{ 1, 6, 0, 1, &sgtQuestLogTexts.atDescs[6], 8, 9 },
+	{ 1, 7, 1, 1, &sgtQuestLogTexts.atDescs[7], 9, 10 },
+	{ 1, 8, 2, 1, &sgtQuestLogTexts.atDescs[8], 10, 11 },
+	{ 1, 9, 3, 1, &sgtQuestLogTexts.atDescs[9], 11, 12 },
+	{ 1, 10, 4, 1, &sgtQuestLogTexts.atDescs[10], 12, 13 },
+	{ 1, 11, 5, 1, &sgtQuestLogTexts.atDescs[11], 13, 14 },
 	{ 0, 0, 0, 1, NULL, 37, 15 },
 	{ 0, 0, 0, 2, NULL, 37, 16 },
-	{ 1, 12, 3, 2, &sgatQuestDescs[13], 15, 17 },
-	{ 1, 13, 2, 2, &sgatQuestDescs[14], 16, 18 },
-	{ 1, 14, 1, 2, &sgatQuestDescs[15], 17, 19 },
-	{ 1, 15, 0, 2, &sgatQuestDescs[16], 18, 20 },
-	{ 1, 16, 4, 2, &sgatQuestDescs[17], 19, 21 },
-	{ 1, 17, 5, 2, &sgatQuestDescs[18], 20, 22 },
+	{ 1, 12, 3, 2, &sgtQuestLogTexts.atDescs[13], 15, 17 },
+	{ 1, 13, 2, 2, &sgtQuestLogTexts.atDescs[14], 16, 18 },
+	{ 1, 14, 1, 2, &sgtQuestLogTexts.atDescs[15], 17, 19 },
+	{ 1, 15, 0, 2, &sgtQuestLogTexts.atDescs[16], 18, 20 },
+	{ 1, 16, 4, 2, &sgtQuestLogTexts.atDescs[17], 19, 21 },
+	{ 1, 17, 5, 2, &sgtQuestLogTexts.atDescs[18], 20, 22 },
 	{ 0, 0, 0, 2, NULL, 37, 23 },
 	{ 0, 0, 0, 3, NULL, 37, 24 },
-	{ 1, 18, 0, 3, &sgatQuestDescs[19], 22, 25 },
-	{ 1, 20, 2, 3, &sgatQuestDescs[20], 23, 26 },
-	{ 1, 19, 1, 3, &sgatQuestDescs[21], 24, 27 },
+	{ 1, 18, 0, 3, &sgtQuestLogTexts.atDescs[19], 22, 25 },
+	{ 1, 20, 2, 3, &sgtQuestLogTexts.atDescs[20], 23, 26 },
+	{ 1, 19, 1, 3, &sgtQuestLogTexts.atDescs[21], 24, 27 },
 	{ 0, 0, 0, 3, NULL, 37, 28 },
 	{ 0, 0, 0, 9, NULL, 37, 29 },
 	{ 0, 0, 0, 9, NULL, 37, 30 },
@@ -761,42 +767,37 @@ static QUESTLOGQUEST sgatQuestLogQuests[41] =
 	{ 0, 0, 0, 9, NULL, 37, 32 },
 	{ 0, 0, 0, 9, NULL, 37, 33 },
 	{ 0, 0, 0, 4, NULL, 30, 34 },
-	{ 1, 21, 0, 4, &sgatQuestDescs[22], 31, 35 },
-	{ 1, 22, 1, 4, &sgatQuestDescs[23], 32, 36 },
-	{ 1, 23, 2, 4, &sgatQuestDescs[24], 33, 37 },
-	{ 1, 24, 3, 4, &sgatQuestDescs[25], 34, 38 },
-	{ 1, 25, 4, 4, &sgatQuestDescs[26], 35, 39 },
-	{ 1, 26, 5, 4, &sgatQuestDescs[27], 36, 40 },
+	{ 1, 21, 0, 4, &sgtQuestLogTexts.atDescs[22], 31, 35 },
+	{ 1, 22, 1, 4, &sgtQuestLogTexts.atDescs[23], 32, 36 },
+	{ 1, 23, 2, 4, &sgtQuestLogTexts.atDescs[24], 33, 37 },
+	{ 1, 24, 3, 4, &sgtQuestLogTexts.atDescs[25], 34, 38 },
+	{ 1, 25, 4, 4, &sgtQuestLogTexts.atDescs[26], 35, 39 },
+	{ 1, 26, 5, 4, &sgtQuestLogTexts.atDescs[27], 36, 40 },
 };
 static int sgnQuestDoneOffsetY = -1;
 static int sgnQuestSocketOffsetY = -1;
 static int sgnQuestTextX = 16;
 static int sgnQuestTitleY = 248;
 static int sgnQuestTextY = 270;
-static struct QUESTLOGBLOCK
-{
-	QUESTLOGSTATE QuestLog;
-} sgtQuestLogBlock;
-typedef QUESTLOGSTATE T_sgQuestLog;
-#define sgQuestLog (*(T_sgQuestLog *)((BYTE *)&sgtQuestLogBlock + 0))
+static QUESTLOGSTATE sgQuestLog;
 
+static __inline DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog);
 static void __fastcall UIQuestLogUnloadCels(void);
-BYTE __fastcall ClientGetVideoBusy(void);
-extern int gnUiPanelX;
-extern int gnUiPanelY;
 static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec);
 static void __fastcall UIQuestLogSelectAct(int nAct);
 static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset);
 static BOOL __fastcall UIQuestLogOnQuestionAnswered(DWORD dwContext, BOOL fByInput, DWORD dwButtonDown);
 static void __fastcall UIQuestLogClearCainUnitFlag(UNIT *ptUnit);
 static void __fastcall UIQuestLogClearAct5UnitFlag(UNIT *ptUnit);
-void __fastcall ClientSetPlaySecondVideo(void);
-void __fastcall GameSetVideoLeave(BOOL fValue);
-DWORD __fastcall ItemGetSoundByIndex(BYTE bSound);
-void __fastcall UIQuestLogTogglePanel(BOOL fMoveCursor);
-void __fastcall UITextEndInputFromPanel(void);
-void __fastcall QuestsFXSetGameEndsTime(int nSeconds);
 static void __fastcall UIQuestLogLoadCels(void);
+
+__inline void __fastcall UIQuestLogResetActSelections(void)	/* FIT: `__inline`, so that no copy is left; the word is chosen for the fold order, external fits as well */
+{
+	int i;
+
+	for (i = 0; i < 5; i++)
+		sgQuestLog.anActSelectedSlots[i] = -1;
+}
 
 void __fastcall UIQuestLogInit(void)
 {
@@ -893,23 +894,16 @@ static __inline void UIQuestLogDrawClose(void)
 	UIChangeState(15, 1, 0);
 }
 
-static inline DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog)
-{
-	if (pQuestLog->wNameId == 3714)
-		return sgQuestLog.field_01c;
-	return 0;
-}
-
 void __fastcall UIQuestLogDraw(void)
 {
 	D2CELCONTEXT tCelContext;
 	const QUESTLOGQUEST *ptQuest;
 	TEXTLINE *ptLine;
 	TEXTLINE *ptNext;
-	const WORD *pwszName;
+	const Unicode *pwszName;
 
 	DWORD dwTick;
-	DWORD hQuest;
+	QUESTBITARRAY *hQuest;
 	int nSlot;
 	int nSelected, nRec;
 	int nX, nY, nFrame;
@@ -920,7 +914,8 @@ void __fastcall UIQuestLogDraw(void)
 	BYTE fDone;
 	BYTE fAllowed;
 
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.dwDirection = 0;
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -1036,7 +1031,7 @@ void __fastcall UIQuestLogDraw(void)
 				{
 				case 0:
 					sgQuestLog.atRecs[sgQuestLog.nPageActiveButtonCount].bShown = 1;
-					nFrame = (int)sgQuestLog.adwDoneFrames[sgQuestLog.nPageActiveButtonCount];
+					nFrame = sgQuestLog.adwDoneFrames[sgQuestLog.nPageActiveButtonCount];
 					if (nFrame >= 25)
 					{
 						nFrame = 24;
@@ -1044,7 +1039,7 @@ void __fastcall UIQuestLogDraw(void)
 						QuestRecordSetBit(hQuest, ptQuest->dwQuestRecordIndex, 12);
 						MsgSendCommandWord(88, (WORD)ptQuest->dwQuestRecordIndex);
 					}
-					tCelContext.dwFrame = (DWORD)nFrame;
+					tCelContext.dwFrame = nFrame;
 					tCelContext.hCelFile = sgQuestLog.ahQuestPictures[ptQuest->bPicture];
 					D2GfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX + gnUiPanelX, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY - gnUiPanelY, -1, 5, 0);
 					dwTick = GetTickCount();
@@ -1066,7 +1061,7 @@ void __fastcall UIQuestLogDraw(void)
 					{
 						tCelContext.hCelFile = sgQuestLog.hQuestDone;
 						tCelContext.dwFrame = ptQuest->bPicture;
-						D2GfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX + (int)sgQuestLog.field_fac + gnUiPanelX, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY - gnUiPanelY + sgnQuestDoneOffsetY, -1, 5, 0);
+						D2GfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX + sgQuestLog.field_fac + gnUiPanelX, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY - gnUiPanelY + sgnQuestDoneOffsetY, -1, 5, 0);
 					}
 					else
 					{
@@ -1105,7 +1100,7 @@ void __fastcall UIQuestLogDraw(void)
 				else
 				{
 					tCelContext.dwFrame = 0;
-					D2GfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX + gnUiPanelX - 4, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY - gnUiPanelY + (int)sgQuestLog.field_fb0 + 5, -1, 5, 0);
+					D2GfxScaleDrawCel(&tCelContext, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureX + gnUiPanelX - 4, sgQuestLogButtonPositions[ptQuest->bSlot].nPictureY - gnUiPanelY + sgQuestLog.field_fb0 + 5, -1, 5, 0);
 				}
 			}
 			nQuest++;
@@ -1116,8 +1111,8 @@ void __fastcall UIQuestLogDraw(void)
 		if (fShown && sgQuestLog.nSelectedSlot == 5)
 		{
 			tCelContext.hCelFile = sgQuestLog.hInvPs;
-			nFrame = (int)sgQuestLog.field_020;
-			tCelContext.dwFrame = (DWORD)nFrame;
+			nFrame = sgQuestLog.field_020;
+			tCelContext.dwFrame = nFrame;
 			if (nFrame < 0 || nFrame > 6)
 				tCelContext.dwFrame = 0;
 			D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 110, gnScreenHeight + gnUiPanelY - 110, -1, 3, 0);
@@ -1138,14 +1133,14 @@ void __fastcall UIQuestLogDraw(void)
 		{
 			if (sgQuestLog.atRecs[nRec].wNameId != 3724)
 			{
-				pwszName = (const WORD *)D2LangStrGetStringByIndex(sgQuestLog.atRecs[nRec].wNameId);
+				pwszName = StrGetStringByIndex(sgQuestLog.atRecs[nRec].wNameId);
 				D2WinFontDrawText(pwszName, gnUiPanelX - D2WinFontGetTextWidth(pwszName) / 2 + 160, sgnQuestTitleY - gnUiPanelY, 0, 0);
 			}
-			if (!sgQuestLog.bTextActive && sgQuestLog.atRecs[nRec].wszText[0].wChar)
+			if (!sgQuestLog.bTextActive && sgQuestLog.atRecs[nRec].wszText[0].wUnit)
 			{
 				DWORD dwLines;
 
-				ptLine = (TEXTLINE *)D2WinFontBreakText((const WCHAR *)sgQuestLog.atRecs[nRec].wszText, &dwLines, 270);
+				ptLine = (TEXTLINE *)D2WinFontBreakText(sgQuestLog.atRecs[nRec].wszText, (int *)&dwLines, 270);
 				if (ptLine)
 				{
 					k = 0;
@@ -1153,7 +1148,7 @@ void __fastcall UIQuestLogDraw(void)
 					{
 						D2WinFontDrawText(ptLine->pwszText, gnUiPanelX + sgnQuestTextX, k * 20 - gnUiPanelY + sgnQuestTextY, 0, 0);
 						ptNext = ptLine->ptNext;
-#line 2255
+#line 2257
 						D2FREE2(ptLine->pwszText);
 						D2FREE2(ptLine);
 						k++;
@@ -1167,14 +1162,14 @@ void __fastcall UIQuestLogDraw(void)
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwFrame = sgQuestLog.bCloseButtonHeld ? 11 : 10;
 	D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 278, gnScreenHeight + gnUiPanelY - 58, -1, 5, 0);
-	nX = (int)CursorGetX();
-	nY = (int)CursorGetY();
+	nX = CursorGetX();
+	nY = CursorGetY();
 	nX -= gnUiPanelX;
 	nY += gnUiPanelY;
 	if (nX >= 278 && nX <= 313 && nY >= 392 && nY <= 425)
 	{
 		D2WinFontSet(9);
-		pwszName = (const WORD *)D2LangStrGetStringByIndex(4144);
+		pwszName = StrGetStringByIndex(4144);
 		D2WinFontSetHoverText(pwszName, gnUiPanelX + 296, gnScreenHeight + gnUiPanelY - 95, 0, 1);
 	}
 	tCelContext.hCelFile = sgQuestLog.hQuestLast;
@@ -1182,23 +1177,22 @@ void __fastcall UIQuestLogDraw(void)
 	D2GfxScaleDrawCel(&tCelContext, gnUiPanelX + 226, gnScreenHeight + gnUiPanelY - 58, -1, 5, 0);
 	if (nX > 229 && nX < 260 && nY > 390 && nY < 424)
 	{
-		pwszName = (const WORD *)D2LangStrGetStringByIndex(3720);
+		pwszName = StrGetStringByIndex(3720);
 		D2WinFontSet(9);
 		D2WinFontSetHoverText(pwszName, gnUiPanelX + 241, gnScreenHeight + gnUiPanelY - 95, 0, 1);
 	}
 }
 
-#define StrGetStringByIndex(nString)	((const WORD *)StrGetStringByIndexRaw(nString))
 #define QUESTLOG_MAX_CHARS	300
 #define strQuestA1Q140		3739
 
 static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 {
 	const QUESTLOGDESC *pQuestLog;
-	const WORD *pszTemplate;
+	const Unicode *pszTemplate;
 
-	DWORD hQuest;
-	DWORD hQuest2;
+	QUESTBITARRAY *hQuest;
+	QUESTBITARRAY *hQuest2;
 	DWORD fStarted;
 	DWORD fDone;
 	DWORD fRewarded;
@@ -1208,7 +1202,7 @@ static void __fastcall UIQuestLogFillRecord(QUESTLOGREC *ptRec)
 
 	ptRec->wNameId = 3724;
 	ptRec->wSpeechId = 3724;
-	ptRec->wszText[0].wChar = 0;
+	ptRec->wszText[0].wUnit = 0;
 	ptRec->bStatusChanged = 0;
 	ptRec->bHasText = 0;
 	nIndex = -1;
@@ -1239,20 +1233,20 @@ lFail:
 	fDone = StepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 13);
 	fRewarded = StepTestGridBit(hQuest, sgatQuestLogQuests[nIndex].dwQuestRecordIndex, 1);
 	pQuestLog = sgatQuestLogQuests[nIndex].ptDesc;
-	if (pQuestLog == &sgatQuestDescs[22] && fRewarded)
+	if (pQuestLog == &sgtQuestLogTexts.atDescs[22] && fRewarded)
 	{
 		if (!bStatus)
 			bStatus = 4;
 		goto lShowStatus;
 	}
-	if (pQuestLog == &sgatQuestDescs[11] && !fStarted && !fDone)
+	if (pQuestLog == &sgtQuestLogTexts.atDescs[11] && !fStarted && !fDone)
 	{
 		if ((StepTestGridBit(hQuest, 12, 0) || StepTestGridBit(hQuest, 12, 13)) && bStatus == 1)
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 7;
-			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
-			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+			Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
 			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 			ptRec->dwPictureState = 3;
@@ -1264,8 +1258,8 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 5;
-			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
-			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+			Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
 			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 			ptRec->dwPictureState = 3;
@@ -1277,8 +1271,8 @@ lFail:
 		{
 			ptRec->wNameId = pQuestLog->wNameId;
 			bStatus = 6;
-			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
-			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+			Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 			sgQuestLog.abStatusShown[nIndex] = bStatus;
 			ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 			ptRec->dwPictureState = 3;
@@ -1289,12 +1283,12 @@ lFail:
 	}
 	if (fDone && !fStarted)
 	{
-		if (pQuestLog->field_04 != 65535 && fRewarded && pQuestLog != &sgatQuestDescs[19])
+		if (pQuestLog->field_04 != 65535 && fRewarded && pQuestLog != &sgtQuestLogTexts.atDescs[19])
 		{
 			bStatus = (BYTE)(pQuestLog->field_04 + 1);
 			ptRec->wNameId = pQuestLog->wNameId;
-			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
-			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+			Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 			ptRec->bStatusChanged = bStatus != sgQuestLog.abStatusShown[nIndex];
 			{
 			const WORD wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
@@ -1326,8 +1320,8 @@ lFail:
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
-		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+		Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 		ptRec->wSpeechId = pQuestLog->wSpeechId;
 		sgQuestLog.abStatusShown[nIndex] = bStatus;
 		ptRec->bHasText = 1;
@@ -1356,18 +1350,19 @@ lFail:
 			return;
 		}
 		ptRec->wNameId = pQuestLog->wNameId;
-		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
-		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+		Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(pQuestLog->QuestStatus[bStatus - 1].wShortDescriptionId), QUESTLOG_MAX_CHARS);
+		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 		ptRec->wSpeechId = pQuestLog->QuestStatus[bStatus - 1].wSpeechId;
 		sgQuestLog.abStatusShown[nIndex] = bStatus;
 		if (ptRec->dwQuestRecordIndex == 27)
 		{
 			ptRec->dwPictureState = 1;
-			ptRec->bHasText = 1;
-			return;
 		}
-		ptRec->dwPictureState = 3;
-		ptRec->bHasText = 1;
+		else
+		{
+			ptRec->dwPictureState = 3;
+		}
+		ptRec->bHasText = TRUE;
 		return;
 	}
 	if (bStatus)
@@ -1389,23 +1384,23 @@ lShowStatus:
 					Unicode wszNumber[10];
 
 					sprintf(szNumber, "%d", UIQuestLogMonstersLeft(pQuestLog));
-					D2LangUnicodetoUnicode(wszNumber, szNumber, 9);
-					D2LangUnicodestrcpy(ptRec->wszText, pszTemplate);
-#line 1272
+					Unicode::toUnicode(wszNumber, szNumber, 9);
+					Unicode::strcpy(ptRec->wszText, pszTemplate);
+#line 1274
 					D2ASSERT(Unicode::strlen(pszTemplate) < QUESTLOG_MAX_CHARS - 20);
-					D2LangUnicodestrcat(ptRec->wszText, wszNumber);
+					Unicode::strcat(ptRec->wszText, wszNumber);
 				}
 				else
 				{
 					pszTemplate = StrGetStringByIndex(strQuestA1Q140);
-					D2LangUnicodestrncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
-					ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+					Unicode::strncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
+					ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 				}
 			}
 			else
 			{
-				D2LangUnicodestrncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
-				ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+				Unicode::strncpy(ptRec->wszText, pszTemplate, QUESTLOG_MAX_CHARS);
+				ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 			}
 			ptRec->wNameId = pQuestLog->wNameId;
 			ptRec->bStatusChanged = 0;
@@ -1433,15 +1428,15 @@ lShowStatus:
 			if (wStringId == 3727 && !gnGameType)
 				wStringId = 3729;
 		}
-		D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+		Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
 		if (pQuestLog->wNameId == 22622 && wStringId == 22624)
 		{
 			if (!sgQuestLog.field_02c)
-				D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(3729), QUESTLOG_MAX_CHARS);
+				Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(3729), QUESTLOG_MAX_CHARS);
 			else
-				D2LangUnicodesprintf(QUESTLOG_MAX_CHARS, ptRec->wszText, StrGetStringByIndex(22624), sgQuestLog.field_02c);
+				Unicode::sprintf(QUESTLOG_MAX_CHARS, ptRec->wszText, StrGetStringByIndex(22624), sgQuestLog.field_02c);
 		}
-		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+		ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 		{
 		WORD wSpeechId;
 		ptRec->bStatusChanged = 0;
@@ -1462,8 +1457,8 @@ lShowStatus:
 		if (ptRec->dwQuestRecordIndex == 21 && !StepTestGridBit(hQuest, 21, 0) && StepTestGridBit(hQuest, 21, 4) == 1)
 		{
 			wStringId = 989;
-			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
-			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+			Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 			ptRec->wSpeechId = 3725;
 			ptRec->bHasText = 1;
 			ptRec->dwPictureState = 3;
@@ -1478,8 +1473,8 @@ lShowStatus:
 			wStringId = 3730;
 			if (!gnGameType)
 				wStringId = 3729;
-			D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
-			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+			Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+			ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 			ptRec->wSpeechId = 3725;
 			ptRec->bHasText = 1;
 			ptRec->dwPictureState = 3;
@@ -1501,8 +1496,8 @@ lShowStatus:
 		ptRec->dwPictureState = 2;
 		return;
 	}
-	D2LangUnicodestrncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
-	ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wChar = 0;
+	Unicode::strncpy(ptRec->wszText, StrGetStringByIndex(wStringId), QUESTLOG_MAX_CHARS);
+	ptRec->wszText[QUESTLOG_MAX_CHARS - 1].wUnit = 0;
 	ptRec->wSpeechId = 3725;
 	ptRec->bHasText = 1;
 	ptRec->dwPictureState = 3;
@@ -1515,7 +1510,7 @@ void __fastcall UIQuestLogSendDoneRecords(void)
 	for (i = 0; i < sgQuestLog.nPageActiveButtonCount; i++)
 		if (!sgQuestLog.atRecs[i].dwPictureState)
 		{
-			DWORD dwRec = UINPCMenuGetFirstQuestRecord();
+			QUESTBITARRAY *dwRec = UINPCMenuGetFirstQuestRecord();
 			QuestRecordSetBit(dwRec, sgQuestLog.atRecs[i].dwQuestRecordIndex, 12);
 			MsgSendCommandWord(88, (WORD)sgQuestLog.atRecs[i].dwQuestRecordIndex);
 		}
@@ -1524,7 +1519,7 @@ static inline int UIQuestLogButtonAt(int nX, int nY)
 {
 	int i;
 
-#line 1846
+#line 1848
 	D2ASSERT(sgQuestLog.nPageActiveButtonCount <= sizeof(sgQuestLogButtonPositions)/sizeof(QUESTLOGBUTTONPOSITIONT));
 	for (i = 0; i < sgQuestLog.nPageActiveButtonCount; i++)
 		if (nX >= sgQuestLogButtonPositions[i].nButtonX && nX < sgQuestLogButtonPositions[i].nButtonX + 56 && nY >= sgQuestLogButtonPositions[i].nButtonY && nY < sgQuestLogButtonPositions[i].nButtonY + 52)
@@ -1559,7 +1554,6 @@ static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset)
 	int nCount;
 	int i;
 	int nPic;
-	int j;
 
 	i = 0;
 	nCount = 0;
@@ -1570,15 +1564,14 @@ static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset)
 	for (nPic = sgaanActPictureRanges[nAct][0]; nPic <= sgaanActPictureRanges[nAct][1]; nPic++)
 		if (!sgQuestLog.ahQuestPictures[nPic])
 		{
-			sprintf(szPath, "%s\\ui\\menu\\%s", "DATA\\GLOBAL", sgapszQuestPictureNames[nPic]);
+			sprintf(szPath, "%s\\ui\\menu\\%s", "DATA\\GLOBAL", sgtQuestLogTexts.apszPictures[nPic]);
 			sgQuestLog.ahQuestPictures[nPic] = ArchiveLoadCel(szPath, 0);
 		}
 	if (sgQuestLog.anActSelectedSlots[nAct] != -1)
 	{
 		sgQuestLog.nSelectedSlot = sgQuestLog.anActSelectedSlots[nAct];
 		if (fReset)
-			for (j = 0; j < 5; j++)
-				sgQuestLog.anActSelectedSlots[j] = -1;
+			UIQuestLogResetActSelections();
 		return;
 	}
 	ptQuest = sgatQuestLogQuests;
@@ -1614,8 +1607,7 @@ static void __fastcall UIQuestLogBuildActRecords(int nAct, BOOL fReset)
 			sgQuestLog.nSelectedSlot = nFirst;
 	}
 	if (fReset)
-		for (j = 0; j < 5; j++)
-			sgQuestLog.anActSelectedSlots[j] = -1;
+		UIQuestLogResetActSelections();
 }
 
 static void __fastcall UIQuestLogLoadCels(void)
@@ -1664,8 +1656,8 @@ void __stdcall UIQuestLogOnPanelButtonDown(_PARAMS *ptMsg)
 	int nX, nY;
 	int nTab, nButton, i;
 
-	nX = (int)(WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
+	nX = (WORD)ptMsg->dwLParam;
+	nY = (ptMsg->dwLParam >> 16);
 	if (ClientGetVideoBusy())
 		return;
 	if (nX > gnScreenWidth / 2)
@@ -1740,8 +1732,8 @@ void __stdcall UIQuestLogOnPanelButtonDown(_PARAMS *ptMsg)
 			SoundInstCreateOrReuse(4, NULL, 0, 0, 0);
 		}
 	}
-	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
+	ptMsg->dwHandled = 1;
 	SMsgBreakHandlerChain(ptMsg);
 }
 
@@ -1797,8 +1789,8 @@ void __stdcall UIQuestLogOnPanelButtonUp(_PARAMS *ptMsg)
 	int nX, nY;
 	int nButton, nRec, i;
 
-	nX = (int)(WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
+	nX = (WORD)ptMsg->dwLParam;
+	nY = (ptMsg->dwLParam >> 16);
 	nX -= gnUiPanelX;
 	nY += gnUiPanelY;
 	if (sgQuestLog.bCloseButtonHeld)
@@ -1843,7 +1835,7 @@ void __stdcall UIQuestLogOnPanelButtonUp(_PARAMS *ptMsg)
 	sgQuestLog.fClassSetsBLoaded = 0;
 	sgQuestLog.fQuestUnitPending = 0;
 	sgQuestLog.fQuestUnitSpawned = 0;
-	if ((int)(WORD)ptMsg->dwLParam > gnScreenWidth / 2)
+	if ((WORD)ptMsg->dwLParam > gnScreenWidth / 2)
 		return;
 	if (D2GfxGetResolution() == 2)
 	{
@@ -1884,7 +1876,7 @@ void __stdcall UIQuestLogOnCloseKey(_PARAMS *ptMsg)
 static __inline void UIQuestLogOpenPanel(BOOL fMoveCursor)
 {
 	UNIT *ptPlayer;
-	DWORD dwRoom;
+	GAMEROOM *hRoom;
 	DWORD dwLevel;
 
 	if (ClientGetVideoBusy())
@@ -1894,8 +1886,8 @@ static __inline void UIQuestLogOpenPanel(BOOL fMoveCursor)
 	UIQuestLogLoadCels();
 	sgQuestLog.dwPanelState = 2;
 	ptPlayer = UnitGetPlayer();
-	if (ptPlayer && (dwRoom = UnitGetPathRoom(ptPlayer)) != 0 && (dwLevel = D2CommonDungeonRoomGetLevelId(dwRoom)) != 0)
-		UIQuestLogSelectAct(DrlgGetActNum(0, dwLevel));
+	if (ptPlayer && (hRoom = UnitGetPathRoom(ptPlayer)) != 0 && (dwLevel = DungeonRoomGetLevelId(hRoom)) != 0)
+		UIQuestLogSelectAct(DrlgGetActNum(dwLevel));
 	else
 		UIQuestLogSelectAct(0);
 	UIQuestLogBuildActRecords(sgQuestLog.nActShown, FALSE);
@@ -1917,14 +1909,18 @@ void __fastcall UIQuestLogTogglePanel(BOOL fMoveCursor)
 		sgQuestLog.dwPanelState = 0;
 		UIQuestLogOpenPanel(fMoveCursor);
 	}
+	else if (sgQuestLog.dwPanelState == 2)
+	{
+		sgQuestLog.dwPanelState = 0;
+		sgQuestLog.bOpenButtonHeld = 0;
+		sgQuestLog.bTextActive = 0;
+		UIQuestLogUnloadCels();
+		UIChangeState(15, 1, fMoveCursor);
+		sgQuestLog.dwCloseTick = GetTickCount();
+		UITextEndInputFromPanel();
+	}
 	else
 	{
-		if (sgQuestLog.dwPanelState == 2)
-		{
-			sgQuestLog.dwPanelState = 0;
-			sgQuestLog.bOpenButtonHeld = 0;
-			sgQuestLog.bTextActive = 0;
-		}
 		UIQuestLogUnloadCels();
 		UIChangeState(15, 1, fMoveCursor);
 		sgQuestLog.dwCloseTick = GetTickCount();
@@ -1963,7 +1959,7 @@ void __fastcall UIQuestLogOnPanelClosed(void)
 		for (i = 0; i < sgQuestLog.nPageActiveButtonCount; i++)
 			if (!sgQuestLog.atRecs[i].dwPictureState)
 			{
-				DWORD dwRec = UINPCMenuGetFirstQuestRecord();
+				QUESTBITARRAY *dwRec = UINPCMenuGetFirstQuestRecord();
 				QuestRecordSetBit(dwRec, sgQuestLog.atRecs[i].dwQuestRecordIndex, 12);
 				MsgSendCommandWord(88, (WORD)sgQuestLog.atRecs[i].dwQuestRecordIndex);
 			}
@@ -1978,8 +1974,8 @@ void __stdcall UIQuestLogOnOpenButtonDown(_PARAMS *ptMsg)
 	int nX, nY, nScroll, nRect;
 	int nLeft, nTop, nRight, nBottom;
 
-	nY = (int)(ptMsg->dwLParam >> 16);
-	nX = (int)(WORD)ptMsg->dwLParam;
+	nX = (WORD)ptMsg->dwLParam;
+	nY = (ptMsg->dwLParam >> 16);
 	nScroll = ScrollGetSplit();
 	if (UIGetState(6) && !UIGetState(2))
 		nRect = nScroll == 2 ? (D2GfxGetResolution() == 2 ? 1 : 3) : (D2GfxGetResolution() == 2 ? 0 : 2);
@@ -2002,13 +1998,20 @@ void __stdcall UIQuestLogOnOpenButtonDown(_PARAMS *ptMsg)
 	ptMsg->dwHandled = 0;
 }
 
+static __inline DWORD UIQuestLogMonstersLeft(const QUESTLOGDESC *pQuestLog)
+{
+	if (pQuestLog->wNameId == 3714)
+		return sgQuestLog.field_01c;
+	return 0;
+}
+
 void __stdcall UIQuestLogOnOpenButtonUp(_PARAMS *ptMsg)
 {
 	int nX, nY, nScroll, nRect;
 	int nLeft, nTop, nRight, nBottom;
 
-	nY = (int)(ptMsg->dwLParam >> 16);
-	nX = (int)(WORD)ptMsg->dwLParam;
+	nX = (WORD)ptMsg->dwLParam;
+	nY = (ptMsg->dwLParam >> 16);
 	nScroll = ScrollGetSplit();
 	if (UIGetState(6) && !UIGetState(2))
 		nRect = nScroll == 2 ? (D2GfxGetResolution() == 2 ? 1 : 3) : (D2GfxGetResolution() == 2 ? 0 : 2);
@@ -2037,8 +2040,8 @@ static __inline BOOL __fastcall UIQuestLogTestPointerOverOpenButton(void)
 	int nCursorX, nCursorY, nScroll, nRect;
 	int nLeft, nTop, nRight, nBottom;
 
-	nCursorY = (int)CursorGetY();
-	nCursorX = (int)CursorGetX();
+	nCursorY = CursorGetY();
+	nCursorX = CursorGetX();
 	nScroll = ScrollGetSplit();
 	if (UIGetState(6) && !UIGetState(2))
 		nRect = nScroll == 2 ? (D2GfxGetResolution() == 2 ? 1 : 3) : (D2GfxGetResolution() == 2 ? 0 : 2);
@@ -2058,6 +2061,7 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	int nScroll;
 	int nRect;
 	int nWidth, nTextWidth, nX, nY;
+	int i;
 
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -2072,7 +2076,8 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	nScroll = ScrollGetSplit();
 	if (nScroll == 3 || UIGetState(15))
 		return;
-	memset(&tCelContext, 0, sizeof(tCelContext));
+	for (i = 0; i < 18; i++)
+		((DWORD *)&tCelContext)[i] = 0;
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
@@ -2080,13 +2085,13 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 		nRect = nScroll == 2 ? (D2GfxGetResolution() == 2 ? 1 : 3) : (D2GfxGetResolution() == 2 ? 0 : 2);
 	else
 		nRect = nScroll == 2 ? (D2GfxGetResolution() == 2 || UIGetState(2) ? 1 : 3) : (D2GfxGetResolution() == 2 ? 0 : 2);
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
-	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3928));
+	nWidth = D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nTextWidth = D2WinFontGetTextWidth(StrGetStringByIndex(3928));
 	nX = nWidth / 2 - nTextWidth / 2 + sgatCloseButtonRects[nRect].nLeft + 1;
 	nY = sgatCloseButtonRects[nRect].nTextY + gnScreenHeight - 480;
 	if (ScrollGetSplit() == 2)
 		nX += (gnScreenWidth - 640) / 2;
-	D2WinFontDrawText(D2LangStrGetStringByIndex(3928), nX, nY, 0, 0);
+	D2WinFontDrawText(StrGetStringByIndex(3928), nX, nY, 0, 0);
 	nX = sgatCloseButtonRects[nRect].nLeft;
 	nY = sgatCloseButtonRects[nRect].nBottom + gnScreenHeight - 480;
 	if (ScrollGetSplit() == 2)
@@ -2119,7 +2124,7 @@ void __fastcall UIQuestLogSelectQuest(DWORD dwQuest)
 
 void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 {
-	DWORD hQuest;
+	QUESTBITARRAY *hQuest;
 	int nIndex;
 	const QUESTLOGQUEST *ptQuest;
 
@@ -2136,13 +2141,13 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 				GameSetLeave();
 				return;
 			case 3:
-				UITextAddGlobalMessage((const WCHAR *)D2LangStrGetStringByIndex(3708), 0);
+				UITextAddGlobalMessage(StrGetStringByIndex(3708), 0);
 				return;
 			case 4:
 				UnitWalkMonsters(UIQuestLogClearCainUnitFlag);
 				return;
 			case 15:
-				UITextAddGlobalMessage((const WCHAR *)D2LangStrGetStringByIndex(3710), 0);
+				UITextAddGlobalMessage(StrGetStringByIndex(3710), 0);
 				return;
 			case 10:
 				GameSetActEnvCycle();
@@ -2196,13 +2201,13 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 				SoundInstCreateOrReuse(2474, NULL, 0, 0, 0);
 			}
 			else if (pbCmd[1] == 33)
-				SoundInstCreateOrReuse(ItemGetSoundByIndex(pbCmd[4]), NULL, 0, 0, 0);
+				SoundInstCreateOrReuse(*(short *)&pbCmd[4], NULL, 0, 0, 0);
 			return;
 		}
 		if (pbCmd[2] & 32)
 		{
 			if (pbCmd[1] == 32)
-				sgQuestLog.field_02c = pbCmd[4];
+				sgQuestLog.field_02c = *(short *)&pbCmd[4];
 			else if (pbCmd[1] == 33)
 			{
 				UnitWalkMonsters(UIQuestLogClearAct5UnitFlag);
@@ -2215,7 +2220,7 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 					return;
 				if (StepTestGridBit(hQuest, 1, 1))
 					return;
-				sgQuestLog.field_01c = pbCmd[4];
+				sgQuestLog.field_01c = *(short *)&pbCmd[4];
 				if ((int)sgQuestLog.field_01c > 5 || (int)sgQuestLog.field_01c < 0)
 					sgQuestLog.field_01c = 666;
 				if (sgQuestLog.field_01c != 5)
@@ -2226,7 +2231,7 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 				}
 				if (pbCmd[1] == 23)
 				{
-					QuestsFXSetGameEndsTime(pbCmd[4] < 1 ? 1 : pbCmd[4]);
+					QuestsFXSetGameEndsTime(*(short *)&pbCmd[4] < 1 ? 1 : *(short *)&pbCmd[4]);
 					return;
 				}
 			}
@@ -2259,13 +2264,13 @@ void __fastcall UIQuestLogOnUpdate(DWORD dwUnused1, BYTE *pbCmd)
 
 static void __fastcall UIQuestLogClearCainUnitFlag(UNIT *ptUnit)
 {
-	if (ptUnit->dwClassId == 146)
+	if (ptUnit && ptUnit->dwClassId == 146)
 		ptUnit->dwFlags0 &= ~2u;
 }
 
 static void __fastcall UIQuestLogClearAct5UnitFlag(UNIT *ptUnit)
 {
-	if (ptUnit->dwClassId == 527)
+	if (ptUnit && ptUnit->dwClassId == 527)
 		ptUnit->dwFlags0 &= ~2u;
 }
 
@@ -2300,7 +2305,7 @@ BOOL __fastcall UIQuestLogTestQuestFlagsClear(DWORD dwQuest)
 	DWORD dwNumber;
 	DWORD i;
 
-	if (QuestsGetState(0, (int)dwQuest))
+	if (QuestsGetState(0, dwQuest))
 	{
 		for (i = 0; i < 41; i++)
 		{
@@ -2367,15 +2372,15 @@ void __fastcall UIQuestLogSpawnQuestUnits(int nX, int nY)
 {
 	int nCount;
 	int i;
-	DWORD *pdwSeed;
+	D2SEED *pdwSeed;
 
 	if (!sgQuestLog.fQuestUnitPending)
 		return;
 	pdwSeed = &UnitGetPlayer()->tSeed;
-	nCount = (int)SeedRand(pdwSeed, 3) + 2;
+	nCount = ClientSeedRand(pdwSeed, 3) + 2;
 	for (i = 0; i < nCount; i++)
 	{
-		sgQuestLog.dwQuestUnitId = UnitCreateWithClientId(149, nX + i % 2, nY + i % 2, UNIT_MONSTER, 1)->dwId;
+		sgQuestLog.dwQuestUnitId = UnitGetId(UnitCreateWithClientId(149, nX + i % 2, nY + i % 2, UNIT_MONSTER, 1));
 		sgQuestLog.fQuestUnitSpawned = TRUE;
 	}
 }

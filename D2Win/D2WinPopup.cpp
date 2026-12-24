@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinPopup.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinPopup.cpp"
 #include "D2Win.h"
 #include "Macros.h"
 
@@ -23,8 +23,8 @@ void __fastcall D2WinPopupCreate(void)
 	ptData->dwFlags |= gdwBitMasks[0];
 	ptData->dwFlags |= gdwBitMasks[2];
 	ptData->dwFlags |= gdwBitMasks[3];
-	ptData->nX = sgtWindowData.tMouse.x;
-	ptData->nY = sgtWindowData.tMouse.y;
+	ptData->nX = sgtMouse.x;
+	ptData->nY = sgtMouse.y;
 	ptData->pfnDraw = (PFNWINCONTROL)PopupDraw;
 	ptData->pfnUpdate = (PFNWINCONTROL)PopupUpdate;
 	ptData->ptNextChild = NULL;
@@ -111,8 +111,8 @@ static BOOL __fastcall PopupUpdate(D2WINPOPUP *ptData)
 	if (!(gdwBitMasks[2] & ptData->dwFlags) || !(gdwBitMasks[0] & ptData->dwFlags))
 		return FALSE;
 	ptData->nHoverIndex = -1;
-	nX = sgtWindowData.tMouse.x - ptData->nX;
-	nY = ptData->nHeight - ptData->nY + sgtWindowData.tMouse.y;
+	nX = sgtMouse.x - ptData->nX;
+	nY = ptData->nHeight - ptData->nY + sgtMouse.y;
 	if (nX >= 0 && nX <= ptData->nWidth && nY >= 0 && nY <= ptData->nHeight)
 		ptData->nHoverIndex = nY / 20;
 	return TRUE;

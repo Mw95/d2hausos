@@ -1,9 +1,13 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\FogEvents.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\FogEvents.cpp"
 #include "FogLocal.h"
 #include <string.h>
 #include "Storm.h"
 #include "FogStormTpl.h"
 #include "D2Macros.h"
+
+/* STAND-IN: dead object: a file without a part in the image: its exports are gone and the linker drops all of it; the runtime members and the Rich counts show that it was linked. New in 1.09d (the file name is in the image, all other names are ours): a scheduler. FogEventsAdd has a function called after
+   a delay, on the scheduler's own thread, and its argument (a Storm allocation) freed afterwards. The caller makes the one
+   object and deletes it (in 1.09d exports #10232 and #10231). No module of 1.09d used it. */
 
 void __cdecl ErrorManagerLogTo(const char *pszLog, const char *pszFormat, ...);
 

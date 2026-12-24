@@ -1,19 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\TokTbls.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\TokTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
-
-struct TOKENDATATBLDESC
-{
-	int nSize;
-	PTTOKENTXT ptTokenStats;
-	PTTOKENTXT ptTypeStats;
-	PTTOKENTXT ptModeStats;
-};
-typedef struct TOKENDATATBLDESC TOKENDATATBLDESC;
 
 static PTTOKENTXT sgptArmorTokenStats;
 static TOKENDATATBLDESC sgtMonsterTokenDataTblDesc;
@@ -21,42 +10,53 @@ static PTTOKENTXT sgptComponentTokenStats;
 static TOKENDATATBLDESC sgtObjectTokenDataTblDesc;
 static TOKENDATATBLDESC sgtPlayerTokenDataTblDesc;
 
-void __stdcall TokTblsGetFrameData(BYTE *pBase, int nFrame, int nOldFrame, void **ppDataPtr, DWORD *pdwRate, DWORD *pdwField08, DWORD *pdwClass)
+void __stdcall TokTblsGetFrameData(PTMONSEQTXT ptFrames, int nFrame, int nOldFrame, DWORD *pdwMode, DWORD *pdwFrame, DWORD *pdwDirection, DWORD *pdwEvent)
 {
-	PTANIMFRAMEREC ptRec;
+	PTMONSEQTXT ptRec;
 	int nLast;
 	int i;
 
-	nLast = nFrame >> 8;
-	ptRec = (PTANIMFRAMEREC)pBase + nLast;
-	*ppDataPtr = ptRec->pDataPtr;
-	*pdwRate = ptRec->dwRate;
-	*pdwField08 = ptRec->field_08;
-	if (nFrame == nOldFrame)
+	if (ptFrames == NULL)
 	{
-		*pdwClass = ptRec->dwClass;
+		*pdwMode = 0;
+		*pdwFrame = 0;
+		*pdwDirection = 0;
+		*pdwEvent = 0;
 		return;
 	}
-	*pdwClass = 0;
-	i = (nOldFrame >> 8) + 1;
-	for (ptRec = (PTANIMFRAMEREC)pBase + i; i <= nLast; i++, ptRec++)
+	nLast = nFrame >> 8;
+	ptRec = &ptFrames[nLast];
+	*pdwMode = ptRec->mode;
+	*pdwFrame = ptRec->frame;
+	*pdwDirection = ptRec->dir;
+	if (nFrame == nOldFrame)
 	{
-		if (ptRec->dwClass)
-			*pdwClass = ptRec->dwClass;
+		*pdwEvent = ptRec->event;
+		return;
+	}
+	*pdwEvent = 0;
+	i = (nOldFrame >> 8) + 1;
+	for (ptRec = &ptFrames[i]; i <= nLast; i++, ptRec++)
+	{
+		if (ptRec->event)
+			*pdwEvent = ptRec->event;
 	}
 }
 
-void __stdcall TokTblsGetFrameClass(BYTE *pBase, int nFrame, DWORD *pdwClass)
+void __stdcall TokTblsGetFrameClass(PTMONSEQTXT ptFrames, int nFrame, DWORD *pdwClass)
 {
-	PTANIMFRAMEREC ptRec;
 
-	ptRec = (PTANIMFRAMEREC)(pBase + (nFrame >> 8) * sizeof(ANIMFRAMEREC));
-	*pdwClass = ptRec->dwClass;
+	if (ptFrames == NULL)
+	{
+		*pdwClass = 0;
+		return;
+	}
+	*pdwClass = ptFrames[nFrame >> 8].event;
 }
 
 void __fastcall TokTblsLoadPlrTypeModes(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"name", EXCEL_TYPE_STRING, 31, offsetof(TOKENTXT, name), NULL},
 			{"token", EXCEL_TYPE_CODE, 0, offsetof(TOKENTXT, token), NULL},
@@ -73,9 +73,9 @@ void __fastcall TokTblsLoadPlrTypeModes(HD2ARCHIVE hArchive)
 	ptTypes = (PTTOKENTXT)DataTblsAllocAndTokenize(hArchive, "plrtype", tDesc, &nTypes, sizeof(TOKENTXT));
 	ptModes = (PTTOKENTXT)DataTblsAllocAndTokenize(hArchive, "plrmode", tDesc, &nModes, sizeof(TOKENTXT));
 	nTokens = nTypes + nModes;
-#line 54
-	ptTokenStats = (PTTOKENTXT)D2ALLOCPOOL(NULL, nTokens * sizeof(TOKENTXT));
 #line 55
+	ptTokenStats = (PTTOKENTXT)D2ALLOCPOOL(NULL, nTokens * sizeof(TOKENTXT));
+#line 56
 	D2ASSERT(ptTokenStats);
 	memcpy(ptTokenStats, ptTypes, nTypes * sizeof(TOKENTXT));
 	ptModeStats = ptTokenStats + nTypes;
@@ -90,7 +90,7 @@ void __fastcall TokTblsLoadPlrTypeModes(HD2ARCHIVE hArchive)
 
 void __fastcall TokTblsLoadMonTypeModes(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"name", EXCEL_TYPE_STRING, 31, offsetof(TOKENTXT, name), NULL},
 			{"token", EXCEL_TYPE_CODE, 0, offsetof(TOKENTXT, token), NULL},
@@ -112,35 +112,19 @@ void __fastcall TokTblsLoadMonTypeModes(HD2ARCHIVE hArchive)
 			{"RN_Dir", EXCEL_TYPE_OPTBYTE, 0, offsetof(TOKENTXT, RN_Dir), NULL},
 			{"end", EXCEL_TYPE_END, 0, 0, NULL},
 	};
-	int nTypes;
 	int nModes;
-	int nTokens;
-	PTTOKENTXT ptTypes;
 	PTTOKENTXT ptModes;
-	PTTOKENTXT ptTokenStats;
-	PTTOKENTXT ptModeStats;
 
-	ptTypes = (PTTOKENTXT)DataTblsAllocAndTokenize(hArchive, "montype", tDesc, &nTypes, sizeof(TOKENTXT));
 	ptModes = (PTTOKENTXT)DataTblsAllocAndTokenize(hArchive, "monmode", tDesc, &nModes, sizeof(TOKENTXT));
-	nTokens = nTypes + nModes;
-#line 119
-	ptTokenStats = (PTTOKENTXT)D2ALLOCPOOL(NULL, nTokens * sizeof(TOKENTXT));
-#line 120
-	D2ASSERT(ptTokenStats);
-	memcpy(ptTokenStats, ptTypes, nTypes * sizeof(TOKENTXT));
-	ptModeStats = ptTokenStats + nTypes;
-	memcpy(ptModeStats, ptModes, nModes * sizeof(TOKENTXT));
-	DataTblsFreeBlock(ptTypes);
-	DataTblsFreeBlock(ptModes);
-	sgtMonsterTokenDataTblDesc.nSize = nTokens;
-	sgtMonsterTokenDataTblDesc.ptTokenStats = ptTokenStats;
-	sgtMonsterTokenDataTblDesc.ptTypeStats = ptTokenStats;
-	sgtMonsterTokenDataTblDesc.ptModeStats = ptModeStats;
+	sgtMonsterTokenDataTblDesc.nSize = nModes;
+	sgtMonsterTokenDataTblDesc.ptTokenStats = ptModes;
+	sgtMonsterTokenDataTblDesc.ptTypeStats = ptModes;
+	sgtMonsterTokenDataTblDesc.ptModeStats = ptModes;
 }
 
 void __fastcall TokTblsLoadObjTypeModes(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"name", EXCEL_TYPE_STRING, 31, offsetof(TOKENTXT, name), NULL},
 			{"token", EXCEL_TYPE_CODE, 0, offsetof(TOKENTXT, token), NULL},
@@ -157,9 +141,9 @@ void __fastcall TokTblsLoadObjTypeModes(HD2ARCHIVE hArchive)
 	ptTypes = (PTTOKENTXT)DataTblsAllocAndTokenize(hArchive, "objtype", tDesc, &nTypes, sizeof(TOKENTXT));
 	ptModes = (PTTOKENTXT)DataTblsAllocAndTokenize(hArchive, "objmode", tDesc, &nModes, sizeof(TOKENTXT));
 	nTokens = nTypes + nModes;
-#line 168
+#line 148
 	ptTokenStats = (PTTOKENTXT)D2ALLOCPOOL(NULL, nTokens * sizeof(TOKENTXT));
-#line 169
+#line 149
 	D2ASSERT(ptTokenStats);
 	memcpy(ptTokenStats, ptTypes, nTypes * sizeof(TOKENTXT));
 	ptModeStats = ptTokenStats + nTypes;
@@ -174,7 +158,7 @@ void __fastcall TokTblsLoadObjTypeModes(HD2ARCHIVE hArchive)
 
 PTTOKENTXT __fastcall TokTblsLoadComposit(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"name", EXCEL_TYPE_STRING, 31, offsetof(TOKENTXT, name), NULL},
 			{"token", EXCEL_TYPE_CODE, 0, offsetof(TOKENTXT, token), NULL},
@@ -187,7 +171,7 @@ PTTOKENTXT __fastcall TokTblsLoadComposit(HD2ARCHIVE hArchive)
 
 PTTOKENTXT __fastcall TokTblsLoadArmType(HD2ARCHIVE hArchive)
 {
-	EXCELCOLDESC tDesc[] =
+	EXCELFIELD tDesc[] =
 		{
 			{"name", EXCEL_TYPE_STRING, 31, offsetof(TOKENTXT, name), NULL},
 			{"token", EXCEL_TYPE_CODE, 0, offsetof(TOKENTXT, token), NULL},
@@ -202,19 +186,16 @@ void __fastcall TokTblsFree(void)
 {
 	if (sgtPlayerTokenDataTblDesc.ptTokenStats)
 	{
-#line 234
+#line 214
 		D2FREEPOOL(NULL, sgtPlayerTokenDataTblDesc.ptTokenStats);
 	}
 	sgtPlayerTokenDataTblDesc.ptTokenStats = NULL;
 	if (sgtMonsterTokenDataTblDesc.ptTokenStats)
-	{
-#line 239
-		D2FREEPOOL(NULL, sgtMonsterTokenDataTblDesc.ptTokenStats);
-	}
+		DataTblsFreeBlock(sgtMonsterTokenDataTblDesc.ptTokenStats);
 	sgtMonsterTokenDataTblDesc.ptTokenStats = NULL;
 	if (sgtObjectTokenDataTblDesc.ptTokenStats)
 	{
-#line 244
+#line 226
 		D2FREEPOOL(NULL, sgtObjectTokenDataTblDesc.ptTokenStats);
 	}
 	sgtObjectTokenDataTblDesc.ptTokenStats = NULL;
@@ -245,16 +226,16 @@ PTTOKENTXT __stdcall TokTblsGetPlayerToken(DWORD nIndex, int nType)
 {
 	if (nIndex < (DWORD)sgtPlayerTokenDataTblDesc.nSize)
 	{
-#line 290
+#line 272
 		D2ASSERT(sgtPlayerTokenDataTblDesc.ptTokenStats);
 		switch (nType)
 		{
 		case 0:
-#line 293
+#line 275
 			D2ASSERT((sgtPlayerTokenDataTblDesc.ptTypeStats + nIndex));
 			return sgtPlayerTokenDataTblDesc.ptTypeStats + nIndex;
 		case 1:
-#line 296
+#line 278
 			D2ASSERT((sgtPlayerTokenDataTblDesc.ptModeStats + nIndex));
 			return sgtPlayerTokenDataTblDesc.ptModeStats + nIndex;
 		}
@@ -269,11 +250,11 @@ PTTOKENTXT __stdcall TokTblsGetMonsterToken(DWORD nIndex, int nType)
 		switch (nType)
 		{
 		case 0:
-#line 312
+#line 294
 			D2ASSERT((sgtMonsterTokenDataTblDesc.ptTypeStats + nIndex));
 			return sgtMonsterTokenDataTblDesc.ptTypeStats + nIndex;
 		case 1:
-#line 315
+#line 297
 			D2ASSERT((sgtMonsterTokenDataTblDesc.ptModeStats + nIndex));
 			return sgtMonsterTokenDataTblDesc.ptModeStats + nIndex;
 		}
@@ -288,11 +269,11 @@ PTTOKENTXT __stdcall TokTblsGetObjectToken(DWORD nIndex, int nType)
 		switch (nType)
 		{
 		case 0:
-#line 331
+#line 313
 			D2ASSERT((sgtObjectTokenDataTblDesc.ptTypeStats + nIndex));
 			return sgtObjectTokenDataTblDesc.ptTypeStats + nIndex;
 		case 1:
-#line 334
+#line 316
 			D2ASSERT((sgtObjectTokenDataTblDesc.ptModeStats + nIndex));
 			return sgtObjectTokenDataTblDesc.ptModeStats + nIndex;
 		}
@@ -302,22 +283,14 @@ PTTOKENTXT __stdcall TokTblsGetObjectToken(DWORD nIndex, int nType)
 
 PTTOKENTXT __stdcall TokTblsGetComponent(int eComponent)
 {
-#line 345
+#line 327
 	D2ASSERT((sgptComponentTokenStats + eComponent));
 	return sgptComponentTokenStats + eComponent;
 }
 
 PTTOKENTXT __stdcall TokTblsGetArmor(int nIndex)
 {
-#line 354
+#line 336
 	D2ASSERT((sgptArmorTokenStats + nIndex));
 	return sgptArmorTokenStats + nIndex;
-}
-
-void __fastcall TokTblsLoadNothing(HD2ARCHIVE hArchive)
-{
-}
-
-void __fastcall TokTblsFreeNothing(void)
-{
 }

@@ -1,9 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutDesr.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutDesr.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
+#include "DrlgSeed.h"
 
 static void __fastcall sPlaceDefs(DRLGLEVEL *ptLevel, int *pnDefs, int nCount, BOOL fAllFiles);
 static void __fastcall sStampRandomLayout(DRLGLEVEL *ptLevel);
@@ -153,14 +152,13 @@ void __fastcall OutDesrGenerate(DRLGLEVEL *ptLevel)
 static void __fastcall sPlaceDefs(DRLGLEVEL *ptLevel, int *pnDefs, int nCount, BOOL fAllFiles)
 {
 	int nIndex;
+	int nRand;
 	int nFiles;
 	int nFile;
 	int n;
 
-	if (nCount)
-		nIndex = (int)SeedRand(&ptLevel->tSeed, nCount);
-	else
-		nIndex = 0;
+	nRand = SeedRand(&ptLevel->tSeed, nCount);
+	nIndex = nRand;
 	LvlTblsGetPrest(pnDefs[nIndex]);
 	for (n = nCount; n > 0; n--)
 	{
@@ -216,7 +214,7 @@ static void __fastcall sAddTheExitsAndStuff(DRLGLEVEL *ptLevel)
 		fAdded = FALSE;
 		break;
 	}
-#line 169
+#line 170
 	D2ASSERTMSG(fAdded, "sAddTheExitsAndStuff() - Could not add the exit!");
 }
 

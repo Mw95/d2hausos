@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <limits.h>
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2MCPClient\\Src\\ToMCP.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2MCPClient\\Src\\ToMCP.cpp"
 #include "D2MCPClient.h"
 #include "Macros.h"
 #include "Storm.h"
@@ -169,13 +169,13 @@ BOOL __fastcall ToMCPSendCreateGame(D2MCPGAMECREATE *ptGame, WORD wToken)
 	char *pszTo;
 
 	D2MCPSetStatus(0);
+	tMsg.bId = 3;
+	tMsg.wToken = wToken;
 	tMsg.dwFlags = ptGame->dwFlags;
 	tMsg.field_07 = ptGame->field_44;
 	tMsg.bLevelDifference = ptGame->bLevelDifference;
 	tMsg.bMaxPlayers = ptGame->bMaxPlayers;
 	gtMCP.wToken = wToken;
-	tMsg.bId = 3;
-	tMsg.wToken = wToken;
 	dwSize = 0;
 	pszTo = ToMCPAppendString(tMsg.szText, ptGame->szGameName, &dwSize, D2MCP_TEXT_MAX);
 	pszTo = ToMCPAppendString(pszTo, ptGame->szPassword, &dwSize, D2MCP_TEXT_MAX);
@@ -228,9 +228,9 @@ BOOL __fastcall ToMCPSendGameDetailsQuery(const char *pszText, WORD wToken)
 	DWORD dwSize;
 
 	D2MCPSetStatus(0);
-	gtMCP.wToken = wToken;
 	tMsg.bId = 6;
 	tMsg.wToken = wToken;
+	gtMCP.wToken = wToken;
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSGTOKEN, szText);
@@ -386,7 +386,7 @@ BOOL __cdecl ToMCPSendCharacterDataRequest(void)
 	D2MCPMSG17 tMsg;
 
 	D2MCPSetStatus(0);
-	tMsg.bId = 23;
+	tMsg.bId = 25;
 	tMsg.dwCount = 8;
 	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, sizeof(tMsg));
 }
@@ -403,7 +403,7 @@ BOOL __fastcall ToMCPSendTextAndDword(const char *pszText, DWORD dwValue, DWORD 
 	dwSize = 0;
 	ToMCPAppendString(tMsg.szText, pszText, &dwSize, D2MCP_TEXT_MAX);
 	dwSize += offsetof(D2MCPMSG16, szText);
-#line 636
+#line 635
 	D2ASSERT(dwSize < USHRT_MAX);
 	return D2QSSocketSend(gtMCP.ptSocket, (BYTE *)&tMsg, dwSize);
 }

@@ -1,12 +1,12 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
 #include <windows.h>
 #include "Archive.h"
 #include "D2Macros.h"
-#include "StormImports.h"
+#include "Storm.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "FogImports.h"
+#include "Fog.h"
 
 static HANDLE __fastcall ArchiveOpenStorm(char *pszPath, const char *pszModule, const char *pszArchive, const char *pszKey, DWORD dwPriority, BOOL fCdRom);
 static BOOL __fastcall ArchiveSearchCDs(char *pszPath, const char *pszArchive, DWORD dwPriority, HANDLE *phArchive);
@@ -14,21 +14,18 @@ BOOL __fastcall ArchiveOpenFile(HD2ARCHIVE hArchive, const char *pszFileName, HA
 {
 	DWORD dwError;
 
-	if (SafesockOpenStormFileRaw((DWORD)pszFileName, (DWORD)phFile))
+	if (SafesockOpenStormFile(pszFileName, phFile))
 		return TRUE;
 	dwError = GetLastError();
-	if (fAllowMissing && dwError == ERROR_FILE_NOT_FOUND)
-		return FALSE;
-#line 59
-	ErrorManagerError(3, pszFileName, D2_THIS_FILE, __LINE__);
-	exit(-1);
+	if (!fAllowMissing || dwError != ERROR_FILE_NOT_FOUND)
+		ErrorManagerLog("Error opening file: %s", pszFileName);
 	return FALSE;
 }
 DWORD __fastcall ArchiveCloseFile(HD2ARCHIVE hArchive, HANDLE hFile)
 {
 #line 73
 	D2ASSERT(hFile);
-	return SafesockCloseStormFileRaw((DWORD)hFile);
+	return SafesockCloseStormFile(hFile);
 }
 DWORD __fastcall ArchiveGetFileSize(HD2ARCHIVE hArchive, HANDLE hFile, DWORD *pdwFileSizeHigh)
 {
@@ -37,7 +34,7 @@ DWORD __fastcall ArchiveGetFileSize(HD2ARCHIVE hArchive, HANDLE hFile, DWORD *pd
 
 #line 89
 	D2ASSERT(hFile);
-	dwSize = SafesockGetStormFileSizeRaw((DWORD)hFile, (DWORD)pdwFileSizeHigh);
+	dwSize = SafesockGetStormFileSize(hFile, pdwFileSizeHigh);
 	if (!dwSize)
 	{
 		SFileGetFileName(hFile, szFileName, MAX_PATH);
@@ -55,7 +52,7 @@ DWORD __fastcall ArchiveSeekFile(HD2ARCHIVE hArchive, HANDLE hFile, LONG lDistan
 
 #line 112
 	D2ASSERT(hFile);
-	dwPosition = SafesockSetStormFilePointerRaw((DWORD)hFile, (DWORD)lDistance, (DWORD)plDistanceHigh, dwMoveMethod);
+	dwPosition = SafesockSetStormFilePointer(hFile, lDistance, plDistanceHigh, dwMoveMethod);
 	if (dwPosition == (DWORD)-1)
 	{
 		SFileGetFileName(hFile, szFileName, MAX_PATH);
@@ -72,7 +69,7 @@ void __fastcall ArchiveReadFile(HD2ARCHIVE hArchive, HANDLE hFile, void *pBuffer
 
 #line 135
 	D2ASSERT(hFile);
-	if (!SafesockReadStormFileRaw((DWORD)hFile, (DWORD)pBuffer, dwBytesToRead, (DWORD)&dwBytes, 0, 0, 0))
+	if (!SafesockReadStormFile(hFile, pBuffer, dwBytesToRead, &dwBytes, 0, 0, 0))
 	{
 		SFileGetFileName(hFile, szFileName, MAX_PATH);
 #line 143
@@ -87,7 +84,8 @@ DWORD __fastcall ArchiveReadFileInto(HD2ARCHIVE hArchive, const char *pszFileNam
 {
 	HANDLE hFile;
 
-	ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE);
+	if (!ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE))
+		return NULL;
 #line 165
 	D2ASSERT(dwDestSize >= ArchiveGetFileSize( hArchive, hFile, NULL ));
 	ArchiveReadFile(hArchive, hFile, pBuffer, dwDestSize);
@@ -101,7 +99,8 @@ void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszF
 	DWORD dwSize;
 	void *pBuffer;
 
-	ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE);
+	if (!ArchiveOpenFile(hArchive, pszFileName, &hFile, FALSE))
+		return NULL;
 	dwSize = ArchiveGetFileSize(hArchive, hFile, &dwSizeHigh);
 	pBuffer = ErrorManagerAlloc(dwSize + 800, pszFile, nLine, 0);
 	if (!pBuffer)
@@ -113,21 +112,21 @@ void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszF
 	return pBuffer;
 }
 
-HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey, const char *pszProbeFile, BOOL fCdRom, BOOL (*pfnRetry)(void))
+HD2ARCHIVE __fastcall ArchiveOpen(const char *pszModule, const char *pszArchive, const char *pszKey, const char *pszProbeFile, BOOL fCdRom, BOOL (*pfnRetry)(void), DWORD dwPriority)
 {
 	HD2ARCHIVE hArchive;
 
-#line 566
+#line 495
 	hArchive = (HD2ARCHIVE)D2ALLOC2(sizeof(D2ARCHIVE));
 	hArchive->hStormArchive = NULL;
 	while (!hArchive->hStormArchive)
 	{
-		hArchive->hStormArchive = ArchiveOpenStorm(hArchive->szPath, pszModule, pszArchive, pszKey, 1000, fCdRom);
+		hArchive->hStormArchive = ArchiveOpenStorm(hArchive->szPath, pszModule, pszArchive, pszKey, dwPriority, fCdRom);
 		if (hArchive->hStormArchive)
 			break;
 		if (!pfnRetry || !pfnRetry())
 		{
-#line 584
+#line 513
 			D2FREE2(hArchive);
 			return NULL;
 		}
@@ -190,9 +189,9 @@ static BOOL __fastcall ArchiveSearchCDs(char *pszPath, const char *pszArchive, D
 void __fastcall ArchiveClose(HD2ARCHIVE hArchive)
 {
 	if (hArchive->hStormArchive)
-		SFileCloseArchiveRaw((DWORD)hArchive->hStormArchive);
+		SFileCloseArchive(hArchive->hStormArchive);
 	hArchive->hStormArchive = NULL;
-#line 643
+#line 575
 	D2FREE2(hArchive);
 }
 

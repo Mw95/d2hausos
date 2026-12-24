@@ -1,12 +1,13 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinPalette.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinPalette.cpp"
 #include <stdio.h>
 #include "D2Win.h"
-#include "D2CMP.h"
 #include "Macros.h"
 #include "Archive.h"
 
+HD2ARCHIVE __fastcall D2WinArchiveGetArchive(void);
 void __fastcall D2CompSetEmblemColors(void);
 
+#pragma pack(push, 1)
 struct D2WINPL2FILE
 {
 	PALETTEENTRY atPalette[256];
@@ -20,6 +21,7 @@ struct D2WINPL2FILE
 	BYTE field_6b600[39];
 	BYTE aabPreMaps[13][256];
 };
+#pragma pack(pop)
 
 struct D2GFXENVINFO
 {

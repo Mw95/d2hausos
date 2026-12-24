@@ -1,8 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Path\\PathWF.cpp"
+/* The statement logic of PathWFBuildLine (its loop) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Path\\PathWF.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "PathLocal.h"
 #define WF_MAX_STEPS	201
 
@@ -66,7 +65,6 @@ static __inline BOOL PathWFStep(PTPATHINFO ptPathInfo, PTWFPATH ptPath)
 	DWORD dwMask;
 	struct TARGETCOORD tCur;
 	BOOL fBlocked;
-	int nDir;
 
 	hRoom = ptPathInfo->hRoomStart;
 	dwPattern = ptPathInfo->dwCollisionPattern;
@@ -84,28 +82,26 @@ static __inline BOOL PathWFStep(PTPATHINFO ptPathInfo, PTWFPATH ptPath)
 	fBlocked = PathWFTestNext(ptPath, tCur, hRoom, dwPattern, dwMask);
 	if (!fBlocked)
 		return TRUE;
-	nDir = ptPath->nDir;
-	ptPath->nDir = PathWFBlockedTurns(ptPath, fBlocked)[nDir];
+	ptPath->nDir = PathWFBlockedTurns(ptPath, fBlocked)[ptPath->nDir];
 	fBlocked = PathWFTestNext(ptPath, tCur, hRoom, dwPattern, dwMask);
 	if (!fBlocked)
 		return TRUE;
-	nDir = ptPath->nDir;
-	ptPath->nDir = PathWFBlockedTurns(ptPath, fBlocked)[nDir];
+	ptPath->nDir = PathWFBlockedTurns(ptPath, fBlocked)[ptPath->nDir];
 	ptPath->fLastTry = TRUE;
 	if (!PathWFTestNext(ptPath, tCur, hRoom, dwPattern, dwMask))
 		return TRUE;
 	return FALSE;
 }
 
-static __inline void PathWFSplice(DWORD *padwLine, int *pnIndex, int nAt, int *pnCount, PTWFPATH ptPath)
+static __inline void PathWFSplice(struct TARGETCOORD *ptLine, int *pnIndex, int nAt, int *pnCount, PTWFPATH ptPath)
 {
 	int nShift;
 	int nLast;
 
 	nShift = *pnIndex - nAt + ptPath->nLoopLen - 1;
 	nLast = nAt + nShift;
-	memmove(&padwLine[nLast + 1], &padwLine[nAt + 1], (*pnCount - (nAt + 1)) * sizeof(DWORD));
-	memcpy(&padwLine[*pnIndex], ptPath->atSteps, ptPath->nLoopLen * sizeof(DWORD));
+	memmove(&ptLine[nLast + 1], &ptLine[nAt + 1], (*pnCount - (nAt + 1)) * sizeof(DWORD));
+	memcpy(&ptLine[*pnIndex], ptPath->atSteps, ptPath->nLoopLen * sizeof(DWORD));
 	*pnCount += nShift;
 	*pnIndex = nLast + 1;
 }
@@ -119,7 +115,7 @@ static __inline int PathWFDistanceSq(struct TARGETCOORD tFrom, struct TARGETCOOR
 	return nDY * nDY + nDX * nDX;
 }
 
-int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, DWORD *padwLine, int *pnIndex, int *pnCount, int nMaxLength, int nLineDir)
+int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tFrom, struct TARGETCOORD *ptLine, int *pnIndex, int *pnCount, int nMaxLength, int nLineDir)
 {
 	PTWFPATH ptOther;
 	PTWFPATH ptCurrPath;
@@ -135,8 +131,8 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 
 	ptOther = &tRight;
 	ptCurrPath = &tLeft;
-	tBlocked = *(struct TARGETCOORD *)&padwLine[*pnIndex];
-	nDir = sgcanWFDeltaDirection[((int)tBlocked.wY - (int)tFrom.wY) * 3 - (int)tFrom.wX + (int)tBlocked.wX +
+	tBlocked = ptLine[*pnIndex];
+	nDir = sgcanWFDeltaDirection[(tBlocked.wY - tFrom.wY) * 3 - tFrom.wX + tBlocked.wX +
 		4];
 	tLeft.nDir = nDir + 1;
 	tRight.nDir = nDir + 7;
@@ -155,29 +151,29 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 					switch (nLineDir)
 					{
 					case 0:
-						nAhead = (int)tFrom.wY - (int)ptCurrPath->tNext.wY;
+						nAhead = tFrom.wY - ptCurrPath->tNext.wY;
 						break;
 					case 1:
-						nAhead = (int)ptCurrPath->tNext.wX - (int)tFrom.wX;
+						nAhead = ptCurrPath->tNext.wX - tFrom.wX;
 						break;
 					case 2:
-						nAhead = (int)ptCurrPath->tNext.wY - (int)tFrom.wY;
+						nAhead = ptCurrPath->tNext.wY - tFrom.wY;
 						break;
 					case 3:
-						nAhead = (int)tFrom.wX - (int)ptCurrPath->tNext.wX;
+						nAhead = tFrom.wX - ptCurrPath->tNext.wX;
 						break;
 					}
 					if (nAhead > 0)
 					{
 						nAhead += *pnIndex - 1;
-						if (nAhead < *pnCount && ptCurrPath->tNext.wX == ((struct TARGETCOORD *)padwLine)[nAhead].wX && ptCurrPath->tNext.wY == ((struct TARGETCOORD *)padwLine)[nAhead].wY)
+						if (nAhead < *pnCount && ptCurrPath->tNext.wX == ptLine[nAhead].wX && ptCurrPath->tNext.wY == ptLine[nAhead].wY)
 						{
 #line 443
 							D2ASSERT(ptCurrPath->nLoopLen < nMaxLength);
 							ptCurrPath->atSteps[ptCurrPath->nLoopLen] = ptCurrPath->tNext;
 							ptCurrPath->nLoopLen++;
 							ptCurrPath->atSteps[ptCurrPath->nLoopLen].wX = 0;
-							PathWFSplice(padwLine, pnIndex, nAhead, pnCount, ptCurrPath);
+							PathWFSplice(ptLine, pnIndex, nAhead, pnCount, ptCurrPath);
 							return ptCurrPath->nLoopLen;
 						}
 					}
@@ -189,7 +185,7 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 					{
 						if (ptCurrPath->tNext.wX == ptOther->atSteps[ptCurrPath->nMeet - 2].wX && ptCurrPath->tNext.wY == ptOther->atSteps[ptCurrPath->nMeet - 2].wY)
 						{
-							((struct TARGETCOORD *)padwLine)[*pnIndex].wX = 0;
+							ptLine[*pnIndex].wX = 0;
 							*pnCount = *pnIndex;
 							return 0;
 						}
@@ -218,7 +214,7 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 
 	if (nMaxLength > 80)
 	{
-		((struct TARGETCOORD *)padwLine)[*pnIndex].wX = 0;
+		ptLine[*pnIndex].wX = 0;
 		*pnCount = *pnIndex;
 		return 0;
 	}
@@ -233,7 +229,7 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 		if (tRight.nLoopLen > 0)
 		{
 			for (i = 0; i < tRight.nLoopLen; i++)
-				((struct TARGETCOORD *)padwLine)[nStart + i] = tRight.atSteps[i];
+				ptLine[nStart + i] = tRight.atSteps[i];
 		}
 		*pnIndex += tRight.nLoopLen;
 	}
@@ -245,18 +241,17 @@ int __fastcall PathWFAroundObstacle(PTPATHINFO ptPathInfo, struct TARGETCOORD tF
 		if (tLeft.nLoopLen > 0)
 		{
 			for (i = 0; i < tLeft.nLoopLen; i++)
-				((struct TARGETCOORD *)padwLine)[nStart + i] = tLeft.atSteps[i];
+				ptLine[nStart + i] = tLeft.atSteps[i];
 		}
 		*pnIndex += tLeft.nLoopLen;
 	}
 	*pnCount = *pnIndex;
-	((struct TARGETCOORD *)padwLine)[*pnIndex].wX = 0;
+	ptLine[*pnIndex].wX = 0;
 	return ptCurrPath->nLoopLen;
 }
 
-int __fastcall PathWFTurningSquares(struct TARGETCOORD tStart, DWORD *padwSteps, DWORD *padwLine, int nCount)
+int __fastcall PathWFTurningSquares(struct TARGETCOORD tStart, struct TARGETCOORD *ptSteps, struct TARGETCOORD *ptLine, int nCount)
 {
-	struct TARGETCOORD *ptLine;
 	int nPrevDX, nPrevDY;
 	int nDX, nDY;
 	int nRun;
@@ -267,31 +262,30 @@ int __fastcall PathWFTurningSquares(struct TARGETCOORD tStart, DWORD *padwSteps,
 	{
 		if (nCount == 1)
 		{
-			*padwSteps = *padwLine;
+			*ptSteps = *ptLine;
 			return 1;
 		}
 		return 0;
 	}
-	ptLine = (struct TARGETCOORD *)padwLine;
 	i = 0;
 	nOut = 0;
-	nPrevDX = (int)ptLine[0].wX - (int)tStart.wX;
-	nPrevDY = (int)ptLine[0].wY - (int)tStart.wY;
+	nPrevDX = ptLine[0].wX - tStart.wX;
+	nPrevDY = ptLine[0].wY - tStart.wY;
 	nRun = 0;
 	for (; i < nCount - 1; i++)
 	{
-		nDX = (int)ptLine[i + 1].wX - (int)ptLine[i].wX;
-		nDY = (int)ptLine[i + 1].wY - (int)ptLine[i].wY;
+		nDX = ptLine[i + 1].wX - ptLine[i].wX;
+		nDY = ptLine[i + 1].wY - ptLine[i].wY;
 		if (nDX == nPrevDX && nDY == nPrevDY)
 			nRun++;
 		else if (nRun > 0)
 		{
-			padwSteps[nOut++] = padwLine[i];
+			ptSteps[nOut++] = ptLine[i];
 			nRun = 0;
 		}
 		else if (nPrevDX == nDX || nPrevDY == nDY)
 		{
-			padwSteps[nOut++] = padwLine[i];
+			ptSteps[nOut++] = ptLine[i];
 			nRun = 0;
 		}
 		else
@@ -303,7 +297,7 @@ int __fastcall PathWFTurningSquares(struct TARGETCOORD tStart, DWORD *padwSteps,
 		nPrevDX = nDX;
 	}
 	if (i < nCount)
-		padwSteps[nOut++] = padwLine[i];
+		ptSteps[nOut++] = ptLine[i];
 	return nOut;
 }
 
@@ -318,8 +312,8 @@ static int PathWFBuildLine(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int
 
 	nMax--;
 	*pnLineDir = 0;
-	nDX = (int)tTo.wX - (int)tFrom.wX;
-	nDY = (int)tTo.wY - (int)tFrom.wY;
+	nDX = tTo.wX - tFrom.wX;
+	nDY = tTo.wY - tFrom.wY;
 	nCount = 0;
 	if (nDX < 0)
 	{
@@ -429,7 +423,7 @@ static int PathWFBuildLine(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int
 int __fastcall PathWFFindLineDetour(PTPATHINFO ptPathInfo)
 {
 	PTPATH ptPath;
-	DWORD adwLine[MAXPATHLEN];
+	struct TARGETCOORD atLine[MAXPATHLEN];
 	struct TARGETCOORD tStart;
 	struct TARGETCOORD tFrom;
 	struct TARGETCOORD tTarget;
@@ -455,16 +449,16 @@ int __fastcall PathWFFindLineDetour(PTPATHINFO ptPathInfo)
 	nReach = ptPath->bDistMax;
 	if (ptPath->hTarget != NULL && ptPath->bDistMax < 40)
 		nReach = 40;
-	nCount = PathWFBuildLine(tStart, tTarget, nReach, &nLineDir, (struct TARGETCOORD *)adwLine);
+	nCount = PathWFBuildLine(tStart, tTarget, nReach, &nLineDir, atLine);
 	if (nCount <= 2)
 		return 0;
 	for (; i < nCount; i++)
 	{
-		if (CollisnTestPatternAny(hRoom, ((struct TARGETCOORD *)adwLine)[i].wX, ((struct TARGETCOORD *)adwLine)[i].wY, dwPattern, dwMask) && !PathWFAroundObstacle(ptPathInfo, tFrom, adwLine, &i, &nCount, nReach - i, nLineDir))
-			return PathWFTurningSquares(tStart, &ptPath->adwSteps[1], adwLine, i);
-		tFrom = *(struct TARGETCOORD *)&adwLine[i];
+		if (CollisnTestPatternAny(hRoom, atLine[i].wX, atLine[i].wY, dwPattern, dwMask) && !PathWFAroundObstacle(ptPathInfo, tFrom, atLine, &i, &nCount, nReach - i, nLineDir))
+			return PathWFTurningSquares(tStart, ptPath->atSteps, atLine, i);
+		tFrom = atLine[i];
 	}
 	if (nCount == 0)
 		return 0;
-	return PathWFTurningSquares(tStart, &ptPath->adwSteps[1], adwLine, nCount);
+	return PathWFTurningSquares(tStart, ptPath->atSteps, atLine, nCount);
 }

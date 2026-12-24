@@ -1,7 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\Tilecmp.cpp"
+/* The statement logic of TileListSquareUsed follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\Tilecmp.cpp"
 #include "D2Cmp.h"
 #include "Macros.h"
-#include "Storm.h"   /* FIT: only the number of names it declares counts; nothing of it is used */
 typedef struct D2TILELISTTILE D2TILELISTTILE;
 typedef struct D2TILELISTCOMP D2TILELISTCOMP;
 
@@ -72,9 +72,9 @@ static __inline D2TILELISTCOMP *TileListCompNew(D2TILELISTTILE *ptTileAdd)
 {
 	D2TILELISTCOMP *ptComp;
 
-#line 34
-	ptComp = (D2TILELISTCOMP *)D2ALLOC2(sizeof(D2TILELISTCOMP));
 #line 35
+	ptComp = (D2TILELISTCOMP *)D2ALLOC2(sizeof(D2TILELISTCOMP));
+#line 36
 	D2ASSERT(ptComp);
 	memset(ptComp, 0, sizeof(D2TILELISTCOMP));
 	ptComp->ptNext = ptTileAdd->ptComps;
@@ -85,14 +85,14 @@ static __inline D2TILELISTCOMP *TileListCompNew(D2TILELISTTILE *ptTileAdd)
 
 static __inline void TileListCompFree(D2TILELISTCOMP *ptComp)
 {
-#line 48
+#line 49
 	D2ASSERT(ptComp);
 	if (ptComp->ptData)
 	{
-#line 52
+#line 53
 		D2FREE2(ptComp->ptData);
 	}
-#line 55
+#line 56
 	D2FREE2(ptComp);
 }
 
@@ -100,9 +100,9 @@ static __inline D2TILELISTTILE *TileListTileCreate(void)
 {
 	D2TILELISTTILE *ptTile;
 
-#line 68
-	ptTile = (D2TILELISTTILE *)D2ALLOC2(sizeof(D2TILELISTTILE));
 #line 69
+	ptTile = (D2TILELISTTILE *)D2ALLOC2(sizeof(D2TILELISTTILE));
+#line 70
 	D2ASSERT(ptTile);
 	memset(ptTile, 0, sizeof(D2TILELISTTILE));
 	return ptTile;
@@ -113,14 +113,14 @@ static __inline void TileListTileFree(D2TILELISTTILE *ptTile)
 	D2TILELISTCOMP *ptComp;
 	D2TILELISTCOMP *ptNext;
 
-#line 83
+#line 84
 	D2ASSERT(ptTile);
 	for (ptComp = ptTile->ptComps; ptComp; ptComp = ptNext)
 	{
 		ptNext = ptComp->ptNext;
 		TileListCompFree(ptComp);
 	}
-#line 95
+#line 96
 	D2FREE2(ptTile);
 }
 
@@ -128,9 +128,9 @@ D2TILELIST * WINAPI D2CMPTileListCreate(DWORD dwFirst, DWORD dwSecond)
 {
 	D2TILELIST *ptList;
 
-#line 108
-	ptList = (D2TILELIST *)D2ALLOC2(sizeof(D2TILELIST));
 #line 109
+	ptList = (D2TILELIST *)D2ALLOC2(sizeof(D2TILELIST));
+#line 110
 	D2ASSERT(ptList);
 	memset(ptList, 0, sizeof(D2TILELIST));
 	ptList->field_00 = dwFirst;
@@ -143,14 +143,14 @@ void WINAPI D2CMPTileListFree(D2TILELIST *ptList)
 	D2TILELISTTILE *ptTile;
 	D2TILELISTTILE *ptNext;
 
-#line 127
+#line 128
 	D2ASSERT(ptList);
 	for (ptTile = ptList->ptTileHead; ptTile; ptTile = ptNext)
 	{
 		ptNext = ptTile->ptNext;
 		TileListTileFree(ptTile);
 	}
-#line 139
+#line 140
 	D2FREE2(ptList);
 }
 
@@ -158,7 +158,7 @@ D2TILELISTTILE * WINAPI D2CMPTileListAddTile(D2TILELIST *ptList, WORD wValue16, 
 {
 	D2TILELISTTILE *ptTile;
 
-#line 161
+#line 162
 	D2ASSERT(ptList);
 	ptTile = TileListTileCreate();
 	ptTile->ptNext = ptList->ptTileHead;
@@ -188,9 +188,9 @@ void WINAPI D2CMPTileListTileAddBlock(D2TILELISTTILE *hTileAdd, const BYTE *ptIm
 	DWORD dwPixel;
 	int x, y;
 
-#line 255
-	D2ASSERT(hTileAdd);
 #line 256
+	D2ASSERT(hTileAdd);
+#line 257
 	D2ASSERT(ptImage);
 	pbPixel = ptImage;
 	if (hTileAdd->bFormatFlags & 2)
@@ -225,13 +225,13 @@ void WINAPI D2CMPTileListTileAddBlock(D2TILELISTTILE *hTileAdd, const BYTE *ptIm
 	return;
 add:
 	ptComp = TileListCompNew(hTileAdd);
-#line 273
+#line 274
 	D2ASSERT(nOffsetX < 0x00010000 && nOffsetY < 0x00010000);
 	ptComp->wOffsetY = (WORD)nOffsetY;
 	ptComp->wOffsetX = (WORD)nOffsetX;
-#line 280
-	ptData = (BYTE *)D2ALLOC2(32 * 96);
 #line 281
+	ptData = (BYTE *)D2ALLOC2(32 * 96);
+#line 282
 	D2ASSERT(ptData);
 	memset(ptData, 0, 32 * 96);
 	ptComp->wCompLength = 32 * 96;
@@ -278,9 +278,9 @@ static __inline void TileListSquareCut(D2TILELISTCOMP *ptRecord, const BYTE *ptI
 	int nLength;
 	int i;
 
-#line 339
-	ptSquare = (BYTE *)D2ALLOC2(SQUARE_PIXELS * 3);
 #line 340
+	ptSquare = (BYTE *)D2ALLOC2(SQUARE_PIXELS * 3);
+#line 341
 	D2ASSERT(ptSquare);
 	memset(ptSquare, 0, SQUARE_PIXELS * 3);
 	for (i = 0; i < SQUARE_PIXELS; i++)
@@ -310,7 +310,7 @@ static __inline void TileListSquareCut(D2TILELISTCOMP *ptRecord, const BYTE *ptI
 		ptRecord->ptData = ptSquare;
 		return;
 	}
-#line 389
+#line 390
 	D2FREE2(ptSquare);
 }
 
@@ -318,9 +318,9 @@ static __inline D2TILELISTCOMP *TileListCompAdd(D2TILELISTTILE *ptTileAdd, const
 {
 	D2TILELISTCOMP *ptComp;
 
-#line 422
-	ptComp = (D2TILELISTCOMP *)D2ALLOC2(sizeof(D2TILELISTCOMP));
 #line 423
+	ptComp = (D2TILELISTCOMP *)D2ALLOC2(sizeof(D2TILELISTCOMP));
+#line 424
 	D2ASSERT(ptComp);
 	memset(ptComp, 0, sizeof(D2TILELISTCOMP));
 	*ptComp = *ptRecord;
@@ -353,9 +353,9 @@ static __inline void TileListSquaresCut(D2TILELISTTILE *ptTileAdd, const BYTE *p
 
 void WINAPI D2CMPTileListTileCut(D2TILELISTTILE *ptTileAdd, const BYTE *ptImage)
 {
-#line 450
-	D2ASSERT(ptTileAdd);
 #line 451
+	D2ASSERT(ptTileAdd);
+#line 452
 	D2ASSERT(ptImage);
 	TileListSquaresCut(ptTileAdd, ptImage);
 	ptTileAdd->nMaxY = 0;
@@ -386,9 +386,9 @@ static __inline void TileProjectTileFromList(D2TILE *ptTile, D2TILELISTTILE *ptT
 	dwSize = ptTile->nCompCount * sizeof(D2TILECOMP);
 	if (dwSize)
 	{
-#line 512
-		ptTile->ptCompArray = (D2TILECOMP *)D2ALLOC2(dwSize);
 #line 513
+		ptTile->ptCompArray = (D2TILECOMP *)D2ALLOC2(dwSize);
+#line 514
 		D2ASSERT(ptTile->ptCompArray);
 		memset(ptTile->ptCompArray, 0, dwSize);
 	}
@@ -407,7 +407,7 @@ static __inline void TileProjectTileFromList(D2TILE *ptTile, D2TILELISTTILE *ptT
 		ptTileComp->ptData = ptComp->ptData;
 		ptComp->ptData = NULL;
 	}
-#line 530
+#line 531
 	D2ASSERT(nTileComp == ptTile->nCompCount);
 }
 
@@ -418,16 +418,16 @@ DWORD WINAPI D2CMPTileListCreateProject(D2TILELIST *ptTileList, D2TILEPROJECT **
 	int nTile;
 	DWORD dwSize;
 
-#line 547
+#line 548
 	D2ASSERT(ptTileList);
 	if (!ptTileList->dwNumTiles)
 	{
 		*pptProject = NULL;
 		return 0x85200004;
 	}
-#line 555
-	ptProject = (D2TILEPROJECT *)D2ALLOC2(sizeof(D2TILEPROJECT));
 #line 556
+	ptProject = (D2TILEPROJECT *)D2ALLOC2(sizeof(D2TILEPROJECT));
+#line 557
 	D2ASSERT(ptProject);
 	memset(ptProject, 0, sizeof(D2TILEPROJECT));
 	ptProject->dwVersion = TILEPROJECT_VERSION;
@@ -435,9 +435,9 @@ DWORD WINAPI D2CMPTileListCreateProject(D2TILELIST *ptTileList, D2TILEPROJECT **
 		ptProject->dwFlags = TILEPROJECT_FLAG_24BIT;
 	ptProject->nNumTiles = ptTileList->dwNumTiles;
 	dwSize = ptProject->nNumTiles * sizeof(D2TILE);
-#line 567
-	ptProject->ptTileArray = (D2TILE *)D2ALLOC2(dwSize);
 #line 568
+	ptProject->ptTileArray = (D2TILE *)D2ALLOC2(dwSize);
+#line 569
 	D2ASSERT(ptProject->ptTileArray);
 	memset(ptProject->ptTileArray, 0, dwSize);
 	nTile = 0;
@@ -446,7 +446,7 @@ DWORD WINAPI D2CMPTileListCreateProject(D2TILELIST *ptTileList, D2TILEPROJECT **
 		TileProjectTileFromList(&ptProject->ptTileArray[nTile], ptTileAdd);
 		nTile++;
 	}
-#line 582
+#line 583
 	D2ASSERT(nTile == ptProject->nNumTiles);
 	*pptProject = ptProject;
 	return 0;
@@ -461,16 +461,16 @@ void WINAPI D2CMPTileProjectFree(D2TILEPROJECT *ptProject, BOOL bKeep)
 
 	if (bKeep)
 		return;
-#line 601
+#line 602
 	D2ASSERT(ptProject);
 	TileCacheReleaseProject(ptProject);
 	if (ptProject->dwFlags & TILEPROJECT_LOADED)
 	{
-#line 609
+#line 610
 		D2FREE2(ptProject);
 		return;
 	}
-#line 614
+#line 615
 	D2ASSERT(!(ptProject->dwFlags & TILEPROJECT_FEWBLOCKS));
 	for (nTile = 0; nTile < ptProject->nNumTiles; nTile++)
 	{
@@ -480,7 +480,7 @@ void WINAPI D2CMPTileProjectFree(D2TILEPROJECT *ptProject, BOOL bKeep)
 			ptTileComp = &ptTile->ptCompArray[nTileComp];
 			if (ptTileComp->ptData)
 			{
-#line 627
+#line 628
 				D2FREE2(ptTileComp->ptData);
 			}
 			ptTileComp->wCompLength = 0;
@@ -488,17 +488,17 @@ void WINAPI D2CMPTileProjectFree(D2TILEPROJECT *ptProject, BOOL bKeep)
 		}
 		if (ptTile->ptCompArray)
 		{
-#line 634
+#line 635
 			D2FREE2(ptTile->ptCompArray);
 		}
 		ptTile->ptCompArray = NULL;
 		ptTile->nCompCount = 0;
 	}
-#line 640
+#line 641
 	D2FREE2(ptProject->ptTileArray);
 	ptProject->ptTileArray = NULL;
 	ptProject->nNumTiles = 0;
-#line 644
+#line 645
 	D2FREE2(ptProject);
 }
 
@@ -517,13 +517,13 @@ void WINAPI D2CMPTileProjectSerialize(D2TILEPROJECT *ptProject, BYTE **ptptData,
 	int nTile;
 	int nTileComp;
 
-#line 728
-	D2ASSERT(ptProject);
 #line 729
-	D2ASSERT(ptptData);
+	D2ASSERT(ptProject);
 #line 730
-	D2ASSERT(ptnSize);
+	D2ASSERT(ptptData);
 #line 731
+	D2ASSERT(ptnSize);
+#line 732
 	D2ASSERT(ptProject->nNumTiles);
 	nSize = ptProject->nNumTiles * sizeof(D2TILE) + sizeof(D2TILEPROJECT);
 	for (nTile = 0; nTile < ptProject->nNumTiles; nTile++)
@@ -533,11 +533,11 @@ void WINAPI D2CMPTileProjectSerialize(D2TILEPROJECT *ptProject, BYTE **ptptData,
 		for (nTileComp = 0; nTileComp < ptTile->nCompCount; nTileComp++)
 			nSize += ptTile->ptCompArray[nTileComp].wCompLength;
 	}
-#line 735
+#line 736
 	D2ASSERT(nSize);
-#line 738
-	ptData = (BYTE *)D2ALLOC2(nSize);
 #line 739
+	ptData = (BYTE *)D2ALLOC2(nSize);
+#line 740
 	D2ASSERT(ptData);
 	memset(ptData, 0, nSize);
 	*ptptData = ptData;
@@ -586,7 +586,7 @@ void WINAPI D2CMPTileProjectLoad(D2TILEPROJECT *ptLoaded, D2TILEPROJECT **pptPro
 	int nTileComp;
 
 	ptProject = ptLoaded;
-#line 839
+#line 840
 	D2ASSERT(ptProject->dwVersion == TILEPROJECT_VERSION);
 	if (!(ptProject->dwFlags & TILEPROJECT_FLAG_24BIT) && !(ptProject->dwFlags & TILEPROJECT_SERIALIZED))
 		return;
@@ -617,7 +617,7 @@ void WINAPI TileProjectLoadTiles(D2TILEPROJECT *ptProject, D2TILEPROJECT **pptPr
 	D2TILE *ptTile;
 	int nTile;
 
-#line 894
+#line 895
 	D2ASSERT(ptProject->dwVersion == TILEPROJECT_VERSION);
 	if (!(ptProject->dwFlags & TILEPROJECT_SERIALIZED))
 		return;
@@ -626,10 +626,10 @@ void WINAPI TileProjectLoadTiles(D2TILEPROJECT *ptProject, D2TILEPROJECT **pptPr
 	for (nTile = 0; nTile < ptProject->nNumTiles; nTile++)
 	{
 		ptTile = &ptProject->ptTileArray[nTile];
-		ptProject->ptTileArray[nTile].pszProjectName = ptProject->szName;
-#line 929
-		D2ASSERT(ptTile->ptCompArray == NULL);
+		ptTile->pszProjectName = ptProject->szName;
 #line 930
+		D2ASSERT(ptTile->ptCompArray == NULL);
+#line 931
 		D2ASSERT(ptTile->ptLRUCache == NULL);
 	}
 	ptProject->dwFlags = (ptProject->dwFlags & ~TILEPROJECT_SERIALIZED) | TILEPROJECT_LOADED;
@@ -642,9 +642,9 @@ D2FINDTILEKEY ** __fastcall TileProjectFindTiles(D2TILEPROJECT *hProject)
 	int nTile;
 
 	hFindTile = FindTilesCreate();
-#line 952
-	D2ASSERT(hFindTile);
 #line 953
+	D2ASSERT(hFindTile);
+#line 954
 	D2ASSERT(hProject);
 	for (nTile = 0; nTile < hProject->nNumTiles; nTile++)
 		FindTilesAdd(hFindTile, &hProject->ptTileArray[nTile]);
@@ -660,7 +660,7 @@ void WINAPI TileProjectTileParts(D2TILE *ptCached)
 	int nTileComp;
 
 	ptTile = ptCached;
-#line 968
+#line 969
 	D2ASSERT(ptTile);
 	pbBase = (BYTE *)ptTile->ptCompArray;
 	dwTileSize = ptTile->nCompCount * sizeof(D2TILECOMP);
@@ -679,12 +679,13 @@ void WINAPI D2CMPTileProjectForEachPixel(D2TILEPROJECT *ptProject, void (WINAPI 
 	D2TILECOMP *ptTileComp;
 	const BYTE *pbPixel;
 	int nLength;
+	DWORD dwPixels;
 	int nTile;
 	int nTileComp;
 
-#line 1001
-	D2ASSERT(ptProject);
 #line 1002
+	D2ASSERT(ptProject);
+#line 1003
 	D2ASSERT(ptProject->dwFlags & TILEPROJECT_FLAG_24BIT);
 	for (nTile = 0; nTile < ptProject->nNumTiles; nTile++)
 	{
@@ -730,7 +731,7 @@ static __inline void TileProjectConvertComp(D2TILECOMP *ptComp8, const D2TILECOM
 	SubTileConvertComp(ptComp8, ptComp24, dwKeyColor, pfnQuantize);
 	if (TileCompIsEmpty(ptComp8->ptData, ptComp8->wCompLength))
 	{
-#line 1064
+#line 1065
 		D2FREE2(ptComp8->ptData);
 		ptComp8->wFlags &= ~TILECOMP_PRESENT;
 		ptComp8->wCompLength = 0;
@@ -740,17 +741,17 @@ static __inline void TileProjectConvertComp(D2TILECOMP *ptComp8, const D2TILECOM
 	if (ptComp8->wFlags & TILECOMP_BLOCK)
 	{
 		ptData = SubTileEncodeBlock(ptComp8->ptData, &nSize);
-#line 1075
-		D2ASSERT(ptData);
 #line 1076
-		D2ASSERT(nSize < 0x00010000);
+		D2ASSERT(ptData);
 #line 1077
+		D2ASSERT(nSize < 0x00010000);
+#line 1078
 		D2FREE2(ptComp8->ptData);
 		ptComp8->ptData = ptData;
 		ptComp8->wCompLength = (WORD)nSize;
 		return;
 	}
-#line 1082
+#line 1083
 	D2ASSERT(ptComp8->wFlags & TILECOMP_GAMESQUARE);
 	SubTileCompress(ptComp8);
 }
@@ -769,22 +770,22 @@ void WINAPI D2CMPTileProjectConvert24Bit(D2TILEPROJECT *ptSource, D2TILEPROJECT 
 	int nTileComp;
 
 	ptProject24 = ptSource;
-#line 1102
-	D2ASSERT(ptProject24);
 #line 1103
+	D2ASSERT(ptProject24);
+#line 1104
 	D2ASSERT(ptProject24->dwFlags & TILEPROJECT_FLAG_24BIT);
-#line 1106
-	ptProject8 = (D2TILEPROJECT *)D2ALLOC2(sizeof(D2TILEPROJECT));
 #line 1107
+	ptProject8 = (D2TILEPROJECT *)D2ALLOC2(sizeof(D2TILEPROJECT));
+#line 1108
 	D2ASSERT(ptProject8);
 	memset(ptProject8, 0, sizeof(D2TILEPROJECT));
 	memcpy(ptProject8, ptProject24, sizeof(D2TILEPROJECT));
 	ptProject8->dwFlags &= ~TILEPROJECT_FLAG_24BIT;
 	ptProject8->ptTileArray = NULL;
 	nArraySize = ptProject8->nNumTiles * sizeof(D2TILE);
-#line 1117
-	ptProject8->ptTileArray = (D2TILE *)D2ALLOC2(nArraySize);
 #line 1118
+	ptProject8->ptTileArray = (D2TILE *)D2ALLOC2(nArraySize);
+#line 1119
 	D2ASSERT(ptProject8->ptTileArray);
 	memset(ptProject8->ptTileArray, 0, nArraySize);
 	for (nTile = 0; nTile < ptProject24->nNumTiles; nTile++)
@@ -796,11 +797,11 @@ void WINAPI D2CMPTileProjectConvert24Bit(D2TILEPROJECT *ptSource, D2TILEPROJECT 
 		if (!ptTile8->nCompCount)
 			continue;
 		nSize = ptTile8->nCompCount * sizeof(D2TILECOMP);
-#line 1135
+#line 1136
 		D2ASSERT(nSize);
-#line 1137
-		ptTile8->ptCompArray = (D2TILECOMP *)D2ALLOC2(nSize);
 #line 1138
+		ptTile8->ptCompArray = (D2TILECOMP *)D2ALLOC2(nSize);
+#line 1139
 		D2ASSERT(ptTile8->ptCompArray);
 		memset(ptTile8->ptCompArray, 0, nSize);
 		for (nTileComp = 0; nTileComp < ptTile24->nCompCount; nTileComp++)
@@ -820,12 +821,12 @@ void WINAPI TileProjectCopyHeader(D2TILEPROJECT *ptProject, D2TILEPROJECT **pptN
 	DWORD dwSize;
 	int nTile;
 
-#line 1170
+#line 1171
 	D2ASSERT(ptProject);
 	dwSize = sizeof(D2TILEPROJECT) + ptProject->nNumTiles * sizeof(D2TILE);
-#line 1177
-	ptNewProject = (D2TILEPROJECT *)D2ALLOC2(dwSize);
 #line 1178
+	ptNewProject = (D2TILEPROJECT *)D2ALLOC2(dwSize);
+#line 1179
 	D2ASSERT(ptNewProject);
 	memset(ptNewProject, 0, dwSize);
 	memcpy(ptNewProject, ptProject, dwSize);

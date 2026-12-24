@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2Comp.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2Comp.cpp"	/* The statement logic of D2CompPadToken, D2CompGetColorShift, D2CompLoadItems, D2CompLoadItemTypes, D2CompFreeIndexes, D2CompTypeIsA, D2CompGetWeaponClass, D2CompUnitDraw and D2CompUnitDrawInfo follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "D2Win.h"
-#include "D2CMP.h"
 #include "Macros.h"
 #include "Archive.h"
 #include "D2CompTbls.h"
 
+HD2ARCHIVE __fastcall D2WinArchiveGetArchive(void);
 
 struct D2COMPCODE
 {
@@ -27,13 +27,13 @@ struct D2COMPEXTRASTRING
 	int			nHeight;
 };
 
-static DWORD sgadwClassTokens[23] =
+static DWORD sgadwClassTokens[COMPOSITEUNITCLASS_NUMCLASSES] =
 {
 	538987841, 538988371, 538985806, 538984784, 538984770, 538991172, 538986817, 538988370, 538986578, 538986578,
-	538980687, 538980943, 538981199, 538981455, 538985549, 538982735, 538981711, 538982223,
+	538980687, 538980943, 538981199, 538981455, 538985549, 538982735, 538990927, 538990927, 538981711, 538982223,
 	538982479, 538981967, 538980431, 538985300, 538988370
 };
-static DWORD sgdwClassTokens = 23;
+static DWORD sgdwClassTokens = COMPOSITEUNITCLASS_NUMCLASSES;
 
 static DWORD sgadwModeTokens[20] =
 {
@@ -41,7 +41,7 @@ static DWORD sgadwModeTokens[20] =
 	538980929, 538987586, 538985299, 538986580, 538987339, 538980691, 538980947, 538981203,
 	538981459, 538985540, 538986567, 538986567
 };
-static DWORD sgdwModeTokens = 20;
+static DWORD sgnPlayerModeTokenTblSize = 20;
 
 static DWORD sgadwComponentTokens[NUM_COMPONENTS] =
 {
@@ -221,7 +221,7 @@ static D2COMPCODE sgatCodes[283] =
 	{ 543912056,  0,  2 },     { 540108401,  4, 36 },
 	{ 540173937,  4, 36 }
 };
-static DWORD sgdwCodes = 283;	/* unread; 1.14d has it at the same place, unread, too */
+static DWORD sgdwCodes = 283;
 static DWORD sgdwCompUnread = 1;
 
 struct D2COMPWCLASS
@@ -259,18 +259,15 @@ static ITEMSTATSDATATBLDESC sgtItemStats = { 0 };
 static D2COMPCODE sgatNewCodes[255] = { 0 };
 static D2COMPPALETTES sgatPalettes = { 0 };
 static D2COMPEMBLEMCOLORS sgabEmblemColorsB = { 0 };
-static DWORD sgdwCompUnread2 = 0;
 static D2COMPEMBLEMCOLORS sgabEmblemColorsA = { 0 };
 static int sgnNewCodes = 0;
 static PTHITCLASSTXT sgptHitClass = 0;
 static EXCELINDEX *sgptHitClassIndex = 0;
 static EXCELINDEX *sgptItemsIndex = 0;
-static void *sgptItemTypesIndex = 0;   /* FIT: void * for the inline size; its content is an EXCELINDEX */
-static DWORD sgadwCompTablesUnread[2] = { 0 };
-static DWORD sgadwNewCodesTwoHandedWClass[255] = { 0 };
-static DWORD sgadwCompTablesUnread2[2] = { 0 };
+static EXCELINDEX *sgptItemTypesIndex = 0;
 static ITEMTYPESTATSTBLDESC sgtItemTypes = { 0 };
-static DWORD sgadwCompTablesUnread3[2] = { 0 };
+static DWORD sgadwNewCodesTwoHandedWClass[255] = { 0 };
+static DWORD sgdwCompTablesUnread = 0;   /* STAND-IN: unread data of the original */
 static D2COMPOSITEUNIT *sgptUnits = 0;
 static TCOFNODE *sgptCofNodes = 0;
 static DWORD sgdwNextFrameTick = 0;
@@ -295,7 +292,7 @@ static BYTE *D2CompCofNodeGetData(TCOFNODE *ptCofNode)
 	BYTE *lpbCofData;
 
 	lpbCofData = ptCofNode->lpbCofFile;
-#line 974
+#line 978
 	D2ASSERT(lpbCofData);
 	return lpbCofData;
 }
@@ -304,11 +301,11 @@ static BYTE *D2CompReadCof(const char *pszPath, DWORD *pdwSize)
 {
 	BYTE *lpbCofData;
 
-#line 988
+#line 992
 	lpbCofData = (BYTE *)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(), pszPath, pdwSize, D2_THIS_FILE, __LINE__);
-#line 989
+#line 993
 	D2ASSERT(lpbCofData);
-#line 998
+#line 1002
 	D2ASSERT(((PTCOFHEADER)lpbCofData)->bVersion == COF_VERSION);
 	return lpbCofData;
 }
@@ -323,7 +320,7 @@ static BYTE *D2CompGetDrawOrder(BYTE *lpbCofData, int nDirection, int nFrame)
 	lpbFirstByte = lpbCofData + sizeof(TCOFHEADER)
 		+ (ptHeader->bNumFrames * nDirection + nFrame + (int)sizeof(TCOFLAYER)) * ptHeader->bNumLayers
 		+ ptHeader->bNumFrames;
-#line 1017
+#line 1021
 	D2ASSERT(lpbFirstByte);
 	return lpbFirstByte;
 }
@@ -343,7 +340,7 @@ static TCOFNODE *D2CompAddCofNode(DWORD eClass, DWORD eMode, DWORD dwWClassToken
 	}
 	if (ptNode)
 		return ptNode;
-#line 1064
+#line 1068
 	ptCofNode = (TCOFNODE *)D2ALLOC2(sizeof(TCOFNODE));
 	memset(ptCofNode, 0, sizeof(TCOFNODE));
 	ptCofNode->dwMode = eMode;
@@ -364,7 +361,7 @@ static void D2CompRemoveCofNode(TCOFNODE *ptRemCofNode)
 	TCOFNODE *ptNext;
 	TCOFNODE *ptPrev;
 
-#line 1094
+#line 1098
 	D2ASSERT(ptRemCofNode);
 	if (!sgptCofNodes)
 		return;
@@ -372,7 +369,7 @@ static void D2CompRemoveCofNode(TCOFNODE *ptRemCofNode)
 		return;
 	ptPrev = ptRemCofNode->ptPrev;
 	ptNext = ptRemCofNode->ptNext;
-#line 1106
+#line 1110
 	D2FREE2(ptRemCofNode->lpbCofFile);
 	ptRemCofNode->lpbCofFile = NULL;
 	if (!ptPrev)
@@ -388,7 +385,7 @@ static void D2CompRemoveCofNode(TCOFNODE *ptRemCofNode)
 		ptPrev->ptNext = ptNext;
 		ptNext->ptPrev = ptPrev;
 	}
-#line 1131
+#line 1135
 	D2FREE2(ptRemCofNode);
 }
 
@@ -396,10 +393,10 @@ static BYTE D2CompGetGameDirection(BYTE bDirection, DWORD dwDirections)
 {
 	BYTE bDir;
 
-#line 1374
+#line 1387
 	D2ASSERT(bDirection < CELFILE_NUMGAMEDIRECTIONS);
 	bDir = sgabGameDirections[ArchiveBitFindFirstSet(dwDirections)][bDirection];
-#line 1376
+#line 1389
 	D2ASSERT(bDir <= CELFILE_NUMGAMEDIRECTIONS);
 	return bDir;
 }
@@ -418,7 +415,7 @@ static int D2CompCountCels(D2COMPOSITEUNIT *hCompositeUnit, BYTE *lpbCofData, BY
 	for (i = 0; i < (int)((PTCOFHEADER)lpbCofData)->bNumLayers; i++)
 	{
 		eComponent = lpbFirstByte[i];
-#line 1398
+#line 1411
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = NULL;
@@ -444,7 +441,7 @@ static void D2CompAddExtraString(D2COMPEXTRASTRING *ptStrings, int *nStrCount, c
 	int nWidth;
 
 	ptString = &ptStrings[*nStrCount];
-#line 1823
+#line 1837
 	D2ASSERT(*nStrCount < MAXIMUM_NUMBER_OF_EXTRA_DATA_STRINGS);
 	Unicode::strcpy(ptString->wszText, pwszText);
 	D2WinFontGetTextSize(ptString->wszText, &ptString->nWidth, &ptString->nHeight);
@@ -472,7 +469,7 @@ static void D2CompUnlinkAndFree(D2COMPOSITEUNIT *hCompositeUnit)
 		if (ptNext)
 			ptNext->ptPrev = ptPrev;
 	}
-#line 2105
+#line 2127
 	D2FREE2(hCompositeUnit);
 }
 
@@ -480,9 +477,9 @@ static void D2CompAllocGfxInfo(D2COMPOSITEUNIT *ptUnit)
 {
 	TGFXINFO *ptGfxInfo;
 
-#line 2117
+#line 2139
 	ptGfxInfo = (TGFXINFO *)D2ALLOC2(sizeof(TGFXINFO));
-#line 2118
+#line 2140
 	D2ASSERT(ptGfxInfo);
 	ptGfxInfo->ptCofNode = NULL;
 	ptUnit->ptGfxInfo = ptGfxInfo;
@@ -497,6 +494,35 @@ void __cdecl operator delete(void *p)
 void * __cdecl operator new(unsigned int nBytes)
 {
 	return SMemAlloc(nBytes, "new", -1, 0);
+}
+
+void D2CompPadToken(const char *pszSource, char *pszToken)
+{
+	if (!pszSource[0])
+	{
+		pszToken[0] = ' ';
+		pszToken[1] = ' ';
+		pszToken[2] = ' ';
+		pszToken[3] = ' ';
+		return;
+	}
+	pszToken[0] = pszSource[0];
+	if (!pszSource[1])
+	{
+		pszToken[1] = ' ';
+		pszToken[2] = ' ';
+		pszToken[3] = ' ';
+		return;
+	}
+	pszToken[1] = pszSource[1];
+	if (!pszSource[2])
+	{
+		pszToken[2] = ' ';
+		pszToken[3] = ' ';
+		return;
+	}
+	pszToken[2] = pszSource[2];
+	pszToken[3] = ' ';
 }
 
 void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT *ptCelContext)
@@ -520,17 +546,17 @@ void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT
 	if (hCompositeUnit->adwGearTokens[eComponent])
 		ptCelContext->tUnitInfo.dwVariantToken = hCompositeUnit->adwGearTokens[eComponent];
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 1263
+#line 1271
 	D2ASSERT(ptGfxInfo);
 	dwArg5 = 0;
 	dwArg4 = 0;
 	lpbCofData = D2CompGetCofData(ptGfxInfo, hCompositeUnit->dwClassId, hCompositeUnit->dwMode, &dwArg4, &dwArg5, sgadwWClassTokens[hCompositeUnit->dwWeaponClass]);
-#line 1267
+#line 1275
 	D2ASSERT(lpbCofData);
 	ptLayer = (TCOFLAYER *)(lpbCofData + sizeof(TCOFHEADER));
 	for (i = 0; i < ((PTCOFHEADER)lpbCofData)->bNumLayers; ptLayer++, i++)
 	{
-#line 1275
+#line 1283
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		if (ptLayer->bComponent == eComponent)
 		{
@@ -540,22 +566,15 @@ void __fastcall sGetCelContextInfo(D2COMPOSITEUNIT *hCompositeUnit, D2CELCONTEXT
 				ptCelContext->dwUnitType = 1;
 			ptCelContext->tUnitInfo.dwModeToken = sgadwModeTokens[ptCelContext->dwMode];
 			if (!ptCelContext->tUnitInfo.dwVariantToken)
-#line 1292
+#line 1300
 				D2FATAL("[sGetCelContextInfo] This should not happen.\n");
 			*(DWORD *)szToken = 0;
-			szToken[0] = ptLayer->szWClass[0] ? ptLayer->szWClass[0] : ' ';
-
-			szToken[1] = ptLayer->szWClass[1] ? ptLayer->szWClass[1] : ' ';
-
-			szToken[2] = ptLayer->szWClass[2] ? ptLayer->szWClass[2] : ' ';
-
-			szToken[3] = ptLayer->szWClass[3] ? ptLayer->szWClass[3] : ' ';
-
+			D2CompPadToken(ptLayer->szWClass, szToken);
 			ptCelContext->tUnitInfo.dwWClassToken = *(DWORD *)szToken;
 			break;
 		}
 	}
-#line 1304
+#line 1312
 	D2ASSERT(ptCelContext->tUnitInfo.dwComponentToken);
 	D2ASSERT(ptCelContext->tUnitInfo.dwUnitToken);
 	D2ASSERT(ptCelContext->tUnitInfo.dwWClassToken);
@@ -569,7 +588,7 @@ static inline TUNITCOFNODE *D2CompFindUnitCofNode(TGFXINFO *ptGfxInfo, DWORD eMo
 {
 	TUNITCOFNODE *ptUnitCofNode;
 
-#line 1207
+#line 1215
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
 	{
@@ -589,6 +608,9 @@ static inline void D2CompGetCofPath(DWORD nClass, DWORD nMode, DWORD dwWClassTok
 	DWORD dwModeToken;
 	HANDLE hFile;
 
+#line 1149
+	D2ASSERT(nClass < COMPOSITEUNITCLASS_NUMCLASSES);
+	D2ASSERT(nMode < sgnPlayerModeTokenTblSize);
 	dwClassToken = sgadwClassTokens[nClass];
 	dwModeToken = sgadwModeTokens[nMode];
 	pszToken = (const char *)&dwWClassToken;
@@ -628,18 +650,18 @@ static BYTE * __fastcall D2CompGetCofData(TGFXINFO *ptGfxInfo, DWORD eClass, DWO
 		D2CompGetCofPath(eClass, eMode, dwWClassToken, szPath);
 		if (!szPath[0])
 			return NULL;
-#line 1221
+#line 1229
 		ptUnitCofNode = (TUNITCOFNODE *)D2ALLOC2(sizeof(TUNITCOFNODE));
 		D2ASSERT(ptUnitCofNode);
 		memset(ptUnitCofNode, 0, sizeof(TUNITCOFNODE));
 		ptCofNode = D2CompAddCofNode(eClass, eMode, dwWClassToken, szPath);
-#line 1225
+#line 1233
 		D2ASSERT(ptCofNode);
 		ptUnitCofNode->ptCofNode = ptCofNode;
 		ptUnitCofNode->ptNext = ptGfxInfo->ptCofNode;
 		ptGfxInfo->ptCofNode = ptUnitCofNode;
 	}
-#line 1231
+#line 1239
 	D2ASSERT(ptUnitCofNode->ptCofNode->lpbCofFile);
 	return ptUnitCofNode->ptCofNode->lpbCofFile;
 }
@@ -659,14 +681,14 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 	DWORD j;
 	int nMax;
 
-#line 1435
+#line 1448
 	D2ASSERT(hCompositeUnit);
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[0]) || !(hCompositeUnit->dwFlags & gdwBitMasks[2]))
 		return;
 	nX = hCompositeUnit->nX - 2;
 	nY = hCompositeUnit->nY;
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 1451
+#line 1464
 	D2ASSERT(ptGfxInfo);
 	eMode = hCompositeUnit->dwMode;
 	dwToken = sgadwWClassTokens[hCompositeUnit->dwWeaponClass];
@@ -678,7 +700,7 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 	if (!ptUnitCofNode)
 		return;
 	lpbCofData = ptUnitCofNode->ptCofNode->lpbCofFile;
-#line 1459
+#line 1472
 	D2ASSERT(lpbCofData);
 	nFrame = hCompositeUnit->nAnimPos >> 8;
 	lpbFirstByte = D2CompGetDrawOrder(lpbCofData, hCompositeUnit->bDirection, nFrame);
@@ -691,7 +713,7 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 		D2CELCONTEXT tCelContext;
 
 		eComponent = lpbFirstByte[j];
-#line 1474
+#line 1487
 		D2ASSERT(eComponent < NUM_COMPONENTS);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.bComponent = (BYTE)eComponent;
@@ -704,16 +726,20 @@ void __fastcall D2CompUnitDrawUnder(D2COMPOSITEUNIT *hCompositeUnit)
 	}
 }
 
-static inline BYTE *D2CompGetColorShift(int nColor)
+BYTE *__fastcall D2CompGetColorShift(int nColor)
 {
 	int nPalette;
 	int nShade;
 
 	nPalette = nColor >> 5;
 	nShade = nColor & 31;
-	if (nShade >= 0 && nShade < 21 && nPalette >= 0 && nPalette < 9 && nPalette != 0 && (nPalette <= 2 || nPalette > 4))
-		return sgatPalettes[nPalette].aabShifts[nShade];
-	return NULL;
+	if (nShade < 0 || nShade >= 21)
+		return NULL;
+	if (nPalette == 0)
+		nPalette = 8;
+	else if (nPalette < 0 || nPalette >= 9 || (nPalette > 2 && nPalette <= 4))
+		return NULL;
+	return sgatPalettes[nPalette].aabShifts[nShade];
 }
 
 BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
@@ -735,13 +761,13 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	DWORD eMode;
 	int i;
 
-#line 1499
+#line 1512
 	D2ASSERT(hCompositeUnit);
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[0]))
 		return FALSE;
 	if (hCompositeUnit->dwFlags & gdwBitMasks[10])
 	{
-#line 1510
+#line 1523
 		D2ASSERT(sghSelectedCelFile);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghSelectedCelFile;
@@ -761,7 +787,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 		D2GfxScaleDrawCel(&tCelContext, hCompositeUnit->nX - 20, hCompositeUnit->nY - 60, -1, 5, abEmblemShift);
 	}
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 1546
+#line 1559
 	D2ASSERT(ptGfxInfo);
 	eMode = hCompositeUnit->dwMode;
 	dwToken = sgadwWClassTokens[hCompositeUnit->dwWeaponClass];
@@ -773,14 +799,18 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	if (!ptUnitCofNode)
 		return FALSE;
 	lpbCofData = ptUnitCofNode->ptCofNode->lpbCofFile;
-#line 1555
+#line 1568
 	D2ASSERT(lpbCofData);
 	nFrame = hCompositeUnit->nAnimPos >> 8;
 	lpbFirstByte = D2CompGetDrawOrder(lpbCofData, hCompositeUnit->bDirection, nFrame);
 	if ((hCompositeUnit->dwFlags & gdwBitMasks[5]) && (hCompositeUnit->dwFlags & gdwBitMasks[4]))
 		dwDrawMode = 1;
 	else
+	{
 		dwDrawMode = 5;
+		if (hCompositeUnit->dwFlags & gdwBitMasks[13])
+			dwDrawMode = 1;
+	}
 	for (i = 0; i < (int)((PTCOFHEADER)lpbCofData)->bNumLayers; i++)
 	{
 		eComponent = lpbFirstByte[i];
@@ -812,7 +842,7 @@ BOOL __fastcall D2CompUnitDraw(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwColor)
 	}
 	if (hCompositeUnit->dwFlags & gdwBitMasks[9])
 	{
-#line 1624
+#line 1638
 		D2ASSERT(sghSquelchCelFile);
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghSquelchCelFile;
@@ -862,7 +892,7 @@ BOOL __fastcall D2CompUnitDrawName(D2COMPOSITEUNIT *hCompositeUnit)
 	BOOL fShadow;
 	int nY;
 
-#line 1698
+#line 1712
 	D2ASSERT(hCompositeUnit);
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[1]))
 		return FALSE;
@@ -870,12 +900,12 @@ BOOL __fastcall D2CompUnitDrawName(D2COMPOSITEUNIT *hCompositeUnit)
 	Unicode wszName[256];
 	dwColor = 0;
 	fShadow = FALSE;
-	if (hCompositeUnit->dwClassId == 18)
+	if (hCompositeUnit->dwClassId == 20)
 	{
 		fShadow = TRUE;
 		dwColor = 3;
 	}
-	else if (hCompositeUnit->dwClassId == 16)
+	else if (hCompositeUnit->dwClassId == 18)
 	{
 		dwColor = 3;
 		fShadow = TRUE;
@@ -931,7 +961,7 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 	int nColor;
 	D2COMPEXTRASTRING *ptString;
 
-#line 1839
+#line 1853
 	D2ASSERT(hCompositeUnit);
 	Unicode wszText[256];
 	if (!(hCompositeUnit->dwFlags & gdwBitMasks[3]))
@@ -953,40 +983,40 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 		Unicode::toUnicode(wszText, "Expansion", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
 	}
-	if (hCompositeUnit->dwClassId == 17)
+	if (hCompositeUnit->dwClassId == 19)
 	{
 		Unicode::toUnicode(wszText, "Moderator", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
 		fDiablo2 = TRUE;
 	}
-	else if (hCompositeUnit->dwClassId == 18)
+	else if (hCompositeUnit->dwClassId == 20)
 	{
 		Unicode::toUnicode(wszText, "Sysop", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
 		nFirstColor = 3;
 	}
-	else if (hCompositeUnit->dwClassId == 16)
+	else if (hCompositeUnit->dwClassId == 18)
 	{
 		Unicode::toUnicode(wszText, "Blizzard Rep", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
 		nFirstColor = 3;
 	}
-	else if (hCompositeUnit->dwClassId == 21)
+	else if (hCompositeUnit->dwClassId == 23)
 	{
 		Unicode::toUnicode(wszText, "Speaker", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
 	}
-	else if (hCompositeUnit->dwClassId == 19)
+	else if (hCompositeUnit->dwClassId == 21)
 	{
 		Unicode::toUnicode(wszText, "Referee", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
 	}
-	else if (hCompositeUnit->dwClassId == 20)
+	else if (hCompositeUnit->dwClassId == 22)
 	{
 		Unicode::toUnicode(wszText, "Chat", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
 	}
-	else if (hCompositeUnit->dwClassId == 22)
+	else if (hCompositeUnit->dwClassId == 24)
 	{
 		Unicode::toUnicode(wszText, "Open Character", 256);
 		D2CompAddExtraString(atStrings, &nValidStrings, wszText, &nMaxWidth, &nTotalHeight);
@@ -1016,6 +1046,12 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 			break;
 		case 1462911566:
 			Unicode::toUnicode(wszText, "Warcraft II", 256);
+			break;
+		case 1463898675:
+			Unicode::toUnicode(wszText, "Warcraft III", 256);
+			break;
+		case 1462982736:
+			Unicode::toUnicode(wszText, "Frozen Throne", 256);
 			break;
 		default:
 			Unicode::toUnicode(wszText, "Unknown", 256);
@@ -1054,7 +1090,7 @@ BOOL __fastcall D2CompUnitDrawInfo(D2COMPOSITEUNIT *hCompositeUnit)
 	D2GfxScaleFillSpan(nLeft, nTop, nLeft + nMaxWidth, nBoxY, 0, 2);
 	nBoxX += nShift;
 	nTextY = nTop + 3;
-#line 2019
+#line 2041
 	D2ASSERT(nValidStrings <= MAXIMUM_NUMBER_OF_EXTRA_DATA_STRINGS);
 	for (i = 0; i < nValidStrings; i++)
 	{
@@ -1074,20 +1110,20 @@ void __stdcall D2CompFree(D2COMPOSITEUNIT *hCompositeUnit, BOOL fFreeUnit)
 	TUNITCOFNODE *ptUnitCofNode;
 	TUNITCOFNODE *ptNext;
 
-#line 2134
+#line 2156
 	D2ASSERT(hCompositeUnit);
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
-#line 2138
+#line 2160
 	D2ASSERT(ptGfxInfo);
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptNext)
 	{
 		ptNext = ptUnitCofNode->ptNext;
 		D2CompRemoveCofNode(ptUnitCofNode->ptCofNode);
-#line 2146
+#line 2168
 		D2FREE2(ptUnitCofNode);
 	}
 	ptGfxInfo->ptCofNode = NULL;
-#line 2152
+#line 2174
 	D2FREE2(ptGfxInfo);
 	if (hCompositeUnit->hEmblemCelFile)
 	{
@@ -1100,7 +1136,7 @@ void __stdcall D2CompFree(D2COMPOSITEUNIT *hCompositeUnit, BOOL fFreeUnit)
 
 void __stdcall D2CompSetUserData(D2COMPOSITEUNIT *hCompositeUnit, const Unicode *pwszAccount, const Unicode *pwszCharacter, const Unicode *pwszBraced, const Unicode *pwszRealm, int nLevel, DWORD dwProduct)
 {
-#line 2183
+#line 2205
 	D2ASSERT(hCompositeUnit);
 	Unicode::strcpy(hCompositeUnit->wszAccountName, pwszAccount);
 	Unicode::strcpy(hCompositeUnit->wszCharacterName, pwszCharacter);
@@ -1118,7 +1154,7 @@ BOOL __fastcall D2CompSetMode(D2COMPOSITEUNIT *hCompositeUnit, DWORD eMode)
 	BYTE *lpbCofData;
 	PTCOFHEADER ptHeader;
 
-#line 2206
+#line 2228
 	D2ASSERT(hCompositeUnit);
 	ptGfxInfo = hCompositeUnit->ptGfxInfo;
 	for (ptUnitCofNode = ptGfxInfo->ptCofNode; ptUnitCofNode; ptUnitCofNode = ptUnitCofNode->ptNext)
@@ -1139,21 +1175,20 @@ BOOL __fastcall D2CompSetMode(D2COMPOSITEUNIT *hCompositeUnit, DWORD eMode)
 	return FALSE;
 }
 
+
+void __stdcall D2CompFreeExcelFile(void *pbData)
+{
+#line 2350
+	D2FREEPOOL(NULL, pbData);
+}
+
 void * __stdcall D2CompLoadExcelFile(HD2ARCHIVE hArchive, const char *pszName, const char *pszExt, DWORD *pdwSize)
 {
 	char szPath[MAX_PATH];
 
 	wsprintfA(szPath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", pszName, pszExt);
-#line 2363
+#line 2381
 	return ArchiveAllocBufferAndRead(hArchive, szPath, pdwSize, D2_THIS_FILE, __LINE__);
-}
-
-/* no caller, dropped by the link: 1.14d has it here, unreferenced too */
-void __stdcall D2CompFreeExcelFile(EXCELFILE *hExcel, void *pbData)
-{
-	ExcelClose(hExcel);
-#line 2369
-	D2FREEPOOL(NULL, pbData);
 }
 
 void * __stdcall D2CompLoadTable(HD2ARCHIVE hArchive, char *pszName, EXCELFIELD *ptFields, int *pnRows, int nStride)
@@ -1171,7 +1206,7 @@ void * __stdcall D2CompLoadTable(HD2ARCHIVE hArchive, char *pszName, EXCELFIELD 
 		pbData = (char *)D2CompLoadExcelFile(hArchive, "levels", ".txt", &dwSize);
 	else
 		pbData = (char *)D2CompLoadExcelFile(hArchive, pszName, ".txt", &dwSize);
-#line 2498
+#line 2520
 	D2ASSERT(pbData);
 	if (sgfReadBinTables)
 	{
@@ -1183,7 +1218,7 @@ void * __stdcall D2CompLoadTable(HD2ARCHIVE hArchive, char *pszName, EXCELFIELD 
 		ptExcel = ExcelOpen(pbData, dwSize);
 		nRows = ExcelGetRowCount(ptExcel);
 		nByteSize = nRows * nStride;
-#line 2523
+#line 2543
 		pbRecords = (BYTE *)D2ALLOCPOOL(NULL, nByteSize);
 		memset(pbRecords, 0, nByteSize);
 		ExcelReadRecords(ptExcel, ptFields, pbRecords, nRows, nStride);
@@ -1194,281 +1229,129 @@ void * __stdcall D2CompLoadTable(HD2ARCHIVE hArchive, char *pszName, EXCELFIELD 
 	return pbRecords;
 }
 
-static __inline void D2CompSetItemName(int nItem)
-{
-	char szCode[4];
-
-	memset(sgtItemStats.ptItemStats[nItem].wszName, 0, 64);
-	szCode[0] = ((char *)&sgtItemStats.ptItemStats[nItem].code)[0] == ' ' ? 0 : ((char *)&sgtItemStats.ptItemStats[nItem].code)[0];
-	szCode[1] = ((char *)&sgtItemStats.ptItemStats[nItem].code)[1] == ' ' ? 0 : ((char *)&sgtItemStats.ptItemStats[nItem].code)[1];
-	szCode[2] = ((char *)&sgtItemStats.ptItemStats[nItem].code)[2] == ' ' ? 0 : ((char *)&sgtItemStats.ptItemStats[nItem].code)[2];
-	szCode[3] = 0;
-	Unicode::strncpy(sgtItemStats.ptItemStats[nItem].wszName, StrGetStringByKey(szCode), 64);
-}
-
 void __fastcall D2CompLoadItems(HD2ARCHIVE hArchive)
 {
-	EXCELFIELD tDesc[] =
-	{
-		{ "version", EXCEL_TYPE_WORD, 0, offsetof(ITEMSTXT, version), NULL },
-		{ "compactsave", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, compactsave), NULL },
-		{ "type", EXCEL_TYPE_CODETOBYTE, 0, offsetof(ITEMSTXT, type), &sgptItemTypesIndex },
-		{ "hit class", EXCEL_TYPE_CODETOBYTE, 0, offsetof(ITEMSTXT, bHitClass), &sgptHitClassIndex },
-		{ "gemapplytype", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, gemapplytype), NULL },
-		{ "levelreq", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, levelreq), NULL },
-		{ "code", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, code), NULL },
-		{ "alternategfx", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, alternategfx), NULL },
-		{ "spawnable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, spawnable), NULL },
-		{ "rarity", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, rarity), NULL },
-		{ "level", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, level), NULL },
-		{ "mindam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, mindam), NULL },
-		{ "maxdam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, maxdam), NULL },
-		{ "2handmindam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHandMinDam), NULL },
-		{ "2handmaxdam", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHandMaxDam), NULL },
-		{ "minmisdam", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, minmisdam), NULL },
-		{ "maxmisdam", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, maxmisdam), NULL },
-		{ "minac", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, minac), NULL },
-		{ "maxac", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, maxac), NULL },
-		{ "block", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, block), NULL },
-		{ "absorbs", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, absorbs), NULL },
-		{ "rangeadder", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rangeadder), NULL },
-		{ "speed", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, speed), NULL },
-		{ "strbonus", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, strbonus), NULL },
-		{ "dexbonus", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, dexbonus), NULL },
-		{ "reqstr", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, reqstr), NULL },
-		{ "reqdex", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, reqdex), NULL },
-		{ "invwidth", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, invwidth), NULL },
-		{ "invheight", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, invheight), NULL },
-		{ "stackable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, stackable), NULL },
-		{ "minstack", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, minstack), NULL },
-		{ "maxstack", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, maxstack), NULL },
-		{ "flippyfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, flippyfile), NULL },
-		{ "invfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, invfile), NULL },
-		{ "uniqueinvfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, uniqueinvfile), NULL },
-		{ "setinvfile", EXCEL_TYPE_STRING, 31, offsetof(ITEMSTXT, setinvfile), NULL },
-		{ "durability", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, durability), NULL },
-		{ "nodurability", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, nodurability), NULL },
-		{ "missile", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, missile), NULL },
-		{ "component", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, component), NULL },
-		{ "cost", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, cost), NULL },
-		{ "ubercode", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, ubercode), NULL },
-		{ "wclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, wclass), NULL },
-		{ "2handedwclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, dwTwoHandedWClass), NULL },
-		{ "1or2handed", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bOneOrTwoHanded), NULL },
-		{ "name", EXCEL_TYPE_STRING, 63, offsetof(ITEMSTXT, name), NULL },
-		{ "BetterGem", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, BetterGem), NULL },
-		{ "rArm", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rArm), NULL },
-		{ "lArm", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, lArm), NULL },
-		{ "torso", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, torso), NULL },
-		{ "legs", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, legs), NULL },
-		{ "rspad", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, rspad), NULL },
-		{ "lspad", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, lspad), NULL },
-		{ "2handed", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bTwoHanded), NULL },
-		{ "useable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, useable), NULL },
-		{ "subtype", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, subtype), NULL },
-		{ "sound", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, sound), NULL },
-		{ "unique", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, unique), NULL },
-		{ "quest", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, quest), NULL },
-		{ "transparent", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, transparent), NULL },
-		{ "transtbl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, transtbl), NULL },
-		{ "lightradius", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, lightradius), NULL },
-		{ "belt", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, belt), NULL },
-		{ "autobelt", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, autobelt), NULL },
-		{ "missiletype", EXCEL_TYPE_WORD, 0, offsetof(ITEMSTXT, missiletype), NULL },
-		{ "spellicon", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, spellicon), NULL },
-		{ "durwarning", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, durwarning), NULL },
-		{ "qntwarning", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, qntwarning), NULL },
-		{ "hasinv", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, hasinv), NULL },
-		{ "gemsockets", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, gemsockets), NULL },
-		{ "gemoffset", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, gemoffset), NULL },
-		{ "SkipName", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, SkipName), NULL },
-		{ "bitfield1", EXCEL_TYPE_DWORD, 0, offsetof(ITEMSTXT, bitfield1), NULL },
-		{ "CharsiMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[2]), NULL },
-		{ "CharsiMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[2]), NULL },
-		{ "CharsiMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[2]), NULL },
-		{ "CharsiMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[2]), NULL },
-		{ "CharsiMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[2]), NULL },
-		{ "GheedMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[1]), NULL },
-		{ "GheedMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[1]), NULL },
-		{ "GheedMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[1]), NULL },
-		{ "GheedMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[1]), NULL },
-		{ "GheedMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[1]), NULL },
-		{ "AkaraMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[0]), NULL },
-		{ "AkaraMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[0]), NULL },
-		{ "AkaraMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[0]), NULL },
-		{ "AkaraMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[0]), NULL },
-		{ "AkaraMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[0]), NULL },
-		{ "FaraMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[3]), NULL },
-		{ "FaraMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[3]), NULL },
-		{ "FaraMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[3]), NULL },
-		{ "FaraMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[3]), NULL },
-		{ "FaraMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[3]), NULL },
-		{ "LysanderMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[4]), NULL },
-		{ "LysanderMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[4]), NULL },
-		{ "LysanderMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[4]), NULL },
-		{ "LysanderMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[4]), NULL },
-		{ "LysanderMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[4]), NULL },
-		{ "DrognanMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[5]), NULL },
-		{ "DrognanMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[5]), NULL },
-		{ "DrognanMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[5]), NULL },
-		{ "DrognanMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[5]), NULL },
-		{ "DrognanMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[5]), NULL },
-		{ "HraltiMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[6]), NULL },
-		{ "HraltiMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[6]), NULL },
-		{ "HraltiMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[6]), NULL },
-		{ "HraltiMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[6]), NULL },
-		{ "HraltiMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[6]), NULL },
-		{ "AlkorMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[7]), NULL },
-		{ "AlkorMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[7]), NULL },
-		{ "AlkorMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[7]), NULL },
-		{ "AlkorMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[7]), NULL },
-		{ "AlkorMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[7]), NULL },
-		{ "OrmusMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[8]), NULL },
-		{ "OrmusMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[8]), NULL },
-		{ "OrmusMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[8]), NULL },
-		{ "OrmusMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[8]), NULL },
-		{ "OrmusMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[8]), NULL },
-		{ "ElzixMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[9]), NULL },
-		{ "ElzixMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[9]), NULL },
-		{ "ElzixMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[9]), NULL },
-		{ "ElzixMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[9]), NULL },
-		{ "ElzixMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[9]), NULL },
-		{ "AshearaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[10]), NULL },
-		{ "AshearaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[10]), NULL },
-		{ "AshearaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[10]), NULL },
-		{ "AshearaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[10]), NULL },
-		{ "AshearaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[10]), NULL },
-		{ "CainMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[11]), NULL },
-		{ "CainMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[11]), NULL },
-		{ "CainMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[11]), NULL },
-		{ "CainMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[11]), NULL },
-		{ "CainMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[11]), NULL },
-		{ "HalbuMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[12]), NULL },
-		{ "HalbuMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[12]), NULL },
-		{ "HalbuMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[12]), NULL },
-		{ "HalbuMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[12]), NULL },
-		{ "HalbuMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[12]), NULL },
-		{ "JamellaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[13]), NULL },
-		{ "JamellaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[13]), NULL },
-		{ "JamellaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[13]), NULL },
-		{ "JamellaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[13]), NULL },
-		{ "JamellaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[13]), NULL },
-		{ "MalahMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[14]), NULL },
-		{ "MalahMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[14]), NULL },
-		{ "MalahMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[14]), NULL },
-		{ "MalahMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[14]), NULL },
-		{ "MalahMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[14]), NULL },
-		{ "LarzukMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[15]), NULL },
-		{ "LarzukMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[15]), NULL },
-		{ "LarzukMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[15]), NULL },
-		{ "LarzukMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[15]), NULL },
-		{ "LarzukMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[15]), NULL },
-		{ "DrehyaMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Min[16]), NULL },
-		{ "DrehyaMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Max[16]), NULL },
-		{ "DrehyaMagicMin", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMin[16]), NULL },
-		{ "DrehyaMagicMax", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicMax[16]), NULL },
-		{ "DrehyaMagicLvl", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, MagicLvl[16]), NULL },
-		{ "Transmogrify", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, Transmogrify), NULL },
-		{ "TMogType", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, TMogType), NULL },
-		{ "TMogMin", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, TMogMin), NULL },
-		{ "TMogMax", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, TMogMax), NULL },
-		{ "Transform", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Transform), NULL },
-		{ "InvTrans", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, InvTrans), NULL },
-		{ "PermStoreItem", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, PermStoreItem), NULL },
-		{ "NightmareUpgrade", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, NightmareUpgrade), NULL },
-		{ "HellUpgrade", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, HellUpgrade), NULL },
-		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
-	};
 	PTITEMSTXT ptWeapons;
 	PTITEMSTXT ptArmor;
 	PTITEMSTXT ptMisc;
-	PTITEMSTXT ptStats;
+	PTITEMSTXT ptItems;
 	int nOld;
 	int i;
+	EXCELFIELD tDesc[] =
+	{
+		{ "version", EXCEL_TYPE_WORD, 0, offsetof(ITEMSTXT, version), NULL },
+		{ "type", EXCEL_TYPE_CODETOWORD, 0, offsetof(ITEMSTXT, type), &sgptItemTypesIndex },
+		{ "code", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, code), NULL },
+		{ "alternategfx", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, alternategfx), NULL },
+		{ "spawnable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, spawnable), NULL },
+		{ "level", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, level), NULL },
+		{ "component", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, component), NULL },
+		{ "wclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, wclass), NULL },
+		{ "2handedwclass", EXCEL_TYPE_CODE, 0, offsetof(ITEMSTXT, dwTwoHandedWClass), NULL },
+		{ "1or2handed", EXCEL_TYPE_OPTBYTE, 0, offsetof(ITEMSTXT, bOneOrTwoHanded), NULL },
+		{ "Transform", EXCEL_TYPE_BYTE, 0, offsetof(ITEMSTXT, Transform), NULL },
+		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
+	};
 
 	ptWeapons = (PTITEMSTXT)D2CompLoadTable(hArchive, "weapons", tDesc, &sgtItemStats.nWeapons, sizeof(ITEMSTXT));
 	ptArmor = (PTITEMSTXT)D2CompLoadTable(hArchive, "armor", tDesc, &sgtItemStats.nArmor, sizeof(ITEMSTXT));
 	ptMisc = (PTITEMSTXT)D2CompLoadTable(hArchive, "misc", tDesc, &sgtItemStats.nMisc, sizeof(ITEMSTXT));
 	sgtItemStats.nSize = sgtItemStats.nWeapons + sgtItemStats.nArmor + sgtItemStats.nMisc;
-#line 2763
+#line 2601
 	sgtItemStats.ptItemStats = (PTITEMSTXT)D2ALLOCPOOL(NULL, sgtItemStats.nSize * sizeof(ITEMSTXT));
-	ptStats = sgtItemStats.ptItemStats;
-	sgtItemStats.ptWeaponsStart = ptStats;
-	memcpy(ptStats, ptWeapons, sgtItemStats.nWeapons * sizeof(ITEMSTXT));
-	ptStats += sgtItemStats.nWeapons;
-	sgtItemStats.ptArmorStart = ptStats;
-	memcpy(ptStats, ptArmor, sgtItemStats.nArmor * sizeof(ITEMSTXT));
-	ptStats += sgtItemStats.nArmor;
-	sgtItemStats.ptMiscStart = ptStats;
-	memcpy(ptStats, ptMisc, sgtItemStats.nMisc * sizeof(ITEMSTXT));
-#line 2786
+	ptItems = sgtItemStats.ptItemStats;
+	sgtItemStats.ptWeaponsStart = ptItems;
+	memcpy(ptItems, ptWeapons, sgtItemStats.nWeapons * sizeof(ITEMSTXT));
+	ptItems += sgtItemStats.nWeapons;
+	sgtItemStats.ptArmorStart = ptItems;
+	memcpy(ptItems, ptArmor, sgtItemStats.nArmor * sizeof(ITEMSTXT));
+	ptItems += sgtItemStats.nArmor;
+	sgtItemStats.ptMiscStart = ptItems;
+	memcpy(ptItems, ptMisc, sgtItemStats.nMisc * sizeof(ITEMSTXT));
+#line 2617
+	D2FREEPOOL(NULL, (BYTE *)ptWeapons - 4);
+	D2FREEPOOL(NULL, (BYTE *)ptArmor - 4);
+	D2FREEPOOL(NULL, (BYTE *)ptMisc - 4);
+#line 2624
 	sgtItemStats.pwIndexOldToCurrent = (WORD *)D2ALLOCPOOL(NULL, sgtItemStats.nSize * sizeof(WORD));
 	memset(sgtItemStats.pwIndexOldToCurrent, 0, sgtItemStats.nSize * sizeof(WORD));
 	nOld = 0;
-	for (i = 0, ptStats = sgtItemStats.ptItemStats; i < sgtItemStats.nSize; ptStats++, i++)
+	ptItems = sgtItemStats.ptItemStats;
+	for (i = 0; i < sgtItemStats.nSize; ptItems++, i++)
 	{
-		if (ptStats->version == 0)
+		if (!ptItems->version)
 			sgtItemStats.pwIndexOldToCurrent[nOld++] = (WORD)i;
 	}
-	for (i = 0; i < sgtItemStats.nSize; i++)
-		D2CompSetItemName(i);
-	sgptItemsIndex = ExcelIndexCreate();
+#line 2635
+	sgptItemsIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
 	for (i = 0; i < sgtItemStats.nSize; i++)
 		ExcelIndexAddCode(sgptItemsIndex, sgtItemStats.ptItemStats[i].code);
 }
 
-void __fastcall D2CompLoadItemTypeCodes(HD2ARCHIVE hArchive)
+
+
+void __fastcall D2CompLoadItemTypes(HD2ARCHIVE hArchive)
 {
 	EXCELFIELD tDesc[] =
 	{
 		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(ITEMTYPESTXT, code), &sgptItemTypesIndex },
-		{ "equiv1", EXCEL_TYPE_CODETOBYTE, 0, offsetof(ITEMTYPESTXT, equiv1), &sgptItemTypesIndex },
-		{ "equiv2", EXCEL_TYPE_CODETOBYTE, 0, offsetof(ITEMTYPESTXT, equiv2), &sgptItemTypesIndex },
+		{ "equiv1", EXCEL_TYPE_CODETOWORD, 0, offsetof(ITEMTYPESTXT, equiv1), &sgptItemTypesIndex },
+		{ "equiv2", EXCEL_TYPE_CODETOWORD, 0, offsetof(ITEMTYPESTXT, equiv2), &sgptItemTypesIndex },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 
-	sgptItemTypesIndex = ExcelIndexCreate();
+	sgptItemTypesIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
 	sgtItemTypes.ptItemTypeStats = (PTITEMTYPESTXT)D2CompLoadTable(hArchive, "itemtypes", tDesc, &sgtItemTypes.nSize, sizeof(ITEMTYPESTXT));
 }
 
-static inline ITEMTYPESTATSTBLDESC *D2CompGetItemTypeDesc(void)
+
+
+void __cdecl D2CompFreeIndexes(void)
 {
-	return &sgtItemTypes;
+	if (sgptItemsIndex)
+	{
+		ExcelIndexFree(sgptItemsIndex);
+		sgptItemsIndex = NULL;
+	}
+	if (sgptItemTypesIndex)
+	{
+		ExcelIndexFree(sgptItemTypesIndex);
+		sgptItemTypesIndex = NULL;
+	}
+	if (sgptHitClassIndex)
+	{
+		ExcelIndexFree(sgptHitClassIndex);
+		sgptHitClassIndex = NULL;
+	}
 }
 
 BOOL __stdcall D2CompTypeIsA(int eType, int nType)
 {
-	ITEMTYPESTATSTBLDESC *ptItemTypesTbl;
-	PTITEMTYPESTXT ptItemTypes;
-	int anTypeStack[16];
+	int anTypeStack[64];
 	int nStackIndex;
+	int eCurrent;
 
 	if (!nType)
 		return TRUE;
 	if (!eType)
 		return FALSE;
-	nStackIndex = 0;
 	anTypeStack[0] = eType;
-	ptItemTypesTbl = D2CompGetItemTypeDesc();
-	ptItemTypes = ptItemTypesTbl->ptItemTypeStats;
-	for (;;)
+	nStackIndex = 1;
+	do
 	{
-		if (nType == eType)
+		eCurrent = anTypeStack[--nStackIndex];
+		if (nType == eCurrent)
 			return TRUE;
-#line 3065
-		D2ASSERT(eType <= ptItemTypesTbl->nSize);
-		if (ptItemTypes[eType].equiv1)
+		if (sgtItemTypes.ptItemTypeStats[eCurrent].equiv1)
 		{
-			anTypeStack[nStackIndex++] = ptItemTypes[eType].equiv1;
-			if (ptItemTypes[eType].equiv2)
-				anTypeStack[nStackIndex++] = ptItemTypes[eType].equiv2;
+			anTypeStack[nStackIndex++] = sgtItemTypes.ptItemTypeStats[eCurrent].equiv1;
+			if (sgtItemTypes.ptItemTypeStats[eCurrent].equiv2)
+				anTypeStack[nStackIndex++] = sgtItemTypes.ptItemTypeStats[eCurrent].equiv2;
 		}
-#line 3073
-		D2ASSERT(nStackIndex < 14);
-		if (nStackIndex == 0)
-			return FALSE;
-		eType = anTypeStack[--nStackIndex];
-	}
+#line 2887
+		D2ASSERT(nStackIndex < 64);
+	} while (nStackIndex);
+	return FALSE;
 }
 
 int __stdcall D2CompSetMarkerCels(HCELFILE hSquelchCelFile, HCELFILE hSelectedCelFile)
@@ -1484,7 +1367,7 @@ D2COMPOSITEUNIT * __stdcall D2CompCreate(DWORD eClass, DWORD eMode, BYTE *pbCode
 	D2COMPOSITEUNIT *ptNewUnit;
 	DWORD i;
 
-#line 3354
+#line 3173
 	ptNewUnit = (D2COMPOSITEUNIT *)D2ALLOC2(sizeof(D2COMPOSITEUNIT));
 	D2ASSERT(ptNewUnit);
 	memset(ptNewUnit, 0, sizeof(D2COMPOSITEUNIT));
@@ -1538,16 +1421,16 @@ static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit)
 	DWORD dwArg4;
 	DWORD dwArg5;
 
-#line 2041
+#line 2063
 	D2ASSERT(ptCompositeUnit);
-	if (ptCompositeUnit->dwClassId >= sgdwClassTokens || ptCompositeUnit->dwMode >= sgdwModeTokens || ptCompositeUnit->dwWeaponClass >= sgdwWClassTokens)
+	if (ptCompositeUnit->dwClassId >= sgdwClassTokens || ptCompositeUnit->dwMode >= sgnPlayerModeTokenTblSize || ptCompositeUnit->dwWeaponClass >= sgdwWClassTokens)
 	{
 		ptCompositeUnit->dwClassId = 7;
 		ptCompositeUnit->dwMode = 5;
 		ptCompositeUnit->dwWeaponClass = 1;
 	}
 	ptGfxInfo = ptCompositeUnit->ptGfxInfo;
-#line 2054
+#line 2076
 	D2ASSERT(ptGfxInfo);
 	dwArg5 = 0;
 	dwArg4 = 0;
@@ -1560,7 +1443,7 @@ static BOOL __fastcall D2CompLoadCof(D2COMPOSITEUNIT *ptCompositeUnit)
 		dwArg5 = 0;
 		dwArg4 = 0;
 		lpbCurrCofData = D2CompGetCofData(ptGfxInfo, 7, 5, &dwArg4, &dwArg5, sgadwWClassTokens[1]);
-#line 2069
+#line 2091
 		D2ASSERT(lpbCurrCofData);
 	}
 	return TRUE;
@@ -1590,17 +1473,16 @@ static void __cdecl D2CompLoadCodes(void)
 	if (sgfCodesLoaded)
 		return;
 	sgfCodesLoaded = TRUE;
-	D2CompLoadItemTypeCodes(D2WinArchiveGetArchive());
 	memset(sgatNewCodes, 0, sizeof(sgatNewCodes));
 	EXCELFIELD tDesc[] =
 	{
 		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(ITEMTYPESTXT, code), &sgptItemTypesIndex },
-		{ "equiv1", EXCEL_TYPE_CODETOBYTE, 0, offsetof(ITEMTYPESTXT, equiv1), &sgptItemTypesIndex },
-		{ "equiv2", EXCEL_TYPE_CODETOBYTE, 0, offsetof(ITEMTYPESTXT, equiv2), &sgptItemTypesIndex },
+		{ "equiv1", EXCEL_TYPE_CODETOWORD, 0, offsetof(ITEMTYPESTXT, equiv1), &sgptItemTypesIndex },
+		{ "equiv2", EXCEL_TYPE_CODETOWORD, 0, offsetof(ITEMTYPESTXT, equiv2), &sgptItemTypesIndex },
 		{ "repair", EXCEL_TYPE_BYTE, 0, offsetof(ITEMTYPESTXT, repair), NULL },
 		{ "body", EXCEL_TYPE_BYTE, 0, offsetof(ITEMTYPESTXT, body), NULL },
-		{ "shoots", EXCEL_TYPE_CODETODWORD, 0, offsetof(ITEMTYPESTXT, shoots), &sgptItemTypesIndex },
-		{ "quiver", EXCEL_TYPE_CODETODWORD, 0, offsetof(ITEMTYPESTXT, quiver), &sgptItemTypesIndex },
+		{ "shoots", EXCEL_TYPE_CODETOWORD, 0, offsetof(ITEMTYPESTXT, shoots), &sgptItemTypesIndex },
+		{ "quiver", EXCEL_TYPE_CODETOWORD, 0, offsetof(ITEMTYPESTXT, quiver), &sgptItemTypesIndex },
 		{ "throwable", EXCEL_TYPE_BYTE, 0, offsetof(ITEMTYPESTXT, throwable), NULL },
 		{ "reload", EXCEL_TYPE_BYTE, 0, offsetof(ITEMTYPESTXT, reload), NULL },
 		{ "reequip", EXCEL_TYPE_BYTE, 0, offsetof(ITEMTYPESTXT, reequip), NULL },
@@ -1619,14 +1501,16 @@ static void __cdecl D2CompLoadCodes(void)
 		{ "invgfx5", EXCEL_TYPE_STRING, 31, offsetof(ITEMTYPESTXT, invgfx[4]), NULL },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	sgptItemTypesIndex = ExcelIndexCreate();
+#line 2752
+	sgptItemTypesIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
 	sgtItemTypes.ptItemTypeStats = (PTITEMTYPESTXT)D2CompLoadTable(D2WinArchiveGetArchive(), "itemtypes", tDesc, &sgtItemTypes.nSize, sizeof(ITEMTYPESTXT));
 	EXCELFIELD tHitClassDesc[] =
 	{
 		{ "code", EXCEL_TYPE_ADDCODE, 0, offsetof(HITCLASSTXT, code), &sgptHitClassIndex },
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
-	sgptHitClassIndex = ExcelIndexCreate();
+#line 2764
+	sgptHitClassIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
 	sgptHitClass = (PTHITCLASSTXT)D2CompLoadTable(D2WinArchiveGetArchive(), "hitclass", tHitClassDesc, NULL, sizeof(HITCLASSTXT));
 	D2CompLoadItems(D2WinArchiveGetArchive());
 	sgatNewCodes[1].field_00 = 544500076;
@@ -1683,19 +1567,23 @@ static DWORD __fastcall D2CompGetWeaponClass(const BYTE *pbCodes, DWORD eClass)
 	DWORD dwRight;
 	DWORD dwLeft;
 	int eType;
-	BOOL fAlone;
+	BOOL fBoth;
 
 	if (pbCodes[5] == 255 || pbCodes[6] == 255)
-		fAlone = TRUE;
+		fBoth = FALSE;
 	else
-		fAlone = FALSE;
+		fBoth = TRUE;
 	dwRight = 0;
 	if (pbCodes[5] != 255)
 	{
-		if (fAlone)
+		if (fBoth)
 			dwRight = sgadwNewCodesTwoHandedWClass[pbCodes[5]];
 		else
+		{
 			dwRight = sgatNewCodes[pbCodes[5]].field_04;
+			if (pbCodes[6] == 255 && pbCodes[7] == 255 && sgadwNewCodesTwoHandedWClass[pbCodes[5]] != dwRight)
+				dwRight = sgadwNewCodesTwoHandedWClass[pbCodes[5]];
+		}
 		eType = sgatNewCodes[pbCodes[5]].field_08;
 		if ((dwRight == 13 || dwRight == 14) && eClass != 6 || D2CompTypeIsA(eType, 50))
 			dwRight = sgatCodes[pbCodes[5]].field_04;
@@ -1703,7 +1591,7 @@ static DWORD __fastcall D2CompGetWeaponClass(const BYTE *pbCodes, DWORD eClass)
 	dwLeft = 0;
 	if (pbCodes[6] != 255)
 	{
-		if (fAlone)
+		if (fBoth)
 			dwLeft = sgadwNewCodesTwoHandedWClass[pbCodes[6]];
 		else
 			dwLeft = sgatNewCodes[pbCodes[6]].field_04;
@@ -1727,7 +1615,11 @@ static DWORD __fastcall D2CompGetWeaponClass(const BYTE *pbCodes, DWORD eClass)
 		return dwRight;
 	if (dwRight == 4 && dwLeft == 4)
 		return 11;
-	if (dwRight == 4 && dwLeft == 2 || dwRight == 5 && dwLeft == 2 || dwLeft == 4 && dwRight == 2 || dwLeft == 5 && dwRight == 2)
+	if (dwRight == 4 && dwLeft == 2)
+		return 9;
+	if (dwRight == 2 && dwLeft == 4)
+		return 12;
+	if (dwRight == 5 && dwLeft == 2 || dwLeft == 4 && dwRight == 2 || dwLeft == 5 && dwRight == 2)
 		return 11;
 	if (dwRight == 2 && dwLeft == 2)
 		return 10;
@@ -1791,7 +1683,7 @@ void __stdcall D2CompReset(D2COMPOSITEUNIT *ptUnit, DWORD eClass, DWORD eMode, B
 {
 	DWORD i;
 
-#line 3463
+#line 3282
 	D2ASSERT(ptUnit);
 	D2CompAllocGfxInfo(ptUnit);
 	ptUnit->dwClassId = eClass;
@@ -1838,7 +1730,7 @@ void __cdecl D2CompFreeAll(void)
 	{
 		ptNext = ptUnit->ptNext;
 		D2CompFree(ptUnit, FALSE);
-#line 3554
+#line 3373
 		D2FREE2(ptUnit);
 	}
 	sgptUnits = NULL;
@@ -1851,7 +1743,7 @@ D2COMPOSITEUNIT * __fastcall D2CompGetFirst(void)
 
 D2COMPOSITEUNIT * __stdcall D2CompGetNext(D2COMPOSITEUNIT *ptUnit)
 {
-#line 3574
+#line 3393
 	D2ASSERT(ptUnit);
 	return ptUnit->ptNext;
 }
@@ -1861,7 +1753,7 @@ void __stdcall D2CompSetDirection(D2COMPOSITEUNIT *ptUnit, BYTE bDirection)
 	int nMax;
 	int nDirection;
 
-#line 3585
+#line 3404
 	D2ASSERT(ptUnit);
 	nMax = ptUnit->bNumDirections;
 	nDirection = bDirection;
@@ -1871,14 +1763,14 @@ void __stdcall D2CompSetDirection(D2COMPOSITEUNIT *ptUnit, BYTE bDirection)
 
 BYTE __stdcall D2CompGetDirections(D2COMPOSITEUNIT *ptUnit)
 {
-#line 3595
+#line 3414
 	D2ASSERT(ptUnit);
 	return ptUnit->bNumDirections;
 }
 
 int __stdcall D2CompGetFrames(D2COMPOSITEUNIT *ptUnit)
 {
-#line 3605
+#line 3424
 	D2ASSERT(ptUnit);
 	return ptUnit->nFrames;
 }
@@ -1887,7 +1779,7 @@ void __stdcall D2CompSetFrame(D2COMPOSITEUNIT *ptUnit, int nFrame)
 {
 	int nMax;
 
-#line 3616
+#line 3435
 	D2ASSERT(ptUnit);
 	nMax = ptUnit->nFrames << 8;
 	nFrame = nFrame > 0 ? nFrame : 0;
@@ -1898,28 +1790,28 @@ void __stdcall D2CompSetFrame(D2COMPOSITEUNIT *ptUnit, int nFrame)
 
 void __stdcall D2CompSetX(D2COMPOSITEUNIT *ptUnit, int nX)
 {
-#line 3627
+#line 3446
 	D2ASSERT(ptUnit);
 	ptUnit->nX = nX;
 }
 
 void __stdcall D2CompSetY(D2COMPOSITEUNIT *ptUnit, int nY)
 {
-#line 3638
+#line 3457
 	D2ASSERT(ptUnit);
 	ptUnit->nY = nY;
 }
 
 DWORD __stdcall D2CompGetFlags(D2COMPOSITEUNIT *hCompositeUnit)
 {
-#line 3647
+#line 3466
 	D2ASSERT(hCompositeUnit);
 	return hCompositeUnit->dwFlags;
 }
 
 void __stdcall D2CompSetFlags(D2COMPOSITEUNIT *hCompositeUnit, DWORD dwFlags)
 {
-#line 3660
+#line 3479
 	D2ASSERT(hCompositeUnit);
 	hCompositeUnit->dwFlags = dwFlags;
 }
@@ -1928,7 +1820,7 @@ void __stdcall D2CompSetEmblem(D2COMPOSITEUNIT *hCompositeUnit, BYTE bIcon, BYTE
 {
 	char szPath[512];
 
-#line 3674
+#line 3493
 	D2ASSERT(hCompositeUnit);
 	if (bIcon < 1 || bIcon > 32)
 		return;
@@ -1966,7 +1858,7 @@ static void __fastcall D2CompLoadPalette(const char *pszName, int nPalette)
 	strcat(szPath, ".dat");
 	if (ArchiveOpenFile(NULL, szPath, &hFile, TRUE) == FALSE)
 	{
-#line 3714
+#line 3533
 		D2WARN(0);
 		memset(sgatPalettes[nPalette].aabShifts, 0, sizeof(sgatPalettes[nPalette].aabShifts));
 	}

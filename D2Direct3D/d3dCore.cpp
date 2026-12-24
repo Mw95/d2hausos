@@ -1,25 +1,53 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Direct3D\\Src\\d3dCore.cpp"
 #include "d3dCore.h"
 #include "d3dCaches.h"
 #include "Storm.h"
 #include "D2Direct3DImports.h"
 #include "Macros.h"
 
+struct ERRORMANAGERSYSINFO
+{
+	BOOL fValid;
+	DWORD dwOsType;
+	float flVersion;
+	DWORD dwTotalPhysMemory;
+	DWORD unobserved_10;
+	SYSTEM_INFO tSystemInfo;
+};
+
 struct D3DMEMBUDGET
 {
- 	DWORD		dwFloorBase;
- 	DWORD		unobserved_04[2];
- 	DWORD		dwSubtileBase;
- 	DWORD		unobserved_10[2];
- 	DWORD		dwTexture256Bytes;
- 	DWORD		dwTexture128Bytes;
- 	DWORD		dwTexture32Bytes;
+ 	DWORD		dwFloorBytes;
+ 	DWORD		field_04;
+ 	DWORD		dwFloorMisses;
+ 	DWORD		dwSubtileBytes;
+ 	DWORD		field_10;
+ 	DWORD		dwSubtileMisses;
+ 	DWORD		adwSpriteBytes[3];
+ 	DWORD		field_24[3];
+ 	DWORD		adwSpriteMisses[3];
+ 	DWORD		unobserved_3c[3];
+ 	DWORD		adwSpriteAccesses[3];
+ 	DWORD		unobserved_54[3];
+ 	DWORD		field_60[3];
+};
+
+struct D3DDDIDENTIFIER
+{
+	char		szDriver[512];
+	char		szDescription[512];
+	LARGE_INTEGER	liDriverVersion;
+	DWORD		dwVendorId;
+	DWORD		dwDeviceId;
+	DWORD		dwSubSysId;
+	DWORD		dwRevision;
+	GUID		guidDeviceIdentifier;
 };
 
 D3DENVINFO *gptEnvInfo = 0;
 static D3DENVINFO sgtEnvInfo = { 0 };
 D3DVIDEOCONFIG gtVideoConfig = { 0 };
-static DWORD PLACEHOLDER_UnreferencedData_10025c4c[2] = { 0 };
+static DWORD sgadwUnread[2] = { 0 };	/* STAND-IN: unread data of the original */
 static DWORD sgdwTextureTotal = 0;
 static DWORD sgdwTextureFree = 0;
 static DWORD sgdwLocalTotal = 0;
@@ -36,11 +64,9 @@ int gnFloorCells = 0;
 WORD gawPalette[256] = { 0 };
 int gnFloorRows = 0;
 D3DMEMBUDGET gtMemoryBudget = { 0 };
-static DWORD PLACEHOLDER_UnreferencedData_100268c4[19] = { 0 };
 D3DCACHE gtFloorCache = { 0 };
 D3DBLITTABLE *gptBlitTable = 0;
 int gnScreenHeight = 0;
-static DWORD PLACEHOLDER_UnreferencedData_10026934[256] = { 0 };
 static BOOL sgfWindowOpen = 0;
 static BOOL sgfCutsceneWindow = 0;
 static BOOL sgfInitialized = 0;
@@ -87,10 +113,10 @@ BOOL WINAPI D3DDetectBoards(void)
 	ERRORMANAGERSYSINFO *tSystemInfo;
 	DWORD dwSize;
 
-	tSystemInfo = ErrorManagerGetSysInfo();
+	tSystemInfo = (ERRORMANAGERSYSINFO *)ErrorManagerGetSysInfo();
 #line 169
 	D2ASSERT(tSystemInfo);
-	if (tSystemInfo->dwOsType == 4 && !(tSystemInfo->flVersion >= 5.0f))
+	if (tSystemInfo->dwOsType == 4)
 	{
 		ErrorManagerLog("***** Windows NT versions less than 5.0 don't support Direct3D acceleration!");
 		return FALSE;
@@ -112,7 +138,7 @@ BOOL WINAPI D3DDetectBoards(void)
 BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 {
 	D3DDDOBJECT *lpDD;
-	BYTE abIdentifier[2128];
+	D3DDDIDENTIFIER tId[2];
 	WORD wProduct;
 	WORD wVersion;
 	WORD wSubVersion;
@@ -120,7 +146,7 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 	HRESULT hResult;
 
 	lpDD = NULL;
-#line 753
+#line 752
 	D2ASSERT(!sgfInitialized);
 	gptDrawCtx = ptDrawCtx;
 	gptBlitTable = ptBlitTable;
@@ -148,16 +174,16 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 		D3DLogDDError("Failed to get D3D interface!", hResult);
 		return FALSE;
 	}
-	hResult = glpDD->lpVtbl->field_6c(glpDD, abIdentifier, 0);
+	hResult = glpDD->lpVtbl->field_6c(glpDD, tId, 0);
 	if (hResult)
 		D3DLogDDError("Failed to get device identifier interface!", hResult);
 	else
 	{
-		wProduct = HIWORD(*(DWORD *)&abIdentifier[1028]);
-		wVersion = LOWORD(*(DWORD *)&abIdentifier[1028]);
-		wSubVersion = HIWORD(*(DWORD *)&abIdentifier[1024]);
-		wBuild = LOWORD(*(DWORD *)&abIdentifier[1024]);
-		ErrorManagerLog("\tDriver: %s", abIdentifier);
+		wProduct = HIWORD(tId[0].liDriverVersion.HighPart);
+		wVersion = LOWORD(tId[0].liDriverVersion.HighPart);
+		wSubVersion = HIWORD(tId[0].liDriverVersion.LowPart);
+		wBuild = LOWORD(tId[0].liDriverVersion.LowPart);
+		ErrorManagerLog("\tDriver: %s", tId[0].szDriver);
 		ErrorManagerLog("\tVersion: %d.%d.%d.%d", wProduct, wVersion, wSubVersion, wBuild);
 	}
 	if (gdwBitMasks[1] & gtVideoConfig.dwFlags)
@@ -191,7 +217,7 @@ BOOL __fastcall D3DSetup(D3DDRAWCTX *ptDrawCtx, D3DBLITTABLE *ptBlitTable)
 	D3DWallStartup();
 	D3DSmackStartup();
 	ErrorManagerLog("\n----------------------------------------------\n");
-#line 844
+#line 843
 	pcsPause = (CRITICAL_SECTION *)D2ALLOC2(sizeof(CRITICAL_SECTION));
 	InitializeCriticalSection(pcsPause);
 	return TRUE;
@@ -219,7 +245,7 @@ static void __cdecl D3DShutdown(void)
 	if (pcsPause)
 	{
 		DeleteCriticalSection(pcsPause);
-#line 891
+#line 890
 		D2FREE2(pcsPause);
 		pcsPause = NULL;
 	}
@@ -265,7 +291,7 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 	DWORD dwFirst;
 	DWORD dwLimit;
 
-#line 395
+#line 394
 	D2ASSERT(!sgfWindowOpen);
 	ghWnd = hWnd;
 	if (!nResolution)
@@ -491,36 +517,36 @@ static BOOL __fastcall D3DOpenWindow(HWND hWnd, int nResolution)
 		dwFloor = D3DMin(dwMemory >> 1, (gnTexelBytes * 3) << 20);
 		dwSubtile = D3DMin(dwMemory >> 3, (DWORD)((gnTexelBytes * 3) << 20) >> 1);
 		dwBase = D3DCreateDebugFont(dwBase);
-		gtMemoryBudget.dwFloorBase = dwFloor;
+		gtMemoryBudget.dwFloorBytes = dwFloor;
 		dwBase = D3DFloorCacheInit(&gtFloorCache, dwBase, dwFloor + dwBase, dwFloorBytes);
-		gtMemoryBudget.dwSubtileBase = dwSubtile;
+		gtMemoryBudget.dwSubtileBytes = dwSubtile;
 		dwBase = D3DSubtileCacheInit(&gtSubtileCache, dwBase, dwSubtile + dwBase, dwSubtileBytes);
 		dwRest = dwMemory - dwBase;
 		dwFirst = dwBase;
 		dwLimit = dwRest * 20 / 100 + dwBase;
 		dwBase = D3DTextureCacheInit(&gatTextureCache[0], dwBase, dwLimit, 256, 256);
-		gtMemoryBudget.dwTexture256Bytes = (gatTextureCache[0].nMaxNumItems * gnTexelBytes) << 16;
+		gtMemoryBudget.adwSpriteBytes[0] = (gatTextureCache[0].nMaxNumItems * gnTexelBytes) << 16;
 		dwLimit = dwRest * 75 / 100 + dwFirst;
 		dwBase = D3DTextureCacheInit(&gatTextureCache[1], dwBase, dwLimit, 128, 128);
-		gtMemoryBudget.dwTexture128Bytes = (gatTextureCache[1].nMaxNumItems * gnTexelBytes) << 14;
+		gtMemoryBudget.adwSpriteBytes[1] = (gatTextureCache[1].nMaxNumItems * gnTexelBytes) << 14;
 		D3DTextureCacheInit(&gatTextureCache[2], dwBase, dwMemory, 32, 32);
-		gtMemoryBudget.dwTexture32Bytes = (gatTextureCache[2].nMaxNumItems * gnTexelBytes) << 10;
+		gtMemoryBudget.adwSpriteBytes[2] = (gatTextureCache[2].nMaxNumItems * gnTexelBytes) << 10;
 	}
 	else
 	{
-		gtMemoryBudget.dwFloorBase = 0;
-		gtMemoryBudget.dwSubtileBase = 0;
+		gtMemoryBudget.dwFloorBytes = 0;
+		gtMemoryBudget.dwSubtileBytes = 0;
 		dwBase = D3DSmackCreateBuffer(dwBase);
 		dwFirst = dwBase;
 		dwRest = dwMemory - dwBase;
 		dwLimit = dwRest * 70 / 100 + dwBase;
 		dwBase = D3DTextureCacheInit(&gatTextureCache[0], dwBase, dwLimit, 256, 256);
-		gtMemoryBudget.dwTexture256Bytes = (gatTextureCache[0].nMaxNumItems * gnTexelBytes) << 16;
+		gtMemoryBudget.adwSpriteBytes[0] = (gatTextureCache[0].nMaxNumItems * gnTexelBytes) << 16;
 		dwLimit = dwRest * 80 / 100 + dwFirst;
 		dwBase = D3DTextureCacheInit(&gatTextureCache[1], dwBase, dwLimit, 128, 128);
-		gtMemoryBudget.dwTexture128Bytes = (gatTextureCache[1].nMaxNumItems * gnTexelBytes) << 14;
+		gtMemoryBudget.adwSpriteBytes[1] = (gatTextureCache[1].nMaxNumItems * gnTexelBytes) << 14;
 		D3DTextureCacheInit(&gatTextureCache[2], dwBase, dwMemory, 32, 32);
-		gtMemoryBudget.dwTexture32Bytes = (gatTextureCache[2].nMaxNumItems * gnTexelBytes) << 10;
+		gtMemoryBudget.adwSpriteBytes[2] = (gatTextureCache[2].nMaxNumItems * gnTexelBytes) << 10;
 	}
 	D3DSpriteOpen();
 	D2CMPTileLibrarySetHardwareFree(D3DTileFreed);
@@ -607,7 +633,7 @@ void WINAPI D3DFlushCaches(void)
 
 void __fastcall D3DSetSuspended(HWND hWnd, int nResolution, BOOL fSuspend)
 {
-#line 1034
+#line 1033
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fSuspend)
@@ -673,7 +699,7 @@ BOOL WINAPI D3DOpenCutscene(void)
 	if (!(gdwBitMasks[7] & gtVideoConfig.dwFlags) && !(gdwBitMasks[8] & gtVideoConfig.dwFlags))
 		return TRUE;
 	D3DCloseWindow();
-#line 1061
+#line 1060
 	D2ASSERT(!sgfWindowOpen);
 	return D3DOpenCutsceneWindow();
 }
@@ -701,7 +727,7 @@ BOOL __fastcall D3DBeginFrame(BOOL fClear, BYTE bRed, BYTE bGreen, BYTE bBlue)
 
 	if (gfSuspended)
 		return FALSE;
-#line 1174
+#line 1173
 	D2ASSERT(pcsPause);
 	EnterCriticalSection(pcsPause);
 	if (fClear)
@@ -751,7 +777,7 @@ BOOL WINAPI D3DEndFrame(void)
 	hResult = glpDevice->lpVtbl->pfnEndScene(glpDevice);
 	if (hResult)
 		D3DLogError("EndScene failed!", hResult);
-#line 1287
+#line 1286
 	D2ASSERT(pcsPause);
 	LeaveCriticalSection(pcsPause);
 	return TRUE;
@@ -1060,7 +1086,7 @@ BOOL __fastcall D3DCreateDeviceTexture(D3DSURFACE **pptSurface, D3DTEXTURE **ppt
 
 DWORD * WINAPI D3DGetMemoryBudget(void)
 {
-	return &gtMemoryBudget.dwFloorBase;
+	return &gtMemoryBudget.dwFloorBytes;
 }
 
 BOOL WINAPI D3DAlwaysFalse(void)
@@ -1114,7 +1140,6 @@ void __fastcall D3DCopySurface(D3DSURFACE *ptDest, D3DSURFACE *ptSource, int nRo
 	const BYTE *pbFrom;
 	BYTE *pbTo;
 	int nFromPitch;
-	D3DSURFDESC *ptFrom = &tSource;
 	int nToPitch;
 	int nCopy;
 
@@ -1131,12 +1156,10 @@ void __fastcall D3DCopySurface(D3DSURFACE *ptDest, D3DSURFACE *ptSource, int nRo
 			D3DLogDDError("Failed to lock dest surface", hResult);
 		else
 		{
-			nToPitch = tDest.nPitch;
 			pbTo = tDest.pbSurface;
-			nFromPitch = ptFrom->nPitch;
-			nCopy = nFromPitch;
-			if (nCopy >= nToPitch)
-				nCopy = nToPitch;
+			nToPitch = tDest.nPitch;
+			nCopy = tSource.nPitch < tDest.nPitch ? tSource.nPitch : tDest.nPitch;
+			nFromPitch = tSource.nPitch;
 			while (nRows--)
 			{
 				memcpy(pbTo, pbFrom, nCopy);

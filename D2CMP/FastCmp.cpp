@@ -1,13 +1,13 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\FastCmp.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\FastCmp.cpp"
 #include <math.h>
 #include "D2Cmp.h"
 #include "D2Cmp.h"
 #include "Macros.h"
 #include "CelList.h"
 
-static int sgnSpanStart[80];
-static int sgnWarpEnd[80];
-static int sgnZoomDelta[80 * 80];
+static int sgnWarpStart[80] = { 0 };
+static int sgnWarpEnd[80] = { 0 };
+static int sgnWarpOffset[80 * 80] = { 0 };
 
 void WINAPI DrawContextSet(D2DRAWCONTEXT *ptContext, BYTE bMask, DWORD dwValue0, DWORD dwValue1, DWORD dwValue2, DWORD dwValue3, DWORD dwValue4, DWORD dwValue5, DWORD dwValue6)
 {
@@ -176,9 +176,9 @@ void __fastcall FastCmpConvert24Bit(D2CELFILE *pSrc, D2CELFILE *pDst, BYTE (WINA
 		dwPixels = pSrc->aptCels[i]->dwHeight * pSrc->aptCels[i]->dwWidth;
 #line 212
 		pbIndexed = (BYTE *)D2ALLOC2(dwPixels);
-		pbRgb = pSrc->aptCels[i]->abData;
 		pbOut = pbIndexed;
-		for (k = 0; k < dwPixels; k++, pbRgb += 3)
+		pbRgb = pSrc->aptCels[i]->abData;
+		for (k = 0; k < dwPixels; pbRgb += 3, k++)
 		{
 			if (pbRgb[0] == ((BYTE *)&dwKeyColor)[0] && pbRgb[1] == ((BYTE *)&dwKeyColor)[1] && pbRgb[2] == ((BYTE *)&dwKeyColor)[2])
 			{
@@ -210,7 +210,7 @@ void __fastcall FastCmpConvert24Bit(D2CELFILE *pSrc, D2CELFILE *pDst, BYTE (WINA
 	}
 }
 
-static BOOL sgfDecodeGeneral;
+static BOOL sgfDecodeGeneral = 0;
 
 const BYTE * __fastcall FastCmpSkipLines(const BYTE *pbData, UINT nLines)
 {
@@ -1453,13 +1453,13 @@ void __fastcall FastCmpBuildWarp(int nPitch)
 					nToRow = 0;
 				if (nToRow >= 79)
 					nToRow = 79;
-				sgnZoomDelta[nRow * 80 + nCol] = (nToRow - nRow) * nPitch - nCol + nClamp;
+				sgnWarpOffset[nRow * 80 + nCol] = (nToRow - nRow) * nPitch - nCol + nClamp;
 			}
 		}
 	}
 	for (nRow = 0; nRow < 80; nRow++)
 	{
-		sgnSpanStart[nRow] = 0;
+		sgnWarpStart[nRow] = 0;
 		sgnWarpEnd[nRow] = 0;
 		for (nCol = 0; nCol < 80; nCol++)
 		{
@@ -1468,7 +1468,7 @@ void __fastcall FastCmpBuildWarp(int nPitch)
 		}
 		if (nCol < 80)
 		{
-			sgnSpanStart[nRow] = nCol;
+			sgnWarpStart[nRow] = nCol;
 			while (anInside[nCol][nRow])
 				nCol++;
 			sgnWarpEnd[nRow] = nCol;
@@ -1489,16 +1489,16 @@ void WINAPI D2CMPFastCmpWarp(BYTE *pbSurface, int nPitch)
 	nBase = 0;
 	for (nRow = 0; 40 > nRow; nRow++)
 	{
-		nOffset = sgnSpanStart[nRow] + nBase;
-		pbPixel = pbRow + sgnSpanStart[nRow];
+		nOffset = sgnWarpStart[nRow] + nBase;
+		pbPixel = pbRow + sgnWarpStart[nRow];
 		pbLimit = pbRow + (sgnWarpEnd[nRow] < 41 ? sgnWarpEnd[nRow] : 41);
 		for (; pbPixel < pbLimit; pbPixel++, nOffset++)
-			*pbPixel = pbPixel[sgnZoomDelta[nOffset]];
+			*pbPixel = pbPixel[sgnWarpOffset[nOffset]];
 		nOffset = sgnWarpEnd[nRow] + nBase;
 		pbPixel = pbRow + sgnWarpEnd[nRow];
-		pbLimit = pbRow + (sgnSpanStart[nRow] >= 40 ? sgnSpanStart[nRow] : 40);
+		pbLimit = pbRow + (sgnWarpStart[nRow] >= 40 ? sgnWarpStart[nRow] : 40);
 		for (; pbPixel > pbLimit; pbPixel--, nOffset--)
-			*pbPixel = pbPixel[sgnZoomDelta[nOffset]];
+			*pbPixel = pbPixel[sgnWarpOffset[nOffset]];
 		nBase += 80;
 		pbRow += nPitch;
 	}
@@ -1506,16 +1506,16 @@ void WINAPI D2CMPFastCmpWarp(BYTE *pbSurface, int nPitch)
 	nBase = 79 * 80;
 	for (nRow = 79; nRow >= 40; nRow--)
 	{
-		nOffset = sgnSpanStart[nRow] + nBase;
-		pbPixel = pbRow + sgnSpanStart[nRow];
+		nOffset = sgnWarpStart[nRow] + nBase;
+		pbPixel = pbRow + sgnWarpStart[nRow];
 		pbLimit = pbRow + (sgnWarpEnd[nRow] < 41 ? sgnWarpEnd[nRow] : 41);
 		for (; pbPixel < pbLimit; pbPixel++, nOffset++)
-			*pbPixel = pbPixel[sgnZoomDelta[nOffset]];
+			*pbPixel = pbPixel[sgnWarpOffset[nOffset]];
 		nOffset = sgnWarpEnd[nRow] + nBase;
 		pbPixel = pbRow + sgnWarpEnd[nRow];
-		pbLimit = pbRow + (sgnSpanStart[nRow] >= 40 ? sgnSpanStart[nRow] : 40);
+		pbLimit = pbRow + (sgnWarpStart[nRow] >= 40 ? sgnWarpStart[nRow] : 40);
 		for (; pbPixel > pbLimit; pbPixel--, nOffset--)
-			*pbPixel = pbPixel[sgnZoomDelta[nOffset]];
+			*pbPixel = pbPixel[sgnWarpOffset[nOffset]];
 		nBase -= 80;
 		pbRow -= nPitch;
 	}

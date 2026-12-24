@@ -7,7 +7,6 @@ EXPORTS
     @SafesockCloseHandle@4 @10109 NONAME
     @SafesockWriteFile@20 @10111 NONAME
     @SafesockCreateFile@28 @10107 NONAME
-    @FogOrdinal10108@4 @10108 NONAME
     D2QSSocketReadSevenBitPair@4 @10085 NONAME
     gdwInvBitMasks DATA
     gdwBitMasks DATA

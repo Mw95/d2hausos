@@ -3,7 +3,7 @@
 
 #include "../D2game.h"
 
-#define NUM_OPERATE_FUNCTIONS 74
+#define NUM_OPERATE_FUNCTIONS 101
 
 typedef void(__fastcall *PFNOBJEVENT)(GAME *ptGame, UNIT *hObject);
 typedef int(__fastcall *PFNOBJECTOPERATE)(OBJOPERATE *pObjectParam);
@@ -77,13 +77,13 @@ void __fastcall ObjectModeShrineItemsOpm(OBJOPERATE *pObjectParam, SHRINESTXT *p
 void __fastcall ObjectModeShrineItemsGpm(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineCombat(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineStatDouble(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
-void __fastcall ObjectModeShrineStatDoubleEnd(UNIT *hUnit, DWORD dwState);
+void __fastcall ObjectModeShrineStatDoubleEnd(UNIT *hUnit, DWORD dwState, STATLIST *ptList);
 void __fastcall ObjectModeShrineStat(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
 void __fastcall ObjectModeShrineSkill(OBJOPERATE *pObjectParam, SHRINESTXT *ptShrineData);
-void __fastcall ObjectModeShrineSkillEnd(UNIT *hUnit, DWORD dwState);
+void __fastcall ObjectModeShrineSkillEnd(UNIT *hUnit, DWORD dwState, STATLIST *ptList);
 
-int __fastcall ObjectModeOperate(GAME *ptGame, UNIT *hPlayer, WORD UnitType, DWORD dwUnitId);
-void __fastcall ObjectModeOperateInRange(GAME *ptGame, UNIT *hUnit, DWORD dwUnitType, DWORD dwUnitId);
+int __fastcall ObjectModeOperate(GAME *ptGame, UNIT *hPlayer, WORD UnitType, DWORD dwUnitId, int *pnResult);
+int __fastcall ObjectModeOperateInRange(GAME *ptGame, UNIT *hUnit, DWORD dwUnitType, DWORD dwUnitId);
 void __fastcall ObjectModeDoorUpdate(GAME *ptGame, UNIT *hUnit, DWORD dwObjectId);
 void __fastcall ObjectModeWaypointTravel(GAME *ptGame, UNIT *hPlayer, DWORD dwObjectId, WORD wLevelId);
 
@@ -101,4 +101,9 @@ UNIT *__fastcall ObjectDropOne(OBJOPERATE *pObjectParam, int nMode);
 
 void __fastcall ObjectModeReset(GAME *ptGame, UNIT *hObject);
 
+int __fastcall ObjectModeObeliskUse(GAME *ptGame, DWORD dwPlayerId, DWORD dwObjectId, DWORD dwItemId, WORD wCall);
+void __fastcall ObjectModeTownPortalLink(GAME *ptGame, UNIT *hPlayer, DWORD dwPortalId, DWORD dwParam2);
+
+void __fastcall PlrModeEventChat(GAME *ptGame, UNIT *hPlayer);
+UNIT *__fastcall SkillsDropItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, DWORD dwQuality);
 #endif

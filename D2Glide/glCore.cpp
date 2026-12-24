@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glCore.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Glide\\Src\\glCore.cpp"
 #include "glCore.h"
 #include "glCaches.h"
 #include "Storm.h"
@@ -8,15 +8,18 @@
 struct GLMEMBUDGET
 {
  	DWORD		dwFloorBytes;
- 	DWORD		unobserved_04[2];
+ 	DWORD		field_04;
+ 	DWORD		dwFloorMisses;
  	DWORD		dwSubtileBytes;
- 	DWORD		unobserved_10[2];
- 	DWORD		dwTexture0Bytes;
- 	DWORD		dwTexture1Bytes;
- 	DWORD		dwTexture2Bytes;
-	/* one object of 108 bytes: the compiler puts data of 64 bytes and more on 8-byte boundaries, and only so
-	 * does the original's 0x6f8253d8 fit (the size is a guess, 72 bytes nobody reads) */
-	DWORD		adwUnreferenced[18];
+ 	DWORD		field_10;
+ 	DWORD		dwSubtileMisses;
+ 	DWORD		adwSpriteBytes[3];
+ 	DWORD		field_24[3];
+ 	DWORD		adwSpriteMisses[3];
+ 	DWORD		unobserved_3c[3];
+ 	DWORD		adwSpriteAccesses[3];
+ 	DWORD		unobserved_54[3];
+ 	DWORD		field_60[3];
 };
 
 static DWORD sgadwPalette[256] = { 0 };
@@ -343,11 +346,11 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 				dwBase = dwAddress;
 				dwRest = sgadwTexMaxAddress[nTmu] - dwAddress;
 				dwAddress = GlideTextureCacheInit(&gatTextureCache[0], dwAddress, dwRest * 25 / 100 + dwAddress, dwTex0Bytes);
-				sgtMemoryBudget.dwTexture0Bytes = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
+				sgtMemoryBudget.adwSpriteBytes[0] = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
 				dwAddress = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwRest * 65 / 100 + dwBase, dwTex1Bytes);
-				sgtMemoryBudget.dwTexture1Bytes = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
+				sgtMemoryBudget.adwSpriteBytes[1] = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
 				GlideTextureCacheInit(&gatTextureCache[2], dwAddress, sgadwTexMaxAddress[nTmu], dwTex2Bytes);
-				sgtMemoryBudget.dwTexture2Bytes = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
+				sgtMemoryBudget.adwSpriteBytes[2] = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
 			}
 			else if (gnScreenWidth == 800 && gnScreenHeight == 600)
 			{
@@ -357,20 +360,20 @@ static BOOL __fastcall GlideOpenWindow(HWND hWnd, int nResolution)
 				if (gnTmuCount > 1)
 				{
 					dwAddress = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwRest * 50 / 100 + dwBase, dwTex1Bytes);
-					sgtMemoryBudget.dwTexture1Bytes = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
+					sgtMemoryBudget.adwSpriteBytes[1] = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
 					GlideTextureCacheInit(&gatTextureCache[2], dwAddress, sgadwTexMaxAddress[0], dwTex2Bytes);
-					sgtMemoryBudget.dwTexture2Bytes = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
+					sgtMemoryBudget.adwSpriteBytes[2] = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
 					GlideTextureCacheInit(&gatTextureCache[0], gadwTexMinAddress[1], sgadwTexMaxAddress[1], dwTex0Bytes);
-					sgtMemoryBudget.dwTexture0Bytes = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
+					sgtMemoryBudget.adwSpriteBytes[0] = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
 				}
 				else
 				{
 					dwAddress = GlideTextureCacheInit(&gatTextureCache[0], dwAddress, dwRest * 50 / 100 + dwBase, dwTex0Bytes);
-					sgtMemoryBudget.dwTexture0Bytes = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
+					sgtMemoryBudget.adwSpriteBytes[0] = gatTextureCache[0].nMaxNumItems * dwTex0Bytes;
 					dwAddress = GlideTextureCacheInit(&gatTextureCache[1], dwAddress, dwRest * 75 / 100 + dwBase, dwTex1Bytes);
-					sgtMemoryBudget.dwTexture1Bytes = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
+					sgtMemoryBudget.adwSpriteBytes[1] = gatTextureCache[1].nMaxNumItems * dwTex1Bytes;
 					GlideTextureCacheInit(&gatTextureCache[2], dwAddress, sgadwTexMaxAddress[0], dwTex2Bytes);
-					sgtMemoryBudget.dwTexture2Bytes = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
+					sgtMemoryBudget.adwSpriteBytes[2] = gatTextureCache[2].nMaxNumItems * dwTex2Bytes;
 				}
 			}
 			GlideSpriteOpen();

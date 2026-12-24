@@ -1,6 +1,9 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\UI\\showitems.cpp"
+/* The statement logic of the loop that places the texts follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\showitems.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
+#include "TblInlines.h"
+#include "UNIT/UnitRead.h"
 #include "D2Macros.h"
 
 #define MAX_SHOW_ITEMS		32
@@ -97,7 +100,7 @@ void __fastcall UIShowItemsDraw(void)
 	int nScreenY;
 	DWORD dwPerspective;
 	GAMEROOM **pptNear;
-	DWORD dwNumNear;
+	int nNumNear;
 	DWORD dwRoom;
 	BYTE bAnswer;
 	int nWidth;
@@ -113,7 +116,7 @@ void __fastcall UIShowItemsDraw(void)
 	DWORD dwX, dwY;
 	DWORD dwColor;
 	BOOL fPlaced;
-	DWORD hRoom;
+	GAMEROOM *hRoom;
 	UNIT *ptPlayer;
 	int nTry;
 	int i;
@@ -127,17 +130,17 @@ void __fastcall UIShowItemsDraw(void)
 	if (!hRoom)
 		return;
 	ptSelected = SelectFindSelectedUnit();
-	nCursorX = (int)CursorGetX();
-	nCursorY = (int)CursorGetY();
-	D2CommonDungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
-	bAnswer = (BYTE)D2WinPaletteGetColor(0, 64, 128);
+	nCursorX = CursorGetX();
+	nCursorY = CursorGetY();
+	DungeonRoomGetNear(hRoom, &pptNear, &nNumNear);
+	bAnswer = D2WinPaletteGetColor(0, 64, 128);
 	sgnNumShowItems = 0;
 	fOver = FALSE;
-	for (dwRoom = 0; dwRoom < dwNumNear; dwRoom++)
+	for (dwRoom = 0; dwRoom < nNumNear; dwRoom++)
 	{
 		for (ptItem = pptNear[dwRoom]->ptUnitFirst; ptItem; ptItem = ptItem->ptRoomNext)
 		{
-			if (!(ptItem->dwFlags & 128) || ptItem->eType != UNIT_ITEM || sgnNumShowItems >= MAX_SHOW_ITEMS)
+			if (!UnitIsReady(ptItem) || ptItem->eType != UNIT_ITEM || sgnNumShowItems >= MAX_SHOW_ITEMS)
 				continue;
 			ptShow = &sgatShowItem[sgnNumShowItems];
 			ptShow->ptItem = ptItem;
@@ -162,8 +165,8 @@ void __fastcall UIShowItemsDraw(void)
 			}
 			else
 			{
-				nLeft = (int)UnitGetScreenX(ptItem) - ScrollGetOffsetX();
-				nBottom = -16 - ScrollGetOffsetY() + (int)UnitGetScreenY(ptItem);
+				nLeft = UnitGetScreenX(ptItem) - ScrollGetOffsetX();
+				nBottom = -16 - ScrollGetOffsetY() + UnitGetScreenY(ptItem);
 			}
 			nMinX = 0;
 			nMaxX = gnScreenWidth;
@@ -178,9 +181,9 @@ void __fastcall UIShowItemsDraw(void)
 			}
 			if (nLeft < nMinX || nLeft > nMaxX || nBottom < -8 || nBottom > gnScreenHeight - 16)
 				continue;
-			ptShow->wszName[0].wChar = 0;
-			UIDrawOrFormatItemName(ptItem, (WORD *)ptShow->wszName, 256);
-			D2WinFontGetTextSize((WORD *)ptShow->wszName, &nWidth, &nTop);
+			ptShow->wszName[0].wUnit = 0;
+			UIDrawOrFormatItemName(ptItem, ptShow->wszName, 256);
+			D2WinFontGetTextSize(ptShow->wszName, &nWidth, &nTop);
 			fPlaced = TRUE;
 			nWidth += 8;
 			nLeft -= nWidth >> 1;
@@ -225,7 +228,7 @@ void __fastcall UIShowItemsDraw(void)
 					dwColor = 0;
 					ptShow->dwRectColor = 0;
 					ptShow->dwRectMode = 1;
-					switch (D2CommonITEMSDataGetModType(ptItem))
+					switch (ITEMSDataGetModType(ptItem))
 					{
 					case 4:
 						dwColor = 3;
@@ -236,6 +239,9 @@ void __fastcall UIShowItemsDraw(void)
 					case 8:
 						dwColor = 8;
 						break;
+					case 9:
+						dwColor = 10;
+						break;
 					case 7:
 						dwColor = 4;
 						break;
@@ -243,15 +249,15 @@ void __fastcall UIShowItemsDraw(void)
 						dwColor = 2;
 						break;
 					default:
-#line 261
-						if (ITEMSDataTestFlagsDebug(ptItem, 2048) && ITEMSGetTypeHasInv(ptItem) && ITEMSGetTypeGemSockets(ptItem) > 0)
+#line 262
+						if (ITEMSDataTestFlags(ptItem, 2048) && ITEMSGetTypeHasInv(ptItem) && ITEMSGetTypeGemSockets(ptItem) > 0)
 							dwColor = 5;
-#line 269
-						else if (ITEMSDataTestFlagsDebug(ptItem, 4194304))
+#line 268
+						else if (ITEMSDataTestFlags(ptItem, 4194304))
 							dwColor = 5;
 						break;
 					}
-					ptItemStats = (const ITEMSTXT *)ItemTblsGetItemStats(ptItem->dwClassId);
+					ptItemStats = (const ITEMSTXT *)ItemTblsGetItemStats(UnitGetClass(ptItem));
 					if (ptItemStats->quest && ptItemStats->code != 543647084)
 						dwColor = 4;
 					ptShow->dwColor = dwColor;
@@ -261,7 +267,7 @@ void __fastcall UIShowItemsDraw(void)
 		}
 	}
 	for (i = 0; i < sgnNumShowItems; i++)
-		D2WinFontDrawBoxedText((WORD *)sgatShowItem[i].wszName, sgatShowItem[i].nLeft, sgatShowItem[i].nBottom, sgatShowItem[i].dwRectColor, sgatShowItem[i].dwRectMode, sgatShowItem[i].dwColor);
+		D2WinFontDrawBoxedText(sgatShowItem[i].wszName, sgatShowItem[i].nLeft, sgatShowItem[i].nBottom, sgatShowItem[i].dwRectColor, sgatShowItem[i].dwRectMode, sgatShowItem[i].dwColor);
 	if (!fOver)
 	{
 		SelectClear();
@@ -269,27 +275,12 @@ void __fastcall UIShowItemsDraw(void)
 	}
 }
 
-static Unicode sgwszSkillLabel[256];
-static Unicode sgwszSkillDescSpace[8];
-
 WORD __fastcall UISkillDescGetNameStringIndex(int nSkill, int nKind)
 {
-	WORD nString;
+	const SKILLDESCTXT *ptDesc;
 
-	if (nSkill < 156)
-	{
-		int nOffset = nSkill * 4;
-
-		nString = (WORD)(nOffset + nKind + 10184);
-		D2LangUnicodetoUnicode(sgwszSkillDescSpace, " ", 8);
-		D2LangUnicodestrcpy(sgwszSkillLabel, (const WORD *)D2LangStrGetStringByIndex(nString));
-		if (!Unicode::strcmp((const Unicode *)sgwszSkillLabel, sgwszSkillDescSpace))
-			nString = (WORD)(nOffset + nKind + 4373);
-		return nString;
-	}
-	if (nSkill >= 221 && nSkill < 281)
-		return (WORD)(nSkill * 4 + nKind + 21154);
-	if (nSkill >= 217 && nSkill <= 220)
-		return (WORD)(nSkill * 4 + nKind + 4129);
-	return 4373;
+	ptDesc = SkillGetDescRow(nSkill);
+	if (ptDesc == NULL)
+		return 5382;
+	return (&ptDesc->str_name)[nKind];
 }

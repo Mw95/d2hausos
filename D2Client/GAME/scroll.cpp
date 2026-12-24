@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\GAME\\scroll.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\scroll.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "../D2Macros.h"
@@ -20,9 +20,10 @@ struct SCROLLTILENODE
 };
 
 void __fastcall ScrollDrawSquare(int nX, int nY, DWORD dwArg);
-void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic);
-void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic);
+static void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic);
+static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic);
 
+/* STAND-IN: dead functions (1.14d has them without a caller, 0045ae50 and 0045ae60; in the image until 1.06b): the only users of the word */
 void __fastcall SCmdSetUnusedDword(DWORD dwValue)
 {
 	sgdw100f836c = dwValue;
@@ -146,25 +147,25 @@ void __fastcall ScrollStubSecond(void)
 void __fastcall ScrollDrawRoomUnits(GAMEROOM *hRoom)
 {
 	GAMEROOM **pptNear;
-	DWORD dwNumNear;
+	int nNumNear;
 	UNIT *ptUnit;
 	SCROLLTILENODE *ptNode;
-	int nX, nY, nToX, nToY;
+	int nX, nY;
 	DWORD i;
 
-	D2CommonDungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
-	for (i = 0; i < dwNumNear; i++)
+	DungeonRoomGetNear(hRoom, &pptNear, &nNumNear);
+	for (i = 0; i < nNumNear; i++)
 	{
 		for (ptUnit = hRoom->ptUnitFirst; ptUnit; ptUnit = ptUnit->ptRoomNext)
 		{
-			nX = (int)UnitGetScreenX(ptUnit) - sgnScrollX;
-			nY = (int)UnitGetScreenY(ptUnit) - sgnScrollY;
+			nX = UnitGetScreenX(ptUnit) - sgnScrollX;
+			nY = UnitGetScreenY(ptUnit) - sgnScrollY;
 			D2GfxScaleFillSpan(nX, nY, nX + 4, nY + 4, 255, 5);
-			if (ptUnit->eType != 5)
+			if (UnitGetType(ptUnit) != 5)
 				continue;
 			for (ptNode = (SCROLLTILENODE *)ptUnit->uGfx.hGFX; ptNode; ptNode = ptNode->ptNext)
 			{
-				D2GfxScaleDrawLine(((int)UnitGetScreenX(ptUnit) - sgnScrollX), ((int)UnitGetScreenY(ptUnit) - sgnScrollY), ptNode->nX - sgnScrollX, ptNode->nY - sgnScrollY, 255, 255);
+				D2GfxScaleDrawLine((UnitGetScreenX(ptUnit) - sgnScrollX), (UnitGetScreenY(ptUnit) - sgnScrollY), ptNode->nX - sgnScrollX, ptNode->nY - sgnScrollY, 255, 255);
 			}
 		}
 	}
@@ -183,7 +184,7 @@ void __fastcall ScrollDrawSquare(int nX, int nY, DWORD dwArg)
 
 static void ScrollDrawWarp(UNIT *ptUnit)
 {
-	DWORD hPathRoom;
+	GAMEROOM *hPathRoom;
 	LVLWARPTXT *ptWarp;
 	int nX, nY;
 	int nLeft, nTop, nRight, nBottom;
@@ -192,8 +193,8 @@ static void ScrollDrawWarp(UNIT *ptUnit)
 	ptWarp = (LVLWARPTXT *)DungeonRoomGetUnitWarpDef(hPathRoom, ptUnit);
 	if (!ptWarp)
 		return;
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
+	nX = ClientUnitGetX(ptUnit);
+	nY = ClientUnitGetY(ptUnit);
 	DungeonCalcSubtileToScreen(&nX, &nY);
 	nLeft = ptWarp->SelectX - sgnScrollX + nX;
 	nTop = ptWarp->SelectY - sgnScrollY + nY;
@@ -205,8 +206,8 @@ static void ScrollDrawWarp(UNIT *ptUnit)
 	D2GfxScaleDrawLine(nRight, nTop, nRight, nBottom, 255, 255);
 	nX++;
 	ScrollDrawSquare(nX, nY, 255);
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
+	nX = ClientUnitGetX(ptUnit);
+	nY = ClientUnitGetY(ptUnit);
 	nX += ptWarp->ExitWalkX;
 	nY += ptWarp->ExitWalkY;
 	DungeonCalcSubtileToScreen(&nX, &nY);
@@ -218,19 +219,19 @@ void __fastcall ScrollDrawWarps(void)
 {
 	GAMEROOM *hRoom;
 	GAMEROOM **pptNear;
-	DWORD dwNumNear;
+	int nNumNear;
 	UNIT *ptUnit;
 	DWORD i;
 
 	hRoom = (GAMEROOM *)UnitGetControlRoom();
 	if (!hRoom)
 		return;
-	D2CommonDungeonRoomGetNear(hRoom, &pptNear, &dwNumNear);
-	for (i = 0; i < dwNumNear; i++)
+	DungeonRoomGetNear(hRoom, &pptNear, &nNumNear);
+	for (i = 0; i < nNumNear; i++)
 	{
 		for (ptUnit = hRoom->ptUnitFirst; ptUnit; ptUnit = ptUnit->ptRoomNext)
 		{
-			if (ptUnit->eType == 5)
+			if (UnitGetType(ptUnit) == 5)
 				ScrollDrawWarp(ptUnit);
 		}
 	}
@@ -269,23 +270,23 @@ void __fastcall ScrollDrawRoomLogic(void)
 	if (D2GfxGetDisplayType() == 3)
 		return;
 	ptUnit = UnitGetControlUnit();
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
-	hRoom = (GAMEROOM *)UnitGetPathRoom(ptUnit);
+	nX = ClientUnitGetX(ptUnit);
+	nY = ClientUnitGetY(ptUnit);
+	hRoom = UnitGetPathRoom(ptUnit);
 	nLogic = DungeonGetLogicValue(hRoom, nX, nY);
 	D2GfxScaleDrawText(10, 55, "Logical Room->%d", nLogic);
 	ScrollDrawLogicValues(hRoom, nLogic);
 	ScrollDrawWallsAndLogic(hRoom, nLogic);
 }
 
-void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic)
+static void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic)
 {
 	GAMERECT atCoords[2];
 	int nX, nY;
 	int nAtX, nAtY;
 	int nValue;
 
-	D2CommonDungeonRoomCopyRects(hRoom, atCoords);
+	DungeonRoomCopyRects(hRoom, atCoords);
 	for (nY = atCoords[0].nY + 2; nY < atCoords[0].nHeight + atCoords[0].nY + 5; nY += 5)
 	{
 		for (nX = atCoords[0].nX + 3; nX < atCoords[0].nWidth + atCoords[0].nX + 5; nX += 5)
@@ -302,7 +303,7 @@ void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic)
 	}
 }
 
-void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
+static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 {
 	GAMERECT atCoords[2];
 	DRLGTILE *ptWallTiles;
@@ -310,10 +311,10 @@ void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 	DRLGLOGICNODE *ptNode;
 	DWORD i;
 
-	ptWallTiles = (DRLGTILE *)D2CommonDungeonRoomGetFirstTileArray(hRoom, &nWallTiles);
+	ptWallTiles = (DRLGTILE *)DungeonRoomGetFirstTileArray(hRoom, &nWallTiles);
 #line 706
 	D2ASSERT(ptWallTiles || ! nWallTiles);
-	D2CommonDungeonRoomCopyRects(hRoom, atCoords);
+	DungeonRoomCopyRects(hRoom, atCoords);
 	for (i = 0; i < nWallTiles; i++, ptWallTiles++)
 	{
 		int nX, nY;
@@ -327,7 +328,7 @@ void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 			continue;
 		if ((ptWallTiles->dwFlags & 114688) != 16384)
 			continue;
-		if (D2CMPTileGetFlags(ptWallTiles->pTile) & 4)
+		if (D2CMPTileGetFlags((D2TILE *)ptWallTiles->pTile) & 4)
 			ScrollDrawSquare(nX + 32, nY, 120);
 		else if (ptWallTiles->dwFlags & 2048)
 			ScrollDrawSquare(nX + 16, nY + 8, 120);
@@ -339,7 +340,7 @@ void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 	}
 	if (hRoom != (GAMEROOM *)UnitGetControlRoom())
 		return;
-	for (ptNode = (DRLGLOGICNODE *)DungeonRoomGetLogicList(hRoom); ptNode; ptNode = ptNode->ptNext)
+	for (ptNode = DungeonRoomGetLogicList(hRoom); ptNode; ptNode = ptNode->ptNext)
 	{
 		int anX[4], anY[4];
 
@@ -366,4 +367,3 @@ void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 		D2GfxScaleDrawLine(anX[2], anY[2], anX[3], anY[3], 120, 255);
 	}
 }
-

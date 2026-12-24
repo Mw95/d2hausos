@@ -1,8 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutEntry.cpp"
+/* The statement logic of OutdoorsStepOpen follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutEntry.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
 
 struct OUTDOORSTEP
@@ -92,6 +91,22 @@ static __inline BOOL OutdoorsCellFree(OUTDOORINFO *ptOutdoor, int nX, int nY)
 	return TRUE;
 }
 
+static __inline BOOL OutdoorsStepOpen(DRLGLEVEL *ptLevel, OUTDOORSTEP *ptStep, const OUTDOORENTRY *ptTo, int nX, int nY)
+{
+	OUTDOORSTEP *ptPrev;
+
+	if (nX == ptTo->nX && nY == ptTo->nY)
+		return TRUE;
+	if (!OutdoorsCellFree(ptLevel->field_38.pOutdoor, nX, nY))
+		return FALSE;
+	for (ptPrev = ptStep; ptPrev; ptPrev = ptPrev->ptPrev)
+	{
+		if (ptPrev->nX == nX && ptPrev->nY == nY)
+			return FALSE;
+	}
+	return TRUE;
+}
+
 static __inline OUTDOORSTEP *OutdoorsSearch(OUTDOORSTEPPOOL *ptPool, DRLGLEVEL *ptLevel, const OUTDOORENTRY *ptTo, int nLimit)
 {
 	OUTDOORSTEP *ptStep;
@@ -110,22 +125,7 @@ static __inline OUTDOORSTEP *OutdoorsSearch(OUTDOORSTEPPOOL *ptPool, DRLGLEVEL *
 	{
 		nStepX = ptStep->nX + sgcanStepX[ptStep->bDirection];
 		nStepY = ptStep->nY + sgcanStepY[ptStep->bDirection];
-		fOpen = TRUE;
-		if (nStepX != ptTo->nX || nStepY != ptTo->nY)
-		{
-			fOpen = OutdoorsCellFree(ptLevel->field_38.pOutdoor, nStepX, nStepY);
-			if (fOpen)
-			{
-				for (ptNext = ptStep; ptNext; ptNext = ptNext->ptPrev)
-				{
-					if (ptNext->nX == nStepX && ptNext->nY == nStepY)
-					{
-						fOpen = FALSE;
-						break;
-					}
-				}
-			}
-		}
+		fOpen = OutdoorsStepOpen(ptLevel, ptStep, ptTo, nStepX, nStepY);
 		if (fOpen)
 		{
 			if (ptStep->nX == nStepX || ptStep->nY == nStepY)
@@ -179,7 +179,7 @@ BOOL __fastcall OutdoorsFindEntryPath(DRLGLEVEL *ptLevel, int nEntry)
 	OUTDOORSTEP *ptStep;
 	OUTDOORINFO *ptOutdoor;
 	DRLGVERTEX *ptPrev;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	int nX;
 	int nY;
 	OUTDOORENTRY tTo;
@@ -211,7 +211,7 @@ BOOL __fastcall OutdoorsFindEntryPath(DRLGLEVEL *ptLevel, int nEntry)
 	tFirst.nY = nY;
 	tFirst.nTurnsTried = -1;
 	tFirst.pbTurn = sgcabStepTurns[0];
-	tFirst.bDirection = (*tFirst.pbTurn + bTurn) & 3;
+	tFirst.bDirection = bTurn & 3;
 	tFirst.ptNext = NULL;
 	tFirst.ptPrev = NULL;
 	tPool.nUsed = 1;

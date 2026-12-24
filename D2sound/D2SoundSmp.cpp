@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Sound\\Src\\D2SoundSmp.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Sound\\Src\\D2SoundSmp.cpp"
 #include <string.h>
 #include <stdlib.h>
 #include "D2Sound.h"
@@ -58,7 +58,7 @@ static DWORD WINAPI D2SoundSmpThreadProc(LPVOID pParameter)
 	{
 		EnterCriticalSection(&sgtCriticalSection);
 		fWasIconic = sgfIconic;
-		sgfIconic = IsIconic(D2GfxWindowGetHandle());
+		sgfIconic = IsIconic((HWND)D2GfxWindowGetHandle());
 		if (D2SoundSmpGetState() && !D2SoundSmpMusicIsPlaying())
 			D2SoundSmpMusicNext();
 		for (ptNode = gptSamples; ptNode; ptNode = ptNode->ptNext)
@@ -499,8 +499,6 @@ HRESULT __fastcall D2SoundSmpSetVolume(D2SAMPLE *ptSample, int nVolume)
 	nScaled = sgnMasterVolume * nVolume / 255;
 	if (!(ptSample->dwFlags & SAMPLE_REVERB) || D2SoundGetEaxVersion() != SOUNDEAX_2)
 		nScaled = (int)(__int64)((1.0 - ptSample->fReverbMix) * nScaled);
-	if (sgfIconic)
-		nScaled = 0;
 	nScaled = (LONG)(__int64)D2SoundUtilRatioToDecibels(0.0f, 255.0f, (float)nScaled);
 	return ptSample->ptSoundBuffer->SetVolume(nScaled);
 }

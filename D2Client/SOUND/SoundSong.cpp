@@ -1,8 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Sound\\SoundSong.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Sound\\SoundSong.cpp"
 #define D2CRT_INLINE_SQRT
 #include "D2Client.h"
 #include "D2Macros.h"
-DWORD sgadwSoundSongPlace[28] = {0};
 DWORD sgdwSoundSongLevelTick = 0;
 DWORD sgdwSoundSongStartTick = 0;
 int sgeSoundSong = 0;
@@ -17,7 +16,7 @@ DWORD sgdwSoundSongVoiceStart = 0;
 BOOL sgfSoundSongVoiceWait = 0;
 DWORD sgdwSoundSongQuestEnd = 0;
 DWORD sgdwSoundSongLevelSounds = 0;
-static DWORD sgdwSoundSongUnused6fc040d4 = 0;
+
 #define SOUNDSONG_LEVELTICKS	75
 #define SOUNDSONG_LEVELSOUNDS	62
 #define SOUNDSONG_PLACETICKS	125
@@ -25,7 +24,7 @@ static DWORD sgdwSoundSongUnused6fc040d4 = 0;
 
 void __fastcall SoundSongInit(void)
 {
-	int i;
+	int nSize;
 
 	sgdwSoundSongLevelTick = 0;
 	sgdwSoundSongStartTick = 0;
@@ -34,8 +33,8 @@ void __fastcall SoundSongInit(void)
 	sgdwSoundSongPlaceTick = 0;
 	sgfSoundSongQuest = FALSE;
 	sgdwSoundSongLevelSounds = 0;
-	for (i = 0; i < ESOUND_LAST_SONG_SOUND - ESOUND_FIRST_SONG_SOUND + 1; i++)
-		sgadwSoundSongPlace[i] = 0;
+	nSize = (SoundHdrGetLastSong() - SoundHdrGetFirstSong() + 1) * sizeof(int);
+	memset(SoundHdrGetSongs(), 0, nSize);
 }
 
 void __fastcall SoundSongUpdate(DWORD dwTick)
@@ -61,14 +60,14 @@ void __fastcall SoundSongUpdate(DWORD dwTick)
 		sgdwSoundSongLevelTick = dwTick;
 	}
 	eSongSound = 0;
-	ptEnviron = SoundHdrGetEnviron((int)SoundHdrGetPlayerSoundEnv());
+	ptEnviron = SoundHdrGetEnviron(SoundHdrGetPlayerSoundEnv());
 	if (ptEnviron)
 	{
 		eSongSound = ptEnviron->nSong;
-		if (eSongSound && (eSongSound < ESOUND_FIRST_SONG_SOUND || eSongSound > ESOUND_LAST_SONG_SOUND))
+		if (eSongSound && (eSongSound < SoundHdrGetFirstSong() || eSongSound > SoundHdrGetLastSong()))
 			eSongSound = 0;
 	}
-	if ((int)D2SoundGetMasterVolume() && (int)D2SoundGetMusicVolume())
+	if (D2SoundGetMasterVolume() && D2SoundGetMusicVolume())
 		fMusic = TRUE;
 	else
 		fMusic = FALSE;
@@ -110,7 +109,7 @@ void __fastcall SoundSongUpdate(DWORD dwTick)
 	}
 	if (sgeSoundSong && fMusic && !SoundInstFindHandleBySound(sgeSoundSong))
 	{
-		dwPlace = sgadwSoundSongPlace[sgeSoundSong - ESOUND_FIRST_SONG_SOUND];
+		dwPlace = SoundHdrGetSongs()[sgeSoundSong - SoundHdrGetFirstSong()];
 		if (!SoundInstTestMusicNotReleased() && !dwPlace)
 			dwFlags = 2;
 		else
@@ -130,7 +129,7 @@ void __fastcall SoundSongUpdate(DWORD dwTick)
 		hInst = SoundInstFindHandleBySound(sgeSoundSong);
 		if (hInst && SoundInstTestOnChannel(hInst))
 		{
-			nAt = (int)SoundInstGetStreamPosition(hInst);
+			nAt = SoundInstGetStreamPosition(hInst);
 			dwPlace = 0;
 			if (nAt >= 0 && nAt < (int)ptHeader->adwBlocks[0])
 				dwPlace = ptHeader->adwBlocks[0];
@@ -138,8 +137,8 @@ void __fastcall SoundSongUpdate(DWORD dwTick)
 				dwPlace = ptHeader->adwBlocks[1];
 			if (nAt >= (int)ptHeader->adwBlocks[1] && nAt < (int)ptHeader->adwBlocks[2])
 				dwPlace = ptHeader->adwBlocks[2];
+			SoundHdrGetSongs()[sgeSoundSong - SoundHdrGetFirstSong()] = dwPlace;
 			sgdwSoundSongPlaceTick = dwTick;
-			sgadwSoundSongPlace[sgeSoundSong - ESOUND_FIRST_SONG_SOUND] = dwPlace;
 		}
 	}
 }
@@ -155,7 +154,7 @@ DWORD __fastcall SoundSongScheduleQuest(int eSound, DWORD dwDelay, DWORD dwLengt
 		hInst = SoundInstFindHandleBySound(sgeSoundSong);
 		if (hInst && SoundInstTestOnChannel(hInst))
 		{
-			sgadwSoundSongPlace[sgeSoundSong - ESOUND_FIRST_SONG_SOUND] =
+			SoundHdrGetSongs()[sgeSoundSong - SoundHdrGetFirstSong()] =
 				nBlock > 0 ? ptHeader->adwBlocks[nBlock - 1] : 0;
 			sgdwSoundSongPlaceTick = SoundHdrGetTick();
 		}
@@ -181,29 +180,4 @@ void __fastcall SoundSongDelayQuestUnitSound(DWORD dwDelay, BOOL fVoice)
 		sgfSoundSongVoiceWait = fVoice;
 		sgdwSoundSongQuestEnd = sgdwSoundSongVoiceStart + SOUNDSONG_PAUSE;
 	}
-}
-
-DWORD __fastcall SoundSongRollBelow(DWORD nRange)
-{
-	DWORD *ptSeed;
-
-	ptSeed = &UnitGetPlayer()->tSeed;
-	if (nRange) {
-		return SeedRand(ptSeed, nRange); }
-	return 0;
-}
-
-DWORD __fastcall SoundSongRollBetween(DWORD dwFrom, DWORD dwTo)
-{
-	return SoundSongRollBelow(dwTo - dwFrom + 1) + dwFrom;
-}
-
-int __fastcall SoundSongRollSigned(int nRange)
-{
-	return (int)SoundSongRollBelow((DWORD)(2 * nRange + 1)) - nRange;
-}
-
-long double __stdcall SoundSongCalcDistance(float flX, float flY)
-{
-	return sqrt(flX * flX + flY * flY);
 }

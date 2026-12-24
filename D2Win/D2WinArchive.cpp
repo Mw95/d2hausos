@@ -1,16 +1,14 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Win\\Src\\D2WinArchive.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinArchive.cpp"
 #include "D2Win.h"
-#include "D2CMP.h"
 #include "Macros.h"
 #include "Archive.h"
 
 extern char *const gpszD2WinDll;
 
-/* the game's start parameters (Game.h of D2Launch); D2Win reads one of them */
 struct INIT_PARAMS
 {
-	BYTE unobserved_00[524];
-	BOOL (*pfnIsExpansion)(void);
+ 	BYTE		unobserved_00[524];
+ 	BOOL		(*pfnIsExpansion)(void);
 };
 
 void __fastcall D2WinArchiveCloseDiscs(void);

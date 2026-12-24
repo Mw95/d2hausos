@@ -1,19 +1,33 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Launch\\Src\\BNet.cpp"
+/* The statement logic of BNetLogin (the mail part) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Launch\\Src\\BNet.cpp"
 #include "D2Launch.h"
 #include "Macros.h"
 
 HMODULE ghBnclientLib = 0;
-D2COMINT * gptComInt = 0;
+D2COMINT *gptComInt = 0;
+static char sgszLastAccount[16] = {0};
+static int sgnWrongPasswords = 1;
 static BOOL sgfConnectCancel = 0;
 static BOOL sgfLoggedIn = 0;
-static BOOL sgfConnecting = 0; static DWORD sgadwBNetUnused[11] = { 0 };
+static BOOL sgfConnecting = 0;
+
+void __cdecl BNetDelete(void *pv)
+{
+	if (pv)
+		SMemFree(pv, "delete", -1, 0);
+}
+
+void *__cdecl BNetNew(DWORD dwSize)
+{
+	return SMemAlloc(dwSize, "new", -1, 0);
+}
 
 BOOL __fastcall BNetLoadProvider(INIT_PARAMS *ptParams)
 {
 	char szText[100];
 	FARPROC pfnQueryInterface;
 
-#line 71
+#line 77
 	D2ASSERT(ptParams);
 	if (ptParams->dwComInt)
 		return TRUE;
@@ -31,7 +45,7 @@ BOOL __fastcall BNetLoadProvider(INIT_PARAMS *ptParams)
 		MessageBoxA(NULL, szText, "D2Multi", MB_ICONHAND);
 		return FALSE;
 	}
-	gptComInt = ((D2COMINT * (__cdecl *)(void))pfnQueryInterface)();
+	gptComInt = ((D2COMINT * (__cdecl *)(void)) pfnQueryInterface)();
 	ptParams->dwComInt = (DWORD)gptComInt;
 	gptComInt->pfnSetParams(ptParams);
 	return TRUE;
@@ -39,10 +53,10 @@ BOOL __fastcall BNetLoadProvider(INIT_PARAMS *ptParams)
 
 void __fastcall FreeBattleNetProvider(void)
 {
-#line 97
+#line 103
 	D2ASSERT(ghBnclientLib);
 	if (!FreeLibrary(ghBnclientLib))
-		((void (__cdecl *)(const char *))ErrorManagerLog)("FreeBattleNetProvider: FreeLibrary failed");
+		((void(__cdecl *)(const char *))ErrorManagerLog)("FreeBattleNetProvider: FreeLibrary failed");
 	ghBnclientLib = NULL;
 	gptComInt = NULL;
 }
@@ -120,14 +134,17 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo);
 BOOL __fastcall BNetConnect(void)
 {
 	D2LAUNCHERRINFO tPending;
+	DWORD dwAllow;
 	BOOL fResult;
 
 	if (!gptComInt)
 		return FALSE;
-#line 287
+#line 294
 	D2ASSERT(!sgfConnecting);
 	sgfConnecting = TRUE;
-	gfHardcoreAvailable = FALSE;
+	dwAllow = FALSE;
+	SRegLoadValue("Diablo II", "AllowHardcore", 0, &dwAllow);
+	gfHardcoreAvailable = dwAllow;
 	MainMenusPatchReset();
 	OutputDebugStringA("------------------\nConnect to Battle.net\n------------------\n");
 	D2MCPClose();
@@ -180,6 +197,7 @@ BOOL __fastcall BNetConnect(void)
 			D2WinCloseGraphics();
 			gptComInt->pfnDisconnect();
 			sgfConnecting = FALSE;
+			gptComInt->pfnGetGateways()->SaveAndUnload();
 			TerminateProcess(GetCurrentProcess(), 0);
 			fResult = FALSE;
 			goto Exit;
@@ -208,6 +226,7 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 {
 	D2LAUNCHERRINFO tPending;
 	DWORD dwReason;
+	BOOL fConnected;
 
 	if (!gptComInt->pfnIsConnected())
 	{
@@ -216,7 +235,7 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 	}
 	if (sgfLoggedIn)
 	{
-		((void (__cdecl *)(const char *))ErrorManagerLog)("WARNING: Trying to log in when already logged in!.");
+		((void(__cdecl *)(const char *))ErrorManagerLog)("WARNING: Trying to log in when already logged in!.");
 		return TRUE;
 	}
 	MainMenusWaitBox();
@@ -310,8 +329,26 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 	if (tPending.dwReason)
 		return BNetError(&tPending);
 	sgfLoggedIn = TRUE;
-	if (gptComInt->pfnIsConnected())
+	fConnected = gptComInt->pfnIsConnected();
+	if (fConnected && gptComInt->pfnGetEmailWanted())
+	{
+		BNetOpenMail();
+		D2WinLoop(BNetMailLoop);
+		MainMenusCloseBox();
+		if (BNetMailCancelled())
+		{
+			D2MCPClose();
+			gptComInt->pfnDisconnect();
+			MainMenusOpen();
+			return FALSE;
+		}
+		fConnected = gptComInt->pfnIsConnected();
+	}
+	if (fConnected)
+	{
+		MainMenusSetAccountHelp(FALSE);
 		return TRUE;
+	}
 	{
 		D2LAUNCHERRINFO tError;
 		tError.dwReason = 18;
@@ -319,17 +356,6 @@ BOOL __fastcall BNetLogin(INIT_PARAMS *ptParams, BOOL fNewAccount, BOOL fChangeP
 		BNetError(&tError);
 	}
 	return FALSE;
-}
-
-void __cdecl BNetDelete(void *pv)
-{
-	if (pv)
-		SMemFree(pv, "delete", -1, 0);
-}
-
-void * __cdecl BNetNew(DWORD dwSize)
-{
-	return SMemAlloc(dwSize, "new", -1, 0);
 }
 
 static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
@@ -383,11 +409,10 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 		nKind = 1;
 		break;
 	case 6:
-	case 10:
-	{
+	case 10: {
 
 		Unicode awszParm[512];
-#line 631
+#line 678
 		D2ASSERT(errInfo->parm != NULL);
 		Unicode::win2Unicode(awszParm, errInfo->parm, 512);
 		Unicode::strncpy(awszTitle, StrGetStringByIndex(5247), 512);
@@ -471,11 +496,24 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 		pfnAfter = MainMenusOpenLogin;
 		break;
 	case 14:
+		if (SStrCmp(sgszLastAccount, BNET_ACCOUNT(gptParams), 2147483647) == 0)
+			sgnWrongPasswords++;
+		else
+		{
+			sgnWrongPasswords = 1;
+			SStrCopy(sgszLastAccount, BNET_ACCOUNT(gptParams), 16);
+		}
 		nTitle = 5244;
-		nText = 5207;
 		nKind = 1;
 		fLeave = FALSE;
 		pfnAfter = MainMenusOpenLogin;
+		if (sgnWrongPasswords >= 2)
+		{
+			nText = 11107;
+			MainMenusSetAccountHelp(TRUE);
+		}
+		else
+			nText = 5207;
 		break;
 	case 15:
 		nTitle = 5244;
@@ -527,9 +565,13 @@ static BOOL __fastcall BNetError(D2LAUNCHERRINFO *errInfo)
 
 void __fastcall BNetLeave(void)
 {
+	DWORD dwAllow;
+
 	if (gptComInt)
 	{
-		gfHardcoreAvailable = FALSE;
+		dwAllow = FALSE;
+		SRegLoadValue("Diablo II", "AllowHardcore", 0, &dwAllow);
+		gfHardcoreAvailable = dwAllow;
 		gptParams->abChannel[0] = 0;
 		gptParams->abFirstChannel[0] = 0;
 		OutputDebugStringA("Disconnect from BNET\n");

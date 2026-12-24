@@ -1,4 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2MCPClient\\Src\\McpConnect.cpp"
+/* The statement logic of D2MCPSetLastCharacterData follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2MCPClient\\Src\\McpConnect.cpp"
 #include "D2MCPClient.h"
 #include "Macros.h"
 
@@ -202,23 +203,51 @@ BYTE *__cdecl D2MCPGetLastCharacterData(void)
 void __stdcall D2MCPSetLastCharacterData(BYTE *pbMsg, DWORD dwLength)
 {
 	D2MCPCHARLIST *pMcp;
+	char *psz;
+	int i;
 
 	if (sgpLastCharacterData)
 	{
-#line 537
+#line 538
 		D2FREE2(sgpLastCharacterData);
 		sgpLastCharacterData = NULL;
 	}
 	if (dwLength)
 	{
-#line 546
+#line 547
 		sgpLastCharacterData = (BYTE *)D2ALLOC2(dwLength);
 		memcpy(sgpLastCharacterData, pbMsg, dwLength);
-		pMcp = (D2MCPCHARLIST *)sgpLastCharacterData;
-#line 557
-		D2ASSERT(pMcp->maxCharsAllowed < 256);
-		D2ASSERT(pMcp->totalChars < 256);
-		D2ASSERT(pMcp->firstChar < 256);
-		D2ASSERT(pMcp->count < 256);
+		if (pbMsg[0] == 23)
+		{
+			pMcp = (D2MCPCHARLIST *)sgpLastCharacterData;
+#line 559
+			D2ASSERT(pMcp->maxCharsAllowed < 256);
+			D2ASSERT(pMcp->totalChars < 256);
+			D2ASSERT(pMcp->firstChar < 256);
+			D2ASSERT(pMcp->count < 256);
+		}
+		else if (pbMsg[0] == 25)
+		{
+			pMcp = (D2MCPCHARLIST *)sgpLastCharacterData;
+#line 574
+			D2ASSERT(pMcp->maxCharsAllowed < 256);
+			D2ASSERT(pMcp->totalChars < 256);
+			D2ASSERT(pMcp->firstChar < 256);
+			D2ASSERT(pMcp->count < 256);
+			psz = (char *)sgpLastCharacterData + 9;
+			for (i = 0; i < pMcp->count; i++)
+			{
+				psz += sizeof(DWORD);
+				while (*psz++)
+					;
+				while (*psz++)
+					;
+			}
+		}
+		else
+		{
+#line 592
+			D2ASSERT(!"Bad verb in McpClientSetCharacterList");
+		}
 	}
 }

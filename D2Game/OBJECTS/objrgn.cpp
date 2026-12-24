@@ -1,21 +1,19 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\OBJECTS\\objrgn.cpp"
+/* The statement logic of ObjectRgnCreate and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\OBJECTS\\objrgn.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Event.h"
+#include "../GAME/Game.h"
 #include "../GAME/SCmd.h"
 #include "objrgn.h"
-#include "../UNIT/Party.h"
-#include "../UNIT/PlayerList.h"
-#include "../UNIT/SUnit.h"
 
-#define OBJRGN_MONCLASS_UNSET	575
 #define OBJRGN_MONCLASS_DEFAULT	234
 
 DWORD __fastcall ObjectRgnCreate(GAME *ptGame  )
 {
 	OBJREGION *ptRegion;
 	OBJRGNLEVEL *ptLevel;
-	MISSLEVELDATA *ptLevelTxt;
+	LEVELDATAREC *ptLevelTxt;
 	SHRINESTXT *ptShrine;
 	DWORD dwSeed;
 	int anCount[8];
@@ -23,49 +21,47 @@ DWORD __fastcall ObjectRgnCreate(GAME *ptGame  )
 	int nLevelId;
 	int i, j;
 
-#line 40
-	D2ASSERT(ptGame != NULL);
 #line 41
+	D2ASSERT(ptGame != NULL);
+#line 42
 	ptRegion = (OBJREGION *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(OBJREGION));
 	ptGame->ptObjRegion = ptRegion;
 	SeedInit(&ptRegion->tSeed);
-	dwSeed = SeedNext((D2SEED *)&ptGame->ptAct[NUM_ACTS]);
+	dwSeed = SeedStep(&ptGame->tSeed);
 	SeedSet(&ptRegion->tSeed, dwSeed);
 	ptRegion->ptLevels[0] = NULL;
 	ptRegion->ptNodes = NULL;
-	for (nLevelId = 1; nLevelId < OBJRGN_NUM_LEVELS; nLevelId++)
+	for (nLevelId = 1; nLevelId < sgptDataTables->nLevelData; nLevelId++)
 	{
-#line 53
+#line 54
 		ptLevel = (OBJRGNLEVEL *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(OBJRGNLEVEL));
-		ptLevelTxt = (MISSLEVELDATA *)LvlTblsGetLevelData(nLevelId);
-		for (i = 0; i < (int)(sizeof(OBJRGNLEVEL) / sizeof(DWORD)); i++)
-			((DWORD *)ptLevel)[i] = 0;
-		ptLevel->nMonClass = OBJRGN_MONCLASS_UNSET;
+		ptLevelTxt = LvlTblsGetLevelData(nLevelId);
+		memset(ptLevel, 0, sizeof(OBJRGNLEVEL));
+		ptLevel->nMonClass = -1;
 		ptLevel->bAct = ptLevelTxt->Act;
 		ptLevel->nRooms = 2147483647;
 		ptRegion->ptLevels[nLevelId] = ptLevel;
 	}
 
 	nShrines = ObjTblsGetShrineCount();
-	for (i = 0; i < 8; i++)
-		anCount[i] = 0;
+	memset(anCount, 0, sizeof(anCount));
 	for (j = 0; j < nShrines; j++)
 	{
 		BYTE bClass;
 
-		ptShrine = (SHRINESTXT *)ObjTblsGetShrine(j);
+		ptShrine = ObjTblsGetShrine(j);
 		bClass = ptShrine->effectclass;
 		if (bClass < 8)
 			anCount[bClass]++;
 	}
 
-	memset(ptRegion->field_1fc, 0, (50) * sizeof(ptRegion->field_1fc[0]));
+	memset(ptRegion->awTypes, 0, sizeof(ptRegion->awTypes));
 	memset(ptRegion->tShrinePop.apnShrineIds, 0, sizeof(ptRegion->tShrinePop.apnShrineIds));
 	for (i = 0; i < 8; i++)
 	{
 		if (anCount[i] > 0)
 		{
-#line 83
+#line 84
 			ptRegion->tShrinePop.apnShrineIds[i] = (int *)D2ALLOCPOOL(ptGame->pMemPool, anCount[i] * sizeof(int));
 			memset(ptRegion->tShrinePop.apnShrineIds[i], 0, anCount[i] * sizeof(int));
 		}
@@ -75,7 +71,7 @@ DWORD __fastcall ObjectRgnCreate(GAME *ptGame  )
 	{
 		BYTE bClass;
 
-		ptShrine = (SHRINESTXT *)ObjTblsGetShrine(j);
+		ptShrine = ObjTblsGetShrine(j);
 		bClass = ptShrine->effectclass;
 		if (bClass < 8)
 		{
@@ -93,34 +89,34 @@ void __fastcall ObjectRgnFree(GAME *ptGame  )
 	OBJRGNNODE *ptNext;
 	int i;
 
-#line 181
+#line 182
 	D2ASSERT(ptGame != NULL);
 	ptRegion = ptGame->ptObjRegion;
-	if (!ptRegion)
+	if (ptRegion == NULL)
 		return;
 	ptNode = ptRegion->ptNodes;
 	while (ptNode)
 	{
 		ptNext = ptNode->ptNext;
-#line 192
+#line 193
 		D2FREEPOOL(ptGame->pMemPool, ptNode);
 		ptNode = ptNext;
 	}
 	ptRegion->ptNodes = NULL;
-	for (i = 1; i < OBJRGN_NUM_LEVELS; i++)
+	for (i = 1; i < sgptDataTables->nLevelData; i++)
 	{
-#line 225
+#line 226
 		D2FREEPOOL(ptGame->pMemPool, ptRegion->ptLevels[i]);
 	}
 	for (i = 0; i < 8; i++)
 	{
 		if (ptRegion->tShrinePop.apnShrineIds[i])
 		{
-#line 231
+#line 232
 			D2FREEPOOL(ptGame->pMemPool, ptRegion->tShrinePop.apnShrineIds[i]);
 		}
 	}
-#line 235
+#line 236
 	D2FREEPOOL(ptGame->pMemPool, ptGame->ptObjRegion);
 }
 
@@ -139,16 +135,67 @@ SHRINEPOP * __fastcall ObjectRgnGetShrinePop(GAME *ptGame)
 	return &ptGame->ptObjRegion->tShrinePop;
 }
 
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00546fc0): the only user of awTypes */
+void __fastcall ObjectRgnCountType(GAME *ptGame, DWORD dwType)
+{
+	if (dwType < 100)
+		ptGame->ptObjRegion->awTypes[dwType]++;
+}
+
+/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00546fe0, 00546ff0, 00547080): the assert lines of the file are the same in both */
+void __fastcall ObjectRgnSendChatEach(CLIENT *ptClient, void *pArg)
+{
+	SCmdSendChat(ptClient, *(SCMDCHATDATA **)pArg);
+}
+
+static void ObjectRgnSendChat(GAME *ptGame, const char *szText)
+{
+	SCMDCHATDATA tChat;
+	SCMDCHATDATA *ptChat;
+
+	tChat.szName[0] = 0;
+	tChat.bLevel = 0;
+	strcpy((char *)tChat.bCustomText, szText);
+	tChat.bColor = 0;
+	tChat.bCmd = 38;
+	tChat.dwId = 0;
+	tChat.bType = 2;
+	tChat.bKind = 1;
+	ptChat = &tChat;
+	GameForEachClient(ptGame, ObjectRgnSendChatEach, &ptChat);
+}
+
+void __fastcall ObjectRgnSendCounts(GAME *ptGame)
+{
+	OBJREGION *ptRegion;
+	char szText[128];
+	int i;
+
+	ptRegion = ptGame->ptObjRegion;
+	for (i = 1; i < 97; i++)
+	{
+		if (ptRegion->awTypes[i])
+		{
+			wsprintf(szText, "Attempted to place group %d %d times\n", i, ptRegion->awTypes[i]);
+			ObjectRgnSendChat(ptGame, szText);
+		}
+	}
+	wsprintf(szText, "%d Rooms where we wanted to place - no group beat the odds\n", ptRegion->awTypes[98]);
+	ObjectRgnSendChat(ptGame, szText);
+	wsprintf(szText, "%d rooms tried to place 1+ group(s); %d rooms w/no objs\n", ptRegion->awTypes[97], ptRegion->awTypes[0]);
+	ObjectRgnSendChat(ptGame, szText);
+}
+
 void __fastcall ObjectRgnAddNode(GAME *ptGame, UNIT *hPlayer, GAMEROOM *hRoom)
 {
 	OBJREGION *ptRegion;
 	OBJRGNNODE *ptNode;
 
 	ptRegion = ptGame->ptObjRegion;
-#line 374
+#line 375
 	ptNode = (OBJRGNNODE *)D2ALLOCPOOL(ptGame->pMemPool, sizeof(OBJRGNNODE));
-	ptNode->nX = UnitGetX(hPlayer);
-	ptNode->nY = UnitGetY(hPlayer);
+	ptNode->nX = UnitReadX(hPlayer);
+	ptNode->nY = UnitReadY(hPlayer);
 	ptNode->hRoom = hRoom;
 	ptNode->ptNext = ptRegion->ptNodes;
 	ptRegion->ptNodes = ptNode;
@@ -159,7 +206,7 @@ void __fastcall ObjectRgnInitObject(OBJINIT *ptInit)
 	OBJREGION *ptRegion;
 	OBJRGNNODE *ptNode;
 	GAMEROOM *hRoom;
-	MISSOBJECTSTXT *ptObjectsTxt;
+	OBJECTSTXT *ptObjectsTxt;
 
 	ptRegion = ptInit->ptGame->ptObjRegion;
 	for (ptNode = ptRegion->ptNodes; ptNode; ptNode = ptNode->ptNext)
@@ -170,17 +217,17 @@ void __fastcall ObjectRgnInitObject(OBJINIT *ptInit)
 		if (hRoom && ptNode->nX >= hRoom->tRect.nX && ptNode->nX < hRoom->tRect.nX + hRoom->tRect.nWidth && ptNode->nY >= hRoom->tRect.nY && ptNode->nY < hRoom->tRect.nY + hRoom->tRect.nHeight)
 			goto lFound;
 	}
-	if (DungeonRoomIsTown((DUNGEONROOM *)ptInit->hRoom))
+	if (DungeonRoomIsTown(ptInit->hRoom))
 		UnitSetMode(ptInit->hObject, 2);
 	return;
 lFound:
-	if (!ptInit->hObject->dwMode)
+	if (!UnitGetMode(ptInit->hObject))
 	{
 		UnitSetMode(ptInit->hObject, 1);
-		ptObjectsTxt = (MISSOBJECTSTXT *)ObjTblsGetObject(ptInit->hObject->dwClassId);
-		EventAdd(ptInit->ptGame, ptInit->hObject, 1, ptInit->ptGame->nFrame + ((DWORD)ptObjectsTxt->FrameCnt[1] >> 8));
+		ptObjectsTxt = ObjTblsGetObject(UnitGetClass(ptInit->hObject));
+		EventAdd(ptInit->ptGame, ptInit->hObject, EVENT_MODEEND, ptInit->ptGame->nFrame + ((DWORD)ptObjectsTxt->FrameCnt[1] >> 8), 0, 0);
 	}
-#line 410
+#line 411
 	D2FREEPOOL(ptInit->ptGame->pMemPool, ptNode);
 	ptRegion->ptNodes = NULL;
 }
@@ -200,7 +247,7 @@ BYTE __fastcall ObjectRgnLevelPopulated(GAME *ptGame, int nLevelId)
 	OBJRGNLEVEL *ptLevel;
 
 	ptLevel = ptGame->ptObjRegion->ptLevels[nLevelId];
-	if (ptLevel->nRooms > 0 && ptLevel->nRoomsPopulated * 128 / ptLevel->nRooms > 96 && !ptLevel->field_10)
+	if (ptLevel->nRooms > 0 && ptLevel->nRoomsPopulated * 128 / ptLevel->nRooms > 96 && !ptLevel->nHealthShrines)
 		return TRUE;
 	return FALSE;
 }
@@ -216,7 +263,7 @@ BYTE __fastcall ObjectRgnTestOrientedSpotsFull(GAME *ptGame, int nLevelId)
 }
 void __fastcall ObjectRgnCount(GAME *ptGame, int nLevelId)
 {
-	ptGame->ptObjRegion->ptLevels[nLevelId]->field_10++;
+	ptGame->ptObjRegion->ptLevels[nLevelId]->nHealthShrines++;
 }
 
 BYTE __fastcall ObjectRgnSpotIsFar(GAME *ptGame, int nLevelId, int nX, int nY)
@@ -303,11 +350,11 @@ int __fastcall ObjectRgnGetMonClass(OBJOPERATE *pObjectParam)
 	int i, j;
 	BYTE bAct;
 
-	nLevelId = DungeonRoomGetLevelId((GAMEROOM *)UnitGetPathRoom(pObjectParam->hObject));
+	nLevelId = DungeonRoomGetLevelId(UnitGetPathRoom(pObjectParam->hObject));
 	bAct = DrlgGetActNum(nLevelId);
 	ptGame = pObjectParam->ptGame;
 	ptLevel = ptGame->ptObjRegion->ptLevels[nLevelId];
-	if (ptLevel->nMonClass == OBJRGN_MONCLASS_UNSET)
+	if (ptLevel->nMonClass < 0 || ptLevel->nMonClass >= sgptDataTables->nMonsterStats)
 	{
 		nActBase1 = 5;
 		nActBase2 = 96;
@@ -320,7 +367,7 @@ int __fastcall ObjectRgnGetMonClass(OBJOPERATE *pObjectParam)
 		pnBase = &nActBase1;
 		if (bAct == 1)
 			pnBase = &nActBase2;
-		ptMonRegion = (MONREGION *)MonsterRegionArrayGetDword((DWORD *)&ptGame->pMonRegions, nLevelId);
+		ptMonRegion = MonsterRegionGet(ptGame->aptMonRegions, nLevelId);
 		ptLevel->nMonClass = OBJRGN_MONCLASS_DEFAULT;
 		nSlots = ptMonRegion->bNumLevelSlots;
 		for (i = 0; i < nSlots; i++)

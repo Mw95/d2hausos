@@ -3,7 +3,6 @@
 
 #include "D2WinTypes.h"
 
-HD2ARCHIVE __fastcall D2WinArchiveGetArchive(void);
 DWORD __fastcall D2WinFontSet(DWORD eFont);
 int __fastcall D2WinFontGetTextWidthN(const Unicode *pwszText, int nCount);
 int __fastcall D2WinFontGetTextWidth(const Unicode *pwszText);
@@ -57,7 +56,7 @@ DWORD __fastcall D2WinTimerDestroy(void *hChild);
 HCELFILE __fastcall D2WinArchiveLoadCel(const char *pszName, DWORD eType);
 void __fastcall D2WinArchiveFreeCel(HCELFILE hCelFile);
 
-void __fastcall D2WinRegisterMessage(HWND hWnd, DWORD eType, DWORD id, PFNMSGHANDLER pfnCallback);
-void __fastcall D2WinUnregisterMessage(HWND hWnd, DWORD eType, DWORD id, PFNMSGHANDLER pfnCallback);
+void __fastcall D2WinRegisterMessage(HWND hWnd, DWORD eType, DWORD id, void *pfnCallback);
+void __fastcall D2WinUnregisterMessage(HWND hWnd, DWORD eType, DWORD id, void *pfnCallback);
 
 #endif

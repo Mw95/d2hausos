@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dSprite.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Direct3D\\Src\\d3dSprite.cpp"
 #include "d3dCaches.h"
 #include "Storm.h"
 #include "D2Direct3DImports.h"
@@ -12,6 +12,12 @@
 struct D2CELCONTEXT
 {
  	D2CEL		*hCel;
+ 	BYTE		unobserved_04[28];
+ 	DWORD		dwUnitType;
+ 	int			nClassId;
+ 	DWORD		dwMode;
+ 	BYTE		unobserved_2c[24];
+ 	const char	*pszFileName;
 };
 
 struct D3DSPRITEINFO
@@ -33,7 +39,6 @@ struct D3DSPRITEINFO
 D3DCACHE gatTextureCache[3] = { 0 };
 static D3DSURFACE *sgalpddsSpriteMemory[3] = { 0 };
 static D3DTEXTURE *sgalptexSpriteMemory[3] = { 0 };
-static DWORD PLACEHOLDER_UnreferencedData_1003ae0c[64] = { 0 };
 struct D2CLIPRECT
 {
 	int left;
@@ -158,23 +163,26 @@ static void __fastcall D3DSpriteCelFreed(D3DTEXLOCATION *ptLocations)
 	}
 }
 
-static inline void D3DSpriteGetInfo(D3DSPRITEINFO *ptInfo, D2CELCONTEXT *ptCelContext)
+static inline BOOL D3DSpriteGetInfo(D3DSPRITEINFO *ptInfo, D2CELCONTEXT *ptCelContext)
 {
-#line 208
-	D2ASSERT(ptCelContext->hCel);
+	if (!ptCelContext->hCel)
+	{
+		ErrorManagerLog("error loading sprite unit:%d  class:%d  mode:%d  %s", ptCelContext->dwUnitType, ptCelContext->nClassId, ptCelContext->dwMode, ptCelContext->pszFileName);
+		return FALSE;
+	}
 	ptInfo->ptCelContext = ptCelContext;
 	ptInfo->nWidth = D2CMPCelGetWidth(ptCelContext->hCel);
 	ptInfo->nXOffset = D2CMPCelGetOffsetX(ptCelContext->hCel);
 	ptInfo->nHeight = D2CMPCelGetHeight(ptCelContext->hCel);
 	ptInfo->nYOffset = D2CMPCelGetOffsetY(ptCelContext->hCel);
+	return TRUE;
 }
 
 static inline BOOL D3DSpriteLoadInfo(D3DSPRITEINFO *ptInfo, D2CELCONTEXT *ptCelContext)
 {
 	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return FALSE;
-	D3DSpriteGetInfo(ptInfo, ptCelContext);
-	return TRUE;
+	return D3DSpriteGetInfo(ptInfo, ptCelContext);
 }
 
 static inline BYTE D3DSpriteSetAlpha(int nMode)
@@ -364,7 +372,7 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 	int nAsked;
 	int n;
 
-#line 274
+#line 282
 	D2ASSERT(ptInfo->ptCelContext->hCel);
 	ptLocations = (D3DTEXLOCATION *)D2CMPCelGetSlot(ptInfo->ptCelContext->hCel);
 	nAsked = nSlot;
@@ -400,22 +408,22 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 	lptexMemory = sgalptexSpriteMemory[tLocation->nWhichCache - 1];
 	if (!tLocation->nIndex)
 		tLocation->nIndex = D3DTextureCacheAlloc(ptWhichCache);
-#line 344
+#line 352
 	D2ASSERT(tLocation->nIndex-1 >= 0);
-#line 345
+#line 353
 	D2ASSERT(tLocation->nIndex-1 < ptWhichCache->nMaxNumItems);
 	pbSource = sgpbDecompressionBuffer;
 	tCacheItem = (D3DTEXCACHEITEM *)ptWhichCache->tItems + (tLocation->nIndex - 1);
 	tCacheItem->ptLocations = ptLocations;
 	tCacheItem->nSlot = nSlot;
 	tCacheItem->pbPreMap = pbPreMap;
-#line 353
+#line 361
 	D2ASSERT(tCacheItem->lpddsDeviceSurface);
-#line 354
+#line 362
 	D2ASSERT(tCacheItem->lptexDevice);
-#line 357
+#line 365
 	D2ASSERT(sgpbDecompressionBuffer);
-#line 358
+#line 366
 	D2ASSERT(ptInfo->nTexSize <= DECOMPRESSION_BUFFER_SIZE);
 	memset(sgpbDecompressionBuffer, 0, ptInfo->nTexSize);
 	switch (nSlot)
@@ -436,9 +444,9 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 		break;
 	case 3:
 		D2CMPCelContextDraw(ptInfo->ptCelContext, 1 - ptInfo->nXOffset, ptInfo->nTexHeight - ptInfo->nYOffset - 2, 0, 0, sgpbDecompressionBuffer, ptInfo->nTexHeight, ptInfo->nTexWidth, 0, 0, 0);
-#line 398
+#line 406
 		D2ASSERT(sgpbHighlightBuffer);
-#line 399
+#line 407
 		D2ASSERT(ptInfo->nTexSize <= DECOMPRESSION_BUFFER_SIZE);
 		memset(sgpbHighlightBuffer, 0, ptInfo->nTexSize);
 		pbFrom = sgpbDecompressionBuffer + ptInfo->nTexWidth;
@@ -456,16 +464,16 @@ static BOOL __fastcall D3DSpriteLoadTexture(D3DSPRITEINFO *ptInfo, const BYTE *p
 		pbSource = sgpbHighlightBuffer;
 		break;
 	}
-#line 424
+#line 432
 	D2ASSERT(lpddsMemory);
-#line 425
+#line 433
 	D2ASSERT(lptexMemory);
 	D3DSURFDESC ddsd = { sizeof(ddsd) };
 
 	hResult = lpddsMemory->lpVtbl->pfnLock(lpddsMemory, NULL, &ddsd, 33, NULL);
 	if (hResult)
 		D3DLogDDError("Failed to lock memory surface", hResult);
-#line 436
+#line 444
 	D2ASSERT(ddsd.dwFlags & DDSD_PITCH);
 	D3DExpandToWords(pbSource, (WORD *)ddsd.pbSurface, ptInfo->nTexWidth, ptInfo->nTexHeight, ddsd.nPitch >> 1, ptInfo->nTexHeight);
 	hResult = lpddsMemory->lpVtbl->pfnUnlock(lpddsMemory, NULL);
@@ -630,7 +638,8 @@ void __fastcall D3DSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, in
 	bAlpha = D3DSpriteSetAlpha(nMode);
 	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return;
-	D3DSpriteGetInfo(&tInfo, ptCelContext);
+	if (!D3DSpriteGetInfo(&tInfo, ptCelContext))
+		return;
 	D3DSpriteSetTexSize(&tInfo);
 	if (!D3DSpriteLoadTexture(&tInfo, NULL, 0, 1))
 		return;
@@ -688,7 +697,7 @@ static BOOL __fastcall D3DSpriteClip(const D3DSPRITEINFO *ptInfo, int nX, int nY
 		ptClipRect->bottom = ptInfo->nHeight - ptClipRect->top;
 	else
 		ptClipRect->bottom = nY - nTop - ptClipRect->top + 1;
-#line 1102
+#line 1110
 	D2ASSERT(ptClipRect->bottom > 0);
 	return TRUE;
 }
@@ -704,7 +713,8 @@ void __fastcall D3DSpriteDrawClipped(D2CELCONTEXT *ptCelContext, int nX, int nY,
 	bAlpha = D3DSpriteSetAlpha(nMode);
 	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return;
-	D3DSpriteGetInfo(&tInfo, ptCelContext);
+	if (!D3DSpriteGetInfo(&tInfo, ptCelContext))
+		return;
 	D3DSpriteSetTexSize(&tInfo);
 	if (!D3DSpriteLoadTexture(&tInfo, NULL, 0, 1))
 		return;
@@ -838,7 +848,8 @@ void __fastcall D3DSpriteDrawHighlight(D2CELCONTEXT *ptCelContext, int nX, int n
 	D3DSetAlphaMode(4);
 	if (!D2CMPSpriteCacheGetContextCel(ptCelContext, 0, 1))
 		return;
-	D3DSpriteGetInfo(&tInfo, ptCelContext);
+	if (!D3DSpriteGetInfo(&tInfo, ptCelContext))
+		return;
 	tInfo.nWidth += 2;
 	tInfo.nHeight += 2;
 	D3DSpriteSetTexSize(&tInfo);

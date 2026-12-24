@@ -2,37 +2,6 @@
 
 LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 
-VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,1,0,0
- PRODUCTVERSION 0,1,0,0
- FILEFLAGSMASK 63L
- FILEFLAGS 0L
- FILEOS 4L
- FILETYPE 1L
- FILESUBTYPE 0L
-BEGIN
-    BLOCK "StringFileInfo"
-    BEGIN
-        BLOCK "000004e4"
-        BEGIN
-            VALUE "Comments", "Developed by Blizzard North\0"
-            VALUE "CompanyName", "Blizzard Entertainment\0"
-            VALUE "FileDescription", "Diablo II\0"
-            VALUE "FileVersion", "0.01\0"
-            VALUE "InternalName", "D2\0"
-            VALUE "LegalCopyright", "Copyright \251 1997-1998\0"
-            VALUE "LegalTrademarks", "Diablo II is a trademark and Blizzard Entertainment is a registered trademark of Davidson and Associates, Inc.\0"
-            VALUE "OriginalFilename", "D2.exe\0"
-            VALUE "ProductName", "Diablo II\0"
-            VALUE "ProductVersion", "0.01\0"
-        END
-    END
-    BLOCK "VarFileInfo"
-    BEGIN
-        VALUE "Translation", 0, 1252
-    END
-END
-
 101 ACCELERATORS DISCARDABLE
 BEGIN
     VK_RETURN,      4001,                   VIRTKEY, ALT, NOINVERT

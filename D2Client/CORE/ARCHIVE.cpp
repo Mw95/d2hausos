@@ -1,5 +1,5 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\CORE\\ARCHIVE.CPP"
-#define D2RE_NO_PROGRAM_NEW
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\CORE\\ARCHIVE.CPP"
+#define D2RE_NO_PROGRAM_NEW   /* STAND-IN: header variant */
 #define D2RE_PLACEMENT_NEW
 inline void * __cdecl operator new(unsigned int nSize, void *pMemory) { return pMemory; }
 void __cdecl operator delete(void *, void *);
@@ -13,13 +13,15 @@ HCELFILE __fastcall ArchiveLoadCel(const char *pszName, DWORD eType)
 {
 	HCELFILE hCelFile;
 	char szPath[MAX_PATH];
-	void *pFile;
+	HCELFILE pFile;
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-	pFile = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
-#line 75
+	pFile = (HCELFILE)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
+#line 83
 		szPath, NULL, D2_THIS_FILE, __LINE__);
+
+	hCelFile = NULL;
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, szPath);
 	return hCelFile;
 }
@@ -28,13 +30,15 @@ HCELFILE __fastcall ArchiveLoadCelWithSize(const char *pszName, DWORD *pdwSize, 
 {
 	HCELFILE hCelFile;
 	char szPath[MAX_PATH];
-	void *pFile;
+	HCELFILE pFile;
 
 	strcpy(szPath, pszName);
 	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-	pFile = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
-#line 90
+	pFile = (HCELFILE)ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
+#line 104
 		szPath, pdwSize, D2_THIS_FILE, __LINE__);
+
+	hCelFile = NULL;
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, szPath);
 	return hCelFile;
 }
@@ -44,7 +48,7 @@ void __fastcall ArchiveFreeCel(HCELFILE hCelFile)
 	D2CMPCelFileFreeHardware(hCelFile);
 	if (hCelFile)
 	{
-#line 105
+#line 122
 		D2FREE2(hCelFile);
 	}
 }
@@ -52,7 +56,7 @@ void __fastcall ArchiveFreeCel(HCELFILE hCelFile)
 inline void __cdecl operator delete(void *pMemory) { if (pMemory) SMemFree(pMemory, "delete", -1, 0); }
 inline void * __cdecl operator new(unsigned int nSize) { return SMemAlloc(nSize, "new", -1, 0); }
 
-struct STORMHEAPINFO
+struct MEMHEAPINFO
 {
  	DWORD		dwSize;
  	DWORD		unobserved_04;
@@ -68,7 +72,7 @@ struct STORMHEAPINFO
 	DWORD Bytes() const { return dwBytes; }
 };
 
-struct STORMBLOCKINFO
+struct MEMBLOCKINFO
 {
  	DWORD		dwSize;
  	DWORD		unobserved_04;
@@ -89,9 +93,9 @@ struct ARCHIVELOADMARK
 
 struct TALLOCREC : TSLinkedNode<TALLOCREC>
 {
- 	STORMHEAPINFO	tInfo;
+ 	MEMHEAPINFO	tInfo;
 
-	void SetInfo(const STORMHEAPINFO *ptInfo) { tInfo = *ptInfo; }
+	void SetInfo(const MEMHEAPINFO *ptInfo) { tInfo = *ptInfo; }
 	DWORD Size() const { return tInfo.dwBytes; }
 	TALLOCREC *NextRaw() const { return m_link.m_next; }
 };
@@ -107,15 +111,15 @@ static TALLOCREC *ArchiveFirstRaw(TALLOCLIST *ptList)
 
 void __cdecl ArchiveDumpMemory(void)
 {
-	STORMHEAPINFO tHeapInfo;
-	STORMBLOCKINFO tBlock;
+	MEMHEAPINFO tHeapInfo;
+	MEMBLOCKINFO tBlock;
 	TALLOCREC *ptRec;
 	TALLOCREC *ptAt;
 	TALLOCREC *ptNext;
 	ARCHIVELOADMARK *ptMark;
 	HANDLE hFile;
 	DWORD hHeap;
-	DWORD *pdwBlock;
+	void *pBlock;
 	DWORD *pdw;
 	DWORD *pdwEnd;
 	DWORD dwBytes, dwBlocks, dwReserved, dwCommitted, dwMax, dwRegions, dwAlloc;
@@ -178,16 +182,16 @@ void __cdecl ArchiveDumpMemory(void)
 	ArchiveFilePrintf(hFile, "================================================\n\n");
 	hHeap = SMemGetHeapByCaller("SOURCE\\D2HELL\\Src\\Archive.cpp", 245);
 	tBlock.dwSize = sizeof(tBlock);
-	pdwBlock = NULL;
+	pBlock = NULL;
 	nBlocks = 0;
 	dwBytes = 0;
 	dwAlloc = 0;
-	while (SMemFindNextBlock(hHeap, pdwBlock, &pdwBlock, &tBlock))
+	while (SMemFindNextBlock(hHeap, pBlock, &pBlock, &tBlock))
 	{
 		if (tBlock.dwBytes > 544 && tBlock.dwValid && tBlock.dwUsed)
 		{
-			pdwEnd = (DWORD *)((BYTE *)pdwBlock + tBlock.dwBytes);
-			for (pdw = pdwBlock; pdw < pdwEnd; pdw++)
+			pdwEnd = (DWORD *)((BYTE *)pBlock + tBlock.dwBytes);
+			for (pdw = (DWORD *)pBlock; pdw < pdwEnd; pdw++)
 			{
 				if (pdw[0] == 1280262468 && pdw[1] == 1179992907 && pdw[2] == 1414023507 && pdw[3] == 1313822496)
 				{
@@ -214,7 +218,7 @@ static BOOL __cdecl ArchiveFilePrintf(HANDLE hFile, const char *pszFormat, ...)
 	va_list pArgs;
 
 	va_start(pArgs, pszFormat);
-	dwWritten = (DWORD)wvsprintfA(szText, pszFormat, pArgs);
+	dwWritten = wvsprintfA(szText, pszFormat, pArgs);
 	return WriteFile(hFile, szText, dwWritten, &dwWritten, NULL);
 }
 

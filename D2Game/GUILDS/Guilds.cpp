@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\Guilds\\Guilds.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\Guilds\\Guilds.cpp"
 #include "../D2game.h"
 #include "Guilds.h"
 
@@ -14,8 +14,4 @@ void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
 BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk)
 {
 	return TRUE;
-}
-
-void __fastcall GuildsClientCreated(CLIENT *ptClient, int nRank, BOOL fNew)
-{
 }

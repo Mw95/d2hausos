@@ -1,22 +1,14 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutJung.cpp"
+/* The statement logic of sPlaceDefRange follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutJung.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "Drlg.h"
+#include "DrlgSeed.h"
 
 static __inline int sDrawBelow(D2SEED *ptSeed, int nRange)
 {
-	return nRange ? (int)SeedRand(ptSeed, nRange) : 0;
+	return SeedRand(ptSeed, nRange);
 }
-
-void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel);
-void __fastcall sBorderLowerKurast(DRLGLEVEL *ptLevel);
-void __fastcall sBorderKurastBazaar(DRLGLEVEL *ptLevel);
-void __fastcall sBorderUpperKurast(DRLGLEVEL *ptLevel);
-void __fastcall sPlaceDefRange(DRLGLEVEL *ptLevel, int nFirst, int nLast, int nMax);
-void __fastcall sLayoutKurast(DRLGLEVEL *ptLevel);
-void __fastcall sStampTravincal(DRLGLEVEL *ptLevel);
 
 static const int sgcnJungleDefOffsets[3] =
 {
@@ -43,12 +35,12 @@ void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel)
 	if ((int)ptDrlgLevel->eLevelId < 76 || (int)ptDrlgLevel->eLevelId > 78)
 		return;
 	ptRecord = LvlTblsGetLevelDef(76);
-	nWidth = ptRecord->SizeX / 32;
-	nHeight = ptRecord->SizeY / 32;
+	nWidth = ptRecord->SizeX[ptDrlgLevel->ptDrlg->bDifficulty] / 32;
+	nHeight = ptRecord->SizeY[ptDrlgLevel->ptDrlg->bDifficulty] / 32;
 	nIndex = 0;
-	nChoice = (int)SeedRand(&ptDrlgLevel->tSeed, ptDrlgLevel->nNumClearings != 3 ? 2 : 6);
+	nChoice = SeedRand(&ptDrlgLevel->tSeed, ptDrlgLevel->nNumClearings != 3 ? 2 : 6);
 	nFileIndex = 0;
-#line 35
+#line 39
 	D2WARN(ptDrlgLevel->pnJungleDefs);
 	for (y = 0; y < nHeight; y++)
 	{
@@ -70,7 +62,7 @@ void __fastcall sPlaceJungleRows(DRLGLEVEL *ptDrlgLevel)
 				nFile = -1;
 				if (nDef > 574)
 				{
-#line 67
+#line 71
 					D2WARN(nFileIndex < 3);
 					nDef += sgcnJungleDefOffsets[ptDrlgLevel->eLevelId - 76];
 					nFile = sgcnJungleFiles[nChoice][nFileIndex++];
@@ -179,7 +171,7 @@ void __fastcall sBorderUpperKurast(DRLGLEVEL *ptLevel)
 void __fastcall sPlaceDefRange(DRLGLEVEL *ptLevel, int nFirst, int nLast, int nMax)
 {
 	struct DEFCELL { int x; int y; } *ptCells, tSwap;
-	void *pPool;
+	struct D2POOLSYSTEM *pPool;
 	int nDefs;
 	int nWidth;
 	int nCells;
@@ -198,7 +190,7 @@ void __fastcall sPlaceDefRange(DRLGLEVEL *ptLevel, int nFirst, int nLast, int nM
 	nCells = ptLevel->field_38.pOutdoor->tCellRect.nSizeTileY * nWidth;
 	if (!nCells)
 		return;
-#line 199
+#line 203
 	ptCells = (struct DEFCELL *)D2ALLOCPOOL(pPool, nCells * 8);
 	for (i = 0; i < nCells; i++)
 	{
@@ -224,12 +216,12 @@ void __fastcall sPlaceDefRange(DRLGLEVEL *ptLevel, int nFirst, int nLast, int nM
 		nPlaced++;
 		if (nMax > 0 && nPlaced >= nMax)
 		{
-#line 231
+#line 235
 			D2FREEPOOL(pPool, ptCells);
 			return;
 		}
 	}
-#line 238
+#line 242
 	D2FREEPOOL(pPool, ptCells);
 }
 

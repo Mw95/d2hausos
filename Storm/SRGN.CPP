@@ -35,11 +35,7 @@ struct _FOUNDPARAM
 	DWORD		dwSequence;
 };
 
-template <class T> inline T *SRgnArrayNew(TSGrowableArray<T> *ptArray)
-{
-	return ptArray->AddEmpty();
-}
-template <class T> inline void SRgnArraySetCount(TSGrowableArray<T> *ptArray, DWORD dwCount)
+template <class T> inline void SRgnArraySetCount(TSGrowableArray<T> *ptArray, DWORD dwCount)   /* FIT: this shell only sets the order of the template copies in the object */
 {
 	ptArray->SetCount(dwCount);
 }
@@ -76,7 +72,7 @@ int __cdecl SRgnCompareRects(const void *p1, const void *p2);
 
 static __inline BOOL SRgnRectfIsSet(const RECTF *prc)
 {
-	return prc->flLeft < prc->flRight && prc->flTop < prc->flBottom;
+	return !(prc->flLeft >= prc->flRight) && !(prc->flTop >= prc->flBottom);
 }
 
 static __inline BOOL SRgnRectfMeets(const RECTF *prc, const RECTF *prcOther)
@@ -113,7 +109,7 @@ static __inline void SRgnAddSource(SOURCEARRAY *ptSources, const RECTF *prc, DWO
 {
 	_SOURCE *ptSource;
 
-	ptSource = SRgnArrayNew(ptSources);
+	ptSource = ptSources->NewElement();
 	ptSource->tRect = *prc;
 	ptSource->dwParam = dwParam;
 	ptSource->dwSequence = dwOrder;
@@ -122,7 +118,7 @@ static __inline void SRgnAddSource(SOURCEARRAY *ptSources, const RECTF *prc, DWO
 
 static __inline void SRgnAddRect(RECTFARRAY *ptRects, const RECTF *prc)
 {
-	RECTF *prcNew = SRgnArrayNew(ptRects);
+	RECTF *prcNew = ptRects->NewElement();
 
 	*prcNew = *prc;
 }
@@ -482,7 +478,7 @@ void __fastcall SRgnFindParams(RGN *ptRgn, const RECTF *prc)
 			}
 			if (!fFound)
 			{
-				_FOUNDPARAM *ptParam = SRgnArrayNew(&ptRgn->tFoundParams);
+				_FOUNDPARAM *ptParam = ptRgn->tFoundParams.NewElement();
 				ptParam->dwParam = ptRgn->tSources[i].dwParam;
 				ptParam->dwSequence = dwOrder;
 				++dwFound;

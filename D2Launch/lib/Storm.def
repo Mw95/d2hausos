@@ -10,6 +10,11 @@ EXPORTS
     SStrAppend@12 @503 NONAME
     SRegLoadValue@16 @423 NONAME
     SRegSaveString@16 @425 NONAME
+    SStrCmp@12 @508 NONAME
+    SStrLen@4 @506 NONAME
+    SStrChr@8 @571 NONAME
+    SMemZero@8 @494 NONAME
+    SStrHashPath@4 @582 NONAME
     SStrHash@12 @502 NONAME
     SStrCmpI@12 @509 NONAME
     SFileCloseFile@4 @253 NONAME

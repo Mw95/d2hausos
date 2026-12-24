@@ -7,7 +7,6 @@
 #define SREG_FLAG_ABSOLUTE 16
 #define SREG_FLAG_MULTISZ 128
 
-static DWORD sgdwRegNoData = 0;
 static BOOL __fastcall SRegDeleteCore(const char *pszKey, const char *pszValue, DWORD dwFlags);
 static BOOL __fastcall SRegQueryCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD *pdwType, void *pData, DWORD dwBufferSize, DWORD *pdwDataSize);
 static BOOL __fastcall SRegSetCore(const char *pszKey, const char *pszValue, DWORD dwFlags, DWORD dwType, const void *pData, DWORD dwDataSize);
@@ -213,7 +212,7 @@ BOOL __stdcall SRegSaveData(const char *pszKey, const char *pszValue, DWORD dwFl
 	VALIDATE(*pszValue);
 	VALIDATEEND;
 	if (!pData)
-		pData = &sgdwRegNoData;
+		pData = "";
 	return SRegSetCore(pszKey, pszValue, dwFlags, ((dwFlags & SREG_FLAG_MULTISZ) | 96) >> 5, pData, dwDataSize);
 }
 

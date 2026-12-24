@@ -1,8 +1,21 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glBink.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Glide\\Src\\glBink.cpp"
 #include "glCore.h"
 #include "Storm.h"
 #include "D2GlideImports.h"
 #include "Macros.h"
+
+extern "C"
+{
+	__declspec(dllimport) DWORD __stdcall BinkClose(DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkCopyToBuffer(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkDDSurfaceType(DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkDoFrame(DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkNextFrame(DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkOpen(DWORD, DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkOpenDirectSound(DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkSetSoundSystem(DWORD, DWORD);
+	__declspec(dllimport) DWORD __stdcall BinkWait(DWORD);
+}
 
 struct BINK
 {

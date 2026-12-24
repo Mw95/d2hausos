@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\Src\\GfxHash.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\Src\\GfxHash.cpp"
 #include "D2Cmp.h"
 #include "D2Cmp.h"
 #include "Storm.h"
@@ -70,7 +70,7 @@ D2GFXELEMENT * __fastcall GfxHashAdd(D2POOLSYSTEM *pPool, D2GFXHASH *ptHashTable
 	DWORD dwBlockSize;
 	DWORD dwKey;
 
-#line 246
+#line 239
 	ptElement = (D2GFXELEMENT *)D2ALLOCPOOL(pPool, sizeof(D2GFXELEMENT));
 	ptElement->ptGfxNode = ptGfxNode;
 	dwBlockSize = 0;
@@ -107,11 +107,11 @@ static __inline void GfxHashFreeElement(D2POOLSYSTEM *pPool, D2GFXHASH *ptHashTa
 	if (ptHashTable->ptBuckets[ptElement->dwKey] == ptElement)
 		ptHashTable->ptBuckets[ptElement->dwKey] = ptElement->ptNext;
 	ptGfxNode = ptElement->ptGfxNode;
-	hAsyncData = ptGfxNode->tGfxBlock.lpAsyncData;
-	if (hAsyncData)
+	if (ptGfxNode->tGfxBlock.lpAsyncData)
 	{
+		hAsyncData = ptGfxNode->tGfxBlock.lpAsyncData;
 #line 88
-		D2ASSERTMSG(ptGfxNode->tGfxBlock.lpAsyncData, "hAsyncData");
+		D2ASSERT(hAsyncData);
 		if (ptGfxNode->tGfxBlock.fHardwareCelData)
 		{
 			pfnFreeHardware = (void (__fastcall *)(D2CELSLOT *))(INT_PTR)D2CMPCelGetHardwareFree();
@@ -133,19 +133,20 @@ static __inline void GfxHashFreeElement(D2POOLSYSTEM *pPool, D2GFXHASH *ptHashTa
 			}
 			if (lpParent)
 			{
-#line 138
+#line 130
 				D2FREEPOOL(pPool, lpParent);
 			}
 		}
 		AsyncDataFree(hAsyncData);
+		ptGfxNode->tGfxBlock.lpAsyncData = NULL;
 	}
-#line 149
+#line 142
 	D2FREEPOOL(pPool, ptElement);
 }
 
 void __fastcall GfxHashRemove(D2POOLSYSTEM *pPool, D2GFXHASH *ptHashTable, D2GFXELEMENT *ptElement)
 {
-#line 328
+#line 321
 	D2ASSERT(ptElement);
 	if (ptElement->ptPrev)
 		ptElement->ptPrev->ptNext = ptElement->ptNext;
@@ -182,7 +183,10 @@ DWORD __fastcall GfxHashDirBlock(D2CELCONTEXT *ptCelContext, DWORD *pdwBlockSize
 	default:
 		*pdwBlockSize = 1;
 		if (ptCelContext->dwUnitType == UNITGFX_OBJECT)
+		{
+			dwDirection = 0;
 			break;
+		}
 		if (!(CELCONTEXT_ISOVERLAY(ptCelContext) || ptCelContext->dwUnitType == UNITGFX_ITEM || ptCelContext->dwUnitType == UNITGFX_MISSILE))
 			break;
 		if (ptCelContext->dwUnitType == UNITGFX_ITEM)

@@ -1,8 +1,18 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Direct3D\\Src\\d3dSmack.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Direct3D\\Src\\d3dSmack.cpp"
 #include "d3dCaches.h"
 #include "Storm.h"
 #include "D2Direct3DImports.h"
 #include "Macros.h"
+
+extern "C"
+{
+	__declspec(dllimport) DWORD __stdcall SmackClose(DWORD);
+	__declspec(dllimport) DWORD __stdcall SmackDoFrame(DWORD);
+	__declspec(dllimport) DWORD __stdcall SmackNextFrame(DWORD);
+	__declspec(dllimport) DWORD __stdcall SmackOpen(DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __stdcall SmackToBuffer(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
+	__declspec(dllimport) DWORD __stdcall SmackWait(DWORD);
+}
 
 BOOL __stdcall SFileLoadFileFrom(HANDLE hArchive, const char *pszName, void **ppBuffer, DWORD *pdwSize, DWORD dwExtra, DWORD dwFlags, LPOVERLAPPED ptOverlapped);
 BOOL __stdcall SBmpDecodeImage(DWORD dwType, const BYTE *pbData, DWORD dwSize, PALETTEENTRY *pPalette, BYTE *pbDest, DWORD dwDestSize, DWORD *pdwWidth, DWORD *pdwHeight, DWORD *pdwBitDepth);

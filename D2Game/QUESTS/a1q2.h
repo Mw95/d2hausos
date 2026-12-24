@@ -4,6 +4,5 @@
 #include "../D2game.h"
 
 void __fastcall A1Q2Init(QUEST *pQuest);
-void __fastcall A4Q3PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
 #endif

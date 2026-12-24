@@ -3,6 +3,7 @@ EXPORTS
     ?Name@BNGatewayAccess@@QAGPADH@Z
     ?Realm@BNGatewayAccess@@QAGPADH@Z
     ?SetCurGateway@BNGatewayAccess@@QAGXH@Z
+    ?SaveAndUnload@BNGatewayAccess@@QAGXXZ
     ??4BNGatewayAccess@@QAEAAV0@ABV0@@Z DATA
     ?CurGateway@BNGatewayAccess@@QAGHXZ DATA
     ?DNS@BNGatewayAccess@@QAGPADH@Z DATA

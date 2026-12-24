@@ -49,9 +49,6 @@ static BNCLIENTINTERFACE sgtInterface =
 	BnConnectZero,
 	BnConnectCreateAccount,
 	BnConnectCreateAccountResult,
-	BnSendRequestCharacterList,
-	BnSendCreateCharacter,
-	BnSendSelectCharacter,
 	BnConnectIsConnected,
 	BnSendDwordAndFlag,
 	BnDownloadCancel,
@@ -68,6 +65,14 @@ static BNCLIENTINTERFACE sgtInterface =
 	BnConnectChangePassword,
 	BnConnectChangePasswordResult,
 	BnSendQueryAdUrl,
+	BnNewsStart,
+	BnNewsStop,
+	BnConnectGetVersionChar,
+	BnConnectGetEmailWanted,
+	BnSendEmail,
+	BnSendResetPassword,
+	BnSendChangeEmail,
+	BnSendLeaveGame,
 };
 
 BOOL __cdecl BnclientLogControl(int nWhat, ...)
@@ -130,3 +135,5 @@ BNCLIENTINTERFACE * __cdecl QueryInterface(void)
 {
 	return &sgtInterface;
 }
+
+extern const char *const gpszBnclientDll = "Bnclient.dll"; /* STAND-IN: unread data of the original */

@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\Fog\\Src\\System\\system.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\System\\system.cpp"
 #include "FogLocal.h"
 #include <time.h>
 #include "FogLocalAsync.h"
@@ -7,10 +7,14 @@
 #include "mem.h"
 #include "D2Macros.h"
 
-struct FOGTIME
+union FOGTIME
 {
-	DWORD dwTime;
-	DWORD dwTick;
+	struct
+	{
+		DWORD dwTime;
+		DWORD dwTick;
+	};
+	__int64 qwPair;
 };
 
 static CRITICAL_SECTION sgtTimeLock = {0};

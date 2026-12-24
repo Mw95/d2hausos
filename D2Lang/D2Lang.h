@@ -91,6 +91,7 @@ struct __declspec(dllexport) Unicode
 
 	static int __fastcall isLineBreak(const Unicode *pszStr, unsigned int nIndex);
 	static int __fastcall strcmp(const Unicode *pszStr1, const Unicode *pszStr2);
+	static int __fastcall strncmp(const Unicode *pszStr1, const Unicode *pszStr2, unsigned int nCount);
 	static int __fastcall stricmp(const Unicode *pszStr1, const Unicode *pszStr2);
 	static int __fastcall strnicmp(const Unicode *pszStr1, const Unicode *pszStr2, unsigned int nCount);
 	static Unicode * __fastcall strchr(const Unicode *pszStr, Unicode tChar);
@@ -104,6 +105,7 @@ struct __declspec(dllexport) Unicode
 	static Unicode * __fastcall strstr(const Unicode *pszStr, const Unicode *pszSub);
 	int isLeftToRight(void) const;
 	static Unicode * __fastcall win2Unicode(Unicode *pszDst, const char *pszSrc, int nCount);
+	static Unicode * __fastcall utf8ToUnicode(Unicode *pszDst, const char *pszSrc, int nCount);
 	static char * __fastcall unicode2Win(char *pszDst, const Unicode *pszSrc, int nCount);
 
 	enum Direction

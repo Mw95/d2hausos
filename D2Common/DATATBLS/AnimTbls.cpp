@@ -1,18 +1,8 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\AnimTbls.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\AnimTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "Macros.h"
 #include "../hell/Archive.h"
 #include "DataTbls.h"
-
-
-extern "C" BOOL WINAPI DllMain(HINSTANCE hInstance, DWORD dwReason, LPVOID lpReserved)
-{
-	if (dwReason == DLL_PROCESS_DETACH)
-		LoggingCloseNamed();
-	return TRUE;
-}
 
 PTANIMDATATBL __fastcall AnimTblsLoad(HD2ARCHIVE hArchive)
 {
@@ -21,12 +11,11 @@ PTANIMDATATBL __fastcall AnimTblsLoad(HD2ARCHIVE hArchive)
 	PTANIMDATABUCKET ptBucket;
 	int i;
 
-#line 127
+#line 128
 	ptTbl = (PTANIMDATATBL)D2ALLOCPOOL(NULL, sizeof(ANIMDATATBL));
-	for (i = 0; i < (sizeof(ANIMDATATBL) / sizeof(DWORD)); i++)
-		((DWORD *)ptTbl)[i] = 0;
+	memset(ptTbl, 0, sizeof(ANIMDATATBL));
 	wsprintfA(szPath, "%s\\AnimData.d2", "DATA\\GLOBAL");
-#line 138
+#line 135
 	ptTbl->pBuffer = ArchiveAllocBufferAndRead(hArchive, szPath, NULL, D2_THIS_FILE, __LINE__);
 	ptBucket = (PTANIMDATABUCKET)ptTbl->pBuffer;
 	for (i = 0; i < 256; i++)
@@ -43,18 +32,18 @@ void __fastcall AnimTblsFree(PTANIMDATATBL ptTbl)
 {
 	if (ptTbl)
 	{
-#line 190
+#line 187
 		D2FREE2(ptTbl->pBuffer);
-#line 191
+#line 188
 		D2FREEPOOL(NULL, ptTbl);
 	}
 }
 
 static __inline BOOL AnimTblsCompareNames(DWORD *pdwName1, DWORD *pdwName2)
 {
-#line 217
+#line 214
 	D2ASSERT(StringLength((LPCTSTR)pdwName1) <= 8);
-#line 218
+#line 215
 	D2ASSERT(StringLength((LPCTSTR)pdwName2) <= 8);
 	return pdwName1[0] == pdwName2[0] && pdwName1[1] == pdwName2[1];
 }
@@ -74,10 +63,10 @@ static PTANIMDATAREC AnimTblsFindInBucket(PTANIMDATABUCKET ptBucket, DWORD *pdwN
 	return NULL;
 }
 
-PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD dwMode, DWORD dwUnitType, DWORD dwInventory)
+PTANIMDATAREC __fastcall AnimTblsFindSequence(HUNIT hUnit, DWORD dwClass, DWORD dwMode, DWORD dwUnitType, PTINVENTORY ptInventory)
 {
 	DWORD dwUnused;
-	DWORD dwName[2];
+	char szName[8];
 	char *psz;
 	PTANIMDATATBL ptTbl;
 	DWORD bHash;
@@ -85,20 +74,20 @@ PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD
 	PTANIMDATAREC ptFound;
 
 	dwUnused = 0;
-	memset(dwName, 0, sizeof(dwName));
+	memset(szName, 0, sizeof(szName));
 
-	COMPOSITGetCofName((HUNIT)dwUnit, dwClass, dwMode, dwUnitType, dwInventory, (char *)dwName, &dwUnused, 0, 1);
-	for (psz = (char *)dwName; *psz; psz++)
+	COMPOSITGetCofName(hUnit, dwClass, dwMode, dwUnitType, ptInventory, szName, &dwUnused, 0, 1);
+	for (psz = szName; *psz; psz++)
 	{
 		if (*psz >= 'a' && *psz <= 'z')
 			*psz -= 32;
 	}
 	ptTbl = DataTblsGetAnimData();
 	bHash = 0;
-	for (psz = (char *)dwName; *psz; psz++)
+	for (psz = szName; *psz; psz++)
 		bHash += (BYTE)*psz;
 	ptBucket = ptTbl->aptBuckets[(BYTE)bHash];
-	ptFound = AnimTblsFindInBucket(ptBucket, dwName);
+	ptFound = AnimTblsFindInBucket(ptBucket, (DWORD *)szName);
 	if (!ptFound)
 		ptFound = &DataTblsGetAnimData()->tDefaultRecord;
 	return ptFound;
@@ -107,7 +96,7 @@ PTANIMDATAREC __fastcall AnimTblsFindSequence(DWORD dwUnit, DWORD dwClass, DWORD
 void __stdcall AnimTblsSetUnitAnimSpeed(PTUNIT hUnit, DWORD dwSpeed)
 {
 	DWORD dwWeaponClass;
-	DWORD dwName[2];
+	char szName[8];
 	char *psz;
 	PTANIMDATATBL ptTbl;
 	DWORD bHash;
@@ -117,24 +106,24 @@ void __stdcall AnimTblsSetUnitAnimSpeed(PTUNIT hUnit, DWORD dwSpeed)
 	int nCount;
 
 	dwWeaponClass = 0;
-	memset(dwName, 0, sizeof(dwName));
+	memset(szName, 0, sizeof(szName));
 
-	COMPOSITGetCofNameForUnit(hUnit, (DWORD)dwName, (DWORD)&dwWeaponClass, 0, 1, hUnit->ptInventory, -1);
-	for (psz = (char *)dwName; *psz; psz++)
+	COMPOSITGetCofNameForUnit(hUnit, szName, &dwWeaponClass, 0, 1, hUnit->ptInventory, -1);
+	for (psz = szName; *psz; psz++)
 	{
 		if (*psz >= 'a' && *psz <= 'z')
 			*psz -= 32;
 	}
 	ptTbl = DataTblsGetAnimData();
 	bHash = 0;
-	for (psz = (char *)dwName; *psz; psz++)
+	for (psz = szName; *psz; psz++)
 		bHash += (BYTE)*psz;
 	ptBucket = ptTbl->aptBuckets[(BYTE)bHash];
 	ptRec = ptBucket->atRecords;
 	ptFound = NULL;
-	for (nCount = (int)ptBucket->dwNumRecords; nCount > 0; nCount--)
+	for (nCount = ptBucket->dwNumRecords; nCount > 0; nCount--)
 	{
-		if (AnimTblsCompareNames(dwName, (DWORD *)ptRec->szCofName))
+		if (AnimTblsCompareNames((DWORD *)szName, (DWORD *)ptRec->szCofName))
 		{
 			ptFound = ptRec;
 			break;
@@ -146,7 +135,7 @@ void __stdcall AnimTblsSetUnitAnimSpeed(PTUNIT hUnit, DWORD dwSpeed)
 		ptFound->dwSpeed = dwSpeed;
 		return;
 	}
-#line 306
+#line 303
 	D2FATAL("DataTablesUnitAnimInfoDebugSet");
 }
 
@@ -205,5 +194,3 @@ BOOL __stdcall AnimTblsGetAnimInfo(char *pszName, int *pnFrames, int *pnSpeed, i
 	*pnFirstFrame = *pnFrames;
 	return FALSE;
 }
-
-extern const char *const gcpszModuleFile = "D2Com.dll";

@@ -19,6 +19,8 @@ EXPORTS
     QServerSetBlocking@8 @10178 NONAME
     QServerDestroy@12 @10152 NONAME
     QServerGetMessage@16 @10156 NONAME
+    QServerGetAddress@8 @10158 NONAME
+    QServerGetSocket@8 @10161 NONAME
     QServerGetAddressString@16 @10159 NONAME
     QSHackList@16 @10162 NONAME
     QSHackListIP@16 @10163 NONAME

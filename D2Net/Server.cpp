@@ -1,10 +1,10 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Net\\SRC\\Server.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Net\\SRC\\Server.cpp"
 #include "D2Net.h"
 #include "Fog.h"
 #include "Macros.h"
 
 extern QSERVER *gpD2NetServer;
-extern DWORD gdwD2NetLocalResult;
+extern DWORD gdwD2NetLocalValue;
 
 BOOL __fastcall D2NetServerLocalSend(QSERVER *ptServer, const BYTE *pbData, int nSize);
 int __fastcall D2NetServerParse(BYTE *pbData, int nBytes, int *pnPacket, int *pnHeader, int *pnType, int *pnFlood, int hSocket, DWORD dwOwner);
@@ -51,7 +51,7 @@ void __cdecl D2NetServerShutdown(void)
 {
 	BYTE bCmd;
 
-	bCmd = 168;
+	bCmd = 175;
 	QServerDestroy(gpD2NetServer, &bCmd, 1);
 	gpD2NetServer = NULL;
 }
@@ -76,39 +76,49 @@ DWORD WINAPI D2NetServerSend(BYTE bQueue, SOCKET hSocket, const BYTE *pbData, in
 	BYTE abPacket[2 * MAX_MSG_SIZE + 2];
 	DWORD size;
 
-#line 330
+#line 335
 	D2ASSERT(nLen <= MAX_MSG_SIZE);
 	if (D2NetIsLocal())
 	{
 		ClientLocalReceive(pbData, nLen);
-		return TRUE;
+		return nLen;
 	}
-	if (bQueue || pbData[0] != 167)
+	if (bQueue || pbData[0] != 174)
 	{
 		FogHuffmanTally(pbData, nLen);
 		if (bQueue != 2)
 		{
 			size = FogHuffmanEncode(&abPacket[2], 2 * MAX_MSG_SIZE, pbData, nLen);
-#line 358
+#line 367
 			D2ASSERT(size != 0);
 			size++;
 			if (size < 240)
 			{
 				abPacket[1] = (BYTE)size;
-				return QServerSend(gpD2NetServer, hSocket, &abPacket[1], size);
+				return QServerSend(gpD2NetServer, hSocket, &abPacket[1], size) ? size : 0;
 			}
 			size++;
 			abPacket[1] = (BYTE)size;
 			abPacket[0] = (BYTE)(size >> 8) | 240;
-			return QServerSend(gpD2NetServer, hSocket, abPacket, size);
+			return QServerSend(gpD2NetServer, hSocket, abPacket, size) ? size : 0;
 		}
 	}
-	return QServerSend(gpD2NetServer, hSocket, pbData, nLen);
+	return QServerSend(gpD2NetServer, hSocket, pbData, nLen) ? nLen : 0;
 }
 
 void WINAPI D2NetServerGetAddress(SOCKET hSocket, char *pszAddress, int nSize)
 {
 	QServerGetAddressString(gpD2NetServer, hSocket, pszAddress, nSize);
+}
+
+DWORD WINAPI D2NetServerGetClientAddress(SOCKET hSocket)
+{
+	return QServerGetAddress(gpD2NetServer, hSocket);
+}
+
+DWORD WINAPI D2NetServerGetClientSocket(SOCKET hSocket)
+{
+	return QServerGetSocket(gpD2NetServer, hSocket);
 }
 
 void WINAPI D2NetServerHackList(SOCKET hSocket, const char *pszFile, int nLine)
@@ -133,7 +143,7 @@ void WINAPI D2NetServerDisconnectIP(struct in_addr tAddress, const char *pszFile
 
 void WINAPI D2NetServerClose(DWORD dwValue)
 {
-#line 429
+#line 459
 	QServerClose(gpD2NetServer, dwValue, D2_THIS_FILE, __LINE__);
 }
 
@@ -153,26 +163,26 @@ void WINAPI D2NetServerSetValue(SOCKET hSocket, DWORD dwValue)
 	if (hSocket)
 		QServerSetClientValue(gpD2NetServer, hSocket, dwValue);
 	else
-		gdwD2NetLocalResult = dwValue;
+		gdwD2NetLocalValue = dwValue;
 }
 
 DWORD WINAPI D2NetServerGetValue(SOCKET hSocket)
 {
 	if (hSocket)
 		return QServerGetClientValue(gpD2NetServer, hSocket);
-	return gdwD2NetLocalResult;
+	return gdwD2NetLocalValue;
 }
 
 BOOL __fastcall ServerInject(const BYTE *pbData, WORD wSize)
 {
-#line 496
+#line 526
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
 	return QServerInject(gpD2NetServer, (BYTE *)pbData, wSize, 0) != 0;
 }
 
 BOOL __fastcall ServerLocalSend(const BYTE *pbData, WORD wSize)
 {
-#line 510
+#line 540
 	D2ASSERT(wSize <= MAX_MSG_SIZE);
 	return QServerInject(gpD2NetServer, (BYTE *)pbData, wSize, 0) != 0;
 }

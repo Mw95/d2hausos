@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Projects\\Diablo2\\3rdParty\\STORM\\SOURCE\\SBLT.CPP"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SBLT.CPP"
 #include "Storm.h"
 
 static const char sgcszBltOps[] = "~^|&";
@@ -46,6 +46,11 @@ struct BLTSTATE
 	BLTCACHE	*ptCache;
 	void SBltStateDestroy();
 	void SBltStateInit();
+	BLTTEMPLATE *SBltTemplate(BOOL fPattern)
+	{
+		return &atTemplates[fPattern];
+	}
+	HANDLE SBltROP3Code(DWORD dwRop, DWORD dwWidth);
 	void SBltCompileTemplate(const char *pszCode, BLTTEMPLATE *ptTemplate);
 };
 
@@ -175,9 +180,9 @@ BOOL __stdcall SBltROP3Pattern(DWORD dwRop, char *pszBuffer, DWORD dwBufferSize,
 		{
 			szPattern[2] = 'A';
 			*pchOut++ = ' ';
-			nSources -= 2;
 			*pchOut++ = 'D';
 			*pchOut++ = '=';
+			nSources -= 2;
 			*pchOut++ = szSources[nSources];
 			fStored = TRUE;
 		}
@@ -197,25 +202,25 @@ void __fastcall SBltInit(void)
 	sgtBlt.SBltStateInit();
 }
 
-static inline HANDLE SBltROP3Code(DWORD dwRop, DWORD dwWidth)
+inline HANDLE BLTSTATE::SBltROP3Code(DWORD dwRop, DWORD dwWidth)
 {
 	DWORD dwSlot;
 	char szPattern[64];
 
 	dwSlot = (dwRop >> 16) & 255;
-	if (sgtBlt.ptCache[dwSlot].fCompiled && dwWidth <= sgtBlt.ptCache[dwSlot].dwWidth)
-		return sgtBlt.ptCache[dwSlot].hCode;
-	EnterCriticalSection(&sgtBlt.tBltCrit);
-	if (sgtBlt.ptCache[dwSlot].fCompiled)
-		SCodeDelete(sgtBlt.ptCache[dwSlot].hCode);
+	if (ptCache[dwSlot].fCompiled && dwWidth <= ptCache[dwSlot].dwWidth)
+		return ptCache[dwSlot].hCode;
+	EnterCriticalSection(&tBltCrit);
+	if (ptCache[dwSlot].fCompiled)
+		SCodeDelete(ptCache[dwSlot].hCode);
 	dwWidth = dwWidth > 640 ? dwWidth : 640;
 	szPattern[0] = 0;
 	SBltROP3Pattern(dwRop, szPattern, sizeof(szPattern), FALSE);
-	SCodeCompile(szPattern, szPattern, NULL, dwWidth >> 2, SCODE_PREFIX, &sgtBlt.ptCache[dwSlot].hCode);
-	sgtBlt.ptCache[dwSlot].dwWidth = dwWidth;
-	sgtBlt.ptCache[dwSlot].fCompiled = TRUE;
-	LeaveCriticalSection(&sgtBlt.tBltCrit);
-	return sgtBlt.ptCache[dwSlot].hCode;
+	SCodeCompile(szPattern, szPattern, NULL, dwWidth >> 2, SCODE_PREFIX, &ptCache[dwSlot].hCode);
+	ptCache[dwSlot].dwWidth = dwWidth;
+	ptCache[dwSlot].fCompiled = TRUE;
+	LeaveCriticalSection(&tBltCrit);
+	return ptCache[dwSlot].hCode;
 }
 
 static inline void SBltROP3Simplify(DWORD *pdwRop, DWORD *pdwPattern)
@@ -255,7 +260,7 @@ BOOL __stdcall SBltROP3Block(BYTE *pbDest, BYTE *pbSource, int nWidth, int nHeig
 		nDestAdjust = nDestPitch - nWidth;
 		nSourceAdjust = nSourcePitch - nWidth;
 		__asm mov dwRowStep, offset BltTemplateStep
-		ptTemplate = &sgtBlt.atTemplates[dwRop == PATCOPY];
+		ptTemplate = sgtBlt.SBltTemplate(dwRop == PATCOPY);
 		pbCode = ptTemplate->ppbEntries[nWidth >> 2];
 		*ptTemplate->pdwBodyJump = dwRowStep - (DWORD)(ptTemplate->pdwBodyJump + 1);
 		__asm
@@ -283,7 +288,7 @@ BltTemplateDone:
 	}
 	if (dwRop != SRCCOPY && dwRop != PATCOPY)
 		SBltROP3Simplify(&dwRop, &dwPattern);
-	hLoop = SBltROP3Code(dwRop, (DWORD)nWidth);
+	hLoop = sgtBlt.SBltROP3Code(dwRop, (DWORD)nWidth);
 	tParam.field_00 = sizeof(SCODEPARAM);
 	tParam.field_04 = 0;
 	tParam.nColumns = nWidth;
@@ -361,8 +366,8 @@ BOOL __stdcall SBltROP3Tiled(BYTE *pbDest, RECT *prcDest, int nDestPitch, BYTE *
 
 	nTileWidth = prcSource->right - prcSource->left;
 	nTileHeight = prcSource->bottom - prcSource->top;
-	nSourceY = prcSource->top;
-	for (nDestY = prcDest->top; nDestY < prcDest->bottom; nDestY += nRows)
+	nDestY = prcDest->top;
+	while (nDestY < prcDest->bottom)
 	{
 		nSourceY = prcSource->top;
 		if (nDestY == prcDest->top)
@@ -370,7 +375,8 @@ BOOL __stdcall SBltROP3Tiled(BYTE *pbDest, RECT *prcDest, int nDestPitch, BYTE *
 		nRows = min(prcSource->bottom - nSourceY, prcDest->bottom - nDestY);
 		pbDestRow = pbDest + nDestY * nDestPitch;
 		pbSourceRow = pbSource + nSourceY * nSourcePitch;
-		for (nDestX = prcDest->left; nDestX < prcDest->right; nDestX += nColumns)
+		nDestX = prcDest->left;
+		while (nDestX < prcDest->right)
 		{
 			nSourceX = prcSource->left;
 			if (nDestX == prcDest->left)
@@ -378,7 +384,9 @@ BOOL __stdcall SBltROP3Tiled(BYTE *pbDest, RECT *prcDest, int nDestPitch, BYTE *
 			nColumns = min(prcSource->right - nSourceX, prcDest->right - nDestX);
 			if (!SBltROP3Block(pbDestRow + nDestX, pbSourceRow + nSourceX, nColumns, nRows, nDestPitch, nSourcePitch, dwPattern, dwRop))
 				return FALSE;
+			nDestX += nColumns;
 		}
+		nDestY += nRows;
 	}
 	return TRUE;
 }

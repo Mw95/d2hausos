@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Glide\\Src\\glPerspective.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Glide\\Src\\glPerspective.cpp"
 #include "glCore.h"
 #include "Storm.h"
 #include "D2GlideImports.h"
@@ -15,7 +15,7 @@ static int *sgpnPerspScale = 0;
 
 void __fastcall GlidePerspectiveOpen(void)
 {
-#line 55
+#line 56
 	sgpnPerspScale = (int *)D2ALLOC2(PERSP_TABLE_SIZE * sizeof(int));
 }
 
@@ -23,7 +23,7 @@ void __fastcall GlidePerspectiveClose(void)
 {
 	if (sgpnPerspScale)
 	{
-#line 62
+#line 63
 		D2FREE2(sgpnPerspScale);
 		sgpnPerspScale = NULL;
 	}

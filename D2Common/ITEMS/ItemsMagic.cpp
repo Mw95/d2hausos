@@ -1,12 +1,11 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\ITEMS\\ItemsMagic.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\ITEMS\\ItemsMagic.cpp"
 #include "../D2Common.h"
-#include "../D2CommonFog.h"
-#include "../D2CommonExt.h"
-#include "D2Macros.h"
+#include "../GameNumbers.h"
+#include "Macros.h"
 #include "../DATATBLS/DataTbls.h"
+#include "../UNITS/UnitsLocal.h"
 
-
-static const int sgcanSetUnitStates[] = { 161, 162, 163, 164, 165, 166 };
+static const int sgcanSetUnitStates[] = { 165, 166, 167, 168, 169, 170 };
 static const int sgcanSetItemCount[64] =
 {
 	0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
@@ -22,18 +21,20 @@ static int ITEMSCountSetItems(DWORD dwItems)
 
 BOOL ITEMSUpdateSetLists(HUNIT hItem, DWORD dwItems)
 {
-	PTSETITEMINFO ptSetItemInfo;
+	PTSETITEMSTXT ptSetItemInfo;
 	int nIndex;
 	int nState;
 	int nCount;
 	int i;
 
-	if (ITEMSDataGetModType(hItem) != 5)
+	if (UnitGetType(hItem) != UNIT_ITEM)
+		return FALSE;
+	if (ITEMSDataGetModType(hItem) != ITEMQUAL_SET)
 		return FALSE;
 	ptSetItemInfo = ITEMSGetSetItemInfo(hItem);
 	if (!ptSetItemInfo)
 		return FALSE;
-	switch (ptSetItemInfo->add)
+	switch (ptSetItemInfo->add_func)
 	{
 	case 0:
 		return FALSE;
@@ -63,51 +64,52 @@ BOOL ITEMSUpdateSetLists(HUNIT hItem, DWORD dwItems)
 	return TRUE;
 }
 
-
 BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 {
 	PTSTATLIST ptList;
-	DWORD dwSetId;
+	PTSETITEMSTXT ptSetItem;
 	DWORD nUnitState;
+	int nSet;
 	int nFree;
 	int i;
 
 	if (nMode > 1)
 		return FALSE;
-	if (hItem->eType != UNIT_ITEM)
+	if (hUnit == NULL || UnitGetType(hItem) != UNIT_ITEM)
 		return FALSE;
-	if (ITEMSDataGetModType(hItem) != 5)
+	if (ITEMSDataGetModType(hItem) != ITEMQUAL_SET)
 		return FALSE;
-	if (hUnit->eType == UNIT_ITEM && ITEMSTestModTypeMagicOrAbove(hUnit))
+	if (UnitGetType(hUnit) == UNIT_ITEM && ITEMSTestModTypeMagicOrAbove(hUnit))
 		return FALSE;
-	dwSetId = ITEMSDataGetUniqueOrSetRow(hItem);
-	if (!ItemTblsGetSetItem(dwSetId))
+	ptSetItem = SetItemsGetRec(ITEMSDataGetUniqueOrSetRow(hItem));
+	if (ptSetItem == NULL)
+		return FALSE;
+	nSet = ptSetItem->set;
+	if (nSet < 0 || nSet >= sgptDataTables->nNumSets)
 		return FALSE;
 	nFree = -1;
 	for (i = 0; i < 6; i++)
 	{
 		nUnitState = sgcanSetUnitStates[i];
-#line 167
-		D2ASSERT(nUnitState);
 		ptList = StatsFindListByState(hUnit, nUnitState);
-		if (ptList)
+		if (ptList != NULL)
 		{
-			if (dwSetId == StatsListGetValueB(ptList, 71))
+			if (nSet == (int)StatsListGetValueA(ptList, STATS_VALUE, 0))
 				break;
 			ptList = NULL;
 		}
 		else if (nFree < 0)
 			nFree = i;
 	}
-	if (!ptList)
+	if (ptList == NULL)
 	{
 		if (nMode == 1)
 			return FALSE;
 		if (nFree < 0)
 			return FALSE;
 		nUnitState = sgcanSetUnitStates[nFree];
-		ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hItem->eType, hItem->dwId);
-		StatsUnitLinkList(hUnit, ptList);
+		ptList = StatsAllocList(UnitReadPool(hUnit), 0, 0, UnitGetType(hItem), UnitGetId(hItem));
+		StatsUnitLinkList(hUnit, ptList, TRUE);
 		StatsSetListState(ptList, nUnitState);
 	}
 	else if (nMode == 0)
@@ -119,7 +121,7 @@ BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 		StatsListFree(ptList);
 		break;
 	case 0:
-		StatsListAddValue(ptList, 71, dwSetId);
+		StatsListAddValue(ptList, STATS_VALUE, nSet, 0);
 		ITEMSModsApplySetBonuses(hUnit, hItem, nUnitState);
 		break;
 	}
@@ -128,12 +130,12 @@ BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 
 static DWORD ITEMSGetWornSetItems(HUNIT hUnit, HUNIT hItem)
 {
-	DWORD dwNode;
+	PTINVLISTNODE ptNode;
 
-	dwNode = (DWORD)INVENTORYListFindNode((void *)hUnit->ptInventory, hItem);
-	if (!dwNode)
+	ptNode = INVENTORYListFindNode(hUnit->ptInventory, hItem);
+	if (!ptNode)
 		return 0;
-	if (INVENTORYNodeGetCategory((PTINVLISTNODE)dwNode) != 3)
+	if (INVENTORYNodeGetCategory(ptNode) != 3)
 		return 0;
 	return ITEMSGetSetCompletionRecord(hUnit, hItem, TRUE);
 }
@@ -142,16 +144,13 @@ BOOL __stdcall ITEMSUpdateSet(HUNIT hUnit, HUNIT hItem, int nMode, BOOL fForceLi
 {
 	DWORD dwWorn;
 
-#line 228
-	D2ASSERT(hUnit);
-#line 229
-	D2ASSERT(hItem);
+	if (hUnit == NULL || UnitGetType(hItem) != UNIT_ITEM)
+		return FALSE;
+	if (hUnit->ptInventory == 0)
+		return FALSE;
 	dwWorn = ITEMSGetWornSetItems(hUnit, hItem);
 	if (fForceLists || !nMode)
-	{
-		if (ITEMSUpdateSetLists(hItem, dwWorn))
-			StatsUnitRebuildExport(hUnit, hItem);
-	}
+		ITEMSUpdateSetLists(hItem, dwWorn);
 	ITEMSUpdateSetBonuses(hUnit, hItem, nMode);
 	return TRUE;
 }

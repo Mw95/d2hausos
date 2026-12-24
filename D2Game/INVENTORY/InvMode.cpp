@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\INVENTORY\\InvMode.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\INVENTORY\\InvMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -8,10 +8,6 @@
 #include "../ITEMS/ItemMode.h"
 #include "../UNIT/SUnit.h"
 #include "../UNIT/SUNITNPC.h"
-
-#define UNIT_ITEM			4
-
-void __fastcall SCmdSendItemSwapWeapons(CLIENT *ptClient, UNIT *hOwner, UNIT *hItem, DWORD dwFlags);
 
 static DWORD sgadwItemCmdFlags[21] =
 {
@@ -24,22 +20,13 @@ static DWORD sgadwItemFlags[8] =
 	32, 2, 8, 128, 64, 1, 512, 262144,
 };
 static DWORD sgnItemFlags = 8;
-static DWORD PLACEHOLDER_UnreferencedData_100aa290[22] =
-{
-	1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024,
-	2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152,
-};
-static DWORD PLACEHOLDER_UnreferencedData_100aa2e4[6] =
-{
-	1, 4, 8, 32, 64, 128,
-};
 
-void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, INVENTORY *hOtherInventory)
+void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, void *hOtherInventory)
 {
-	INVENTORY *hInventory;
-	INVENTORY *hItemInventory;
-	INVLISTNODE *ptNode;
-	INVLISTNODE *ptItemNode;
+	void *hInventory;
+	void *hItemInventory;
+	void *ptNode;
+	void *ptItemNode;
 	UNIT *hItem;
 	UNIT *hSubItem;
 
@@ -48,21 +35,21 @@ void __fastcall INVENTORYModeSendItems(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 	D2ASSERT(hInventory);
 	if (hOtherInventory)
 		hInventory = hOtherInventory;
-	ptNode = (INVLISTNODE *)INVENTORYGetDeltaListHead(hInventory);
-	if (!ptNode)
+	ptNode = INVENTORYGetDeltaListHead(hInventory);
+	if (ptNode == NULL)
 		return;
-	for (; ptNode; ptNode = (INVLISTNODE *)INVENTORYNodeGetKeyB(ptNode))
+	for (; ptNode; ptNode = INVENTORYNodeGetKeyB(ptNode))
 	{
 		hItem = SUnitFind(ptGame, UNIT_ITEM, INVENTORYNodeGetDeltaItemId(ptNode));
-		if (!hItem)
+		if (hItem == NULL)
 			continue;
 		INVENTORYModeSendItem(hUnit, hItem, NULL, ptClient);
-		if (!(hItem->dwFlags & 1))
+		if (!UnitReadFlag(hItem, 1))
 			continue;
 		hItemInventory = hItem->ptInventory;
 #line 264
 		D2ASSERT(hItemInventory);
-		for (ptItemNode = (INVLISTNODE *)INVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (INVLISTNODE *)INVENTORYNodeGetKeyB(ptItemNode))
+		for (ptItemNode = INVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = INVENTORYNodeGetKeyB(ptItemNode))
 		{
 			hSubItem = SUnitFind(ptGame, UNIT_ITEM, INVENTORYNodeGetDeltaItemId(ptItemNode));
 			if (hSubItem)
@@ -86,13 +73,13 @@ BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused, C
 	hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
 	ptGame = ClientGetGame(ptClient);
 	hTrade = SUnitGetInteractUnit(ptGame, hPlayer);
-	if (hItem->dwFlags & 4)
+	if (UnitReadFlag(hItem, 4))
 	{
 		if (hTrade == hUnit && SUnitNpcCanTakeItem(ptGame, hPlayer, hTrade, hItem, 0))
 			SCmdSendItemCmd(ptClient, hUnit, hItem, 56);
 		return TRUE;
 	}
-	if (hItem->dwFlags & 16)
+	if (UnitReadFlag(hItem, 16))
 	{
 		if (hTrade == hUnit && SUnitNpcCanTakeItem(ptGame, hPlayer, hTrade, hItem, 1))
 			SCmdSendItemCmd(ptClient, hUnit, hItem, 57);
@@ -184,18 +171,18 @@ BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused, C
 		return TRUE;
 	}
 #line 183
-	if (ITEMSDataTestFlagsDebug(hItem, 256, __LINE__, D2_THIS_FILE))
+	if (ITEMSDataTestFlagsDebug(hItem, ITEMFLAG_BROKEN, __LINE__, D2_THIS_FILE))
 	{
-		if (hUnit != hPlayer && hItem->dwMode != 1)
+		if (hUnit != hPlayer && UnitGetMode(hItem) != ITEMMODE_EQUIPPED)
 			return FALSE;
 #line 193
-		SCmdSendItemFlag(ptClient, hUnit, hItem, 256, ITEMSDataTestFlagsDebug(hItem, 256, __LINE__, D2_THIS_FILE));
+		SCmdSendItemFlag(ptClient, hUnit, hItem, ITEMFLAG_BROKEN, ITEMSDataTestFlagsDebug(hItem, ITEMFLAG_BROKEN, __LINE__, D2_THIS_FILE));
 		return TRUE;
 	}
 #line 197
 	if (ITEMSDataTestFlagsDebug(hItem, 512, __LINE__, D2_THIS_FILE))
 	{
-		if (hUnit != hPlayer && hItem->dwMode != 1)
+		if (hUnit != hPlayer && UnitGetMode(hItem) != ITEMMODE_EQUIPPED)
 			return FALSE;
 #line 207
 		SCmdSendItemFlag(ptClient, hUnit, hItem, 512, ITEMSDataTestFlagsDebug(hItem, 512, __LINE__, D2_THIS_FILE));
@@ -204,7 +191,7 @@ BOOL __fastcall INVENTORYModeSendItem(UNIT *hUnit, UNIT *hItem, UNIT *hUnused, C
 #line 211
 	if (!(!ITEMSDataTestFlagsDebug(hItem, 1, __LINE__, D2_THIS_FILE)))
 	{
-		dwMode = hItem->dwMode;
+		dwMode = UnitGetMode(hItem);
 		if (hUnit != hPlayer && (dwMode == 0 || dwMode == 2))
 			return FALSE;
 		if (dwMode != 0 && dwMode != 1 && dwMode != 2)
@@ -222,7 +209,8 @@ void __fastcall INVENTORYModeClearItemFlags(GAME *ptGame, UNIT *hItem)
 {
 	DWORD i;
 
-	hItem->dwFlags &= ~20;
+	if (hItem)
+		hItem->dwFlags &= ~20;
 	for (i = 0; i < sgnItemCmdFlags; i++)
 		ITEMSDataSetCmdFlags(hItem, sgadwItemCmdFlags[i], 0);
 	for (i = 0; i < sgnItemFlags; i++)
@@ -231,55 +219,53 @@ void __fastcall INVENTORYModeClearItemFlags(GAME *ptGame, UNIT *hItem)
 
 BOOL __fastcall INVENTORYModeHasItems(GAME *ptGame, UNIT *hUnit)
 {
-	INVLISTNODE *ptNode;
-	INVLISTNODE *ptNext;
+	void *ptNode;
+	void *ptNext;
 	UNIT *hItem;
 
-	if (!(hUnit->dwFlags & 12582912))
+	if (UnitReadFlag(hUnit, 4194304) || UnitReadFlag(hUnit, 8388608))
+		return TRUE;
+	for (ptNode = INVENTORYGetDeltaListHead(hUnit->ptInventory); ptNode; ptNode = ptNext)
 	{
-		for (ptNode = (INVLISTNODE *)INVENTORYGetDeltaListHead(hUnit->ptInventory); ptNode; ptNode = ptNext)
-		{
-			hItem = SUnitFind(ptGame, UNIT_ITEM, INVENTORYNodeGetDeltaItemId(ptNode));
-			ptNext = (INVLISTNODE *)INVENTORYNodeGetKeyB(ptNode);
-			if (hItem)
-				return TRUE;
-		}
-		return FALSE;
+		hItem = SUnitFind(ptGame, UNIT_ITEM, INVENTORYNodeGetDeltaItemId(ptNode));
+		ptNext = INVENTORYNodeGetKeyB(ptNode);
+		if (hItem)
+			return TRUE;
 	}
-	return TRUE;
+	return FALSE;
 }
 
 void __fastcall INVENTORYModeResetItems(GAME *ptGame, UNIT *hUnit)
 {
-	INVENTORY *hInventory;
-	INVENTORY *hItemInventory;
-	INVLISTNODE *ptNode;
-	INVLISTNODE *ptItemNode;
+	void *hInventory;
+	void *hItemInventory;
+	void *ptNode;
+	void *ptItemNode;
 	UNIT *hItem;
 	UNIT *hSubItem;
 
 	hInventory = hUnit->ptInventory;
-	if (!hInventory)
+	if (hInventory == NULL)
 		return;
 	UnitSetChanged(hUnit, 0);
-	for (ptNode = (INVLISTNODE *)INVENTORYGetDeltaListHead(hInventory); ptNode; ptNode = (INVLISTNODE *)INVENTORYNodeGetKeyB(ptNode))
+	for (ptNode = INVENTORYGetDeltaListHead(hInventory); ptNode; ptNode = INVENTORYNodeGetKeyB(ptNode))
 	{
 		hItem = SUnitFind(ptGame, UNIT_ITEM, INVENTORYNodeGetDeltaItemId(ptNode));
-		if (!hItem)
+		if (hItem == NULL)
 			continue;
 		if (ITEMSDataTestCmdFlags(hItem, 16) || ITEMSDataTestCmdFlags(hItem, 16384))
 			ITEMSSetCategory(hItem, 0);
-#line 439
+#line 384
 		if (ITEMSDataTestCmdFlags(hItem, 32) && ITEMSDataTestFlagsDebug(hItem, 128, __LINE__, D2_THIS_FILE))
 			ITEMSSetCategory(hItem, 0);
 		INVENTORYModeClearItemFlags(ptGame, hItem);
-		if (hItem->dwFlags & 1)
+		if (UnitReadFlag(hItem, 1))
 		{
 			UnitSetChanged(hItem, 0);
 			hItemInventory = hItem->ptInventory;
-#line 475
+#line 420
 			D2ASSERT(hItemInventory);
-			for (ptItemNode = (INVLISTNODE *)INVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = (INVLISTNODE *)INVENTORYNodeGetKeyB(ptItemNode))
+			for (ptItemNode = INVENTORYGetDeltaListHead(hItemInventory); ptItemNode; ptItemNode = INVENTORYNodeGetKeyB(ptItemNode))
 			{
 				hSubItem = SUnitFind(ptGame, UNIT_ITEM, INVENTORYNodeGetDeltaItemId(ptItemNode));
 				if (hSubItem)
@@ -293,28 +279,11 @@ void __fastcall INVENTORYModeResetItems(GAME *ptGame, UNIT *hUnit)
 	INVENTORYClearDeltaList(hInventory);
 }
 
-void __fastcall INVENTORYModeSendGroundItem(UNIT *hItem, CLIENT *ptClient)
+BOOL __fastcall INVENTORYModeCanSaveItem(UNIT *hItem)
 {
-	UNIT *hPlayer;
-
-	if (hItem->dwFlags0 & 16 || hItem->dwMode != 3)
-		return;
-	hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
-	if (hItem->dwFlags0 & 4096)
-		SCmdSendItemDropped(ptClient, hPlayer, hItem, 0);
-	else
-		SCmdSendItemOnGround(ptClient, hPlayer, hItem, 0);
+	return TRUE;
 }
 
-void __fastcall INVENTORYModeSendChangedItem(UNIT *hItem, CLIENT *ptClient)
+void __fastcall INVENTORYModeOnItemLoaded(UNIT *hItem)
 {
-	UNIT *hPlayer;
-
-	if (!(hItem->dwFlags0 & 1) || hItem->dwFlags0 & 16 || hItem->dwMode != 3)
-		return;
-	hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
-	if (hItem->dwFlags0 & 4096)
-		SCmdSendItemDropped(ptClient, hPlayer, hItem, 0);
-	else
-		SCmdSendItemOnGround(ptClient, hPlayer, hItem, 0);
 }

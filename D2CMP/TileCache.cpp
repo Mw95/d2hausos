@@ -1,14 +1,14 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\TileCache.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\TileCache.cpp"
 #include "D2Cmp.h"
 
 #include "Macros.h"
 
 #define TILECACHE_BLOCKS 4096
 
-static D2LRUCACHE sgtTileCache;
-static BOOL sgbTileCacheReady;
-static DWORD sgdwTileCacheSize;
-static void(__fastcall *sgpfnHardwareFreeCallback)(D2TILE *ptTile);
+static D2LRUCACHE sgtTileCache = { 0 };
+static BOOL sgbTileCacheInit = 0;
+static DWORD sgdwTileCacheSize = 0;
+static void(__fastcall *sgpfnHardwareFreeCallback)(D2TILE *ptTile) = 0;
 
 void __fastcall TileCacheFreeBlock(D2LRUBLOCK *ptBlock);
 
@@ -17,12 +17,12 @@ void WINAPI D2CMPTileCacheInit(D2POOLSYSTEM *pPool, DWORD dwSize)
 	sgdwTileCacheSize = dwSize;
 	memset(&sgtTileCache, 0, sizeof(sgtTileCache));
 	LRUCacheInit(&sgtTileCache, pPool, dwSize, TileCacheFreeBlock, TILECACHE_BLOCKS);
-	sgbTileCacheReady = TRUE;
+	sgbTileCacheInit = TRUE;
 }
 
 void WINAPI D2CMPTileCacheShutdown(BOOL bFree)
 {
-	if (!sgbTileCacheReady)
+	if (!sgbTileCacheInit)
 	{
 		D2CMPTileProjectsFreeAll();
 		return;
@@ -42,7 +42,7 @@ void __fastcall TileCacheFreeBlock(D2LRUBLOCK *ptBlock)
 	if (sgpfnHardwareFreeCallback)
 	{
 #line 180
-		D2ASSERTMSG(!IsBadCodePtr((FARPROC)sgpfnHardwareFreeCallback), "sgpfnHardwareFreeCallback");
+		D2ASSERTCODE(sgpfnHardwareFreeCallback);
 		sgpfnHardwareFreeCallback(ptTile);
 	}
 	ptTile->ptCompArray = NULL;

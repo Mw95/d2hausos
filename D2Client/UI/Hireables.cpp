@@ -1,8 +1,15 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\Ui\\Hireables.cpp"
+/* The statement logic of PartyDrawLifeBar, PartyTestOnHirelingIcon, PartyLoadIcons, PartyFreeIcons, PartyGetPetIcon, PartyDrawLabel, PartyDrawUnitName, PartyDrawPetLabel, PartyDrawCount, PartyDrawHireling, PartyDrawPet, PartyDrawPetCount, PartyDrawSinglePet, PartyDrawMembers and PartyDrawIcons follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Ui\\Hireables.cpp"
 #include "D2Client.h"
+#include "DataTbls.h"
+#include "TblInlines.h"
+#include "D2Macros.h"
 
-#define NUM_PETICONS_EXP 29
-static HCELFILE sgahPetIcons[NUM_PETICONS_EXP] = {0};
+#define NUM_CLASSICONS		5
+#define NUM_CLASSICONS_EXP	7
+#define NUM_PETICONS_ROW	5
+static HCELFILE *sgphPetIcons = NULL;
+static HCELFILE sgahClassIcons[NUM_CLASSICONS_EXP] = {0};
 static int sgnPetIconMode = 0;
 static BYTE sgabPetColors[3] = {0};
 static BYTE sgbPetColorsSet = 0;
@@ -12,16 +19,6 @@ static BOOL sgfPartyHirelingDropOk = 0;
 static BOOL sgfPartyHirelingHover = 0;
 static BYTE sgbPartyPopupHireling = 0;
 static DWORD sgdwPartyHirelingHoverTick = 0;
-static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType);
-static void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, DWORD dwArg);
-static void __fastcall PartyDrawCount(int nCount, int nX);
-static void __fastcall PartyDrawPetLabel(int nKind, int nX, int nY);
-void __fastcall PartyDrawRosterName(const char *pszName, int nX, int nY);
-static void __fastcall PartyStepY(int *pnY, int *pnStep);
-static BOOL __fastcall PartyDrawSinglePet(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep);
-static BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep);
-static BOOL __fastcall PartyDrawSummon(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep);
-void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg);
 
 BOOL __fastcall PartyTestHirelingItem(BOOL fSound);
 
@@ -31,7 +28,7 @@ static __inline UNIT *PartyGetCursorItem(void)
 
 	ptPlayer = UnitGetPlayer();
 	if (ptPlayer)
-		return (UNIT *)INVENTORYGetCursorItem(ptPlayer->ptInventory);
+		return INVENTORYGetCursorItem(ptPlayer->ptInventory);
 	return NULL;
 }
 
@@ -42,176 +39,58 @@ BOOL __fastcall PartyTestIconsShown(void)
 
 void __fastcall PartyLoadIcons(void)
 {
-	char aszIcons[NUM_PETICONS][32] = {
+	char aszIcons[NUM_CLASSICONS][32] = {
 		"Hireables\\AmazonIcon", "Hireables\\SorceressIcon", "Hireables\\BarbarianIcon",
-		"Hireables\\PaladinIcon", "Hireables\\NecromancerIcon", "Hireables\\RogueIcon",
-		"Hireables\\Act2HireableIcon", "Hireables\\Act3HireableIcon", "Hireables\\SkeletonIcon",
-		"Hireables\\SkeletonMageIcon", "Hireables\\RevivedIcon", "Hireables\\earthgolumicon",
-		"Hireables\\bloodgolumicon", "Hireables\\metalgolumicon", "Hireables\\firegolumicon",
-		"Hireables\\ValkarieIcon"};
-	char aszExpIcons[NUM_PETICONS_EXP][32] = {
-		"Hireables\\AssassinIcon", "Hireables\\DruidIcon",
-		"Hireables\\Raven", "Hireables\\Wolf", "Hireables\\Bear",
-		"Hireables\\PlaguePoppy", "Hireables\\CycleOfLife", "Hireables\\Vines",
-		"Hireables\\SpiritOfBarbs", "Hireables\\HeartOfWolverine", "Hireables\\OakSage",
-		"Hireables\\ShadowAssassin", "Hireables\\barbhirable_icon"};
-	HCELFILE *phIcon;
-	char *pszIcon;
+		"Hireables\\PaladinIcon", "Hireables\\NecromancerIcon"};
+	char aszExpIcons[NUM_CLASSICONS_EXP][32] = {
+		"Hireables\\AssassinIcon", "Hireables\\DruidIcon"};
+	int nIcon;
+	int nSize;
 	int i;
 
-	memset(sgahPetIcons, 0, sizeof(sgahPetIcons));
-	phIcon = sgahPetIcons;
-	pszIcon = aszIcons[0];
-	for (i = 0; i < NUM_PETICONS; i++)
+	memset(sgahClassIcons, 0, sizeof(sgahClassIcons));
+	nIcon = 0;
+	for (i = 0; i < NUM_CLASSICONS; i++, nIcon++)
+		sgahClassIcons[nIcon] = UILoadCel(aszIcons[i]);
+	if (FogIsExpansion())
 	{
-		*phIcon = UILoadCel(pszIcon);
-		pszIcon += 32;
-		phIcon++;
+		for (i = 0; i < NUM_CLASSICONS_EXP; i++, nIcon++)
+		{
+			if (!strlen(aszExpIcons[i]))
+				break;
+			sgahClassIcons[nIcon] = UILoadCel(aszExpIcons[i]);
+		}
 	}
-	if (!FogIsExpansion())
-		return;
-	for (i = 0, phIcon = &sgahPetIcons[NUM_PETICONS], pszIcon = aszExpIcons[0]; i < NUM_PETICONS_EXP; i++, pszIcon += 32, phIcon++)
-	{
-		if (!strlen(pszIcon))
-			return;
-		*phIcon = UILoadCel(pszIcon);
-	}
+	nSize = sgptDataTables->nNumPetTypes * NUM_PETICONS_ROW * sizeof(HCELFILE);
+#line 150
+	sgphPetIcons = (HCELFILE *)ErrorManagerPoolAlloc(NULL, nSize, D2_THIS_FILE, __LINE__, 0);
+	memset(sgphPetIcons, 0, nSize);
 }
 
 void __fastcall PartyFreeIcons(void)
 {
+	int nIcons;
 	int i;
 
-	for (i = 0; i < NUM_PETICONS_EXP; i++)
+	for (i = 0; i < NUM_CLASSICONS_EXP; i++)
 	{
-		if (sgahPetIcons[i])
+		if (sgahClassIcons[i])
 		{
-			ArchiveFreeCel(sgahPetIcons[i]);
-			sgahPetIcons[i] = NULL;
+			ArchiveFreeCel(sgahClassIcons[i]);
+			sgahClassIcons[i] = NULL;
 		}
 	}
-}
-
-static __inline BOOL PartyDrawMembers(D2CELCONTEXT *ptCelContext, WORD wParty, DWORD dwPlayerId, int *pnX, int *pnY, int *pnStep)
-{
-	ROSTERINFO *ptRoster;
-	HCELFILE hCel;
-	DWORD dwId;
-	BOOL fDrawn;
-
-	fDrawn = FALSE;
-	if (wParty != 65535 && !sgnPetIconMode)
+	if (sgphPetIcons == NULL)
+		return;
+	nIcons = sgptDataTables->nNumPetTypes * NUM_PETICONS_ROW;
+	for (i = 0; i < nIcons; i++)
 	{
-		for (ptRoster = RosterGetNext(NULL); ptRoster; ptRoster = RosterGetNext(ptRoster))
-		{
-			if (wParty != RosterGetSharedParty(ptRoster))
-				continue;
-			dwId = RosterGetUnitId(ptRoster);
-			if (dwId == dwPlayerId)
-				continue;
-			switch (RosterGetClass(ptRoster))
-			{
-			case 0:
-				hCel = sgahPetIcons[0];
-				break;
-			case 1:
-				hCel = sgahPetIcons[1];
-				break;
-			case 4:
-				hCel = sgahPetIcons[2];
-				break;
-			case 3:
-				hCel = sgahPetIcons[3];
-				break;
-			case 2:
-				hCel = sgahPetIcons[4];
-				break;
-			case 6:
-				hCel = sgahPetIcons[16];
-				break;
-			case 5:
-				hCel = sgahPetIcons[17];
-				break;
-			default:
-				continue;
-			}
-			if (!hCel)
-				continue;
-			PartyDrawLifeBar(dwId, *pnX, 0);
-			PartyDrawRosterName(RosterGetName(ptRoster), *pnX, *pnY);
-			PartyStepY(pnY, pnStep);
-			memset(ptCelContext, 0, sizeof(D2CELCONTEXT));
-			ptCelContext->hCelFile = hCel;
-			D2GfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
-			fDrawn = TRUE;
-			*pnX += 56;
-		}
+		if (sgphPetIcons[i])
+			ArchiveFreeCel(sgphPetIcons[i]);
 	}
-	if (fDrawn)
-		return TRUE;
-	return FALSE;
-}
-
-static __inline void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY)
-{
-	int i;
-
-	if (ptUnit)
-	{
-		Unicode wszText[60];
-		for (i = 0; i < 30; i++)
-			((DWORD *)wszText)[i] = 0;
-		D2LangUnicodestrncpy(wszText, UnitGetName(ptUnit), 60);
-		wszText[59] = 0;
-		PartyDrawLabel((WORD *)wszText, nX, nY, 0);
-	}
-}
-
-static __inline BOOL PartyDrawHireling(D2CELCONTEXT *ptCelContext, UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep)
-{
-	DWORD dwPet;
-	int nIcon;
-	int nClass;
-
-	dwPet = RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE);
-	if (dwPet == (DWORD)-1)
-		return FALSE;
-	nClass = RosterPetsGetClass(dwPet);
-	switch (nClass)
-	{
-	case 271:
-		nIcon = 5;
-		break;
-	case 338:
-		nIcon = 6;
-		break;
-	case 359:
-		nIcon = 7;
-		break;
-	case 560:
-		nIcon = 2;
-		break;
-	case 561:
-		nIcon = 2;
-		break;
-	default:
-		return FALSE;
-	}
-	PartyDrawLifeBar(dwPet, *pnX, 7);
-	PartyDrawUnitName(UnitGetFromId(dwPet, 1), *pnX, *pnY);
-	PartyStepY(pnY, pnStep);
-	sgnPartyHirelingX = *pnX;
-	sgnPartyHirelingY = *pnY;
-	memset(ptCelContext, 0, sizeof(D2CELCONTEXT));
-	ptCelContext->hCelFile = sgahPetIcons[nIcon];
-	if (sgfPartyHirelingHover && sgdwPartyHirelingHoverTick && GetTickCount() - sgdwPartyHirelingHoverTick >= 700)
-		sgfPartyHirelingDropOk = TRUE;
-	if (sgfPartyHirelingDropOk)
-		D2GfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 7, 0);
-	else
-		D2GfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
-	*pnX += 56;
-	return TRUE;
+#line 183
+	ErrorManagerPoolFree(NULL, sgphPetIcons, D2_THIS_FILE, __LINE__, 0);
+	sgphPetIcons = NULL;
 }
 
 void __fastcall PartyInitColors(BOOL fForce)
@@ -222,9 +101,9 @@ void __fastcall PartyInitColors(BOOL fForce)
 			return;
 		sgbPetColorsSet = 1;
 	}
-	sgabPetColors[0] = (BYTE)D2WinPaletteGetColor(0, 128, 0);
-	sgabPetColors[1] = (BYTE)D2WinPaletteGetColor(192, 192, 0);
-	sgabPetColors[2] = (BYTE)D2WinPaletteGetColor(255, 0, 0);
+	sgabPetColors[0] = D2WinPaletteGetColor(0, 128, 0);
+	sgabPetColors[1] = D2WinPaletteGetColor(192, 192, 0);
+	sgabPetColors[2] = D2WinPaletteGetColor(255, 0, 0);
 }
 
 void __fastcall PartyResetColors(void)
@@ -232,87 +111,71 @@ void __fastcall PartyResetColors(void)
 	sgbPetColorsSet = 0;
 }
 
-void __fastcall PartyDrawIcons(void)
+HCELFILE __fastcall PartyGetPetIcon(UNIT *ptPlayer, int nPetType, DWORD *pdwPet, DWORD *pdwDrawLife)
 {
-	D2CELCONTEXT tCelContext;
-	UNIT *ptPlayer;
-	int nY;
-	int nStep;
-	int nX;
-	int nSplit;
-	BOOL fDrawn;
-	WORD wParty;
-	DWORD dwPlayerId;
+	PTPETTYPETXT ptPetType;
+	DWORD dwPet;
+	int nClass;
+	int nIcon;
+	int nSlot;
+	int i;
 
-	ptPlayer = UnitGetPlayer();
-	nY = 72;
-	nStep = 0;
-	nX = 15;
-	nSplit = ScrollGetSplit();
-	if (nSplit == 3 || nSplit == 2 || UIGetState(9) || UIGetState(11) || sgnPetIconMode == 2)
+	ptPetType = DataTblsGetPetType(nPetType);
+	if (ptPetType == NULL)
+		return NULL;
+	if (pdwDrawLife != NULL)
+		*pdwDrawLife = ptPetType->abFlags[PETTYPETXT_FLAG_drawhp >> 3] & gdwBitMasks[PETTYPETXT_FLAG_drawhp & 7];
+	dwPet = RosterPetsFindFirstOfKind(ptPlayer, nPetType, FALSE);
+	*pdwPet = dwPet;
+	if (dwPet == -1)
+		return NULL;
+	nClass = RosterPetsGetClass(dwPet);
+	nIcon = 0;
+	for (i = 1; i < NUM_PETICONS_ROW; i++)
 	{
-		sgfPartyHirelingDropOk = FALSE;
-		sgfPartyHirelingHover = FALSE;
-		return;
+		if (nClass == ptPetType->mclass[i - 1] && ptPetType->micon[i - 1][0])
+		{
+			nIcon = i;
+			break;
+		}
 	}
-	if (GameIsExpansion() && !UIGetState(35) && sgnPetIconMode != 2 && RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE) != (DWORD)-1)
-		UIChangeState(35, 0, 0);
-	wParty = FriendlyGetUnitParty(ptPlayer);
-	dwPlayerId = ptPlayer->dwId;
-	fDrawn = FALSE;
-	fDrawn |= PartyDrawMembers(&tCelContext, wParty, dwPlayerId, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawHireling(&tCelContext, ptPlayer, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawSummon(ptPlayer, 3, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawSinglePet(ptPlayer, 2, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawPetCount(ptPlayer, 4, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawPetCount(ptPlayer, 5, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawPetCount(ptPlayer, 6, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawPetCount(ptPlayer, 10, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawPetCount(ptPlayer, 11, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawPetCount(ptPlayer, 12, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawSinglePet(ptPlayer, 15, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawSummon(ptPlayer, 13, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawSummon(ptPlayer, 14, &nX, &nY, &nStep);
-	fDrawn |= PartyDrawSinglePet(ptPlayer, 16, &nX, &nY, &nStep);
-	if (!fDrawn)
-		UIChangeState(19, 1, 0);
-	if (sgbPartyPopupHireling && !UIGetState(36) && UIChangeState(36, 0, 0))
+	nSlot = nPetType * NUM_PETICONS_ROW + nIcon;
+	if (sgphPetIcons[nSlot] == NULL)
 	{
-		SRegSaveValue("Diablo II", "PopupHireling", 0, 1);
-		sgbPartyPopupHireling = 0;
-	}
-	if (sgfPartyHirelingHover && sgfPartyHirelingDropOk)
-	{
-		const WORD *pwszClick;
-		const WORD *pwszFormat;
-		const WORD *pwszSpace;
-		Unicode wszText[256];
+		char szPath[256];
 
-		wszText[0] = 0;
-		pwszClick = (const WORD *)D2LangStrGetStringByIndex(22690);
-		pwszFormat = (const WORD *)D2LangStrGetStringByIndex(22691);
-		pwszSpace = (const WORD *)D2LangStrGetStringByIndex(3998);
-		D2LangUnicodesprintf(256, wszText, pwszFormat, UICmdTblFormatKeyShortName(54, 1));
-		D2LangUnicodestrcat(wszText, pwszSpace);
-		D2LangUnicodestrcat(wszText, pwszClick);
-		D2WinFontSetHoverText(wszText, sgnPartyHirelingX, sgnPartyHirelingY + 36, 0, 0);
+		sprintf(szPath, "hireables\\%s", ptPetType->baseicon + nIcon * 32);
+		sgphPetIcons[nSlot] = UILoadCel(szPath);
 	}
+	return sgphPetIcons[nSlot];
 }
 
-static __inline void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType)
+static __inline int PartyMin(int nA, int nB)
+{
+	if (nA < nB)
+		return nA;
+	return nB;
+}
+
+static __inline int PartyMax(int nA, int nB)
+{
+	if (nA > nB)
+		return nA;
+	return nB;
+}
+
+static void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPetType)
 {
 	int nLife;
 	int nRight;
 	int nEnd;
 	BYTE bColor;
 
-	if (dwPetType)
-		nLife = (int)RosterPetsGetLife(dwId);
-	else
-		nLife = (int)RosterGetLife(dwId);
+	nLife = dwPetType ? RosterPetsGetLife(dwId) : RosterGetLife(dwId);
 	if (!nLife)
 		return;
 	nEnd = nX + 46;
+	nLife = PartyMin(PartyMax(nLife, 0), 100);
 	nRight = nLife * 46 / 100 + nX;
 	PartyInitColors(FALSE);
 	bColor = sgabPetColors[0];
@@ -320,19 +183,19 @@ static __inline void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPet
 		bColor = sgabPetColors[1];
 	if (nLife < 25)
 		bColor = sgabPetColors[2];
-	D2GfxScaleFillSpan(nX, 14, nRight, 19, (dwPetType & 0xFFFFFF00) | bColor, 5);
+	D2GfxScaleFillSpan(nX, 14, nRight, 19, bColor, 5);
 	D2GfxScaleFillSpan(nRight, 14, nEnd, 19, 0, 5);
 }
 
-static __inline void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, DWORD dwArg)
+static __inline void PartyDrawLabel(Unicode *pwszText, int nX, int nY, DWORD dwArg)
 {
 	DWORD dwFont;
-	WORD *pwszEnd;
+	Unicode *pwszEnd;
 
 	dwFont = D2WinFontSet(6);
-	pwszEnd = &pwszText[59];
+	pwszEnd = &pwszText[31];
 	while (D2WinFontGetTextWidth(pwszText) > 66)
-		*--pwszEnd = 0;
+		(--pwszEnd)->wUnit = 0;
 	nX += 22 - D2WinFontGetTextWidth(pwszText) / 2;
 	if (nX < 0)
 		nX = 0;
@@ -340,85 +203,60 @@ static __inline void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, D
 	D2WinFontSet(dwFont);
 }
 
-static __inline void __fastcall PartyDrawCount(int nCount, int nX)
+static void __fastcall PartyDrawUnitName(UNIT *ptUnit, int nX, int nY)
 {
-	Unicode wszNumber[60];
-	Unicode wszText[60];
-	char szNumber[60];
+	if (ptUnit)
+	{
+		Unicode wszText[32];
+
+		memset(wszText, 0, sizeof(wszText));
+		Unicode::strncpy(wszText, UnitGetName(ptUnit), 32);
+		wszText[31] = 0;
+		PartyDrawLabel(wszText, nX, nY, 0);
+	}
+}
+
+static void __fastcall PartyDrawPetLabel(int nPetType, int nX, int nY)
+{
+	PTPETTYPETXT ptPetType;
+
+	ptPetType = DataTblsGetPetType(nPetType);
+	if (ptPetType != NULL && ptPetType->name > 0 && ptPetType->name != 5382)
+	{
+		Unicode wszText[32];
+
+		Unicode::strcpy(wszText, StrGetStringByIndex(ptPetType->name));
+		PartyDrawLabel(wszText, nX, nY, 0);
+	}
+}
+
+static void __fastcall PartyDrawCount(int nCount, int nX)
+{
+	Unicode wszNumber[32];
+	Unicode wszText[32];
+	char szNumber[32];
 	Unicode *pwszEnd;
 	DWORD dwFont;
-	int i;
 
 	sprintf(szNumber, "%d", nCount);
-	for (i = 0; i < 30; i++)
-		((DWORD *)wszText)[i] = 0;
-	Unicode::toUnicode(wszNumber, szNumber, 60);
-	Unicode::strncpy(wszText, wszNumber, 60);
-	wszText[59] = 0;
+	memset(wszText, 0, sizeof(wszText));
+	Unicode::toUnicode(wszNumber, szNumber, 32);
+	Unicode::strncpy(wszText, wszNumber, 32);
+	wszText[31] = 0;
 	pwszEnd = &wszText[Unicode::strlen(wszText)];
 	while (D2WinFontGetTextWidth(wszText) > 46)
-		*--pwszEnd = 0;
+		(--pwszEnd)->wUnit = 0;
 	dwFont = D2WinFontSet(6);
 	D2WinFontDrawText(wszText, nX + 8, 55, 0, 0);
 	D2WinFontSet(dwFont);
 }
 
-static __inline void __fastcall PartyDrawPetLabel(int nKind, int nX, int nY)
+static __inline void PartyDrawRosterName(const char *pszName, int nX, int nY)
 {
-	Unicode wszText[60];
-	int nString;
+	Unicode wszText[32];
 
-	switch (nKind)
-	{
-	case 3:
-		nString = 4052;
-		break;
-	case 4:
-		nString = 4053;
-		break;
-	case 5:
-		nString = 4054;
-		break;
-	case 6:
-		nString = 4055;
-		break;
-	case 2:
-		nString = 4056;
-		break;
-	case 10:
-		nString = 22320;
-		break;
-	case 11:
-		nString = 22321;
-		break;
-	case 12:
-		nString = 22330;
-		break;
-	case 15:
-		nString = 22322;
-		break;
-	case 14:
-		nString = 22328;
-		break;
-	case 13:
-		nString = 22329;
-		break;
-	case 16:
-		nString = 22332;
-		break;
-	default:
-		return;
-	}
-	D2LangUnicodestrcpy(wszText, D2LangStrGetStringByIndex(nString));
-	PartyDrawLabel((WORD *)wszText, nX, nY, 0);
-}
-
-void __fastcall PartyDrawRosterName(const char *pszName, int nX, int nY)
-{
-	Unicode wszText[60];
-
-	Unicode::toUnicode(wszText, pszName, 60);
-	PartyDrawLabel((WORD *)wszText, nX, nY, 0);
+	Unicode::toUnicode(wszText, pszName, 32);
+	PartyDrawLabel(wszText, nX, nY, 0);
 }
 
 static __inline void __fastcall PartyStepY(int *pnY, int *pnStep)
@@ -435,167 +273,225 @@ static __inline void __fastcall PartyStepY(int *pnY, int *pnStep)
 	}
 }
 
-static BOOL __fastcall PartyDrawSinglePet(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep)
+static __inline BOOL PartyDrawMembers(UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep)
+{
+	ROSTERINFO *ptRoster;
+	HCELFILE hCel;
+	DWORD dwId;
+	BOOL fDrawn;
+	WORD wParty;
+	DWORD dwPlayerId;
+
+	fDrawn = FALSE;
+	wParty = FriendlyGetUnitParty(ptPlayer);
+	dwPlayerId = UnitGetId(ptPlayer);
+	if (wParty != 65535 && !sgnPetIconMode)
+	{
+		for (ptRoster = RosterGetNext(NULL); ptRoster; ptRoster = RosterGetNext(ptRoster))
+		{
+			if (wParty != RosterGetSharedParty(ptRoster))
+				continue;
+			dwId = RosterGetUnitId(ptRoster);
+			if (dwId == dwPlayerId)
+				continue;
+			switch (RosterGetClass(ptRoster))
+			{
+			case 0:
+				hCel = sgahClassIcons[0];
+				break;
+			case 1:
+				hCel = sgahClassIcons[1];
+				break;
+			case 4:
+				hCel = sgahClassIcons[2];
+				break;
+			case 3:
+				hCel = sgahClassIcons[3];
+				break;
+			case 2:
+				hCel = sgahClassIcons[4];
+				break;
+			case 6:
+				hCel = sgahClassIcons[5];
+				break;
+			case 5:
+				hCel = sgahClassIcons[6];
+				break;
+			default:
+				continue;
+			}
+			if (!hCel)
+				continue;
+			PartyDrawLifeBar(dwId, *pnX, 0);
+			PartyDrawRosterName(RosterGetName(ptRoster), *pnX, *pnY);
+			PartyStepY(pnY, pnStep);
+			D2CELCONTEXT tCelContext;
+			memset(&tCelContext, 0, sizeof(tCelContext));
+			tCelContext.hCelFile = hCel;
+			D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
+			fDrawn = TRUE;
+			*pnX += 56;
+		}
+	}
+	if (fDrawn)
+		return TRUE;
+	return FALSE;
+}
+
+static __inline BOOL PartyDrawHireling(UNIT *ptPlayer, int *pnX, int *pnY, int *pnStep)
 {
 	D2CELCONTEXT tCelContext;
 	DWORD dwPet;
-	int nIcon;
 
-	dwPet = RosterPetsFindFirstOfKind(ptPlayer, nKind, FALSE);
-	if (dwPet == (DWORD)-1)
-		return FALSE;
-	switch (nKind)
-	{
-	case 2:
-		nIcon = 15;
-		break;
-	case 15:
-		nIcon = 20;
-		break;
-	case 16:
-		nIcon = 27;
-		break;
-	default:
-		return FALSE;
-	}
-	PartyDrawLifeBar(dwPet, *pnX, nKind);
-	PartyDrawPetLabel(nKind, *pnX, *pnY);
-	PartyStepY(pnY, pnStep);
 	memset(&tCelContext, 0, sizeof(tCelContext));
-	tCelContext.hCelFile = sgahPetIcons[nIcon];
+	tCelContext.hCelFile = PartyGetPetIcon(ptPlayer, 7, &dwPet, NULL);
+	if (tCelContext.hCelFile == NULL)
+		return FALSE;
+	PartyDrawLifeBar(dwPet, *pnX, 7);
+	PartyDrawUnitName(UnitGetFromId(dwPet, UNIT_MONSTER), *pnX, *pnY);
+	PartyStepY(pnY, pnStep);
+	sgnPartyHirelingX = *pnX;
+	sgnPartyHirelingY = *pnY;
+	if (sgfPartyHirelingHover && sgdwPartyHirelingHoverTick && GetTickCount() - sgdwPartyHirelingHoverTick >= 700)
+		sgfPartyHirelingDropOk = TRUE;
+	if (sgfPartyHirelingDropOk)
+		D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 7, 0);
+	else
+		D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
+	*pnX += 56;
+	return TRUE;
+}
+
+static BOOL __fastcall PartyDrawPet(UNIT *ptPlayer, int nPetType, int *pnX, int *pnY, int *pnStep)
+{
+	D2CELCONTEXT tCelContext;
+	DWORD dwPet;
+
+	memset(&tCelContext, 0, sizeof(tCelContext));
+	tCelContext.hCelFile = PartyGetPetIcon(ptPlayer, nPetType, &dwPet, NULL);
+	if (tCelContext.hCelFile == NULL)
+		return FALSE;
+	PartyDrawLifeBar(dwPet, *pnX, nPetType);
+	PartyDrawPetLabel(nPetType, *pnX, *pnY);
+	PartyStepY(pnY, pnStep);
 	D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
 	return TRUE;
 }
 
-static BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep)
+static BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nPetType, int *pnX, int *pnY, int *pnStep)
 {
 	D2CELCONTEXT tCelContext;
 	DWORD dwPet;
-	BOOL fLife;
+	DWORD dwDrawLife;
 	int nCount;
-	int nIcon;
 
-	nCount = (int)RosterPetsCalcKindCount(ptPlayer, nKind);
+	nCount = RosterPetsCalcKindCount(ptPlayer, nPetType);
 	if (!nCount)
 		return FALSE;
-	switch (nKind)
-	{
-	case 4:
-		nIcon = 8;
-		fLife = TRUE;
-		break;
-	case 5:
-		nIcon = 9;
-		fLife = TRUE;
-		break;
-	case 6:
-		nIcon = 10;
-		fLife = TRUE;
-		break;
-	case 10:
-		nIcon = 18;
-		fLife = FALSE;
-		break;
-	case 11:
-		nIcon = 19;
-		fLife = TRUE;
-		break;
-	case 12:
-		nIcon = 19;
-		fLife = TRUE;
-		break;
-	default:
+	memset(&tCelContext, 0, sizeof(tCelContext));
+	dwDrawLife = 0;
+	tCelContext.hCelFile = PartyGetPetIcon(ptPlayer, nPetType, &dwPet, &dwDrawLife);
+	if (tCelContext.hCelFile == NULL)
 		return FALSE;
-	}
-	if (nCount == 1 && fLife)
+	if (nCount == 1 && dwDrawLife)
 	{
-		dwPet = RosterPetsFindFirstOfKind(ptPlayer, nKind, FALSE);
-		PartyDrawLifeBar(dwPet, *pnX, nKind);
+		dwPet = RosterPetsFindFirstOfKind(ptPlayer, nPetType, FALSE);
+		PartyDrawLifeBar(dwPet, *pnX, nPetType);
 	}
 	PartyDrawCount(nCount, *pnX);
-	PartyDrawPetLabel(nKind, *pnX, *pnY);
+	PartyDrawPetLabel(nPetType, *pnX, *pnY);
 	PartyStepY(pnY, pnStep);
-	memset(&tCelContext, 0, sizeof(tCelContext));
-	tCelContext.hCelFile = sgahPetIcons[nIcon];
 	D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
 	return TRUE;
 }
 
-static BOOL __fastcall PartyDrawSummon(UNIT *ptPlayer, int nKind, int *pnX, int *pnY, int *pnStep)
+static BOOL __fastcall PartyDrawSinglePet(UNIT *ptPlayer, int nPetType, int *pnX, int *pnY, int *pnStep)
 {
 	D2CELCONTEXT tCelContext;
 	DWORD dwPet;
-	int nIcon;
 
-	dwPet = RosterPetsFindFirstOfKind(ptPlayer, nKind, FALSE);
-	if (dwPet == (DWORD)-1)
-		return FALSE;
-	switch (nKind)
-	{
-	case 3:
-		switch (RosterPetsGetClass(dwPet))
-		{
-		case 289:
-			nIcon = 11;
-			break;
-		case 290:
-			nIcon = 12;
-			break;
-		case 291:
-			nIcon = 13;
-			break;
-		case 292:
-			nIcon = 14;
-			break;
-		default:
-			return FALSE;
-		}
-		break;
-	case 13:
-		switch (RosterPetsGetClass(dwPet))
-		{
-		case 422:
-			nIcon = 24;
-			break;
-		case 423:
-			nIcon = 25;
-			break;
-		case 424:
-			nIcon = 26;
-			break;
-		default:
-			return FALSE;
-		}
-		break;
-	case 14:
-		switch (RosterPetsGetClass(dwPet))
-		{
-		case 425:
-			nIcon = 21;
-			break;
-		case 426:
-			nIcon = 22;
-			break;
-		case 427:
-			nIcon = 23;
-			break;
-		default:
-			return FALSE;
-		}
-		break;
-	default:
-		return FALSE;
-	}
-	PartyDrawLifeBar(dwPet, *pnX, nKind);
-	PartyDrawPetLabel(nKind, *pnX, *pnY);
-	PartyStepY(pnY, pnStep);
 	memset(&tCelContext, 0, sizeof(tCelContext));
-	tCelContext.hCelFile = sgahPetIcons[nIcon];
+	tCelContext.hCelFile = PartyGetPetIcon(ptPlayer, nPetType, &dwPet, NULL);
+	if (tCelContext.hCelFile == NULL)
+		return FALSE;
+	PartyDrawLifeBar(dwPet, *pnX, nPetType);
+	PartyDrawPetLabel(nPetType, *pnX, *pnY);
+	PartyStepY(pnY, pnStep);
 	D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
 	return TRUE;
+}
+
+void __fastcall PartyDrawIcons(void)
+{
+	PTPETTYPETXT ptPetType;
+	UNIT *ptPlayer;
+	int nY;
+	int nStep;
+	int nX;
+	int nSplit;
+	BOOL fDrawn;
+	int i;
+
+	ptPlayer = UnitGetPlayer();
+	nY = 72;
+	nStep = 0;
+	nX = 15;
+	nSplit = ScrollGetSplit();
+	if (nSplit == 3 || nSplit == 2 || UIGetState(9) || UIGetState(11) || sgnPetIconMode == 2)
+	{
+		sgfPartyHirelingDropOk = FALSE;
+		sgfPartyHirelingHover = FALSE;
+		return;
+	}
+	if (GameIsExpansion() && !UIGetState(35) && sgnPetIconMode != 2 && RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE) != -1)
+		UIChangeState(35, 0, 0);
+	fDrawn = FALSE;
+	fDrawn |= PartyDrawMembers(ptPlayer, &nX, &nY, &nStep);
+	fDrawn |= PartyDrawHireling(ptPlayer, &nX, &nY, &nStep);
+	for (i = 0; i < sgptDataTables->nNumPetTypes; i++)
+	{
+		ptPetType = DataTblsGetPetType(i);
+		if (ptPetType == NULL)
+			continue;
+		switch (ptPetType->icontype)
+		{
+		case 1:
+			fDrawn |= PartyDrawPet(ptPlayer, i, &nX, &nY, &nStep);
+			break;
+		case 2:
+			fDrawn |= PartyDrawPetCount(ptPlayer, i, &nX, &nY, &nStep);
+			break;
+		case 3:
+			fDrawn |= PartyDrawSinglePet(ptPlayer, i, &nX, &nY, &nStep);
+			break;
+		}
+	}
+	if (!fDrawn)
+		UIChangeState(19, 1, 0);
+	if (sgbPartyPopupHireling && !UIGetState(36) && UIChangeState(36, 0, 0))
+	{
+		SRegSaveValue("Diablo II", "PopupHireling", 0, 1);
+		sgbPartyPopupHireling = 0;
+	}
+	if (sgfPartyHirelingHover && sgfPartyHirelingDropOk)
+	{
+		const Unicode *pwszClick;
+		const Unicode *pwszFormat;
+		const Unicode *pwszSpace;
+		Unicode wszText[256];
+
+		wszText[0] = 0;
+		pwszClick = StrGetStringByIndex(22690);
+		pwszFormat = StrGetStringByIndex(22691);
+		pwszSpace = StrGetStringByIndex(3998);
+		Unicode::sprintf(256, wszText, pwszFormat, UICmdTblFormatKeyShortName(54, 1));
+		UITextAppend(wszText, pwszSpace);
+		UITextAppend(wszText, pwszClick);
+		D2WinFontSetHoverText(wszText, sgnPartyHirelingX, sgnPartyHirelingY + 36, 0, 0);
+	}
 }
 
 void __fastcall PartyUpdatePanel(void)
@@ -621,7 +517,7 @@ void __fastcall PartyUpdatePanel(void)
 	if (fShow)
 	{
 		dwPet = RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE);
-		if (dwPet == (DWORD)-1 || (hPet = UnitGetFromId(dwPet, UNIT_MONSTER)) != NULL && UnitIsDead(hPet))
+		if (dwPet == -1 || (hPet = UnitGetFromId(dwPet, UNIT_MONSTER)) != NULL && UnitIsDead(hPet))
 		{
 			sgdwPartyHirelingHoverTick = 0;
 			sgfPartyHirelingHover = FALSE;
@@ -652,12 +548,12 @@ void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
 		SMsgBreakHandlerChain(ptMsg);
 	}
 	ptPlayer = UnitGetPlayer();
-	if (RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE) != (DWORD)-1)
+	if (RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE) != -1)
 	{
 		ptMsg->dwHandled = 0;
 		return;
 	}
-	ptUnit = UnitGetFromId((DWORD)-1, 1);
+	ptUnit = UnitGetFromId(-1, 1);
 	if (!ptUnit)
 	{
 		ptMsg->dwHandled = 0;
@@ -669,21 +565,21 @@ void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
 	SMsgBreakHandlerChain(ptMsg);
 }
 
-static __inline BOOL PartyTestOnHirelingIcon(int nX, int nY)
+BOOL __fastcall PartyTestOnHirelingIcon(_PARAMS *ptMsg)	/* FIT: the word (external): static in 1.09d's text, 1.14d's bytes fit both */
 {
+	int nX, nY;
+
+	nX = (WORD)ptMsg->dwLParam;
+	nY = ptMsg->dwLParam >> 16;
 	return sgnPetIconMode != 2 && nX >= sgnPartyHirelingX && nX <= sgnPartyHirelingX + 46 && nY >= 24 && nY <= 60;
 }
 
 void __stdcall PartyOnHirelingButtonUp(_PARAMS *ptMsg)
 {
-	int nX, nY;
-
 	if (!GameIsExpansion())
 		return;
-	nY = (int)(ptMsg->dwLParam >> 16);
-	nX = (WORD)ptMsg->dwLParam;
 	ptMsg->dwHandled = 0;
-	if (!PartyTestOnHirelingIcon(nX, nY))
+	if (!PartyTestOnHirelingIcon(ptMsg))
 	{
 		sgdwPartyHirelingHoverTick = 0;
 		return;
@@ -714,22 +610,22 @@ BOOL __fastcall PartyTestHirelingItem(BOOL fSound)
 	if (!hItem)
 		return FALSE;
 	dwId = RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE);
-	if (dwId == (DWORD)-1)
+	if (dwId == -1)
 		return FALSE;
-#line 1054
-	if (!ITEMSDataTestFlagsDebug(hItem, 16) || ITEMSDataTestFlagsDebug(hItem, 256))
+#line 955
+	if (!ITEMSDataTestFlags(hItem, 16) || ITEMSDataTestFlags(hItem, 256))
 	{
 		if (fSound)
-			UnitSndPlayEventById(dwId, 1, 85);
+			UnitSndPlayEventById(dwId, 1, 86);
 		return FALSE;
 	}
-	if (D2CommonITEMSIsA(hItem, 76) || D2CommonITEMSIsA(hItem, 80) || D2CommonITEMSIsA(hItem, 81))
+	if (ITEMSIsA(hItem, 76) || ITEMSIsA(hItem, 80) || ITEMSIsA(hItem, 81))
 	{
 		if (fSound)
-			UnitSndPlayEventById(dwId, 1, 83);
+			UnitSndPlayEventById(dwId, 1, 84);
 		return TRUE;
 	}
-	if (D2CommonITEMSIsA(hItem, 3) || D2CommonITEMSIsA(hItem, 37))
+	if (ITEMSIsA(hItem, 3) || ITEMSIsA(hItem, 37))
 		fOk = TRUE;
 	ptHireling = UnitGetFromId(dwId, UNIT_MONSTER);
 	if (!ptHireling)
@@ -737,49 +633,45 @@ BOOL __fastcall PartyTestHirelingItem(BOOL fSound)
 	switch ((int)RosterPetsGetClass(dwId))
 	{
 	case 271:
-		if (D2CommonITEMSIsA(hItem, 27))
+		if (ITEMSIsA(hItem, 27))
 			fOk = TRUE;
 		break;
 	case 338:
-		if (D2CommonITEMSIsA(hItem, 33) || D2CommonITEMSIsA(hItem, 34))
+		if (ITEMSIsA(hItem, 33) || ITEMSIsA(hItem, 34))
 			fOk = TRUE;
 		break;
 	case 359:
-		if (D2CommonITEMSIsA(hItem, 2))
+		if (ITEMSIsA(hItem, 2))
 			fOk = TRUE;
-		if (D2CommonITEMSIsA(hItem, 30) && !D2CommonITEMSGetTypeTwoHanded(hItem))
+		if (ITEMSIsA(hItem, 30) && !ITEMSGetTypeTwoHanded(hItem))
 			fOk = TRUE;
 		break;
 	case 560:
-		if (D2CommonITEMSIsA(hItem, 28) && !D2CommonITEMSGetTypeTwoHanded(hItem))
+		if (ITEMSIsA(hItem, 28) && !ITEMSGetTypeTwoHanded(hItem))
 			fOk = TRUE;
 		break;
 	case 561:
-		if (D2CommonITEMSIsA(hItem, 30))
+		if (ITEMSIsA(hItem, 30))
 			fOk = TRUE;
 		break;
 	}
 	if (!fOk)
 	{
 		if (fSound)
-			UnitSndPlayEventById(dwId, 1, 84);
+			UnitSndPlayEventById(dwId, 1, 85);
 	}
-	else if (!D2CommonITEMSTestFitsInventorySpace(hItem, ptHireling, NULL, NULL, NULL))
+	else if (!ITEMSTestFitsInventorySpace(hItem, ptHireling, 0, NULL, NULL, NULL))
 		fOk = FALSE;
 	return fOk;
 }
 
 void __stdcall PartyOnHirelingMouseMove(_PARAMS *ptMsg)
 {
-	int nX, nY;
-
 	if (!GameIsExpansion())
 		return;
 	ptMsg->dwHandled = 0;
 	sgfPartyHirelingHover = FALSE;
-	nX = (WORD)ptMsg->dwLParam;
-	nY = (int)(ptMsg->dwLParam >> 16);
-	if (!PartyTestOnHirelingIcon(nX, nY))
+	if (!PartyTestOnHirelingIcon(ptMsg))
 	{
 		sgfPartyHirelingDropOk = FALSE;
 		sgdwPartyHirelingHoverTick = 0;
@@ -789,7 +681,7 @@ void __stdcall PartyOnHirelingMouseMove(_PARAMS *ptMsg)
 		sgdwPartyHirelingHoverTick = GetTickCount();
 	if (!PartyGetCursorItem())
 	{
-		if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) != (DWORD)-1)
+		if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) != -1)
 		{
 			sgfPartyHirelingHover = TRUE;
 			if (GetTickCount() - sgdwPartyHirelingHoverTick >= 700)
@@ -839,14 +731,10 @@ void __cdecl PartyToggleIcons(void)
 
 void __stdcall PartyOnHirelingButtonDown(_PARAMS *ptMsg)
 {
-	int nX, nY;
-
 	if (!GameIsExpansion())
 		return;
-	nY = (int)(ptMsg->dwLParam >> 16);
-	nX = (WORD)ptMsg->dwLParam;
 	ptMsg->dwHandled = 0;
-	if (!PartyTestOnHirelingIcon(nX, nY))
+	if (!PartyTestOnHirelingIcon(ptMsg))
 	{
 		sgdwPartyHirelingHoverTick = 0;
 		return;
@@ -862,7 +750,7 @@ void __stdcall PartyOnHirelingButtonDown(_PARAMS *ptMsg)
 			return;
 		if (UIGetState(36))
 			return;
-		if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) == (DWORD)-1)
+		if (RosterPetsFindFirstOfKind(UnitGetPlayer(), 7, FALSE) == -1)
 			return;
 		UIChangeState(36, 0, 0);
 	}

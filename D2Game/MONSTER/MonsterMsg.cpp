@@ -1,30 +1,31 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterMsg.cpp"
+/* The statement logic of MonsterSendSkill and MonsterSendMode (its end) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterMsg.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
-#include "D2CMP.imports.h"
+#include "D2CMP.h"
 #include "../GAME/Clients.h"
 #include "../GAME/SCmd.h"
-#include "../GAME/Targets.h"
+#include "../INVENTORY/InvMode.h"
 #include "Monster.h"
 #include "MonsterAI.h"
 #include "MonsterEval.h"
 #include "MonsterMsg.h"
 #include "MonsterUnique.h"
-#include "../QUESTS/QUESTS.h"
-#include "../QUESTS/a4q2.h"
+#include "MonsterRead.h"
 #include "../UNIT/SUnit.h"
-#include "../UNIT/SUnitDmg.h"
+#include "../UNIT/SUnitMsg.h"
+#include "../UNIT/SUNITNPC.h"
+#include "../UNIT/sunitproxy.h"
 #include "../AI/AiGeneral.h"
-#include "../GUILDS/Guilds.h"
 
 struct MONMODEINFO
 {
-	DWORD field_00;
-	DWORD field_04;
-	DWORD field_08;
-	DWORD field_0c;
-	DWORD field_10;
-	DWORD field_14;
+	DWORD fTarget;
+	DWORD fStep;
+	DWORD fMove;
+	DWORD fAttack;
+	DWORD dwInfoSpot;
+	DWORD dwInfoUnit;
 };
 typedef struct MONMODEINFO MONMODEINFO;
 static const MONMODEINFO sgatMonModeInfo[16] =
@@ -47,63 +48,139 @@ static const MONMODEINFO sgatMonModeInfo[16] =
 		{1, 1, 1, 0, 23, 24},
 };
 
+void __fastcall MonsterModeUpdateClient(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, BOOL fSent)
+{
+	UNIT *hPlayer;
+	BYTE *pbMods;
+	BYTE bField;
+	BYTE bLife;
+	WORD wName;
+	WORD wPacked;
+	WORD wField;
+	WORD wFlags;
+	DWORD dwId;
+
+	if (UnitReadFlag(hUnit, 65536))
+	{
+		SCmdSendUnit(ptClient, S2C_UNIT_WARP, (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), (WORD)UnitReadX(hUnit), (WORD)UnitReadY(hUnit), 1);
+		SUnitUpdateClients(ptGame, hUnit, NULL);
+	}
+	if (UnitReadFlag0(hUnit, 1))
+		MonsterSendMode(ptGame, hUnit, ptClient);
+	UnitClearFlag0(hUnit, 524288);
+	SUnitMsgSendQueued(hUnit, ptClient);
+	if (UnitReadFlag0(hUnit, 256))
+		SUnitMsgSendChat(hUnit, ptClient);
+	if (UnitReadFlag(hUnit, 1))
+	{
+		hPlayer = ClientGetPlayerUnit(ptClient, FALSE);
+		if (hPlayer && MonsterAIThreatAcked(hUnit, hPlayer))
+			SUnitProxySendItems(ptGame, hUnit, hPlayer, ptClient);
+		else if (MonsterGetHirelingKind(hUnit) && AiGetOwner(hUnit) == hPlayer)
+			INVENTORYModeSendItems(ptGame, hUnit, ptClient, NULL);
+	}
+	if (UnitReadFlag0(hUnit, 1024))
+		SUnitNpcSendUnitEvent(hUnit, ptClient);
+	if (UnitReadFlag0(hUnit, UNITFLAG0_8000))
+	{
+		bField = (BYTE)hUnit->dwHitClass;
+		bLife = MonsterReadLifeShare(hUnit);
+		StatsUnitSetValue(hUnit, STATS_LAST_SENT_HP_PCT, bLife, 0);
+		if (bLife > 1)
+			bLife--;
+		if (MonsterUniqueTestFlags(hUnit, MONUNIQUE_BURST))
+			bLife |= 128;
+		SCmdSendUnitMode(ptClient, 12, 1, UnitGetId(hUnit), 19, bField, bLife);
+	}
+	if (!fSent && StatsUnitTestAnyActiveState(hUnit))
+		SUnitMsgSendStates(hUnit, ptClient, 0);
+	if (StatsTestHasOverlay(hUnit))
+		SUnitMsgSendOverlay(hUnit, ptClient);
+	if (UnitReadFlag0(hUnit, 2048) && MonsterTestFlags(hUnit, AIFLAG_01))
+	{
+		pbMods = MonsterUnitGetUniqueMods(hUnit);
+		if (pbMods)
+		{
+			wName = MonsterUnitGetNameNumber(hUnit);
+			wPacked = pbMods[0] | (pbMods[1] << 8);
+			wField = pbMods[2];
+			wFlags = (WORD)MonsterUniqueTestFlags(hUnit, MONUNIQUE_CHAMPION);
+			dwId = UnitGetId(hUnit);
+			SCmdSendMonsterMods(ptClient, dwId, 1, wName, wPacked, wField, wFlags);
+		}
+	}
+}
+
+__inline void MonsterSendSkill(CLIENT *hClient, UNIT *hTarget, UNIT *hMonster)
+{
+	void *pSkill;
+	DWORD dwSkill;
+	DWORD dwUnitId;
+	BYTE bLevel;
+
+	pSkill = UnitGetSkillThirdCached(hMonster);
+	if (pSkill == NULL)
+		return;
+#line 150
+	dwSkill = SkillsGetNodeType(pSkill, D2_THIS_FILE, __LINE__);
+	bLevel = (BYTE)SkillsCalcNodeLevel(hMonster, pSkill, 1);
+	dwUnitId = UnitGetId(hMonster);
+	if (hTarget && ClientSeesUnit(hTarget, hClient))
+		SCmdSendUnitAt(hClient, 1, dwUnitId, (BYTE)UnitGetType(hTarget), UnitGetId(hTarget), dwSkill, 0, bLevel, 0);
+	else
+		SCmdSendTargetPoint(hClient, 1, dwUnitId, (WORD)PathGetTargetX(hMonster->ptPath), (WORD)PathGetTargetY(hMonster->ptPath), (WORD)dwSkill, 0, bLevel, 0);
+}
+
 void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 {
 	const MONMODEINFO *ptModeInfo;
 	UNIT *hTarget;
-	PATH *hPath;
-	SKILL *pSkill;
+	void *hPath;
 	DWORD dwMode;
 	DWORD dwInfo;
 	DWORD dwParam1;
 	DWORD dwParam2;
-	DWORD dwNodeType;
-	DWORD dwUnitId;
-	WORD wSkillArg;
 	int nPathType;
-	int nLife;
-	int nMaxLife;
 	DWORD dwCmd;
 	BYTE bField0;
 	BYTE bField1;
 	BYTE bField2;
 	BYTE bField3;
-	BYTE bCombined;
 
 	bField0 = 0;
 	bField1 = 0;
 	bField2 = 0;
 	bField3 = 0;
-#line 194
+#line 212
 	D2ASSERT(hMonster);
-#line 195
+#line 213
 	D2ASSERT(hClient);
-	dwMode = hMonster->dwMode;
+	dwMode = UnitGetMode(hMonster);
 	ptModeInfo = &sgatMonModeInfo[dwMode];
 	hTarget = SUnitGetTarget(ptGame, hMonster);
-	if ((hTarget && !ClientSeesUnit(hTarget, hClient)) || !ptModeInfo->field_00)
+	if ((hTarget && !ClientSeesUnit(hTarget, hClient)) || !ptModeInfo->fTarget)
 		hTarget = NULL;
 	if (dwMode != 14 && !UnitGetSkillThirdCached(hMonster))
 	{
 
 		hPath = hMonster->ptPath;
-#line 212
+#line 230
 		D2ASSERT(hPath);
 		if (hTarget)
 		{
-			dwInfo = ptModeInfo->field_14;
-			dwParam1 = hTarget->eType;
-			dwParam2 = hTarget->dwId;
 			dwCmd = 104;
+			dwInfo = ptModeInfo->dwInfoUnit;
+			dwParam1 = UnitGetType(hTarget);
+			dwParam2 = UnitGetId(hTarget);
 			switch (dwMode)
 			{
 			case 2:
 			case 15:
-				nPathType = (int)PathGetType(hPath);
+				nPathType = PathGetType(hPath);
 				if (nPathType >= 5 && nPathType <= 6)
 				{
 					dwCmd = 103;
-					dwInfo = ptModeInfo->field_10;
+					dwInfo = ptModeInfo->dwInfoSpot;
 					dwParam1 = PathGetStepX(hPath);
 					dwParam2 = PathGetStepY(hPath);
 				}
@@ -112,9 +189,9 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 		}
 		else
 		{
-			dwInfo = ptModeInfo->field_10;
+			dwInfo = ptModeInfo->dwInfoSpot;
 			dwCmd = 103;
-			if (ptModeInfo->field_04)
+			if (ptModeInfo->fStep)
 			{
 				dwParam1 = PathGetStepX(hPath);
 				dwParam2 = PathGetStepY(hPath);
@@ -128,97 +205,76 @@ void __fastcall MonsterSendMode(GAME *ptGame, UNIT *hMonster, CLIENT *hClient)
 		switch (dwMode)
 		{
 		case 6:
-			if (!hTarget)
+			if (hTarget == NULL)
 			{
 				dwParam1 = 0;
-				dwParam2 = (DWORD)-1;
+				dwParam2 = -1;
 			}
 			break;
 		case 0:
 			bField0 = PathGetFacing(hPath);
-			bField1 = (BYTE)UNIT5(hMonster)->dwHitClass;
+			bField1 = (BYTE)hMonster->dwHitClass;
 			break;
 		case 12:
 			bField0 = PathGetFacing(hPath);
 			break;
 		case 13:
 			bField0 = PathGetSquareCountdown(hPath);
-			nLife = StatsUnitGetValue(hMonster, 6) >> 8;
-			nMaxLife = StatsUnitCalcMaxHp(hMonster) >> 8;
-			if (nMaxLife)
-				bField1 = (BYTE)((nLife << 7) / nMaxLife);
-			bField2 = (BYTE)UNIT5(hMonster)->dwHitClass;
+			bField1 = MonsterReadLifeShare(hMonster);
+			bField2 = (BYTE)hMonster->dwHitClass;
 			break;
 		case 3:
-			nLife = StatsUnitGetValue(hMonster, 6) >> 8;
-			nMaxLife = StatsUnitCalcMaxHp(hMonster) >> 8;
-			if (nMaxLife)
-			{
-				bField0 = (BYTE)((nLife << 7) / nMaxLife);
-				if (bField0 > 1)
-					bField0--;
-			}
-			if (MonsterUniqueGetBurstFlag(((MONSTERDATA *)hMonster->uTypeData)->ptUnique))
+			bField0 = MonsterReadLifeShare(hMonster);
+			if (bField0 > 1)
+				bField0--;
+			if (MonsterUniqueTestFlags(hMonster, 256))
 				bField0 |= 128;
-			bField1 = (BYTE)UNIT5(hMonster)->dwHitClass;
+			bField1 = (BYTE)hMonster->dwHitClass;
 			break;
 		default:
 			bField3 = PathGetStopDistance(hPath);
-			if (dwMode == 1)
-			{
-				nLife = StatsUnitGetValue(hMonster, 6) >> 8;
-				nMaxLife = StatsUnitCalcMaxHp(hMonster) >> 8;
-				if (nMaxLife)
-					bField0 = (BYTE)((nLife << 7) / nMaxLife);
-				SCmdSendCmd6D(hClient, hMonster->dwId, (WORD)UnitGetX(hMonster), (WORD)UnitGetY(hMonster), bField0);
-				StatsUnitSetValue(hMonster, 328, StatsUnitGetBaseValue(hMonster, 328) + 1);
-				return;
-			}
 			break;
+		}
+		if (dwMode == 1)
+		{
+			bField0 = MonsterReadLifeShare(hMonster);
+			SCmdSendCmd6D(hClient, UnitGetId(hMonster), (WORD)UnitReadX(hMonster), (WORD)UnitReadY(hMonster), bField0);
+			StatsUnitSetValue(hMonster, STATS_PIERCE_IDX, StatsUnitGetBaseValue(hMonster, STATS_PIERCE_IDX, 0) + 1, 0);
+			return;
 		}
 		if (dwMode == 13)
 		{
 			if (dwCmd == 104)
-				SCmdSendMonsterKnockback(hClient, 104, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, bField1, bField2);
+				SCmdSendMonsterKnockback(hClient, 104, UnitGetId(hMonster), (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, bField1, bField2);
 			else
-				SCmdSendMonsterKnockbackTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, bField2);
+				SCmdSendMonsterKnockbackTo(hClient, dwCmd, UnitGetId(hMonster), (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, bField2);
 			return;
 		}
-		if (!ptModeInfo->field_08)
+		if (!ptModeInfo->fMove)
 		{
-			if (ptModeInfo->field_0c)
+			if (ptModeInfo->fAttack)
 			{
 				if (dwCmd == 104)
 				{
-					SCmdSendMonsterAttack(hClient, S2C_UNIT_ANIM_POS, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, (WORD)UnitGetX(hMonster), (WORD)UnitGetY(hMonster));
+					SCmdSendMonsterAttack(hClient, S2C_UNIT_ANIM_POS, UnitGetId(hMonster), (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0, (WORD)UnitReadX(hMonster), (WORD)UnitReadY(hMonster));
 				}
 				else
 				{
-					SCmdSendMonsterAttackTo(hClient, 107, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, (WORD)UnitGetX(hMonster), (WORD)UnitGetY(hMonster));
+					SCmdSendMonsterAttackTo(hClient, 107, UnitGetId(hMonster), (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1, (WORD)UnitReadX(hMonster), (WORD)UnitReadY(hMonster));
 				}
 				return;
 			}
 			if (dwCmd == 104)
-				SCmdSendMonsterInPlace(hClient, 106, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0);
+				SCmdSendMonsterInPlace(hClient, 106, UnitGetId(hMonster), (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField0);
 			else
-				SCmdSendMonsterInPlaceTo(hClient, S2C_UNIT_MOVE_SHORT, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1);
+				SCmdSendMonsterInPlaceTo(hClient, S2C_UNIT_MOVE_SHORT, UnitGetId(hMonster), (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField0, bField1);
 			return;
 		}
 		if (dwCmd == 104)
-			SCmdSendMonsterMove(hClient, 104, hMonster->dwId, (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField3);
+			SCmdSendMonsterMove(hClient, 104, UnitGetId(hMonster), (BYTE)dwInfo, (BYTE)dwParam1, dwParam2, bField3);
 		else
-			SCmdSendMonsterMoveTo(hClient, dwCmd, hMonster->dwId, (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField3);
+			SCmdSendMonsterMoveTo(hClient, dwCmd, UnitGetId(hMonster), (BYTE)dwInfo, (WORD)dwParam1, (WORD)dwParam2, bField3);
 		return;
 	}
-	pSkill = (SKILL *)UnitGetSkillThirdCached(hMonster);
-	dwNodeType = SkillsGetNodeType(pSkill);
-	wSkillArg = 0;
-	bCombined = (BYTE)SkillsCalcNodeLevel(hMonster, pSkill, 1);
-	dwUnitId = hMonster->dwId;
-	if (hTarget && ClientSeesUnit(hTarget, hClient))
-	{
-		SCmdSendUnitAt(hClient, 1, dwUnitId, (BYTE)hTarget->eType, hTarget->dwId, (WORD)dwNodeType, wSkillArg, bCombined, 0);
-		return;
-	}
-	SCmdSendTargetPoint(hClient, 1, dwUnitId, (WORD)PathGetTargetX(hMonster->ptPath), (WORD)PathGetTargetY(hMonster->ptPath), (WORD)dwNodeType, wSkillArg, bCombined, 0);
+	MonsterSendSkill(hClient, hTarget, hMonster);
 }

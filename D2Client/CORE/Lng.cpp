@@ -1,8 +1,7 @@
-#define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Client\\CORE\\Lng.cpp"
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\CORE\\Lng.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
 
-extern HINSTANCE sghInstance;
 char sgszLngFile[260] = {0};
 HINSTANCE sghLNGInstance = {0};
 

@@ -18,5 +18,5 @@ PROFTIMING *PROFTIMING::ProfZoneStart(DWORD dwZone)
 
 void __fastcall ProfZoneEnd(PROFTIMING *ptTiming)
 {
-	ProfZoneAccumulateRaw(ptTiming->dwZoneIndex, (unsigned __int64)ptTiming->tStart.QuadPart);
+	ProfZoneAccumulate(ptTiming->dwZoneIndex, (unsigned __int64)ptTiming->tStart.QuadPart);
 }

@@ -7,30 +7,30 @@ inline void __fastcall UnitStatSet(UNIT *hUnit, int nStat, int nValue)
 		return;
 	if (nValue < 0)
 	{
-		StatsUnitSetValue(hUnit, nStat, 0);
+		StatsUnitSetValue(hUnit, nStat, 0, 0);
 		return;
 	}
-	if (hUnit->eType == UNIT_PLAYER)
+	if (UnitGetType(hUnit) == UNIT_PLAYER)
 	{
 		switch (nStat)
 		{
 		case 14:
-			if (nValue > (int)UnitCalcGoldLimit(hUnit))
+			if (nValue > UnitCalcGoldLimit(hUnit))
 			{
-				StatsUnitSetValue(hUnit, 14, 0);
+				StatsUnitSetValue(hUnit, 14, 0, 0);
 				return;
 			}
 			break;
 		case 15:
-			if (nValue > (int)UnitCalcGoldBankLimit(hUnit))
+			if (nValue > UnitCalcGoldBankLimit(hUnit))
 			{
-				StatsUnitSetValue(hUnit, 15, 0);
+				StatsUnitSetValue(hUnit, 15, 0, 0);
 				return;
 			}
 			break;
 		}
 	}
-	StatsUnitSetValue(hUnit, nStat, nValue);
+	StatsUnitSetValue(hUnit, nStat, nValue, 0);
 }
 
 inline void __fastcall UnitStatAdd(UNIT *hUnit, int nStat, int nValue)
@@ -39,10 +39,10 @@ inline void __fastcall UnitStatAdd(UNIT *hUnit, int nStat, int nValue)
 
 	if (!hUnit)
 		return;
-	nNew = StatsUnitGetValue(hUnit, nStat) + nValue;
+	nNew = StatsUnitGetValue(hUnit, nStat, 0) + nValue;
 	if (nNew < 0)
 	{
-		StatsUnitSetValue(hUnit, nStat, 0);
+		StatsUnitSetValue(hUnit, nStat, 0, 0);
 		return;
 	}
 	if (hUnit->eType == UNIT_PLAYER)
@@ -50,22 +50,22 @@ inline void __fastcall UnitStatAdd(UNIT *hUnit, int nStat, int nValue)
 		switch (nStat)
 		{
 		case 14:
-			if (nNew > (int)UnitCalcGoldLimit(hUnit))
+			if (nNew > UnitCalcGoldLimit(hUnit))
 			{
-				StatsUnitSetValue(hUnit, 14, 0);
+				StatsUnitSetValue(hUnit, 14, 0, 0);
 				return;
 			}
 			break;
 		case 15:
-			if (nNew > (int)UnitCalcGoldBankLimit(hUnit))
+			if (nNew > UnitCalcGoldBankLimit(hUnit))
 			{
-				StatsUnitSetValue(hUnit, 15, 0);
+				StatsUnitSetValue(hUnit, 15, 0, 0);
 				return;
 			}
 			break;
 		}
 	}
-	StatsUnitAddValue(hUnit, nStat, nValue);
+	StatsUnitAddValue(hUnit, nStat, nValue, 0);
 }
 
 #endif
