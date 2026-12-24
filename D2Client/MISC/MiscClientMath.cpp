@@ -1,18 +1,15 @@
 #include "D2Client.h"
 
-#line 8
-extern int ClientMathAbs(int n);   __inline int ClientMathAbs(int n)
+static inline int ClientMathAbs(int n)
 {
 	return n < 0 ? -n : n;
 }
 
-#line 3
 float __stdcall ClientCalcLengthSquared(float fX, float fY)
 {
 	return fX * fX + fY * fY;
 }
 
-#line 13
 int __fastcall ClientCalcCircularDistance(int nA, int nB, int nCount)
 {
 	int nRemA, nRemB;

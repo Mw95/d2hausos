@@ -3,7 +3,6 @@
 #include "D2Cmp.h"
 #include "D2Macros.h"
 #include "CelList.h"
-#line 11
 
 void __fastcall RawBuildCelFile(CELLIST *ptList, D2CELFILE *pFile)
 {

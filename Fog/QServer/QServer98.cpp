@@ -47,7 +47,6 @@ void __fastcall QServer98Stop(QSERVER *ptServer)
 {
 #line 96
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 49
 	ptServer->afStopThread[0] = TRUE;
 	LeaveCriticalSection(&ptServer->tLock);
 	WaitForSingleObject(ptServer->ahThreads[0], 2000);
@@ -124,7 +123,6 @@ static DWORD __stdcall sServeThread(void *pContext)
 		tExcept.fd_count = 0;
 #line 163
 		FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 171
 		QSERVER98_FD_SET(ptServer->ahListenSockets[0], &tRead);
 		QSERVER98_FD_SET(ptServer->ahListenSockets[0], &tExcept);
 		nSockets = 1;
@@ -146,13 +144,11 @@ static DWORD __stdcall sServeThread(void *pContext)
 			}
 #line 183
 			FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 191
 			QSERVER98_FD_SET(ptClient->hSocket, &tRead);
 			QSERVER98_FD_SET(ptClient->hSocket, &tExcept);
 			ptNext = ptClient->ptNextClient;
 #line 188
 			FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 195
 			ptClient = ptNext;
 			nSockets++;
 			nSkip++;
@@ -165,7 +161,6 @@ static DWORD __stdcall sServeThread(void *pContext)
 		{
 #line 202
 			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 206
 			if (ptServer->afStopThread[0])
 			{
 				ptServer->afStopThread[0] = FALSE;
@@ -196,7 +191,6 @@ static DWORD __stdcall sServeThread(void *pContext)
 					WSASetLastError(0);
 #line 242
 					FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 235
 					hAccepted = accept(ptServer->ahListenSockets[0], (SOCKADDR *)&tAddress, &nLength);
 					if (hAccepted != INVALID_SOCKET)
 						break;
@@ -242,19 +236,16 @@ static DWORD __stdcall sServeThread(void *pContext)
 			ptClient = QServerFindSocket(ptServer, hSocket);
 #line 313
 			FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 277
 			if (ptClient)
 			{
 #line 317
 				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 280
 				nSize = ptClient->nMsgBuffSize;
 #line 319
 				D2ASSERT(nSize >= 0 && nSize < READ_BUFFER_SIZE);
 				nResult = recv(hSocket, (char *)ptClient->abMsgBuff + nSize, READ_BUFFER_SIZE - nSize, 0);
 #line 322
 				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 322
 				if (nResult == SOCKET_ERROR || !nResult)
 				{
 #line 330

@@ -53,7 +53,7 @@ static BOOL __fastcall BnCDKeyFill(const char *pszKey, BNKEYRECORD *ptKey)
 		return FALSE;
 	tHashed.dwValue1 = dwValue1;
 	tHashed.dwZero = 0;
-	ptKey->dwKeyLength = StormSStrLen(pszKey);
+	ptKey->dwKeyLength = SStrLen(pszKey);
 	ptKey->dwProduct = tHashed.dwProduct;
 	ptKey->dwValue1 = tHashed.dwValue1;
 	ptKey->dwZero = tHashed.dwZero;
@@ -224,7 +224,7 @@ BOOL __fastcall BnCDKeyFill(BNKEYRECORD *ptKey, DWORD dwToken, DWORD dwIndex)
 		return FALSE;
 	tHashed.dwValue1 = dwIndex;
 	tHashed.dwZero = 0;
-	ptKey->dwKeyLength = StormSStrLen(pszKey);
+	ptKey->dwKeyLength = SStrLen(pszKey);
 	ptKey->dwProduct = tHashed.dwProduct;
 	ptKey->dwValue1 = tHashed.dwValue1;
 	ptKey->dwZero = tHashed.dwZero;

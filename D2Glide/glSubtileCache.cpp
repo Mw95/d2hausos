@@ -192,7 +192,7 @@ static inline void GlideSubtileCacheEvict(GLCACHE *tCache)
 	{
 		if (tTempItem->pTile)
 		{
-			((GLTILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
+			((D2TILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
 			tTempItem->pTile = NULL;
 		}
 		GlideSubtileFreePushBack(tCache, tTempItem);
@@ -211,7 +211,7 @@ void __fastcall GlideSubtileCacheFree(GLCACHE *tCache, int nIndex)
 	{
 		if (tTempItem->pTile)
 		{
-			((GLTILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
+			((D2TILECOMP *)tTempItem->pTile)->sCacheIndex = 0;
 			tTempItem->pTile = NULL;
 		}
 		GlideSubtileFreePushBack(tCache, tTempItem);

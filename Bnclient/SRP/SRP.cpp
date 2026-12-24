@@ -64,9 +64,9 @@ void SRPSTATE::PrivateKey(const BYTE *pbSalt, const char *pszName, const char *p
 	BYTE abDigest[20];
 
 	ShaInit(&tContext);
-	ShaUpdate(&tContext, (const BYTE *)pszName, StormSStrLen(pszName));
-	ShaUpdate(&tContext, (const BYTE *)sgpszSeparator, StormSStrLen(sgpszSeparator));
-	ShaUpdate(&tContext, (const BYTE *)pszPassword, StormSStrLen(pszPassword));
+	ShaUpdate(&tContext, (const BYTE *)pszName, SStrLen(pszName));
+	ShaUpdate(&tContext, (const BYTE *)sgpszSeparator, SStrLen(sgpszSeparator));
+	ShaUpdate(&tContext, (const BYTE *)pszPassword, SStrLen(pszPassword));
 	ShaFinal(abDigest, &tContext);
 	ShaInit(&tContext);
 	ShaUpdate(&tContext, pbSalt, 32);
@@ -182,7 +182,7 @@ void SRPSTATE::Proof(const char *pszName, const BYTE *pbSalt, const BYTE *pbPubl
 	for (i = 0; i < 20; i++)
 		abBuffer[i] = abHashGenerator[i] ^ abHash[i];
 	ShaInit(&tContext);
-	ShaUpdate(&tContext, (const BYTE *)pszName, StormSStrLen(pszName));
+	ShaUpdate(&tContext, (const BYTE *)pszName, SStrLen(pszName));
 	ShaFinal(abHash, &tContext);
 	ShaInit(&tContext);
 	ShaUpdate(&tContext, abBuffer, 20);

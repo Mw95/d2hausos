@@ -56,7 +56,7 @@ static void __fastcall UIPartyDrawPartyBars(void);
 static void __fastcall UIPartyDrawButtonHints(void);
 static void __fastcall UIPartyDrawHintFrame(WORD wStr1, WORD wStr2, int nX, BOOL fTwo);
 static void __fastcall UIPartyDrawBoxHints(void);
-BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight);
+static BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight);
 static void __fastcall UIPartyDrawHint(WORD wStr1, WORD wStr2, int nX, int nUnused, int nY1, int nY2, DWORD dwColor);
 BOOL __fastcall RosterTestOwnHostileToEntry(ROSTERINFO *ptRoster);
 BOOL __fastcall RosterTestEntryLootToOwn(ROSTERINFO *ptRoster);
@@ -75,7 +75,7 @@ PARTYREC * __fastcall UIPartyFindRow(DWORD dwUnitId)
 
 void __fastcall UIPartySetHintFrameColorRed(void)
 {
-	sgbHintFrameColor = (BYTE)D2WinPaletteGetColor(255, 0, 0);
+	sgbHintFrameColor = D2WinPaletteGetColor(255, 0, 0);
 }
 
 DWORD __fastcall UIPartySetHintFrameColorBlack(void)
@@ -156,7 +156,7 @@ void __fastcall UIPartyRebuildRows(void)
 	return;
 }
 
-static int __fastcall UIPartyCalcCenteredTextX(DWORD wStr, int nX)
+int __fastcall UIPartyCalcCenteredTextX(DWORD wStr, int nX)
 {
 	Unicode wszText[100];
 
@@ -167,10 +167,8 @@ static int __fastcall UIPartyCalcCenteredTextX(DWORD wStr, int nX)
 static void UIPartyDrawBackground(void)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghParty;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = 0;
@@ -279,10 +277,8 @@ static void UIPartyDrawLeaveButton(void)
 static void UIPartyDrawCloseButton(void)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UILoadBuySellFile();
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = (sgdwCloseButtonHeld != 0) + 10;
@@ -306,10 +302,8 @@ void __fastcall UIPartyDraw(void)
 static void __fastcall UIPartyDrawCelFrame(HCELFILE hCel, int nX, int nY, DWORD dwFrame)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = hCel;
 	tCelContext.dwFrame = dwFrame;
@@ -452,8 +446,7 @@ static void __fastcall UIPartyDrawRowButtonAndBoxes(PARTYREC *ptRec, int nY)
 	int i;
 
 	ptPlayer = UnitGetPlayer();
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	for (i = 0, ptButton = ptRec->atButtons; i < 5; i++, ptButton++)
 	{
@@ -538,7 +531,6 @@ static void __fastcall UIPartyDrawPartyBars(void)
 	DWORD *pdwParty;
 	int nY;
 	int i;
-	int j;
 
 	ptRoster = RosterGetNext(NULL);
 	for (i = 0; i < 8; i++)
@@ -558,8 +550,7 @@ static void __fastcall UIPartyDrawPartyBars(void)
 	{
 		if (sgadwRosterPartyIds[i + 1] == sgadwRosterPartyIds[i] || sgadwRosterPartyIds[i] == 65535)
 			continue;
-		for (j = 0; j < 18; j++)
-			((DWORD *)&tCelContext)[j] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghPartyBar;
 		tCelContext.dwDirection = 0;
 		tCelContext.dwFrame = 0;
@@ -569,7 +560,7 @@ static void __fastcall UIPartyDrawPartyBars(void)
 	}
 }
 
-BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight)
+static BOOL __fastcall UIPartyCursorInBox(int nX, int nY, int nWidth, int nHeight)
 {
 	int nCursorX, nCursorY;
 
@@ -1164,4 +1155,9 @@ void __fastcall UIPartyUnloadCels(void)
 		ArchiveFreeCel(sghPartyBar);
 		sghPartyBar = NULL;
 	}
+}
+
+HCELFILE __fastcall UIPartyGetGoldButtonCel(void)
+{
+	return sghGoldButton;
 }

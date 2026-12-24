@@ -168,7 +168,7 @@ void __fastcall RecordReadFileForReplay(void)
 		sgptHolderCurr = &sgtHolderFirst;
 	}
 	CloseHandle(hFile);
-	D2gameGameSetSeed(sgtReadFileHeader.dwSeed);
+	GameSetSeed(sgtReadFileHeader.dwSeed);
 }
 
 BOOL __fastcall RecordTestRecordOption(void)

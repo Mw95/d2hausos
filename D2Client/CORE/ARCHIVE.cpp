@@ -16,27 +16,14 @@ HCELFILE __fastcall ArchiveLoadCel(const char *pszName, DWORD eType)
 	void *pFile;
 
 	strcpy(szPath, pszName);
-	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-	pFile = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+	strcat(szPath, SpriteCacheGetExtension(eType));
+	pFile = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 75
 		szPath, NULL, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, szPath);
 	return hCelFile;
 }
 
-#line 267
-static BOOL __cdecl ArchiveFilePrintf(HANDLE hFile, const char *pszFormat, ...)
-{
-	char szText[256];
-	DWORD dwWritten;
-	va_list pArgs;
-
-	va_start(pArgs, pszFormat);
-	dwWritten = (DWORD)wvsprintfA(szText, pszFormat, pArgs);
-	return WriteFile(hFile, szText, dwWritten, &dwWritten, NULL);
-}
-
-#line 80
 HCELFILE __fastcall ArchiveLoadCelWithSize(const char *pszName, DWORD *pdwSize, DWORD eType)
 {
 	HCELFILE hCelFile;
@@ -44,8 +31,8 @@ HCELFILE __fastcall ArchiveLoadCelWithSize(const char *pszName, DWORD *pdwSize, 
 	void *pFile;
 
 	strcpy(szPath, pszName);
-	strcat(szPath, D2CMPSpriteCacheGetExtension(eType));
-	pFile = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+	strcat(szPath, SpriteCacheGetExtension(eType));
+	pFile = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 90
 		szPath, pdwSize, D2_THIS_FILE, __LINE__);
 	D2CMPCelFileLoadSerialized(pFile, &hCelFile, D2_THIS_FILE, __LINE__, -1, szPath);
@@ -220,5 +207,15 @@ void __cdecl ArchiveDumpMemory(void)
 	CloseHandle(hFile);
 }
 
-#line 278
+static BOOL __cdecl ArchiveFilePrintf(HANDLE hFile, const char *pszFormat, ...)
+{
+	char szText[256];
+	DWORD dwWritten;
+	va_list pArgs;
+
+	va_start(pArgs, pszFormat);
+	dwWritten = (DWORD)wvsprintfA(szText, pszFormat, pArgs);
+	return WriteFile(hFile, szText, dwWritten, &dwWritten, NULL);
+}
+
 void __cdecl operator delete(void *, void *) { }

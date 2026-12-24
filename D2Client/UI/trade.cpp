@@ -129,7 +129,11 @@ BOOL __fastcall UITradeTestWaiting(void)
 	return sgnTrade10143424 == 1 || sgnTrade10143424 == 2;
 }
 
-#line 137
+BOOL __fastcall UITradeIsPanelClosed(void)
+{
+	return !sgbTrade10143428;
+}
+
 void __fastcall UITradeGiveUp(void)
 {
 	MsgSendCommandThreeWords(79, 2, 0, 0);
@@ -433,13 +437,6 @@ int __fastcall UITradeGetOwnGold(void)
 	return (int)sgdwTrade10143418;
 }
 
-#line 132
-BOOL __fastcall UITradeIsPanelClosed(void)
-{
-	return !sgbTrade10143428;
-}
-
-#line 651
 void __fastcall UITradeChangeGoldOffer(DWORD dwOffer)
 {
 	DWORD dwGold;

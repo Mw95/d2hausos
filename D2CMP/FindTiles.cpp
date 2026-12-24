@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\Projects\\Diablo2\\Source\\D2CMP\\SRC\\FindTiles.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
-#line 8
 
 #define FIND_TILE_HASH_SIZE	128
 

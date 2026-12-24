@@ -62,24 +62,20 @@ struct EXCELNAME
 	EXCELFIELD *ptData;
 };
 
-extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
-#define StormSMemZero(pDest, dwBytes) StormOrdinal494((DWORD)(pDest), (DWORD)(dwBytes))
+void __stdcall SMemZero(void *pDest, DWORD dwBytes);
+int __stdcall SStrCmpI(const char *pszString1, const char *pszString2, DWORD dwMaxLength);
+int __stdcall SStrCmp(const char *pszString1, const char *pszString2, DWORD dwMaxLength);
+
 extern "C" DWORD __stdcall StormOrdinal501(DWORD, DWORD, DWORD);
 #define StormSStrCopy(pszDest, pszSource, dwMaxLength) \
 	StormOrdinal501((DWORD)(pszDest), (DWORD)(pszSource), (DWORD)(dwMaxLength))
 extern "C" DWORD __stdcall StormOrdinal502(DWORD, DWORD, DWORD);
 #define StormSStrHash(pszString, dwFlags, dwSeed) \
 	StormOrdinal502((DWORD)(pszString), (DWORD)(dwFlags), (DWORD)(dwSeed))
-extern "C" DWORD __stdcall StormOrdinal509(DWORD, DWORD, DWORD);
-#define StormSStrCmpI(pszString1, pszString2, dwMaxChars) \
-	((int)StormOrdinal509((DWORD)(pszString1), (DWORD)(pszString2), (DWORD)(dwMaxChars)))
 static inline DWORD ExcelHashBucket(DWORD dwHash)
 {
 	return (((((dwHash & 16711680) ^ (dwHash >> 8)) >> 8) ^ (dwHash & 65280)) >> 8) ^ (dwHash & 255);
 }
-extern "C" DWORD __stdcall StormOrdinal508(DWORD, DWORD, DWORD);
-#define StormSStrCmp(pszString1, pszString2, dwMaxChars) \
-	((int)StormOrdinal508((DWORD)(pszString1), (DWORD)(pszString2), (DWORD)(dwMaxChars)))
 
 void __fastcall FogStringLower(char *pszString, int nLength);
 void *__fastcall ErrorManagerPoolRealloc(D2POOLSYSTEM *pPool, void *pMemory, int nSize, const char *pszFile, int nLine, int nUnused);
@@ -97,7 +93,6 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 	end = pData + nSize;
 #line 71
 	file = (EXCELFILE *)D2ALLOCPOOL(NULL, sizeof(EXCELFILE));
-#line 73
 	file->pData = pData;
 	file->pFirstRow = NULL;
 	file->nRowCount = 0;
@@ -115,7 +110,6 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 			data[-1] = 0;
 #line 86
 			D2ASSERT(*data == SYM_EOL);
-#line 88
 			data++;
 			file->nCellCount++;
 			break;
@@ -128,7 +122,6 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 	}
 #line 97
 	D2ASSERT(file->nCellCount <= EXCELMAXCELLS);
-#line 99
 	file->pFirstRow = data;
 	while (data < end)
 	{
@@ -143,16 +136,15 @@ EXCELFILE *__stdcall ExcelOpen(char *pData, int nSize)
 				data[-1] = 0;
 #line 111
 				D2ASSERT(*data == SYM_EOL);
-#line 113
 				data++;
 				file->nRowCount++;
 				break;
 			}
 		}
-		if (!StormSStrCmp(row, "Expansion", 10))
+		if (!SStrCmp(row, "Expansion", 10))
 		{
 			file->nRowCount--;
-			StormSMemCopy(row, data, end - data);
+			SMemCopy(row, data, end - data);
 			end -= data - row;
 			data = row;
 		}
@@ -166,7 +158,6 @@ void __stdcall ExcelClose(EXCELFILE *file)
 	D2FREE2(file->pData);
 #line 149
 	D2FREEPOOL(NULL, file);
-#line 151
 }
 
 DWORD __stdcall ExcelGetRowCount(EXCELFILE *file)
@@ -199,16 +190,14 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 				ptData++;
 #line 190
 				D2ASSERT(ptData->nType == EXCEL_TYPE_BYTE_OR);
-#line 192
 			}
 		}
 	}
-	StormSMemZero(aptBuckets, sizeof(aptBuckets));
+	SMemZero(aptBuckets, sizeof(aptBuckets));
 	for (ptData = ptFields; ptData->nType; ptData++)
 	{
 #line 198
 		D2ASSERT(nameCount < EXCELMAXCELLS);
-#line 200
 		ptName = &atNames[nameCount++];
 		pszName = ptData->pszName;
 		dwHash = StormSStrHash(pszName, 0, 0);
@@ -224,7 +213,7 @@ static int __stdcall ExcelMapColumns(WORD *pwColumns, EXCELFILE *file, EXCELFIEL
 		dwHash = StormSStrHash(data, 0, 0);
 		for (ptName = aptBuckets[ExcelHashBucket(dwHash)]; ptName; ptName = ptName->pNext)
 		{
-			if (ptName->dwHash == dwHash && !StormSStrCmpI(data, ptName->ptData->pszName, 2147483647))
+			if (ptName->dwHash == dwHash && !SStrCmpI(data, ptName->ptData->pszName, 2147483647))
 				break;
 		}
 		if (ptName)
@@ -271,7 +260,6 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 	D2ASSERT(nMemHgt > 0);
 #line 273
 	D2ASSERT(nMemSpan > 0);
-#line 275
 	nColumns = ExcelMapColumns(awColumns, file, ptFields);
 	fKeys = FALSE;
 	for (col = 0; col < (int)file->nCellCount; col++)
@@ -531,7 +519,6 @@ void __stdcall ExcelReadRecords(EXCELFILE *file, EXCELFIELD *ptFields, BYTE *pMe
 		}
 #line 529
 		D2ASSERT(*data == SYM_EOL);
-#line 531
 		data++;
 		pMem += nMemSpan;
 	}

@@ -83,7 +83,6 @@ static BOOL __fastcall SkillsNecSpawnBoneCast(UNIT *ptUnit, int nLevel)
 	int nFromX;
 	int nFromY;
 	UNIT *ptMissile;
-	int i;
 
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return TRUE;
@@ -94,8 +93,7 @@ static BOOL __fastcall SkillsNecSpawnBoneCast(UNIT *ptUnit, int nLevel)
 		nDist = 1;
 	nFromX = (int)D2CommonUnitGetX(ptUnit) + nDX * 2 / nDist;
 	nFromY = (int)D2CommonUnitGetY(ptUnit) + nDY * 2 / nDist;
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.nLevel = nLevel;
 	tCreate.nX = nFromX;
 	tCreate.nY = nFromY;
@@ -160,10 +158,8 @@ void __fastcall SkillsNecSpawnCorpseExplosion(UNIT *ptUnit, int nLevel, int nX, 
 	DWORD *pdwSeed;
 	MONSTATS *ptStats;
 	UNIT *ptMissile;
-	int i;
 
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	pdwSeed = &ptUnit->tSeed;
 	ptUnit->dwFlags0 |= 64;
 	tCreate.dwFlags = 8225;
@@ -216,7 +212,6 @@ void __fastcall SkillsNecOnPoisonNovaUse(UNIT *ptUnit, int nLevel)
 	SkillsSpawnMissileCircleAtUnit(ptUnit, ptUnit, MISSILE_POISONNOVA, 65535, (DWORD)nLevel, D2CommonMissileTblsGetVel(MISSILE_POISONNOVA));
 }
 
-#line 217
 static BOOL __fastcall SkillsNecOnRaiseSkeletonStart(UNIT *ptUnit, int nLevel)
 {
 	DWORD hSkill;
@@ -240,13 +235,11 @@ static void __fastcall SkillsNecOnRaiseSkeletonUse(UNIT *ptUnit, int nLevel)
 {
 	CMISSILEARGS tCreate;
 	DWORD hSkill;
-	int i;
 
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 #line 242
 	D2ASSERT(hSkill);
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 8193;
 	tCreate.hSource = ptUnit;
 	tCreate.nLevel = 1;
@@ -297,15 +290,13 @@ static void __fastcall SkillsNecSpawnCurseCenter(UNIT *ptUnit, int nLevel, DWORD
 	int nRadius;
 	UNIT *ptMissile;
 	LIGHT *ptLight;
-	int i;
 
 	ptUnit->dwFlags0 |= 64;
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
 	nRadius = (int)D2CommonSkillsGetTypeParamTwo(dwSkill) * (nLevel - 1) / 2;
 	nRadius += (int)D2CommonSkillsGetTypeParamOne(dwSkill);
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 1;
 	tCreate.hSource = ptUnit;
 	tCreate.nX = nX;
@@ -395,12 +386,10 @@ void __fastcall SkillsNecSpawnPoisonExplosion(UNIT *ptUnit, int nLevel, int nX, 
 {
 	CMISSILEARGS tCreate;
 	UNIT *ptMissile;
-	int i;
 
 	if (!D2CommonMonsterTblsGetStats(dwClassId))
 		return;
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 8193;
 	tCreate.hSource = ptUnit;
 	tCreate.nX = nX;
@@ -440,14 +429,12 @@ void __fastcall SkillsNecOnBoneSpiritUse(UNIT *ptUnit, int nLevel)
 	UNIT *ptMissile;
 	int nDX;
 	int nDY;
-	int i;
 
 	ptUnit->dwFlags0 |= 64;
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!SkillsGetAimPosition(ptUnit, (DWORD *)&nX, (DWORD *)&nY))
 		return;
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 32;
 	tCreate.hSource = ptUnit;
 	tCreate.hSpawnLocation = ptUnit;
@@ -477,7 +464,6 @@ static BOOL __fastcall SkillsNecOnReviveStart(UNIT *ptUnit, int nLevel)
 	UNIT *ptTarget;
 	UNIT *ptMissile;
 	DWORD dwMissile;
-	int i;
 
 	ptTarget = UnitFindPathTarget(ptUnit);
 	if (!ptTarget || ptTarget->eType != UNIT_MONSTER)
@@ -503,8 +489,7 @@ static BOOL __fastcall SkillsNecOnReviveStart(UNIT *ptUnit, int nLevel)
 		dwMissile = 269;
 		break;
 	}
-	for (i = 0; i < 22; i++)
-		((DWORD *)&tCreate)[i] = 0;
+	memset(&tCreate, 0, sizeof(tCreate));
 	tCreate.dwFlags = 8192;
 	tCreate.hSource = ptUnit;
 	tCreate.hSpawnLocation = ptTarget;

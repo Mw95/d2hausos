@@ -154,13 +154,13 @@ BOOL __stdcall sFastestConnect(char *pszServers)
 			return FALSE;
 		}
 		nAddressLength = sizeof(tAddress);
-		if (FogSafesockGetPeerName(sgptConnection, &tAddress, &nAddressLength))
+		if (FogSafesockGetPeerName(sgptConnection, (sockaddr *)&tAddress, &nAddressLength))
 			BnclientLogPrintf("Connected to server %d.%d.%d.%d", tAddress.sin_addr.S_un.S_un_b.s_b1, tAddress.sin_addr.S_un.S_un_b.s_b2, tAddress.sin_addr.S_un.S_un_b.s_b3, tAddress.sin_addr.S_un.S_un_b.s_b4);
 		BnConnectSetStage(3);
 		BnclientLogPrintf("accessing accounts");
 		FogSafesockSetNonBlocking(sgptConnection, 0);
 		bSelector = 1;
-		if (FogSafesockSend(sgptConnection, &bSelector, sizeof(bSelector)) <= 0)
+		if (FogSafesockSend(sgptConnection, (const char *)&bSelector, sizeof(bSelector)) <= 0)
 		{
 			BnConnectDebugPrint("  Failed send.");
 			return FALSE;
@@ -313,7 +313,7 @@ void __fastcall BnConnectGetGateway(char *pszHost, int nSize)
 	gtGateways.Load();
 	nGateway = gtGateways.CurGateway();
 	StormSStrCopy(pszHost, gtGateways.DNS(nGateway), nSize);
-	if (StormSRegLoadString("Diablo II", "BNETIP", 0, szValue, sizeof(szValue)))
+	if (SRegLoadString("Diablo II", "BNETIP", 0, szValue, sizeof(szValue)))
 		StormSStrCopy(pszHost, szValue, nSize);
 }
 
@@ -330,7 +330,7 @@ DWORD __cdecl BattleConnectFastest(void)
 	BnclientLogControl(2, 4);
 	BnclientLogPrintf("querying gateway %s", sgszGateway);
 	sgszServers[0] = 0;
-	if (FogSafesockStartup())
+	if (SafesockStartup())
 		BnConnectResolve(sgszServers, sgszGateway);
 	if (!sgszServers[0])
 	{

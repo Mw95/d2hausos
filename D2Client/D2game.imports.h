@@ -3,54 +3,63 @@
 
 #include <windows.h>
 
+struct GAMEINFO;
+struct GAMEUNITINFO;
+struct GAMEUNITCLASS;
+struct GAMECENSUS;
+struct EVENTCALLBACKTABLE;
+struct GAME;
+struct TASK;
+
+DWORD __cdecl ArenaGetUnwrittenValue(void);
+DWORD __stdcall GameProcessMessages(void);
+DWORD __stdcall GameUpdateAll(BOOL);
+DWORD __stdcall GameSendAll(BOOL, BOOL);
+void __cdecl GameCloseAll(void);
+DWORD __stdcall GameReceiveData(DWORD, BYTE *, WORD, WORD, DWORD, DWORD, DWORD *);
+int __stdcall GameSetFps(int);
+DWORD __stdcall GameSetStartAct(DWORD);
+DWORD __stdcall GameSetSeed(DWORD);
+DWORD __cdecl GameGetFirstSeed(void);
+int __cdecl GameGetCount(void);
+int __stdcall GameGetNumClients(WORD);
+BOOL __stdcall GameGetInfo(WORD, GAMEINFO *);
+int __stdcall GameGetIds(WORD *, int);
+int __stdcall GameCountPlayers(WORD);
+int __stdcall GameGetPlayerInfo(WORD, GAMEUNITINFO *, int);
+int __stdcall GameGetUnitInfo(WORD, int, GAMEUNITINFO *, DWORD *, DWORD *);
+void __stdcall GameCountUnitClasses(WORD, GAMEUNITCLASS *, int);
+void __stdcall GameCountAllUnits(GAMECENSUS *);
+void __stdcall GameBroadcast(BOOL, DWORD, char *);
+void __stdcall GameSendText(WORD, char *);
+void __stdcall GameSetEventCallbacks(EVENTCALLBACKTABLE *);
+void __stdcall GameKickClient(DWORD);
+UNIT *__stdcall DebugFindUnit(DWORD, DWORD);
+struct ACT *__stdcall DebugGetAct(int);
+int __cdecl DebugCountMonsters(void);
+GAMEROOM *__stdcall DebugFindRoom(BYTE, int, int);
+void __stdcall PlrSaveCharacterStd(GAME *, UNIT *, const char *);
+BOOL __stdcall SUnitDmgRollRange(UNIT *, int *, int *);
+void __cdecl DebugQuestsClearGate(void);
+void __fastcall PlrMsgSetSaveEnabled(DWORD);
+DWORD __stdcall QuestsGetPickedSet(GAME *);
+BOOL __stdcall QuestsTestQuest(GAME *, int);
+void __cdecl TaskInitTimer(void);
+void __cdecl TaskFreeQueues(void);
+int __cdecl TaskCreateQueue(void);
+int __fastcall TaskGetDue(DWORD, TASK **);
+int __fastcall TaskGetWait(DWORD);
+void __fastcall TaskProcessGame(DWORD, TASK *);
+BOOL __cdecl GameServerInit(void);
+BOOL __stdcall GuildsReceiveSave(WORD, DWORD, WORD, WORD, WORD, const BYTE *);
+BOOL __stdcall GuildsReceiveRoster(WORD, DWORD, WORD, WORD, WORD, const BYTE *);
+BOOL __cdecl GameListFree(void);
+void __fastcall PlayerSetPlayersOverride(int);
+
 extern "C"
 {
-	DWORD __cdecl D2gameOrdinal10001(...);
 	void __stdcall D2gameOrdinal10002(DWORD, DWORD);
-	DWORD __cdecl D2gameOrdinal10003(...);
-	DWORD __stdcall D2gameOrdinal10004(DWORD);
-	DWORD __stdcall D2gameOrdinal10005(DWORD, DWORD);
-	void __cdecl D2gameOrdinal10006(...);
-	DWORD __stdcall D2gameOrdinal10007(DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2gameOrdinal10008(DWORD);
-	DWORD __stdcall D2gameOrdinal10009(DWORD);
-	DWORD __stdcall D2gameOrdinal10010(DWORD);
-	DWORD __cdecl D2gameOrdinal10011(...);
-	DWORD __cdecl D2gameOrdinal10012(...);
-	DWORD __fastcall D2gameOrdinal10013(DWORD, DWORD, WORD);
-	DWORD __stdcall D2gameOrdinal10014(WORD, DWORD);
-	DWORD __stdcall D2gameOrdinal10015(DWORD, DWORD);
-	DWORD __fastcall D2gameOrdinal10016(DWORD, DWORD, WORD);
-	DWORD __fastcall D2gameOrdinal10017(DWORD, DWORD, WORD, DWORD, DWORD);
-	DWORD __fastcall D2gameOrdinal10018(DWORD, DWORD, WORD, DWORD, DWORD, DWORD, DWORD);
-	void __stdcall D2gameOrdinal10019(WORD, DWORD, DWORD);
-	void __stdcall D2gameOrdinal10020(DWORD);
-	void __stdcall D2gameOrdinal10021(DWORD, DWORD, DWORD);
-	DWORD __fastcall D2gameOrdinal10022(DWORD, DWORD, WORD, DWORD);
-	void __stdcall D2gameOrdinal10023(DWORD);
-	void __stdcall D2gameOrdinal10024(DWORD);
-	DWORD __stdcall D2gameOrdinal10025(DWORD, DWORD);
-	DWORD __stdcall D2gameOrdinal10026(DWORD);
-	DWORD __cdecl D2gameOrdinal10027(...);
-	DWORD __stdcall D2gameOrdinal10028(DWORD, DWORD, DWORD);
-	void __stdcall D2gameOrdinal10029(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2gameOrdinal10033(DWORD, DWORD, DWORD);
-	void __cdecl D2gameOrdinal10035(...);
-	void __fastcall D2gameOrdinal10036(DWORD);
-	DWORD __stdcall D2gameOrdinal10037(DWORD);
-	DWORD __stdcall D2gameOrdinal10038(DWORD, DWORD);
-	void __cdecl D2gameOrdinal10039(...);
-	void __cdecl D2gameOrdinal10040(...);
-	DWORD __fastcall D2gameOrdinal10041(DWORD, DWORD);
-	DWORD __fastcall D2gameOrdinal10043(DWORD, DWORD);
-	DWORD __fastcall D2gameOrdinal10044(DWORD);
-	void __fastcall D2gameOrdinal10045(DWORD, DWORD);
-	DWORD __cdecl D2gameOrdinal10046(...);
-	DWORD __stdcall D2gameOrdinal10048(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __stdcall D2gameOrdinal10049(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-	DWORD __cdecl D2gameOrdinal10050(...);
 	DWORD __cdecl D2gameOrdinal10051(...);
-	void __fastcall D2gameOrdinal10059(DWORD);
 }
 
 #endif

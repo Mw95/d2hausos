@@ -35,7 +35,22 @@ typedef long double SOUNDINSTX87;
 
 static void __fastcall SoundInstCalcUnitPlace(UNIT *hUnit, int eSound, float *pflLoc);
 
-#line 59
+SOUNDINST * __fastcall SoundInstFindByHandle(DWORD hInst)
+{
+	SOUNDINSTNODE *ptNode;
+	SOUNDINST *ptInst;
+
+	if (!hInst)
+		return NULL;
+	for (ptNode = sgptSoundInstList; ptNode; ptNode = ptNode->ptNext)
+	{
+		ptInst = ptNode->ptInst;
+		if (ptInst->hInst == hInst)
+			return ptInst;
+	}
+	return NULL;
+}
+
 BOOL __fastcall SoundInstTestOnChannel(DWORD hInst)
 {
 	SOUNDINST *ptInst;
@@ -71,9 +86,6 @@ static void SoundInstStopChannel(SOUNDINST *ptInst)
 	D2ASSERT(!ptInst->hChannel);
 }
 
-#line 38
-
-#line 150
 void __fastcall SoundInstRemoveUnitMaybeStop(DWORD hInst, UNIT *hUnit, BOOL fForce)
 {
 	SOUNDINST *ptInst;
@@ -130,7 +142,22 @@ DWORD __fastcall SoundInstFindHandleBySound(int eSound)
 	return 0;
 }
 
-#line 271
+int __fastcall SoundInstCountPlayingInGroup(int nFirst)
+{
+	SOUNDINSTNODE *ptNode;
+	SOUNDINST *ptInst;
+	int nCount;
+
+	nCount = 0;
+	for (ptNode = sgptSoundInstList; ptNode; ptNode = ptNode->ptNext)
+	{
+		ptInst = ptNode->ptInst;
+		if (SoundHdrGet(ptInst->nSound)->nGroupFirst == nFirst && ptInst->dwPlayState == SOUNDINST_PLAYING)
+			nCount++;
+	}
+	return nCount;
+}
+
 static __inline float SoundInstHigher(float flA, float flB)
 {
 	return flA > flB ? flA : flB;
@@ -335,7 +362,15 @@ void __fastcall SoundInstSetVolume(DWORD hInst, int nVolume)
 		ptInst->nVolume = nVolume;
 }
 
-#line 615
+void __fastcall SoundInstSetFade(SOUNDINST *ptInst, int nVolume, DWORD dwStart, DWORD dwTicks)
+{
+	ptInst->nFadeEndVolume = nVolume;
+	ptInst->nFadeStartVolume = ptInst->nVolume;
+	ptInst->dwFading = 1;
+	ptInst->dwFadeStartTick = dwStart;
+	ptInst->dwFadeEndTick = dwStart + dwTicks;
+}
+
 void __fastcall SoundInstFadeToVolume(DWORD hInst, int nVolume, DWORD dwFadeBeginDelay, DWORD dwFadeTicks)
 {
 	SOUNDINST *ptInst;
@@ -397,51 +432,6 @@ BOOL __fastcall SoundInstHasMultipleUnits(DWORD hInst)
 	return TRUE;
 }
 
-#line 255
-int __fastcall SoundInstCountPlayingInGroup(int nFirst)
-{
-	SOUNDINSTNODE *ptNode;
-	SOUNDINST *ptInst;
-	int nCount;
-
-	nCount = 0;
-	for (ptNode = sgptSoundInstList; ptNode; ptNode = ptNode->ptNext)
-	{
-		ptInst = ptNode->ptInst;
-		if (SoundHdrGet(ptInst->nSound)->nGroupFirst == nFirst && ptInst->dwPlayState == SOUNDINST_PLAYING)
-			nCount++;
-	}
-	return nCount;
-}
-
-#line 38
-SOUNDINST * __fastcall SoundInstFindByHandle(DWORD hInst)
-{
-	SOUNDINSTNODE *ptNode;
-	SOUNDINST *ptInst;
-
-	if (!hInst)
-		return NULL;
-	for (ptNode = sgptSoundInstList; ptNode; ptNode = ptNode->ptNext)
-	{
-		ptInst = ptNode->ptInst;
-		if (ptInst->hInst == hInst)
-			return ptInst;
-	}
-	return NULL;
-}
-
-#line 606
-void __fastcall SoundInstSetFade(SOUNDINST *ptInst, int nVolume, DWORD dwStart, DWORD dwTicks)
-{
-	ptInst->nFadeEndVolume = nVolume;
-	ptInst->nFadeStartVolume = ptInst->nVolume;
-	ptInst->dwFading = 1;
-	ptInst->dwFadeStartTick = dwStart;
-	ptInst->dwFadeEndTick = dwStart + dwTicks;
-}
-
-#line 626
 void __fastcall SoundInstStopSound(int eSound)
 {
 	SOUNDINSTNODE *ptNode;
@@ -552,13 +542,6 @@ void __fastcall SoundInstStopAll(void)
 	}
 }
 
-#line 54
-BOOL __fastcall SoundInstTestListed(DWORD hInst)
-{
-	return SoundInstFindByHandle(hInst) != NULL;
-}
-
-#line 736
 BOOL __fastcall SoundInstTestSpeechNotReleased(void)
 {
 	SOUNDINSTNODE *ptNode;
@@ -597,11 +580,19 @@ int __fastcall SoundInstGetSound(DWORD hInst)
 	return ptInst->nSound;
 }
 
-#line 783
 typedef struct
 {
 	float afPos[3];
 } SOUNDINSTPLACE;
+
+void __fastcall SoundInstSetPriority(DWORD hInst, BYTE bPriority)
+{
+	SOUNDINST *ptInst;
+
+	ptInst = SoundInstFindByHandle(hInst);
+	if (ptInst)
+		ptInst->bPriority = bPriority;
+}
 
 static __inline SOUNDINST *SoundInstFindGroupOldest(int nGroup, UNIT *ptOnly, SOUNDINST *ptInst)
 {
@@ -633,9 +624,6 @@ static __inline SOUNDINST *SoundInstFindOtherSpeech(SOUNDINST *ptInst, UNIT *ptO
 	return NULL;
 }
 
-#line 1174
-
-#line 818
 void __fastcall SoundInstUpdate(DWORD dwTick)
 {
 	SOUNDINSTNODE *ptStop;
@@ -910,17 +898,6 @@ void __fastcall SoundInstUpdate(DWORD dwTick)
 	sgdwSoundInst1014a4bc = dwTick;
 }
 
-#line 774
-void __fastcall SoundInstSetPriority(DWORD hInst, BYTE bPriority)
-{
-	SOUNDINST *ptInst;
-
-	ptInst = SoundInstFindByHandle(hInst);
-	if (ptInst)
-		ptInst->bPriority = bPriority;
-}
-
-#line 1077
 void __fastcall SoundInstInit(void)
 {
 	sgfSoundInst1014a4b4 = TRUE;
@@ -956,7 +933,6 @@ DWORD __fastcall SoundInstGetStreamPosition(DWORD hInst)
 	ptInst = SoundInstFindByHandle(hInst);
 	if (!ptInst)
 		return 0;
-#line 1112
 	D2ASSERT(ptInst->hChannel);
 	return SoundChanGetStreamPosition(ptInst->hChannel);
 }
@@ -1014,7 +990,11 @@ static SOUNDINST *SoundInstFindUnitSpeech(UNIT *ptUnit)
 	return NULL;
 }
 
-#line 1174
+BOOL __fastcall SoundInstTestUnitSpeechPlaying(UNIT *ptUnit)
+{
+	return SoundInstFindUnitSpeech(ptUnit) != NULL;
+}
+
 void __fastcall SoundInstCreateRandomSpeech(void)
 {
 	int nSound;
@@ -1026,13 +1006,11 @@ void __fastcall SoundInstCreateRandomSpeech(void)
 	}
 }
 
-#line 1169
-BOOL __fastcall SoundInstTestUnitSpeechPlaying(UNIT *ptUnit)
+BOOL __fastcall SoundInstTestListed(DWORD hInst)
 {
-	return SoundInstFindUnitSpeech(ptUnit) != NULL;
+	return SoundInstFindByHandle(hInst) != NULL;
 }
 
-#line 1185
 void __fastcall SoundInstToggleSpeech(void)
 {
 	sgfSoundInst1014a4c0 = !sgfSoundInst1014a4c0;

@@ -485,8 +485,8 @@ struct ITEMMODTXT
 {
 	int nModOffset;
 	int param;
-	int min;
-	int max;
+	int nModMin;
+	int nModMax;
 };
 typedef struct ITEMMODTXT ITEMMODTXT, *PTITEMMODTXT;
 
@@ -1017,8 +1017,8 @@ struct INVRECTTXT
 typedef struct INVRECTTXT INVRECTTXT;
 struct INVGRIDTXT
 {
-	BYTE Rows;
-	BYTE Cols;
+	BYTE gridX;
+	BYTE gridY;
 	BYTE unobserved_2[2];
 	int Left;
 	int Right;
@@ -1429,7 +1429,7 @@ struct DATATABLES
 	void *ptColorsIndex;
 	void *ptTreasureClassIndex;
 	PTTREASURECLASSREC ptTreasureClasses;
-	int nNumTreasureClasses;
+	int nTreasureClassExTbl;
 	PTTREASURECLASSREC aptChestTreasureClass[3][5][3];
 	PTCHARSTATSTXT ptCharStatsTxt;
 	PTSKILLSTXT ptSkillsTxt;
@@ -1558,5 +1558,81 @@ void *__fastcall ArchiveAllocBufferAndRead(HD2ARCHIVE hArchive, const char *pszF
 
 void *__stdcall DataTblsAllocAndTokenize(HD2ARCHIVE hArchive, char *pszName, void *pDescriptors, int *pnRows, int nStride);
 void __stdcall DataTblsFreeBlock(void *p);
+
+struct ARENATXT * __fastcall ArenaGetArena(int nArenaType);
+struct CHARTEMPLATETXT * __fastcall ArenaGetCharTemplate(int nTemplate, int nLevel);
+
+void __stdcall BeltTblsGetBelt(int nIndex, int nResolution, struct BELTSTXT *ptBelt);
+void __stdcall BeltTblsGetBox(int nIndex, int nResolution, struct BELTBOXTXT *ptBox, int nBox);
+
+void __stdcall DataTblsLoadAll(struct HD2ARCHIVE__ *hArchive, DWORD dwLoadFiles, DWORD dwLoadSubFiles);
+struct CHARSTATSTXT * __stdcall DataTblsGetCharStats(int nClass);
+struct CHARSTATSTXT * __fastcall DataTblsGetCharStatsTxt(void);
+struct DIFFICULTYLEVELSTXT * __stdcall DataTblsGetDifficultyLevel(int nDifficultyLevel);
+
+struct CUBEMAINTXT * __stdcall HoradricCubeGetRecipe(int nIndex);
+
+void __stdcall InvTblsGetInvRect(DWORD nIndex, int nResolution, struct INVRECTTXT *ptRect);
+void __stdcall InvTblsGetGrid(DWORD nIndex, int nResolution, struct INVGRIDTXT *ptGrid);
+void __stdcall InvTblsGetBodyLoc(DWORD nIndex, int nResolution, struct INVBODYLOCTXT *ptBodyLoc, int nLoc);
+
+struct ITEMSTATCOSTTXT * __stdcall ItemTblsGetItemStatCost(int nStat);
+struct MAGICITEMMODSDATATBLDESC * __fastcall ItemTblsGetMagicAffixDesc(void);
+struct MAGICAFFIXTXT * __stdcall ItemTblsGetMagicAffix(int nIndex);
+struct RAREITEMMODSDATATBLDESC * __fastcall ItemTblsGetRareAffixDesc(void);
+struct RAREAFFIXTXT * __stdcall ItemTblsGetRareAffix(int nIndex);
+struct UNIQUEITEMSTXT * __stdcall ItemTblsGetUniqueItem(int nIndex);
+struct SETITEMSTXT * __stdcall ItemTblsGetSetItem(int nIndex);
+struct HIQUALITYITEMMODSDATATBLDESC * __fastcall ItemTblsGetQualityItemDesc(void);
+struct QUALITYITEMSTXT * __stdcall ItemTblsGetQualityItem(int nIndex);
+struct LOWQUALITYITEMMODSDATATBLDESC * __fastcall ItemTblsGetLowQualityItemDesc(void);
+struct LOWQUALITYITEMSTXT * __stdcall ItemTblsGetLowQualityItem(int nIndex);
+struct GEMITEMMODSDATATBLDESC * __fastcall ItemTblsGetGemDesc(void);
+struct GEMSTXT * __stdcall ItemTblsGetGem(int nIndex);
+struct BOOKITEMMODSDATATBLDESC * __fastcall ItemTblsGetBookDesc(void);
+struct BOOKSTXT * __stdcall ItemTblsGetBook(int nIndex);
+struct RUNEWORDSTBLDESC * __fastcall ItemTblsGetRuneWordDesc(void);
+struct RUNESTXT * __stdcall ItemTblsGetRuneWord(int nIndex);
+void __stdcall ItemTblsSetRuneWord(int nIndex, struct RUNESTXT *ptRune);
+struct ITEMRATIODATATBLDESC * __fastcall ItemTblsGetItemRatioDesc(void);
+struct ITEMRATIOTXT * __stdcall ItemTblsGetItemRatio(DWORD dwItemClassIndex, DWORD dwUnused, WORD wVersion);
+
+struct HIRELINGTXT * __stdcall MonsterTblsGetHireling(int nId, int nLevel);
+struct HIRELINGTXT * __stdcall MonsterTblsFindNextHireling(int nAct, int nDifficulty, struct HIRELINGTXT *ptPrev);
+struct HIRELINGTXT * __stdcall MonsterTblsFindHirelingByName(WORD wName, struct HIRELINGTXT *ptPrev);
+struct HIRELINGTXT * __stdcall MonsterTblsFindHirelingByClass(int nClass, struct HIRELINGTXT *ptPrev);
+struct HIRELINGTXT * __stdcall MonsterTblsFindHirelingBySeller(int nSeller, int nDifficulty, struct HIRELINGTXT *ptPrev);
+struct NPCTXT * __stdcall MonsterTblsGetNpc(int nClass);
+struct TREASURECLASSREC * __stdcall MonsterTblsFindTreasureClass(const char *pszName);
+struct TREASURECLASSREC * __stdcall MonsterTblsGetTreasureClassRec(int nIndex);
+struct TREASURECLASSREC * __stdcall MonsterTblsGetChestTreasureClass(int nDifficulty, int nAct, int nIndex);
+struct MONITEMPERCENTDATATBLDESC * __fastcall MonsterTblsGetMonItemPercentDesc(void);
+struct MONITEMPERCENTTXT * __stdcall MonsterTblsGetMonItemPercent(int nIndex);
+struct SUPERUNIQUESTXT * __stdcall MonsterTblsGetSuperUnique(int nIndex);
+
+struct SHRINESTXT * __stdcall ObjTblsGetShrine(DWORD nIndex);
+struct OBJGROUPTXT * __stdcall ObjTblsGetObjGroup(DWORD nIndex);
+
+struct OVERLAYTXT * __stdcall OverlayTblsGetOverlay(int eOverlay);
+
+struct TOKENDATATBLDESC * __fastcall TokTblsGetPlayerDesc(void);
+struct TOKENDATATBLDESC * __fastcall TokTblsGetMonsterDesc(void);
+struct TOKENDATATBLDESC * __fastcall TokTblsGetObjectDesc(void);
+struct TOKENTXT * __stdcall TokTblsGetPlayerToken(DWORD nIndex, int nType);
+struct TOKENTXT * __stdcall TokTblsGetMonsterToken(DWORD nIndex, int nType);
+struct TOKENTXT * __stdcall TokTblsGetObjectToken(DWORD nIndex, int nType);
+struct TOKENTXT * __stdcall TokTblsGetComponent(int eComponent);
+struct TOKENTXT * __stdcall TokTblsGetArmor(int nIndex);
+void __stdcall TokTblsGetFrameData(BYTE *pBase, int nFrame, int nOldFrame, void **ppDataPtr, DWORD *pdwRate, DWORD *pdwField08, DWORD *pdwClass);
+void __stdcall TokTblsGetFrameClass(BYTE *pBase, int nFrame, DWORD *pdwClass);
+
+void __stdcall ITEMSModsApplySetProperties(HUNIT hOwner, HUNIT hItem, struct SETITEMSTXT *ptSetMods);
+BOOL __stdcall ITEMSModsTestMagicFits(HUNIT hItem, struct MAGICAFFIXTXT *ptMod);
+BOOL __stdcall ITEMSModsTestRareFits(HUNIT hItem, struct RAREAFFIXTXT *ptMod);
+void __stdcall ITEMSModsApplyAffixProperty(HUNIT hItem, struct ITEMMODTXT *ptProperty, BOOL fExpansion);
+
+struct SETITEMINFO * __stdcall ITEMSGetSetItemInfo(HUNIT hItem);
+
+struct ANIMDATAREC * __stdcall UnitSetAnimRecord(PTUNIT ptUnit, DWORD eType, DWORD nClass, DWORD nMode);
 
 #endif

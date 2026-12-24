@@ -23,7 +23,7 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	DWORD dwFree;
 	DWORD dwSound;
 
-	pSysInfo = (ERRORMANAGERSYSINFO *)FogErrorManagerGetSysInfo();
+	pSysInfo = ErrorManagerGetSysInfo();
 #line 52
 	D2ASSERT(pSysInfo != NULL);
 	dwPhysical = pSysInfo->dwTotalPhysMemory;
@@ -44,7 +44,7 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 
 DWORD __fastcall MemShutdownCaches(DWORD dwArg)
 {
-	D2CMPTileCacheShutdown(dwArg);
-	D2CMPSpriteCacheShutdown(dwArg);
+	TileCacheShutdown(dwArg);
+	SpriteCacheShutdown(dwArg);
 	return GfxShutdown();
 }

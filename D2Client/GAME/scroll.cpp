@@ -20,10 +20,29 @@ struct SCROLLTILENODE
 };
 
 void __fastcall ScrollDrawSquare(int nX, int nY, DWORD dwArg);
-static void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic);
-static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic);
+void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic);
+void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic);
 
-#line 36
+void __fastcall SCmdSetUnusedDword(DWORD dwValue)
+{
+	sgdw100f836c = dwValue;
+}
+
+DWORD __fastcall SCmdGetUnusedDword(void)
+{
+	return sgdw100f836c;
+}
+
+void __fastcall ScrollSetUnusedValue(DWORD dwValue)
+{
+	sgdw100f8370 = dwValue;
+}
+
+DWORD __fastcall ScrollGetUnusedValue(void)
+{
+	return sgdw100f8370;
+}
+
 int __fastcall ScrollGetSplit(void)
 {
 	return sgnScrollMode;
@@ -82,38 +101,6 @@ int __fastcall ScrollGetY(void)
 	return sgnScrollY;
 }
 
-#line 26
-void __fastcall ScrollSetUnusedValue(DWORD dwValue)
-{
-	sgdw100f8370 = dwValue;
-}
-
-#line 304
-static void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic)
-{
-	GAMERECT atCoords[2];
-	int nX, nY;
-	int nAtX, nAtY;
-	int nValue;
-
-	D2CommonDungeonRoomCopyRects(hRoom, atCoords);
-	for (nY = atCoords[0].nY + 2; nY < atCoords[0].nHeight + atCoords[0].nY + 5; nY += 5)
-	{
-		for (nX = atCoords[0].nX + 3; nX < atCoords[0].nWidth + atCoords[0].nX + 5; nX += 5)
-		{
-			nValue = D2CommonDungeonGetLogicValue(hRoom, nX, nY);
-			nAtX = nX;
-			nAtY = nY;
-			D2CommonDungeonCalcSubtileToScreen(&nAtX, &nAtY);
-			ScrollDrawSquare(nAtX, nAtY, 70);
-			nAtX += -7 - sgnScrollX;
-			nAtY -= sgnScrollY;
-			D2gfxScaleDrawText(nAtX, nAtY, "%d", nValue);
-		}
-	}
-}
-
-#line 127
 int __fastcall ScrollGetOffsetX(void)
 {
 	return sgnScrollX - sgnScrollSplit;
@@ -130,12 +117,6 @@ void __fastcall ScrollSetPosition(int nX, int nY)
 	sgnScrollY = nY;
 }
 
-#line 161
-void __fastcall ScrollStubFirst(void)
-{
-}
-
-#line 143
 void __fastcall ScrollCalcGamePosition(int *pnX, int *pnY)
 {
 	int nX, nY;
@@ -154,7 +135,14 @@ void __fastcall ScrollCalcGamePosition(int *pnX, int *pnY)
 	*pnY = nY;
 }
 
-#line 169
+void __fastcall ScrollStubFirst(void)
+{
+}
+
+void __fastcall ScrollStubSecond(void)
+{
+}
+
 void __fastcall ScrollDrawRoomUnits(GAMEROOM *hRoom)
 {
 	GAMEROOM **pptNear;
@@ -182,12 +170,6 @@ void __fastcall ScrollDrawRoomUnits(GAMEROOM *hRoom)
 	}
 }
 
-#line 165
-void __fastcall ScrollStubSecond(void)
-{
-}
-
-#line 196
 void __fastcall ScrollDrawSquare(int nX, int nY, DWORD dwArg)
 {
 	RECT tRect;
@@ -277,16 +259,50 @@ void __fastcall ScrollUpdatePosition(void)
 	}
 }
 
-#line 304
-
-#line 31
-DWORD __fastcall ScrollGetUnusedValue(void)
+void __fastcall ScrollDrawRoomLogic(void)
 {
-	return sgdw100f8370;
+	UNIT *ptUnit;
+	GAMEROOM *hRoom;
+	int nX, nY;
+	int nLogic;
+
+	if (D2GfxGetDisplayType() == 3)
+		return;
+	ptUnit = UnitGetControlUnit();
+	nX = (int)D2CommonUnitGetX(ptUnit);
+	nY = (int)D2CommonUnitGetY(ptUnit);
+	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(ptUnit);
+	nLogic = D2CommonDungeonGetLogicValue(hRoom, nX, nY);
+	ScaleDrawText(10, 55, "Logical Room->%d", nLogic);
+	ScrollDrawLogicValues(hRoom, nLogic);
+	ScrollDrawWallsAndLogic(hRoom, nLogic);
 }
 
-#line 328
-static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
+void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic)
+{
+	GAMERECT atCoords[2];
+	int nX, nY;
+	int nAtX, nAtY;
+	int nValue;
+
+	D2CommonDungeonRoomCopyRects(hRoom, atCoords);
+	for (nY = atCoords[0].nY + 2; nY < atCoords[0].nHeight + atCoords[0].nY + 5; nY += 5)
+	{
+		for (nX = atCoords[0].nX + 3; nX < atCoords[0].nWidth + atCoords[0].nX + 5; nX += 5)
+		{
+			nValue = D2CommonDungeonGetLogicValue(hRoom, nX, nY);
+			nAtX = nX;
+			nAtY = nY;
+			D2CommonDungeonCalcSubtileToScreen(&nAtX, &nAtY);
+			ScrollDrawSquare(nAtX, nAtY, 70);
+			nAtX += -7 - sgnScrollX;
+			nAtY -= sgnScrollY;
+			ScaleDrawText(nAtX, nAtY, "%d", nValue);
+		}
+	}
+}
+
+void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 {
 	GAMERECT atCoords[2];
 	DRLGTILE *ptWallTiles;
@@ -319,7 +335,7 @@ static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 			ScrollDrawSquare(nX, nY, 255);
 		nX += -7 - sgnScrollX;
 		nY -= sgnScrollY;
-		D2gfxScaleDrawText(nX, nY, "%d", ptWallTiles->ptLogicNode->nLogic);
+		ScaleDrawText(nX, nY, "%d", ptWallTiles->ptLogicNode->nLogic);
 	}
 	if (hRoom != (GAMEROOM *)UnitGetControlRoom())
 		return;
@@ -351,28 +367,3 @@ static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic)
 	}
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	ScrollDrawLogicValues(0, 0);
-	ScrollDrawWallsAndLogic(0, 0);
-}
-
-#line 285
-void __fastcall ScrollDrawRoomLogic(void)
-{
-	UNIT *ptUnit;
-	GAMEROOM *hRoom;
-	int nX, nY;
-	int nLogic;
-
-	if (D2GfxGetDisplayType() == 3)
-		return;
-	ptUnit = UnitGetControlUnit();
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
-	hRoom = (GAMEROOM *)D2CommonUnitGetPathRoom(ptUnit);
-	nLogic = D2CommonDungeonGetLogicValue(hRoom, nX, nY);
-	D2gfxScaleDrawText(10, 55, "Logical Room->%d", nLogic);
-	ScrollDrawLogicValues(hRoom, nLogic);
-	ScrollDrawWallsAndLogic(hRoom, nLogic);
-}

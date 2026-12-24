@@ -441,7 +441,7 @@ static inline void UIModsWeaponClass(UNIT *ptItem, WORD *pwszText)
 	}
 }
 
-inline WORD * __fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, WORD *pwszText, int nMax)
+WORD * __fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, WORD *pwszText, int nMax)
 {
 	Unicode wszLine[128];
 	char szNumber[11];
