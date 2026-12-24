@@ -8,17 +8,17 @@ typedef struct D2FINDTILENODE D2FINDTILENODE;
 
 struct D2FINDTILENODE
 {
- 	D2TILE		*ptTile;
- 	D2FINDTILENODE	*ptNext;
+	D2TILE		*ptTile;
+	D2FINDTILENODE	*ptNext;
 };
 
 struct D2FINDTILEKEY
 {
- 	DWORD		dwMainIndex;
- 	DWORD		dwSubIndex;
- 	DWORD		dwOrientation;
- 	D2FINDTILENODE	*ptTileRefs;
- 	D2FINDTILEKEY	*ptNext;
+	DWORD		dwMainIndex;
+	DWORD		dwSubIndex;
+	DWORD		dwOrientation;
+	D2FINDTILENODE	*ptTileRefs;
+	D2FINDTILEKEY	*ptNext;
 };
 
 BYTE __fastcall FindTilesHashKey(DWORD dwValue3, DWORD dwValue2, DWORD dwValue1)

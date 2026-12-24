@@ -1,4 +1,3 @@
-/* The statement logic of SStrHash, SStrHash64, SStrHashBlock and SStrHashPath follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SSTR.CPP"
 #include "Storm.h"
 

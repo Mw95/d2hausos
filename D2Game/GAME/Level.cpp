@@ -1,4 +1,3 @@
-/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Level.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -26,9 +25,9 @@
 
 struct DUNGEONROOMNODE
 {
- 	DWORD		dwType;
- 	DWORD		dwUnitId;
- 	struct DUNGEONROOMNODE	*pNext;
+	DWORD		dwType;
+	DWORD		dwUnitId;
+	struct DUNGEONROOMNODE	*pNext;
 };
 
 static __inline void LevelSendChangedUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient)
@@ -95,7 +94,7 @@ void __fastcall LevelSendNearUnits(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClie
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053a6f0): its assert lines 98 and 117 stand between 87 and 132, which are 1.10's */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names SUnitSendNewToClient), dropped by the link; 1.14d still has it here (0053a6f0): its assert lines 98 and 117 stand between 87 and 132, which are 1.10's */
 void __fastcall SUnitSendNewToClient(UNIT *hUnit, CLIENT *ptClient);
 
 static __inline void LevelSendRoomNewUnits(GAMEROOM *hRoom, CLIENT *ptClient)
@@ -212,7 +211,7 @@ void __fastcall LevelRoomLeaveView(GAME *ptGame, GAMEROOM *hRoom, CLIENT *ptClie
 	SCmdSendRoomLeave(ptClient, DungeonRoomGetLevelId(hRoom), (WORD)atRect[1].nX, (WORD)atRect[1].nY);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053aaa0, 0053ab10): its assert lines 305 and 321 stand between 1.10's 87 and 334, and the file has kept its numbers */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names PlayerClearTarget), dropped by the link; 1.14d still has it here (0053aaa0, 0053ab10): its assert lines 305 and 321 stand between 1.10's 87 and 334, and the file has kept its numbers */
 void __fastcall PlayerClearTarget(GAME *ptGame, UNIT *hPlayer, UNIT *hTarget);
 void __fastcall MonsterClearTarget(GAME *ptGame, UNIT *hMonster, UNIT *hTarget);
 
@@ -437,7 +436,7 @@ struct LEVELSYSPACKET
 };
 #pragma pack(pop)
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053b090), line 660 */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 660), dropped by the link; 1.14d still has it here (0053b090), line 660 */
 int __fastcall LevelCountRooms(GAME *ptGame, BYTE bAct)
 {
 	GAMEROOM *hRoom;

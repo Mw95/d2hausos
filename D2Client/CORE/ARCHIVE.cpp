@@ -58,42 +58,42 @@ inline void * __cdecl operator new(unsigned int nSize) { return SMemAlloc(nSize,
 
 struct MEMHEAPINFO
 {
- 	DWORD		dwSize;
- 	DWORD		unobserved_04;
- 	char		szFile[260];
- 	DWORD		dwLine;
- 	DWORD		dwRegions;
- 	DWORD		dwCommitted;
- 	DWORD		dwReserved;
- 	DWORD		dwMax;
- 	DWORD		dwBlocks;
- 	DWORD		dwBytes;
+	DWORD		dwSize;
+	DWORD		unobserved_04;
+	char		szFile[260];
+	DWORD		dwLine;
+	DWORD		dwRegions;
+	DWORD		dwCommitted;
+	DWORD		dwReserved;
+	DWORD		dwMax;
+	DWORD		dwBlocks;
+	DWORD		dwBytes;
 
 	DWORD Bytes() const { return dwBytes; }
 };
 
 struct MEMBLOCKINFO
 {
- 	DWORD		dwSize;
- 	DWORD		unobserved_04;
- 	DWORD		dwUsed;
- 	DWORD		dwValid;
- 	DWORD		dwBytes;
- 	DWORD		unobserved_14[2];
+	DWORD		dwSize;
+	DWORD		unobserved_04;
+	DWORD		dwUsed;
+	DWORD		dwValid;
+	DWORD		dwBytes;
+	DWORD		unobserved_14[2];
 };
 
 struct ARCHIVELOADMARK
 {
- 	DWORD		adwSignature[4];
- 	DWORD		dwLine;
- 	DWORD		dwBytes;
- 	char		szFile[260];
- 	char		szName[1];
+	DWORD		adwSignature[4];
+	DWORD		dwLine;
+	DWORD		dwBytes;
+	char		szFile[260];
+	char		szName[1];
 };
 
 struct TALLOCREC : TSLinkedNode<TALLOCREC>
 {
- 	MEMHEAPINFO	tInfo;
+	MEMHEAPINFO	tInfo;
 
 	void SetInfo(const MEMHEAPINFO *ptInfo) { tInfo = *ptInfo; }
 	DWORD Size() const { return tInfo.dwBytes; }

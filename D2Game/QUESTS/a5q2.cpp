@@ -1,4 +1,3 @@
-/* The statement logic of A5Q2Active, A5Q2PortalStep and A5Q2FindPrison follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a5q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -19,27 +18,27 @@
 
 struct A5Q2RECORD
 {
- 	QUESTPLAYERS	tPlayers;
- 	BYTE		bNpcMessageDone;
- 	BYTE		unobserved_85;
- 	BYTE		abSpawned[A5Q2_PRISONS];
- 	BYTE		unobserved_89[140 - 137];
- 	GAMECOORD	atPrisonSpot[A5Q2_PRISONS];
- 	int			nSpawned;
- 	int			nKilled;
- 	int			nRescued;
- 	DWORD		adwPrisonerIds[A5Q2_PRISONS][A5Q2_ROWSIZE];
- 	DWORD		adwPortalIds[A5Q2_PRISONS];
- 	BYTE		abPortalMade[A5Q2_PRISONS];
- 	BYTE		unobserved_fb;
- 	int			anPortalSteps[A5Q2_PRISONS];
- 	BYTE		abRowDone[A5Q2_PRISONS];
- 	BYTE		abPortalClosing[A5Q2_PRISONS];
- 	BYTE		abOpened[A5Q2_PRISONS];
- 	BYTE		unobserved_111[276 - 273];
- 	int			anRowCount[A5Q2_PRISONS];
- 	DWORD		adwFreedIds[A5Q2_PRISONS * A5Q2_ROWSIZE];
- 	int			nFreed;
+	QUESTPLAYERS	tPlayers;
+	BYTE		bNpcMessageDone;
+	BYTE		unobserved_85;
+	BYTE		abSpawned[A5Q2_PRISONS];
+	BYTE		unobserved_89[140 - 137];
+	GAMECOORD	atPrisonSpot[A5Q2_PRISONS];
+	int			nSpawned;
+	int			nKilled;
+	int			nRescued;
+	DWORD		adwPrisonerIds[A5Q2_PRISONS][A5Q2_ROWSIZE];
+	DWORD		adwPortalIds[A5Q2_PRISONS];
+	BYTE		abPortalMade[A5Q2_PRISONS];
+	BYTE		unobserved_fb;
+	int			anPortalSteps[A5Q2_PRISONS];
+	BYTE		abRowDone[A5Q2_PRISONS];
+	BYTE		abPortalClosing[A5Q2_PRISONS];
+	BYTE		abOpened[A5Q2_PRISONS];
+	BYTE		unobserved_111[276 - 273];
+	int			anRowCount[A5Q2_PRISONS];
+	DWORD		adwFreedIds[A5Q2_PRISONS * A5Q2_ROWSIZE];
+	int			nFreed;
 };
 typedef struct A5Q2RECORD A5Q2RECORD;
 

@@ -1,4 +1,3 @@
-/* The statement logic of UIDrawProgressStates, UIAppendColorCode and UITestDialogOpen follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\ui.cpp"
 
 #include "D2Client.h"
@@ -16,16 +15,16 @@
 
 struct UIKEYREC
 {
- 	int			anIndex[8];
- 	CLIENTMSGHANDLER	*ptTable;
+	int			anIndex[8];
+	CLIENTMSGHANDLER	*ptTable;
 };
 
 #pragma pack(push, 1)
 struct UIQUESTPIC
 {
- 	int			nLevel;
- 	int			nQuest;
- 	char		szName[5];
+	int			nLevel;
+	int			nQuest;
+	char		szName[5];
 };
 #pragma pack(pop)
 
@@ -428,10 +427,10 @@ static void __fastcall UISetMonsterImmunities(UNIT *ptUnit);
 static __inline BOOL UISetHoverTextPos(UNIT *ptUnit);
 static void __fastcall UIGetPlayerHoverName(UNIT *ptUnit, DWORD *pnPercent, DWORD *pdwColor, Unicode *pwszText, int nMax);
 void __fastcall UIDrawTitleText(void);
-void __fastcall UIDrawMonsterModsText(void);
 static void __fastcall UIDrawCenteredText(const Unicode *pwszText, DWORD dwFont, int nY, DWORD dwColor);
 static void __fastcall UIDrawDeathScreens(void);
 static void __fastcall UIDestroyNumberBox(void);
+void __fastcall UIClearNumberBoxSlots(void);
 static void __fastcall UIOnUnitHoverName(UNIT *ptUnit);
 static BOOL __fastcall UINumberBoxOnDialog(void);
 static BOOL __fastcall UINumberBoxOnEdit(void);
@@ -476,12 +475,7 @@ void __fastcall UIInit(void)
 	UIAutomapInit();
 	WpInit();
 	UITradeSetStateNone();
-	sgpUiAskDialog = NULL;
-	sgpUiAskSpin = NULL;
-	sgpUiNumberBoxEditBox = NULL;
-	sgpUiAskCancelBtn = NULL;
-	sgpUiAskButtonOk = NULL;
-	sgfUiNumberActive = FALSE;
+	UIClearNumberBoxSlots();
 	UIInvLoadPictures();
 	for (i = 0; i < NUM_UI; i++)
 		sganUiState[i] = 0;
@@ -617,7 +611,7 @@ Unicode * __fastcall UIPrependColorCode(Unicode *pszSrc, int nValue)	/* FIT: inl
 	return pszSrc;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 00452270; its own line 876 stands in front of the equal line 895) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 876); 1.14d has it without a caller (00452270; its own line 876 stands in front of the equal line 895) */
 Unicode * __fastcall UIAppendColorCode(Unicode *pszSrc, int nValue)
 {
 	char szNumber[3];
@@ -695,7 +689,7 @@ void __fastcall UISetHoverText(const Unicode *pwszText, int nX, int nY, DWORD dw
 	sgdwUiHoverShade = dwColor;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, in 1.14d at the same place */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: this part of the file expands nothing by itself); in the image until 1.06b, in 1.14d at the same place */
 void __fastcall UISetHoverTextBar(const Unicode *pwszText, int nX, int nY, DWORD dwColor, int nAlign, int nPercent)
 {
 	D2WinFontSetHoverTextBar(pwszText, nX, nY, dwColor, nAlign, nPercent);
@@ -2203,7 +2197,7 @@ DWORD __fastcall UIGetState(DWORD nUIId)
 	return sganUiState[nUIId];
 }
 
-/* STAND-IN: dead function: without a caller in 1.14d; the lines 3097 - 4988 around it are the same in 1.10 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); without a caller in 1.14d; the lines 3097 - 4988 around it are the same in 1.10 */
 BOOL __fastcall UITestDialogOpen(void)
 {
 	return UIDialogGetCount() != 0;

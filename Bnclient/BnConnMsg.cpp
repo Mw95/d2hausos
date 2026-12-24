@@ -1,4 +1,3 @@
-/* The statement logic of BnConnectOnVersionVerdict and BnConnectOnAuthCheck follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Bnclient.h"
 #include "Fog.h"
 #include "Storm.h"
@@ -802,30 +801,30 @@ BOOL __fastcall BnConnectOnExtraWorkAlways(BYTE *pbData, DWORD dwLength)
 
 static PFNBNRECV sgapfnRecv[] =
 {
-	 	BnConnectOnKeepalive, NULL, NULL, NULL,
-	 	BnConnectOnServerList, BDClientId, BnConnectOnVersionFile, BnConnectOnVersionVerdict,
-	 	NULL, BnConnectOnGameList, BnConnectOnEnterChatReply, BnConnectOnChannelList,
-	 	NULL, NULL, NULL, BnConnectOnLobbyNotification,
-	 	NULL, NULL, NULL, NULL,
-	 	NULL, BnConnectOnAdvertisement, NULL, NULL,
-	 	NULL, NULL, NULL, NULL,
-	 	BnConnectOnCreateGameReply, BnConnectOnLogonAcknowledged, NULL, NULL,
-	 	BnConnectOnNothingSecond, NULL, NULL, NULL,
-	 	NULL, BnConnectOnEcho, BnConnectOnUserData, NULL,
-	 	BnConnectOnKeepNonce, BnConnectOnKeepZeroFlag, BnConnectOnKeepResult, NULL,
-	 	NULL, NULL, NULL, NULL,
-	 	NULL, BnConnectOnChangePasswordReply, NULL, BnConnectOnFileReply,
-	 	NULL, NULL, NULL, NULL,
-	 	NULL, NULL, BnConnectOnLoginReply, NULL,
-	 	NULL, BnConnectOnCreateAccountReply, BnConnectOnRealmLogonReply, NULL,
-	 	BnConnectOnRealmList, BnConnectOnAdUrl, BnConnectOnCDKeyReply, NULL,
-	 	NULL, NULL, BnConnectOnNews, NULL,
-	 	NULL, NULL, BnConnectOnExtraWork, NULL,
-	 	BnConnectOnExtraWorkAlways, NULL, NULL, NULL,
-	 	BnConnectOnAuthInfo, BnConnectOnAuthCheck, BnConnectOnAuthAccountCreate, BnConnectOnAuthAccountLogon,
-	 	BnConnectOnAuthAccountLogonProof, BnConnectOnAuthAccountChange, BnConnectOnAuthAccountChangeProof, BnConnectOnAuthAccountUpgrade,
-	 	BnConnectOnAuthAccountUpgradeProof, BnConnectOnEmailWanted, NULL, NULL,
-	 	NULL, NULL, BnConnectOnWorkFileAlways, BnConnectOnWorkFile
+		BnConnectOnKeepalive, NULL, NULL, NULL,
+		BnConnectOnServerList, BDClientId, BnConnectOnVersionFile, BnConnectOnVersionVerdict,
+		NULL, BnConnectOnGameList, BnConnectOnEnterChatReply, BnConnectOnChannelList,
+		NULL, NULL, NULL, BnConnectOnLobbyNotification,
+		NULL, NULL, NULL, NULL,
+		NULL, BnConnectOnAdvertisement, NULL, NULL,
+		NULL, NULL, NULL, NULL,
+		BnConnectOnCreateGameReply, BnConnectOnLogonAcknowledged, NULL, NULL,
+		BnConnectOnNothingSecond, NULL, NULL, NULL,
+		NULL, BnConnectOnEcho, BnConnectOnUserData, NULL,
+		BnConnectOnKeepNonce, BnConnectOnKeepZeroFlag, BnConnectOnKeepResult, NULL,
+		NULL, NULL, NULL, NULL,
+		NULL, BnConnectOnChangePasswordReply, NULL, BnConnectOnFileReply,
+		NULL, NULL, NULL, NULL,
+		NULL, NULL, BnConnectOnLoginReply, NULL,
+		NULL, BnConnectOnCreateAccountReply, BnConnectOnRealmLogonReply, NULL,
+		BnConnectOnRealmList, BnConnectOnAdUrl, BnConnectOnCDKeyReply, NULL,
+		NULL, NULL, BnConnectOnNews, NULL,
+		NULL, NULL, BnConnectOnExtraWork, NULL,
+		BnConnectOnExtraWorkAlways, NULL, NULL, NULL,
+		BnConnectOnAuthInfo, BnConnectOnAuthCheck, BnConnectOnAuthAccountCreate, BnConnectOnAuthAccountLogon,
+		BnConnectOnAuthAccountLogonProof, BnConnectOnAuthAccountChange, BnConnectOnAuthAccountChangeProof, BnConnectOnAuthAccountUpgrade,
+		BnConnectOnAuthAccountUpgradeProof, BnConnectOnEmailWanted, NULL, NULL,
+		NULL, NULL, BnConnectOnWorkFileAlways, BnConnectOnWorkFile
 };
 
 BOOL __fastcall BnConnectDispatch(BYTE bMessage, BYTE *pbData, DWORD dwLength)

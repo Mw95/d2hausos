@@ -6,10 +6,10 @@
 
 struct DDBLENDPAIR
 {
- 	DWORD		dwLightTopLeft;
- 	DWORD		dwLightTopRight;
- 	DWORD		dwLightBottomRight;
- 	DWORD		dwLightBottomLeft;
+	DWORD		dwLightTopLeft;
+	DWORD		dwLightTopRight;
+	DWORD		dwLightBottomRight;
+	DWORD		dwLightBottomLeft;
 };
 
 void __fastcall DdSpriteDrawRows(D2CELCONTEXT *ptCelContext, int nX, int nY, int nFromBottom, int nRows, int nMode)

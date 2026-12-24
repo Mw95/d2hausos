@@ -1,4 +1,3 @@
-/* The statement logic of D3DDrawWallLit (its place as an inner function) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Direct3D\\Src\\d3dWall.cpp"
 #include "d3dCaches.h"
 #include "D2Direct3DImports.h"
@@ -10,9 +9,9 @@ static D3DTLVERTEX sgatWallQuad[4] = { 0 };
 static WORD sgawWallStrip[22] = { 0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 13, 1, 1, 2, 4, 5, 7, 8, 10, 11, 13, 14 };
 struct D3DWALLCORNER
 {
- 	int			nX;
- 	int			nY;
- 	int			nHeight;
+	int			nX;
+	int			nY;
+	int			nHeight;
 };
 static D3DWALLCORNER sgatWallCorner[NUMBER_OF_SUPPORTED_TILE_TYPES][6] =
 {

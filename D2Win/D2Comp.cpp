@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2Comp.cpp"	/* The statement logic of D2CompPadToken, D2CompGetColorShift, D2CompLoadItems, D2CompLoadItemTypes, D2CompFreeIndexes, D2CompTypeIsA, D2CompGetWeaponClass, D2CompUnitDraw and D2CompUnitDrawInfo follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2Comp.cpp"
 #include "D2Win.h"
 #include "Macros.h"
 #include "Archive.h"
@@ -1175,7 +1175,6 @@ BOOL __fastcall D2CompSetMode(D2COMPOSITEUNIT *hCompositeUnit, DWORD eMode)
 	return FALSE;
 }
 
-
 void __stdcall D2CompFreeExcelFile(void *pbData)
 {
 #line 2350
@@ -1288,8 +1287,6 @@ void __fastcall D2CompLoadItems(HD2ARCHIVE hArchive)
 		ExcelIndexAddCode(sgptItemsIndex, sgtItemStats.ptItemStats[i].code);
 }
 
-
-
 void __fastcall D2CompLoadItemTypes(HD2ARCHIVE hArchive)
 {
 	EXCELFIELD tDesc[] =
@@ -1300,11 +1297,10 @@ void __fastcall D2CompLoadItemTypes(HD2ARCHIVE hArchive)
 		{ "end", EXCEL_TYPE_END, 0, 0, NULL },
 	};
 
+#line 2652
 	sgptItemTypesIndex = ExcelIndexCreate(D2_THIS_FILE, __LINE__);
 	sgtItemTypes.ptItemTypeStats = (PTITEMTYPESTXT)D2CompLoadTable(hArchive, "itemtypes", tDesc, &sgtItemTypes.nSize, sizeof(ITEMTYPESTXT));
 }
-
-
 
 void __cdecl D2CompFreeIndexes(void)
 {

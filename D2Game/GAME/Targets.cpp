@@ -1,4 +1,3 @@
-/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Targets.cpp"
 #include <string.h>
 #include "../D2game.h"
@@ -173,7 +172,7 @@ void __fastcall TargetsRemove(GAME *ptGame, UNIT *hUnit)
 	hUnit->nTargetListNo = TARGET_LISTNO_NULL;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005b1b70) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function runs through all lists), dropped by the link; 1.14d still has it here (005b1b70) */
 void __fastcall TargetsFreeAll(GAME *ptGame)
 {
 	struct TARGET *ptNode;
@@ -188,7 +187,7 @@ void __fastcall TargetsFreeAll(GAME *ptGame)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005b1bc0, 005b1c00) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function changes the flags of a target, and TargetsSetFlag is the only user of TargetsFind), dropped by the link; 1.14d still has it here (005b1bc0, 005b1c00) */
 TARGET *__fastcall TargetsFind(UNIT *hUnit, GAME *ptGame)
 {
 	TARGET *ptTarget;

@@ -1,4 +1,3 @@
-/* The statement logic of all functions that 1.10 changed follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\SKILLS\\SkillDruid.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -146,7 +145,7 @@ void __fastcall SkillsDruidFormEnd(UNIT *hUnit, DWORD dwState, STATLIST *ptList)
 	StatsUnitSetActiveStateBit(hUnit, dwState, 0);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005c6cb0) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (005c6cb0) */
 void __fastcall SkillsDruidEndState(UNIT *hUnit, DWORD dwState)
 {
 	SkillsEndStateGroup(hUnit, dwState, TRUE);
@@ -361,7 +360,7 @@ BOOL __fastcall SkillsDruidSummon(GAME *ptGame, UNIT *hUnit, int nSkill, int nLe
 	return TRUE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005c7520) */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; 1.14d still has it here (005c7520) */
 BOOL __fastcall SkillsDruidSummonHere(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel)
 {
 	SKILLSUMMON tSummon;

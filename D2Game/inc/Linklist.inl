@@ -1,4 +1,3 @@
-/* The statement logic of the assert of LinkListInsertTail and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #pragma push_macro("D2_THIS_FILE")
 #undef D2_THIS_FILE
 #define D2_THIS_FILE "..\\D2Headers/Linklist.h"

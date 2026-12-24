@@ -1,4 +1,3 @@
-/* The statement logic of SBigCarry, SBigHighBit, SBigBufferPowMod, SBigLowSigned and SBigLow follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SBig.cpp"
 #include "Storm.h"
 #include "StormTpl.h"

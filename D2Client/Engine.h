@@ -1,4 +1,3 @@
-/* The statement logic of UnitGetShownType, UnitGetShownMode, UnitGetShownClass and UnitGetShownInventory follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #ifndef CLIENT_ENGINE_H
 #define CLIENT_ENGINE_H
 #define ENGINE_H_FILE	"..\\D2Client/Engine.h"

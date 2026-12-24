@@ -1,4 +1,3 @@
-/* The statement logic of UIDialogFindLineAt follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\dialog.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
@@ -25,7 +24,7 @@ static void __stdcall UIDialogOnChar(_PARAMS *ptMsg);
 static void __stdcall UIDialogOnMouseMove(_PARAMS *ptMsg);
 static void __stdcall UIDialogOnMouseWheel(_PARAMS *ptMsg);
 
-/* STAND-IN: dead function (1.14d has it without a caller, 004b70f0: the first of the file) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller (004b70f0: the first of the file) */
 DIALOG *__fastcall UIDialogGetFirst(void)
 {
 	return sgptDialogs;

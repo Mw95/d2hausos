@@ -4,97 +4,97 @@
 #pragma pack(push, 1)
 struct D2MCPREPLYSTATUS
 {
- 	BYTE		bId;
- 	DWORD		dwStatus;
+	BYTE		bId;
+	DWORD		dwStatus;
 };
 
 struct D2MCPREPLY03
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	DWORD		dwGameId;
- 	DWORD		dwStatus;
+	BYTE		bId;
+	WORD		wToken;
+	DWORD		dwGameId;
+	DWORD		dwStatus;
 };
 
 struct D2MCPREPLY04
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	DWORD		dwGameId;
- 	DWORD		dwAddress;
- 	DWORD		dwGameToken;
- 	DWORD		dwStatus;
+	BYTE		bId;
+	WORD		wToken;
+	DWORD		dwGameId;
+	DWORD		dwAddress;
+	DWORD		dwGameToken;
+	DWORD		dwStatus;
 };
 
 struct D2MCPREPLY05
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	DWORD		dwGameKey;
- 	BYTE		bNumPlayers;
- 	DWORD		dwStatus;
- 	char		szText[1];
+	BYTE		bId;
+	WORD		wToken;
+	DWORD		dwGameKey;
+	BYTE		bNumPlayers;
+	DWORD		dwStatus;
+	char		szText[1];
 };
 
 struct D2MCPREPLY06
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	DWORD		dwStatus;
- 	DWORD		dwElapsedSeconds;
- 	BYTE		bLevel;
- 	BYTE		bLevelDifference;
- 	BYTE		bMaxPlayers;
- 	BYTE		bCount;
- 	BYTE		abClasses[16];
- 	BYTE		abLevels[16];
- 	char		szText[1];
+	BYTE		bId;
+	WORD		wToken;
+	DWORD		dwStatus;
+	DWORD		dwElapsedSeconds;
+	BYTE		bLevel;
+	BYTE		bLevelDifference;
+	BYTE		bMaxPlayers;
+	BYTE		bCount;
+	BYTE		abClasses[16];
+	BYTE		abLevels[16];
+	char		szText[1];
 };
 
 struct D2MCPREPLYWORD
 {
- 	BYTE		bId;
- 	WORD		wValue;
- 	BYTE		abData[1];
+	BYTE		bId;
+	WORD		wValue;
+	BYTE		abData[1];
 };
 
 struct D2MCPREPLY0A
 {
- 	BYTE		bId;
- 	WORD		wToken;
- 	DWORD		dwStatus;
+	BYTE		bId;
+	WORD		wToken;
+	DWORD		dwStatus;
 };
 
 struct D2MCPREPLY0E
 {
- 	BYTE		bId;
- 	char		szText[1];
+	BYTE		bId;
+	char		szText[1];
 };
 
 struct D2MCPREPLY10
 {
- 	BYTE		bId;
- 	DWORD		dwGameId;
- 	DWORD		dwGameToken;
- 	DWORD		dwAddress;
- 	DWORD		dwStatus;
+	BYTE		bId;
+	DWORD		dwGameId;
+	DWORD		dwGameToken;
+	DWORD		dwAddress;
+	DWORD		dwStatus;
 };
 
 struct D2MCPREPLY11
 {
- 	BYTE		bId;
- 	BYTE		field_01;
- 	WORD		wTotal;
- 	WORD		wLength;
- 	WORD		wOffset;
- 	BYTE		abData[1];
+	BYTE		bId;
+	BYTE		field_01;
+	WORD		wTotal;
+	WORD		wLength;
+	WORD		wOffset;
+	BYTE		abData[1];
 };
 
 struct D2MCPREPLY12
 {
- 	BYTE		bId;
- 	BYTE		bType;
- 	BYTE		abData[1];
+	BYTE		bId;
+	BYTE		bType;
+	BYTE		abData[1];
 };
 #pragma pack(pop)
 

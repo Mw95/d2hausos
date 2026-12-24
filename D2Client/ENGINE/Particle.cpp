@@ -1,4 +1,3 @@
-/* The statement logic of ParticleGetDown follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\ENGINE\\Particle.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
@@ -28,7 +27,7 @@ void __stdcall ParticleCreateOnUnit(UNIT *ptUnit)
 	GfxUnitSetParticle(ptUnit, ptParticle);
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 004da070, between the equal lines 74 and 100) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller (004da070, between the equal lines 74 and 100) */
 PARTICLE *__fastcall ParticleGetOnUnit(UNIT *ptUnit)
 {
 	return GfxUnitGetParticle(ptUnit);
@@ -95,7 +94,7 @@ int __stdcall ParticleGetAcross(UNIT *ptUnit)
 	return ptParticle ? ptParticle->nX : 0;
 }
 
-/* STAND-IN: dead function: without a caller in 1.14d; the lines 100 - 425 around it are the same in 1.10 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); without a caller in 1.14d; the lines 100 - 425 around it are the same in 1.10 */
 int __stdcall ParticleGetDown(UNIT *ptUnit)
 {
 	PARTICLE *ptParticle = GfxUnitGetParticle(ptUnit);

@@ -9,8 +9,8 @@ typedef IDEAKEY GRIDKEYS[GRID_KEYS];
 
 struct GRIDHASH
 {
- 	DWORD		adwState[5];
- 	BYTE		abBlock[GRID_BLOCK];
+	DWORD		adwState[5];
+	BYTE		abBlock[GRID_BLOCK];
 };
 
 #define GRIDROL(x, n)		(((x) << (n)) | ((x) >> (32 - (n))))

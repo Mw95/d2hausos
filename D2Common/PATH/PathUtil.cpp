@@ -176,15 +176,15 @@ void __fastcall PathUtilGetDirections(struct TARGETCOORD tFrom, struct TARGETCOO
 
 struct PATHLINE
 {
- 	struct TARGETCOORD	tFrom;
- 	struct TARGETCOORD	tTo;
- 	int			anStepVector[2];
- 	int			nVelocityX;
- 	int			nVelocityY;
- 	int			nVelocity;
- 	BYTE		bFacing;
- 	BYTE		unobserved_1d[3];
- 	DWORD		dwFlags;
+	struct TARGETCOORD	tFrom;
+	struct TARGETCOORD	tTo;
+	int			anStepVector[2];
+	int			nVelocityX;
+	int			nVelocityY;
+	int			nVelocity;
+	BYTE		bFacing;
+	BYTE		unobserved_1d[3];
+	DWORD		dwFlags;
 };
 
 BOOL __fastcall PathUtilLineStart(struct PATHLINE *ptLine)

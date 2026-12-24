@@ -1,4 +1,3 @@
-/* The statement logic of sAddWarpTiles follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\RoomTile.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -38,13 +37,13 @@ static const int sgctDoorLevels[37][3] =
 };
 struct ROOMTILEDOOR
 {
- 	int			nCode;
- 	int			nSub;
- 	int			nOrient9;
- 	int			nUnitId;
- 	int			nUnitType;
- 	int			nOffsetX;
- 	int			nOffsetY;
+	int			nCode;
+	int			nSub;
+	int			nOrient9;
+	int			nUnitId;
+	int			nUnitType;
+	int			nOffsetX;
+	int			nOffsetY;
 };
 static const ROOMTILEDOOR sgctDoors[34] =
 {

@@ -1,4 +1,3 @@
-/* The statement logic of A1Q4ForceDone and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include <stdio.h>
 #include "../D2game.h"
 #define D2_THIS_FILE "..\\D2Game/Quests/a1q4.cpp"
@@ -16,7 +15,7 @@
 #include "../MONSTER/MonsterSpawn.h"
 #include "a1q3.h"
 
-static void __fastcall A1Q4SpawnNpc(GAME *ptGame  , GAMEROOM *hRoom, int nX, int nY);
+static void __fastcall A1Q4SpawnNpc(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY);
 
 #define A1Q4_CODE_SCROLL	544435042
 #define A1Q4_CODE_DECIPHERED	543452002
@@ -74,7 +73,7 @@ static __inline void A1Q4QuestStarted(QUEST *pQuest)
 	QuestsDebugMessage(pQuest->ptGame, "Started quest", D2_THIS_FILE, __LINE__);
 }
 
-BOOL __fastcall A1Q4FreeCain(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q4FreeCain(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	MONMODECHANGE tModeChange;
 	QUEST *pQuest;
@@ -96,7 +95,7 @@ BOOL __fastcall A1Q4FreeCain(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A1Q4ThreatDropped(UNIT *hUnit  )
+void __fastcall A1Q4ThreatDropped(UNIT *hUnit)
 {
 	SCMDQUESTSTATUS tCmd;
 
@@ -108,7 +107,7 @@ void __fastcall A1Q4ThreatDropped(UNIT *hUnit  )
 	SCmdSendQuestStatus(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), &tCmd);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its lines 849 and 855), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall A1Q4ForceDone(GAME *ptGame)
 {
 	QUEST *pQuest;
@@ -130,7 +129,7 @@ void __fastcall A1Q4ForceDone(GAME *ptGame)
 	D2WARN(0);
 }
 
-void __fastcall A1Q4DrawOrder(QUEST *pQuest  )
+void __fastcall A1Q4DrawOrder(QUEST *pQuest)
 {
 	char szText[80];
 	int anClass[5];
@@ -163,7 +162,7 @@ void __fastcall A1Q4DrawOrder(QUEST *pQuest  )
 	}
 }
 
-void __fastcall A1Q4UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
+void __fastcall A1Q4UnitAttached(GAME *ptGame, QUEST *pQuest, UNIT *hUnit)
 {
 	A1Q4RECORD *pQuestRecord;
 
@@ -172,7 +171,7 @@ void __fastcall A1Q4UnitAttached(GAME *ptGame  , QUEST *pQuest , UNIT *hUnit  )
 	pQuestRecord->dwInvisibleObjectId = UnitGetId(hUnit);
 }
 
-BYTE __fastcall A1Q4Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A1Q4Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	A1Q4RECORD *pQuestRecord;
 	DWORD dwCredited;
@@ -207,7 +206,7 @@ BYTE __fastcall A1Q4Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void
 	return FALSE;
 }
 
-void __fastcall A1Q4PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A1Q4PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -231,14 +230,14 @@ void __fastcall A1Q4PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestsSendPlayerRecord(ptGame, hUnit);
 }
 
-BYTE __fastcall A1Q4CainTimer(GAME *ptGame  , QUEST *pQuest )
+BYTE __fastcall A1Q4CainTimer(GAME *ptGame, QUEST *pQuest)
 {
 	SUnitIterate(pQuest->ptGame, UNIT_MONSTER, NULL, A1Q4FreeCain);
 	((A1Q4RECORD *)pQuest->pQuestRecord)->bCainTimerPending = 0;
 	return TRUE;
 }
 
-void __fastcall A1Q4ObjectEvent(GAME *ptGame  , UNIT *hObject)
+void __fastcall A1Q4ObjectEvent(GAME *ptGame, UNIT *hObject)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -304,7 +303,7 @@ void __fastcall A1Q4ObjectEvent(GAME *ptGame  , UNIT *hObject)
 	D2WARN(0);
 }
 
-BOOL __fastcall A1Q4SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q4SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -315,7 +314,7 @@ BOOL __fastcall A1Q4SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A1Q4CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q4CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -340,7 +339,7 @@ BOOL __fastcall A1Q4CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A1Q4FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q4FlagPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -354,7 +353,7 @@ BOOL __fastcall A1Q4FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A1Q4FindInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q4FindInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	GAMEROOM *hRoom;
 	QUEST *pQuest;
@@ -371,7 +370,7 @@ BOOL __fastcall A1Q4FindInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-int __fastcall A1Q4OperateObject(OBJOPERATE *pObjectParam  )
+int __fastcall A1Q4OperateObject(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -419,7 +418,7 @@ int __fastcall A1Q4OperateObject(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-void __fastcall A1Q4StoneInit(OBJINIT *ptInit  )
+void __fastcall A1Q4StoneInit(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -466,7 +465,7 @@ void __fastcall A1Q4StoneInit(OBJINIT *ptInit  )
 		UnitSetMode(ptInit->hObject, 2);
 }
 
-BYTE __fastcall A1Q4StoneTimer(GAME *ptGame  , QUEST *pQuest )
+BYTE __fastcall A1Q4StoneTimer(GAME *ptGame, QUEST *pQuest)
 {
 	A1Q4RECORD *pQuestRecord;
 	UNIT *hStone;
@@ -509,7 +508,7 @@ void __fastcall A1Q4CreditPartyMember(GAME *ptGame, UNIT *hUnit, void *pArg)
 	QuestRecordSetBit(pRecord, 4, 4);
 }
 
-int __fastcall A1Q4OperateStone(OBJOPERATE *pObjectParam  )
+int __fastcall A1Q4OperateStone(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuestInfo;
 	A1Q4RECORD *pQuestRecord;
@@ -671,7 +670,7 @@ int __fastcall A1Q4OperateStone(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-static void __fastcall A1Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4PlayerDropped(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 	DWORD dwCode;
@@ -697,7 +696,7 @@ static void __fastcall A1Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 	A1Q4ResetTree(pQuest);
 }
 
-int __fastcall A1Q4OperateTree(OBJOPERATE *pObjectParam  )
+int __fastcall A1Q4OperateTree(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuestInfo;
 	A1Q4RECORD *pQuestRecord;
@@ -755,7 +754,7 @@ int __fastcall A1Q4OperateTree(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-static void __fastcall A1Q4ResetTree(QUEST *pQuest  )
+static void __fastcall A1Q4ResetTree(QUEST *pQuest)
 {
 	A1Q4RECORD *pQuestRecord;
 	UNIT *hObject;
@@ -781,7 +780,7 @@ static void __fastcall A1Q4ResetTree(QUEST *pQuest  )
 	pQuestRecord->dwTreeMode = 0;
 }
 
-BOOL __fastcall A1Q4UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q4UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -804,7 +803,7 @@ BOOL __fastcall A1Q4UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A1Q4SendOrder(GAME *ptGame  , UNIT *hUnit )
+void __fastcall A1Q4SendOrder(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -834,7 +833,7 @@ void __fastcall A1Q4SendOrder(GAME *ptGame  , UNIT *hUnit )
 	SCmdSendQuestCommand(ptClient, &Cmd);
 }
 
-static void __fastcall A1Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 	WORD wNpcClass;
@@ -863,7 +862,7 @@ static void __fastcall A1Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->bCainActivated = 1;
 }
 
-static void __fastcall A1Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 	WORD wNpcClass;
@@ -975,7 +974,7 @@ static void __fastcall A1Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	}
 }
 
-static void __fastcall A1Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 	UNIT *hScroll;
@@ -1063,7 +1062,7 @@ static void __fastcall A1Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, nTable);
 }
 
-static void __fastcall A1Q4PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 	UNIT *hDeciphered;
@@ -1078,7 +1077,7 @@ static void __fastcall A1Q4PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->nScrollsHeld++;
 }
 
-static void __fastcall A1Q4PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 
@@ -1088,7 +1087,7 @@ static void __fastcall A1Q4PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsPlayersRemove(&pQuestRecord->tPlayers2, UnitGetId(pqParam->hPlayer));
 }
 
-static void __fastcall A1Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 	int nLevelNew;
@@ -1169,7 +1168,7 @@ static void __fastcall A1Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuestRecord->dwTreeMode = 1;
 }
 
-static void __fastcall A1Q4SpawnNpc(GAME *ptGame  , GAMEROOM *hRoom, int nX, int nY)
+static void __fastcall A1Q4SpawnNpc(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -1242,7 +1241,7 @@ found:
 	pQuestRecord->dwTownCainId = UnitGetId(hMonster);
 }
 
-static BOOL __fastcall A1Q4FlagStarted(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A1Q4FlagStarted(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -1259,7 +1258,7 @@ static BOOL __fastcall A1Q4FlagStarted(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static void __fastcall A1Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4ItemAcquired(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 #line 1222
 	QuestsDebugMessage(pQuest->ptGame, "cairn stone item acquired", D2_THIS_FILE, __LINE__);
@@ -1267,7 +1266,7 @@ static void __fastcall A1Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 		SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A1Q4UpdatePlayer);
 }
 
-static void __fastcall A1Q4ResetUnlessStonesDone(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4ResetUnlessStonesDone(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	if (((A1Q4RECORD *)pQuest->pQuestRecord)->bStonesDone == 1)
 		return;
@@ -1278,7 +1277,7 @@ static void __fastcall A1Q4ResetUnlessStonesDone(QUEST *pQuest  , QUESTPARAM *pq
 	A1Q4ResetTree(pQuest);
 }
 
-static BYTE __fastcall A1Q4Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A1Q4Sequence(QUEST *pQuestInfo)
 {
 	QUEST *pNextQuest;
 
@@ -1304,7 +1303,7 @@ static BYTE __fastcall A1Q4Sequence(QUEST *pQuestInfo  )
 void __fastcall A1Q4SetCreditedPlayerSeen(GAME *ptGame);
 void __fastcall A1Q4SetTownCainWanted(GAME *ptGame);
 
-static void __fastcall A1Q4PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q4RECORD *pQuestRecord;
 	void *pRecord;
@@ -1398,7 +1397,7 @@ static void A1Q4SetPlayerBit(GAME *ptGame, UNIT *hPlayer, int nBit)
 }
 
 static BOOL __fastcall A1Q4FlagInLevel39(GAME *ptGame, UNIT *hUnit, void *pArg);
-static void __fastcall A1Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q4UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	int nLevel;
 	int i;
@@ -1423,7 +1422,7 @@ static void __fastcall A1Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		ITEMSDropFromUnit(pqParam->ptGame, pqParam->hEventUnit, 0, &nLevel, NULL, -1, FALSE);
 }
 
-void __fastcall A1Q4Init(QUEST *pQuest  )
+void __fastcall A1Q4Init(QUEST *pQuest)
 {
 	A1Q4RECORD *pQuestRecord;
 	int i;
@@ -1513,7 +1512,7 @@ void __fastcall A1Q4SetTownCainWanted(GAME *ptGame)
 	((A1Q4RECORD *)pQuest->pQuestRecord)->bTownCainWanted = 1;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00593f80), line 2461 */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 2461), dropped by the link; 1.14d still has it here (00593f80), line 2461 */
 BOOL __fastcall A1Q4IsCainNotCreated(GAME *ptGame)
 {
 	QUEST *pQuest;
@@ -1524,7 +1523,7 @@ BOOL __fastcall A1Q4IsCainNotCreated(GAME *ptGame)
 	return ((A1Q4RECORD *)pQuest->pQuestRecord)->bCainNotCreated;
 }
 
-void __fastcall A1Q4TreeObjInit(OBJINIT *ptInit  )
+void __fastcall A1Q4TreeObjInit(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -1543,7 +1542,7 @@ void __fastcall A1Q4TreeObjInit(OBJINIT *ptInit  )
 		UnitSetMode(ptInit->hObject, 2);
 }
 
-void __fastcall A1Q4AttachObjInit(OBJINIT *ptInit  )
+void __fastcall A1Q4AttachObjInit(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -1557,7 +1556,7 @@ void __fastcall A1Q4AttachObjInit(OBJINIT *ptInit  )
 		UnitSetMode(ptInit->hObject, 2);
 }
 
-void __fastcall A1Q4CairnObjInit(QUEST *pQuest  , OBJINIT *ptInit )
+void __fastcall A1Q4CairnObjInit(QUEST *pQuest, OBJINIT *ptInit)
 {
 	A1Q4RECORD *pQuestRecord;
 
@@ -1569,7 +1568,7 @@ void __fastcall A1Q4CairnObjInit(QUEST *pQuest  , OBJINIT *ptInit )
 	pQuestRecord->dwGibbetId = UnitGetId(ptInit->hObject);
 }
 
-void __fastcall A1Q4RemovePlayer(GAME *ptGame  , UNIT *hUnit )
+void __fastcall A1Q4RemovePlayer(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -1579,7 +1578,7 @@ void __fastcall A1Q4RemovePlayer(GAME *ptGame  , UNIT *hUnit )
 	QuestsPlayersRemove(&pQuestRecord->tPlayers1, UnitGetId(hUnit));
 }
 
-void __fastcall A1Q4EnteredLevel(GAME *ptGame  , UNIT *hUnit )
+void __fastcall A1Q4EnteredLevel(GAME *ptGame, UNIT *hUnit)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -1604,7 +1603,7 @@ void __fastcall A1Q4EnteredLevel(GAME *ptGame  , UNIT *hUnit )
 	SUnitIterate(ptGame, UNIT_PLAYER, NULL, A1Q4FlagStarted);
 }
 
-void __fastcall A1Q4NpcObjInit(OBJINIT *ptInit  )
+void __fastcall A1Q4NpcObjInit(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -1621,7 +1620,7 @@ void __fastcall A1Q4NpcObjInit(OBJINIT *ptInit  )
 		A1Q4SpawnNpc(ptInit->ptGame, ptInit->hRoom, ptInit->nX, ptInit->nY);
 }
 
-BOOL __fastcall A1Q4CastAtSpot(GAME *ptGame  , UNIT *hUnit )
+BOOL __fastcall A1Q4CastAtSpot(GAME *ptGame, UNIT *hUnit)
 {
 	GAMEROOM *hRoom;
 	GAMEROOM *hSpotRoom;
@@ -1646,13 +1645,13 @@ BOOL __fastcall A1Q4CastAtSpot(GAME *ptGame  , UNIT *hUnit )
 	return FALSE;
 }
 
-void __fastcall A1Q4EventObjInit(OBJINIT *ptInit  )
+void __fastcall A1Q4EventObjInit(OBJINIT *ptInit)
 {
 	UnitSetMode(ptInit->hObject, 1);
 	EventAdd(ptInit->ptGame, ptInit->hObject, 7, ptInit->ptGame->nFrame + 25, 0, 0);
 }
 
-void __fastcall A1Q4OperateEvent(QUEST *pQuest  , UNIT *hObject )
+void __fastcall A1Q4OperateEvent(QUEST *pQuest, UNIT *hObject)
 {
 	A1Q4RECORD *pQuestRecord;
 
@@ -1680,7 +1679,7 @@ void __fastcall A1Q4OperateEvent(QUEST *pQuest  , UNIT *hObject )
 	EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 25, 0, 0);
 }
 
-BOOL __fastcall A1Q4GetCainWalkSpot(GAME *ptGame  , UNIT *hUnit , GAMECOORD *ptCoord)
+BOOL __fastcall A1Q4GetCainWalkSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -1696,7 +1695,7 @@ BOOL __fastcall A1Q4GetCainWalkSpot(GAME *ptGame  , UNIT *hUnit , GAMECOORD *ptC
 	return TRUE;
 }
 
-BOOL __fastcall A1Q4CreateObject(GAME *ptGame  , UNIT *hUnit )
+BOOL __fastcall A1Q4CreateObject(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -1724,7 +1723,7 @@ BOOL __fastcall A1Q4CreateObject(GAME *ptGame  , UNIT *hUnit )
 	}
 	return TRUE;
 }
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005946d0), and the line numbers of the file are 1.10's; the field, new in 1.07, has no other user */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else uses the field), dropped by the link; 1.14d still has it here (005946d0), and the line numbers of the file are 1.10's; the field, new in 1.07, has no other user */
 void __fastcall A1Q4SetField(GAME *ptGame, UNIT *hUnit, DWORD dwId)
 {
 	QUEST *pQuest;

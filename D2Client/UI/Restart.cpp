@@ -1,4 +1,3 @@
-/* The statement logic of UIRestartSetMiniButtons follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\Restart.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
@@ -10,19 +9,19 @@
 
 struct RESTARTUIREC
 {
- 	DWORD		dwCloseOnMenu;
- 	DWORD		dwRestore;
- 	DWORD		dwWasOpen;
+	DWORD		dwCloseOnMenu;
+	DWORD		dwRestore;
+	DWORD		dwWasOpen;
 };
 
 struct RESTARTMENUINFO
 {
- 	int			nNumItems;
- 	int			nItemHeight;
- 	int			nButtonY;
- 	int			nPentagramY;
- 	int			nSliderY;
- 	int			field_14;
+	int			nNumItems;
+	int			nItemHeight;
+	int			nButtonY;
+	int			nPentagramY;
+	int			nSliderY;
+	int			field_14;
 };
 
 struct RESTARTMENUITEM;
@@ -31,20 +30,20 @@ typedef void (__fastcall *PFNRESTARTITEM)(struct RESTARTMENUITEM *ptItem, _PARAM
 
 struct RESTARTMENUITEM
 {
- 	int			nType;
- 	BOOL		fExpansion;
- 	int			nY;
- 	char		pcButtonFile[MAX_PATH];
- 	PFNRESTARTENABLED	pfnEnabled;
- 	PFNRESTARTITEM		pfnOnChoose;
- 	PFNRESTARTITEM		pfnLoad;
- 	PFNRESTARTITEM		pfnRefresh;
- 	DWORD		dwCount;
- 	DWORD		nValue;
- 	DWORD		field_120;
- 	char		pcChoiceFile[MAX_CHOICE][MAX_PATH];
- 	HCELFILE	hButtonCelFile;
- 	HCELFILE	ahChoiceCelFiles[MAX_CHOICE];
+	int			nType;
+	BOOL		fExpansion;
+	int			nY;
+	char		pcButtonFile[MAX_PATH];
+	PFNRESTARTENABLED	pfnEnabled;
+	PFNRESTARTITEM		pfnOnChoose;
+	PFNRESTARTITEM		pfnLoad;
+	PFNRESTARTITEM		pfnRefresh;
+	DWORD		dwCount;
+	DWORD		nValue;
+	DWORD		field_120;
+	char		pcChoiceFile[MAX_CHOICE][MAX_PATH];
+	HCELFILE	hButtonCelFile;
+	HCELFILE	ahChoiceCelFiles[MAX_CHOICE];
 };
 
 typedef float RESTARTX87;
@@ -2280,7 +2279,7 @@ BOOL __fastcall UIRestartTestFlagNoTrade(BOOL fArg)
 	return FALSE;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 0047ec40; in the image until 1.06b): the only reader of the word */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else reads the word); 1.14d has it without a caller (0047ec40; in the image until 1.06b): the only reader of the word */
 BOOL __fastcall UIRestartTestMiniUpFlag(void)
 {
 	return sgdw10140188 != 0;

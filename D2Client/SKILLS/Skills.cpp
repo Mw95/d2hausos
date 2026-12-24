@@ -1,4 +1,3 @@
-/* The statement logic of the functions that 1.10 changed and SkillsSpawnMissileAtPoint follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Skills\\Skills.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
@@ -13,7 +12,7 @@
 #define NUM_STATE_EVENTS			2
 #define MISSILEARRAY_TABLE_LENGTH	7
 
-#define MONCODE_PB	0x20204250
+#define MONCODE_PB	538985040
 
 #define SKILLS_CIRCLE_X \
 	{ 30, 29, 29, 28, 27, 26, 24, 23, 21, 19, 16, 14, 11, 8, 5, 2, 0, -2, -5, -8, -11, -14, -16, -19, -21, \
@@ -632,7 +631,7 @@ int __fastcall SkillsCountUnitsNear(UNIT *ptUnit, int nX, int nY, int nRadius, D
 	int nCount;
 
 	nCount = 0;
-	SkillsForEachUnitNear(ptUnit, nX, nY, nRadius, dwFilter | 0xa783, SkillsCountUnitsProc, &nCount, FALSE);
+	SkillsForEachUnitNear(ptUnit, nX, nY, nRadius, dwFilter | 42883, SkillsCountUnitsProc, &nCount, FALSE);
 	return nCount;
 }
 
@@ -681,7 +680,7 @@ UNIT *__fastcall SkillsFindNextUnitNear(UNIT *ptUnit, int nX, int nY, int nRadiu
 	tFind.nFound = 0;
 	if (!dwFilter)
 		dwFilter = SKILLTARGET_DEFAULT;
-	SkillsForEachUnitNear(ptUnit, nX, nY, nRadius, dwFilter | 0xa280, SkillsFindNextUnitProc, &tFind, FALSE);
+	SkillsForEachUnitNear(ptUnit, nX, nY, nRadius, dwFilter | 41600, SkillsFindNextUnitProc, &tFind, FALSE);
 	if (!tFind.ptNext)
 		tFind.ptNext = tFind.ptLeast;
 	if (pnFound)
@@ -1496,7 +1495,7 @@ void __fastcall SkillsUpdateActiveStates(UNIT *ptUnit)
 	}
 }
 
-/* STAND-IN: dead function: without a caller in 1.14d; between the lines 2120 and 2364 1.14d has one line more than 1.10, this function has about 20 */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file has its text); without a caller in 1.14d; between the lines 2120 and 2364 1.14d has one line more than 1.10, this function has about 20 */
 void __fastcall SkillsSpawnMissileAtPoint(UNIT *ptUnit, int nMissile, int nSkill, int nLevel, int nX, int nY)
 {
 	CMISSILEARGS tArgs;

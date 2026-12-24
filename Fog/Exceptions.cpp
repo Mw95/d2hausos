@@ -1,4 +1,3 @@
-/* The statement logic of ErrorManagerGetCrashes follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\Exceptions.cpp"
 #include "FogLocal.h"
 #include <imagehlp.h>
@@ -57,11 +56,11 @@ static FARPROC sgpfnSplitSymbols = 0;
 
 struct ERRORMANAGERMODULE
 {
- 	char		szImagePath[260];
- 	char		szModuleName[256];
- 	DWORD		dwBaseAddress;
- 	DWORD		dwImageSize;
- 	ERRORMANAGERMODULE	*ptNext;
+	char		szImagePath[260];
+	char		szModuleName[256];
+	DWORD		dwBaseAddress;
+	DWORD		dwImageSize;
+	ERRORMANAGERMODULE	*ptNext;
 };
 
 BOOL __fastcall ErrorManagerCrashReport(HANDLE hThread, CONTEXT *ptContext);

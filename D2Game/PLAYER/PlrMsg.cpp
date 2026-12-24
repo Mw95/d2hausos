@@ -1,4 +1,3 @@
-/* The statement logic of the readers and checks of the messages, PlrMsgInteract, PlrMsgHandleCommand and PlrMsgOnUseObject, PlrMsgWarpToLevel, PlrMsgCheckUnit and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\PLAYER\\PlrMsg.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -50,140 +49,140 @@ static inline int PlrMsgAbs(int nValue)
 #pragma pack(push, 1)
 struct PLRMSGXY
 {
- 	BYTE		bCmd;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	WORD		wX;
+	WORD		wY;
 };
 typedef struct PLRMSGXY PLRMSGXY;
 
 struct PLRMSGUNIT
 {
- 	BYTE		bCmd;
- 	DWORD		dwUnitType;
- 	DWORD		dwUnitId;
+	BYTE		bCmd;
+	DWORD		dwUnitType;
+	DWORD		dwUnitId;
 };
 typedef struct PLRMSGUNIT PLRMSGUNIT;
 
 struct PLRMSGPETTARGET
 {
- 	BYTE		bCmd;
- 	DWORD		dwPetId;
- 	DWORD		dwUnitId;
- 	DWORD		dwUnitType;
+	BYTE		bCmd;
+	DWORD		dwPetId;
+	DWORD		dwUnitId;
+	DWORD		dwUnitType;
 };
 typedef struct PLRMSGPETTARGET PLRMSGPETTARGET;
 
 struct PLRMSGINTERACT
 {
- 	BYTE		bCmd;
- 	DWORD		dwUnitType;
- 	DWORD		dwUnitId;
- 	DWORD		dwFlag;
+	BYTE		bCmd;
+	DWORD		dwUnitType;
+	DWORD		dwUnitId;
+	DWORD		dwFlag;
 };
 typedef struct PLRMSGINTERACT PLRMSGINTERACT;
 
 struct PLRMSGITEM
 {
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
+	BYTE		bCmd;
+	DWORD		dwItemId;
 };
 typedef struct PLRMSGITEM PLRMSGITEM;
 
 struct PLRMSGCHAT
 {
- 	BYTE		bCmd;
- 	BYTE		bKind;
- 	BYTE		field_02;
- 	char		szText[256];
- 	char		szName[16];
+	BYTE		bCmd;
+	BYTE		bKind;
+	BYTE		field_02;
+	char		szText[256];
+	char		szName[16];
 };
 typedef struct PLRMSGCHAT PLRMSGCHAT;
 
 struct PLRMSGITEMGRID
 {
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
- 	DWORD		dwX;
- 	DWORD		dwY;
- 	DWORD		dwPage;
+	BYTE		bCmd;
+	DWORD		dwItemId;
+	DWORD		dwX;
+	DWORD		dwY;
+	DWORD		dwPage;
 };
 typedef struct PLRMSGITEMGRID PLRMSGITEMGRID;
 
 struct PLRMSGITEMBODY
 {
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
- 	BYTE		bBodyLoc;
- 	BYTE		unobserved_06[3];
+	BYTE		bCmd;
+	DWORD		dwItemId;
+	BYTE		bBodyLoc;
+	BYTE		unobserved_06[3];
 };
 typedef struct PLRMSGITEMBODY PLRMSGITEMBODY;
 
 struct PLRMSGBODYLOC
 {
- 	BYTE		bCmd;
- 	WORD		wBodyLoc;
+	BYTE		bCmd;
+	WORD		wBodyLoc;
 };
 typedef struct PLRMSGBODYLOC PLRMSGBODYLOC;
 
 struct PLRMSGSWAPGRID
 {
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
- 	DWORD		dwGridItemId;
- 	DWORD		dwX;
- 	DWORD		dwY;
+	BYTE		bCmd;
+	DWORD		dwItemId;
+	DWORD		dwGridItemId;
+	DWORD		dwX;
+	DWORD		dwY;
 };
 typedef struct PLRMSGSWAPGRID PLRMSGSWAPGRID;
 
 struct PLRMSGITEMXY
 {
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
- 	DWORD		dwX;
- 	DWORD		dwY;
+	BYTE		bCmd;
+	DWORD		dwItemId;
+	DWORD		dwX;
+	DWORD		dwY;
 };
 typedef struct PLRMSGITEMXY PLRMSGITEMXY;
 
 struct PLRMSGTWOIDS
 {
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
- 	DWORD		dwOtherId;
+	BYTE		bCmd;
+	DWORD		dwItemId;
+	DWORD		dwOtherId;
 };
 typedef struct PLRMSGTWOIDS PLRMSGTWOIDS;
 
 struct PLRMSGIDCODE
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	WORD		wCode;
- 	BYTE		unobserved_07[2];
+	BYTE		bCmd;
+	DWORD		dwId;
+	WORD		wCode;
+	BYTE		unobserved_07[2];
 };
 typedef struct PLRMSGIDCODE PLRMSGIDCODE;
 
 struct PLRMSGNPC
 {
- 	BYTE		bCmd;
- 	DWORD		dwNpcId;
- 	DWORD		dwItemId;
- 	DWORD		dwField09;
- 	DWORD		dwField0d;
+	BYTE		bCmd;
+	DWORD		dwNpcId;
+	DWORD		dwItemId;
+	DWORD		dwField09;
+	DWORD		dwField0d;
 };
 typedef struct PLRMSGNPC PLRMSGNPC;
 
 struct PLRMSGID
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
+	BYTE		bCmd;
+	DWORD		dwId;
 };
 typedef struct PLRMSGID PLRMSGID;
 
 struct PLRMSGNPC38
 {
- 	BYTE		bCmd;
- 	DWORD		dwAction;
- 	DWORD		dwNpcId;
- 	DWORD		dwField09;
+	BYTE		bCmd;
+	DWORD		dwAction;
+	DWORD		dwNpcId;
+	DWORD		dwField09;
 };
 typedef struct PLRMSGNPC38 PLRMSGNPC38;
 #pragma pack(pop)
@@ -192,9 +191,9 @@ typedef void (__fastcall *PFNCLIENTCALLBACK)(CLIENT *ptClient, void *pArg);
 
 struct PLRMSGWHISPER
 {
- 	SCMDCHATDATA	*pChatData;
- 	PLRMSGCHAT	*ptMsg;
- 	DWORD		dwSpeakerId;
+	SCMDCHATDATA	*pChatData;
+	PLRMSGCHAT	*ptMsg;
+	DWORD		dwSpeakerId;
 };
 typedef struct PLRMSGWHISPER PLRMSGWHISPER;
 
@@ -220,154 +219,154 @@ static BOOL sgbWhisperRefused = 0;
 #pragma pack(push, 1)
 struct PLRMSGWORD
 {
- 	BYTE		bCmd;
- 	WORD		wValue;
+	BYTE		bCmd;
+	WORD		wValue;
 };
 typedef struct PLRMSGWORD PLRMSGWORD;
 
 struct PLRMSGSELECTSKILL
 {
- 	BYTE		bCmd;
- 	DWORD		dwSkill;
- 	DWORD		dwItemId;
+	BYTE		bCmd;
+	DWORD		dwSkill;
+	DWORD		dwItemId;
 };
 typedef struct PLRMSGSELECTSKILL PLRMSGSELECTSKILL;
 
 struct PLRMSGOBJECTITEM
 {
- 	BYTE		bCmd;
- 	BYTE		unobserved_01[4];
- 	DWORD		dwObjectId;
- 	DWORD		dwItemId;
- 	WORD		wCall;
- 	BYTE		unobserved_0f[2];
+	BYTE		bCmd;
+	BYTE		unobserved_01[4];
+	DWORD		dwObjectId;
+	DWORD		dwItemId;
+	WORD		wCall;
+	BYTE		unobserved_0f[2];
 };
 typedef struct PLRMSGOBJECTITEM PLRMSGOBJECTITEM;
 
 struct PLRMSGWARP
 {
- 	BYTE		bCmd;
- 	DWORD		dwObjectId;
- 	WORD		wLevelId;
- 	BYTE		unobserved_07[2];
+	BYTE		bCmd;
+	DWORD		dwObjectId;
+	WORD		wLevelId;
+	BYTE		unobserved_07[2];
 };
 typedef struct PLRMSGWARP PLRMSGWARP;
 
 struct PLRMSGPETMOVE
 {
- 	BYTE		bCmd;
- 	DWORD		dwPetId;
- 	WORD		wX;
- 	BYTE		unobserved_07[2];
- 	WORD		wY;
- 	BYTE		unobserved_0b[2];
+	BYTE		bCmd;
+	DWORD		dwPetId;
+	WORD		wX;
+	BYTE		unobserved_07[2];
+	WORD		wY;
+	BYTE		unobserved_0b[2];
 };
 typedef struct PLRMSGPETMOVE PLRMSGPETMOVE;
 
 struct PLRMSGTRADE
 {
- 	BYTE		bCmd;
- 	WORD		wCmd;
- 	WORD		wArgHigh;
- 	WORD		wArgLow;
+	BYTE		bCmd;
+	WORD		wCmd;
+	WORD		wArgHigh;
+	WORD		wArgLow;
 };
 typedef struct PLRMSGTRADE PLRMSGTRADE;
 
 struct PLRMSGGOLD
 {
- 	BYTE		bCmd;
- 	DWORD		dwUnitId;
- 	DWORD		dwAmount;
+	BYTE		bCmd;
+	DWORD		dwUnitId;
+	DWORD		dwAmount;
 };
 typedef struct PLRMSGGOLD PLRMSGGOLD;
 
 struct PLRMSGHOTKEY
 {
- 	BYTE		bCmd;
- 	DWORD		dwKey;
- 	DWORD		dwItemId;
+	BYTE		bCmd;
+	DWORD		dwKey;
+	DWORD		dwItemId;
 };
 typedef struct PLRMSGHOTKEY PLRMSGHOTKEY;
 
 struct PLRMSGPARTY
 {
- 	BYTE		bCmd;
- 	BYTE		bCommand;
- 	BYTE		bArg;
- 	DWORD		dwUnitId;
+	BYTE		bCmd;
+	BYTE		bCommand;
+	BYTE		bArg;
+	DWORD		dwUnitId;
 };
 typedef struct PLRMSGPARTY PLRMSGPARTY;
 
 struct PLRMSGPARTYID
 {
- 	BYTE		bCmd;
- 	BYTE		bCommand;
- 	DWORD		dwUnitId;
+	BYTE		bCmd;
+	BYTE		bCommand;
+	DWORD		dwUnitId;
 };
 typedef struct PLRMSGPARTYID PLRMSGPARTYID;
 
 struct PLRMSGVAULT
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwItemId;
- 	BYTE		bY;
- 	BYTE		bX;
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	DWORD		dwItemId;
+	BYTE		bY;
+	BYTE		bX;
 };
 typedef struct PLRMSGVAULT PLRMSGVAULT;
 
 struct PLRMSGVAULTSWAP
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwCursorId;
- 	DWORD		dwItemId;
- 	BYTE		bX;
- 	BYTE		bY;
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	DWORD		dwCursorId;
+	DWORD		dwItemId;
+	BYTE		bX;
+	BYTE		bY;
 };
 typedef struct PLRMSGVAULTSWAP PLRMSGVAULTSWAP;
 
 struct PLRMSGGUILDTEXT
 {
- 	BYTE		bCmd;
- 	BYTE		unobserved_01;
- 	char		szText[256];
+	BYTE		bCmd;
+	BYTE		unobserved_01;
+	char		szText[256];
 };
 typedef struct PLRMSGGUILDTEXT PLRMSGGUILDTEXT;
 
 struct PLRMSGGUILDSET
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	char		szText[258];
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	char		szText[258];
 };
 typedef struct PLRMSGGUILDSET PLRMSGGUILDSET;
 
 struct PLRMSGGUILDSETTING
 {
- 	BYTE		bCmd;
- 	BYTE		bIcon;
- 	BYTE		bColor1;
- 	BYTE		bColor2;
+	BYTE		bCmd;
+	BYTE		bIcon;
+	BYTE		bColor1;
+	BYTE		bColor2;
 };
 typedef struct PLRMSGGUILDSETTING PLRMSGGUILDSETTING;
 
 struct PLRMSGGUILDMEMBER
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	int			nRank;
- 	char		szName[16];
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	int			nRank;
+	char		szName[16];
 };
 typedef struct PLRMSGGUILDMEMBER PLRMSGGUILDMEMBER;
 
 struct PLRMSGNPCINTERACT
 {
- 	BYTE		bCmd;
- 	DWORD		dwUnitType;
- 	DWORD		dwUnitId;
- 	DWORD		dwUnitX;
- 	DWORD		dwUnitY;
+	BYTE		bCmd;
+	DWORD		dwUnitType;
+	DWORD		dwUnitId;
+	DWORD		dwUnitX;
+	DWORD		dwUnitY;
 };
 typedef struct PLRMSGNPCINTERACT PLRMSGNPCINTERACT;
 #pragma pack(pop)
@@ -375,7 +374,7 @@ typedef struct PLRMSGNPCINTERACT PLRMSGNPCINTERACT;
 typedef int (__fastcall *PFNPLRMSGPROCESS)(GAME *ptGame, UNIT *hPlayer, BYTE *pMsg, int nSize);
 struct PLRMSGCHART
 {
- 	PFNPLRMSGPROCESS	pfnProcess;
+	PFNPLRMSGPROCESS	pfnProcess;
 	DWORD		dwKind;
 };
 typedef struct PLRMSGCHART PLRMSGCHART;
@@ -387,9 +386,9 @@ BOOL __fastcall PlrEvalAddStatPoint(UNIT *hPlayer, int nStat);
 typedef void (__fastcall *PFNSENDMODE)(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, int nMode);
 struct PLRMSGSENDMODE
 {
- 	PFNSENDMODE	pfnSendMode;
- 	int			nClientMode;
- 	int			nClientTargetMode;
+	PFNSENDMODE	pfnSendMode;
+	int			nClientMode;
+	int			nClientTargetMode;
 };
 typedef struct PLRMSGSENDMODE PLRMSGSENDMODE;
 
@@ -781,7 +780,7 @@ void __fastcall PlrMsgSendStats(UNIT *hUnit, CLIENT *ptClient)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00548ac0) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (00548ac0) */
 BOOL __fastcall PlrMsgIsOtherAct(UNIT *hUnit, UNIT *hOther)
 {
 	return PlrMsgCheckAct(hUnit, hOther) != 0;

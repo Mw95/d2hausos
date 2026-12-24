@@ -1,4 +1,3 @@
-/* The statement logic of ComCallbackTitleRank and parts of ComCallbackLayoutUsers follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Multi\\Src\\ComCallback.cpp"
 #include "D2Multi.h"
 
@@ -20,18 +19,18 @@
 
 struct D2CHATCHARNAME
 {
- 	char		szAccount[50];
- 	char		szChar[18];
- 	D2CHATCHARNAME	*ptNext;
+	char		szAccount[50];
+	char		szChar[18];
+	D2CHATCHARNAME	*ptNext;
 };
 
 struct D2CHATEVENT
 {
- 	DWORD		dwEvent;
- 	DWORD		dwFlags;
- 	DWORD		dwPing;
- 	DWORD		unobserved_0c[3];
- 	char		szName[1];
+	DWORD		dwEvent;
+	DWORD		dwFlags;
+	DWORD		dwPing;
+	DWORD		unobserved_0c[3];
+	char		szName[1];
 };
 
 typedef char COMMYNAME[50];

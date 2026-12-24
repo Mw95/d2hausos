@@ -1,4 +1,3 @@
-/* The statement logic of CharSelDaysLeft, the days and ladder lines of both Fill functions, CharSelRequestFailed, CharSelAdd and CharSelOnOk follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Launch\\Src\\CharSel.cpp"
 #include "D2Launch.h"
 #include "Macros.h"

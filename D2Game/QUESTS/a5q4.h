@@ -5,15 +5,15 @@
 
 struct A5Q4RECORD
 {
- 	QUESTPLAYERS	tPlayers;
- 	BYTE		unobserved_84;
- 	BYTE		bTimerSet;
- 	BYTE		bNpcMessageDone;
- 	BYTE		bPortalPending;
- 	BYTE		bPortalOpened;
- 	BYTE		bAiPortalPending;
- 	BYTE		unobserved_8a[2];
- 	GAMEROOM	*hDeathRoom;
+	QUESTPLAYERS	tPlayers;
+	BYTE		unobserved_84;
+	BYTE		bTimerSet;
+	BYTE		bNpcMessageDone;
+	BYTE		bPortalPending;
+	BYTE		bPortalOpened;
+	BYTE		bAiPortalPending;
+	BYTE		unobserved_8a[2];
+	GAMEROOM	*hDeathRoom;
 };
 typedef struct A5Q4RECORD A5Q4RECORD;
 

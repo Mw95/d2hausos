@@ -1,4 +1,3 @@
-/* The statement logic of D2WinFontGetTextWidth follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinFont.cpp"
 #include "D2Win.h"
 #include "Macros.h"

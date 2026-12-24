@@ -1,4 +1,3 @@
-/* The statement logic of all functions that 1.10 changed and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\SKILLS\\Skills.cpp"
 
 #include "../D2game.h"
@@ -2580,7 +2579,7 @@ void __fastcall SkillsMissileArray(GAME *ptGame, int nMissiles, MISSILECREATE *p
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0056d5f0), about 60 lines long: the numbers behind it would differ by more than 24 without it */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; 1.14d still has it here (0056d5f0), about 60 lines long: the numbers behind it would differ by more than 24 without it */
 BOOL __fastcall SkillsGiveWeapon(GAME *ptGame, UNIT *hUnit, DWORD dwCode)
 {
 	ITEMCREATE tCreate;
@@ -2860,7 +2859,7 @@ void __fastcall SkillsSetLevel(UNIT *hUnit, int nSkillId, int nLevel, DWORD dwAr
 	SkillsRefreshUnit(hUnit);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it, and names D2Common 10951, which no live function does */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 4381), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it, and names D2Common 10951, which no live function does */
 void __fastcall SkillsRemoveLevel(UNIT *hUnit, int nSkillId)
 {
 #line 4381
@@ -2868,7 +2867,7 @@ void __fastcall SkillsRemoveLevel(UNIT *hUnit, int nSkillId)
 	SkillsRefreshUnit(hUnit);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its lines 4392 and 4395), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 BOOL __fastcall SkillsIsSelected(UNIT *hUnit, int nSkillId)
 {
 	void *hSkill;
@@ -2962,7 +2961,7 @@ void __fastcall SkillsPhysDamage(UNIT *hUnit, DAMAGE *ptDamage, int nSkill, int 
 	ptDamage->nPhysicalDamage += nDamage;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0056e1e0) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names COMPOSITGetUnitWeaponClass), dropped by the link; 1.14d still has it here (0056e1e0) */
 int __fastcall SkillsGetUnarmedMask(UNIT *hUnit)
 {
 	DWORD dwWeaponClass;
@@ -3209,7 +3208,7 @@ SUNITEVENT * __fastcall SkillsAddEvent(GAME *ptGame, UNIT *hUnit, int nEvent, in
 	return NULL;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00570530) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its calls together), dropped by the link; 1.14d still has it here (00570530) */
 void __fastcall SkillsStunEnd(UNIT *hUnit, DWORD dwState, STATLIST *ptList)
 {
 	GAME *ptGame;

@@ -1,4 +1,3 @@
-/* The statement logic of the functions that add, remove, count, move and warp pets, and the one that sends their life, PlayerPetsUpdateMax and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\PLAYER\\PlayerPets.cpp"
 #include "D2Macros.h"
@@ -208,7 +207,7 @@ __inline DWORD PlayerPetsGetFirstId(UNIT *hPlayer, int eType)
 	return ptSet->ptHead->dwUnitId;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; live until 1.09d, and 1.14d still has it at this place, uncalled */
+/* STAND-IN: dead function: no caller in 1.10 (no live function looks up a set to read its nMax), dropped by the link; live until 1.09d, and 1.14d still has it at this place, uncalled */
 int __fastcall PlayerPetsGetMax(UNIT *hPlayer, int eType)
 {
 	PLRINFO *ptInfo;
@@ -966,7 +965,7 @@ void __fastcall PlayerPetsSendAll(CLIENT *ptClient, UNIT *hPlayer)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00575070), line 1646; the file has kept its numbers since 1.10 */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 1646), dropped by the link; 1.14d still has it here (00575070), line 1646; the file has kept its numbers since 1.10 */
 BOOL __fastcall PlayerPetsHasHireling(GAME *ptGame, UNIT *hPlayer)
 {
 	PLRINFO *ptInfo;

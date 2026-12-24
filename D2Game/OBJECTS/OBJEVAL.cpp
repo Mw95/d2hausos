@@ -7,7 +7,7 @@
 #include "../UNIT/SUnitDmg.h"
 #include "../SKILLS/Skills.h"
 
-static DWORD ObjectEvalRollDamage(UNIT *hObject, DWORD nMinD  , DWORD nMaxD  )
+static DWORD ObjectEvalRollDamage(UNIT *hObject, DWORD nMinD, DWORD nMaxD)
 {
 	DWORD dwRoll;
 	OBJECTSTXT *ptObjectData;

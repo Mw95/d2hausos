@@ -1,4 +1,3 @@
-/* The statement logic of all functions follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\SKILLS\\SkillItem.cpp"
 #include "D2Macros.h"
@@ -39,8 +38,8 @@
 
 struct ITEMSPELL
 {
- 	PFNITEMSPELL	pfnSpellInit;
- 	PFNITEMSPELL	pfnSpell;
+	PFNITEMSPELL	pfnSpellInit;
+	PFNITEMSPELL	pfnSpell;
 };
 typedef struct ITEMSPELL ITEMSPELL;
 

@@ -1,4 +1,3 @@
-/* The statement logic of A2Q7Talk follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a2q7.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -23,7 +22,7 @@ static void __fastcall A2Q7UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam);
 
 BYTE __fastcall A2Q7StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
-void __fastcall A2Q7Init(QUEST *pQuest  )
+void __fastcall A2Q7Init(QUEST *pQuest)
 {
 	A2Q7RECORD *pQuestRecord;
 	int i;
@@ -46,7 +45,7 @@ void __fastcall A2Q7Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A2Q7Active;
 }
 
-void __fastcall A2Q7NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q7NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	WORD wMessage;
 	void *pRecord;
@@ -68,7 +67,7 @@ void __fastcall A2Q7NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[2] = A2Q7NpcActivated;
 }
 
-void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q7NpcActivated(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A2Q7RECORD *pQuestRecord;
 
@@ -81,7 +80,7 @@ void __fastcall A2Q7NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[2] = NULL;
 }
 
-void __fastcall A2Q7Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q7Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	QUEST *pQuest8;

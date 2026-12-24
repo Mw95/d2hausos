@@ -1,4 +1,3 @@
-/* The statement logic of the loaders of monsters, super uniques, hirelings, monster types, presets, sequences and equipment, the treasure class reader, the level statistics, the unique names and the free function and MonsterTblsAddTreasureClass follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\MonsterTbls.cpp"
 #include "../D2Common.h"
 #include "Macros.h"

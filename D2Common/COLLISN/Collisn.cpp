@@ -1,4 +1,3 @@
-/* The statement logic of the tile, cell, rectangle, pattern and size functions, CollisnReplaceTile, CollisnNew, CollisnFree, CollisnTestCross, CollisnTestCrossAny, CollisnTestLine, CollisnFindSpawnPoint, CollisnStampTiles and CollisnTestCell follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\COLLISN\\Collisn.cpp"
 #include "../D2Common.h"
 #include "Macros.h"

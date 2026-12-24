@@ -1,4 +1,3 @@
-/* The statement logic of HirelingNothing follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Monsters\\Hireling.cpp"
 #include "../D2Common.h"
 #include "../GameNumbers.h"
@@ -9,40 +8,40 @@
 
 struct MONKILLSROW4
 {
- 	DWORD		dwComponent;
- 	DWORD		dwStatValue;
- 	DWORD		dwCostBonus;
- 	DWORD		dwLevelBonus;
+	DWORD		dwComponent;
+	DWORD		dwStatValue;
+	DWORD		dwCostBonus;
+	DWORD		dwLevelBonus;
 };
 
 struct MONKILLSROW6
 {
- 	DWORD		dwHandVariation;
- 	DWORD		field_04;
- 	DWORD		dwDamageMin;
- 	DWORD		dwDamageMax;
- 	DWORD		dwCost;
- 	DWORD		dwLevel;
+	DWORD		dwHandVariation;
+	DWORD		field_04;
+	DWORD		dwDamageMin;
+	DWORD		dwDamageMax;
+	DWORD		dwCost;
+	DWORD		dwLevel;
 };
 
 struct MONKILLSROW5
 {
- 	DWORD		dwHireSpecial;
- 	DWORD		dwCostBonus;
- 	DWORD		dwLevelBonus;
- 	DWORD		dwSkillLevel;
- 	DWORD		dwStringId;
+	DWORD		dwHireSpecial;
+	DWORD		dwCostBonus;
+	DWORD		dwLevelBonus;
+	DWORD		dwSkillLevel;
+	DWORD		dwStringId;
 };
 
 struct MONKILLSROW7
 {
- 	int			nLifeBonus;
- 	int			nDefenseBonus;
- 	int			nLevelBonus;
- 	int			nDamageMinFactor;
- 	int			nDamageMaxFactor;
- 	int			nSkillLevelBonus;
- 	int			nCostFactor;
+	int			nLifeBonus;
+	int			nDefenseBonus;
+	int			nLevelBonus;
+	int			nDamageMinFactor;
+	int			nDamageMaxFactor;
+	int			nSkillLevelBonus;
+	int			nCostFactor;
 };
 
 struct MONKILLSROLL
@@ -304,7 +303,7 @@ Unicode *__fastcall MonsterKillsLogGetString(int nIndex)
 	return NULL;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 00663740 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d has it without a caller: 00663740 */
 void __stdcall HirelingNothing(DWORD dwUnused)
 {
 }

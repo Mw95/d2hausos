@@ -1,4 +1,3 @@
-/* The statement logic of this file, StatsListCalcValue and StatsUnitAllocStats follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Stats\\StatsEx.cpp"
 #include "../D2Common.h"
 #include "../GameNumbers.h"
@@ -7,7 +6,7 @@
 #include "../UNITS/UnitsLocal.h"
 
 #define STATKEY_MAKE(nStat, nLayer)	(((nStat) << 16) + (nLayer))
-#define STATKEY_GETSTAT(nKey)	((nKey) >> 16 & 0xffff)
+#define STATKEY_GETSTAT(nKey)	((nKey) >> 16 & 65535)
 #define COSTFLAG(ptCost, nFlag)	((ptCost)->abFlags[(nFlag) >> 3] & gdwBitMasks[(nFlag) & 7])
 
 void __fastcall StatsListDestroy(PTSTATLIST ptList);
@@ -303,7 +302,7 @@ int __fastcall StatsListCalcValue(STATS_STRUCT *ptStats, int nKey)
 			if (ptStats->tGlobalList.dwSourceType == UNIT_PLAYER || ptStats->tGlobalList.dwSourceType == UNIT_MONSTER)
 			{
 				wBaseStat = ptCost->atOps[i].wBaseStat;
-				if (wBaseStat != 0xffff && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
+				if (wBaseStat != 65535 && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
 				{
 					int nBase;
 
@@ -323,7 +322,7 @@ int __fastcall StatsListCalcValue(STATS_STRUCT *ptStats, int nKey)
 			if (ptStats->tGlobalList.dwSourceType == UNIT_PLAYER || ptStats->tGlobalList.dwSourceType == UNIT_MONSTER)
 			{
 				wBaseStat = ptCost->atOps[i].wBaseStat;
-				if (wBaseStat != 0xffff && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
+				if (wBaseStat != 65535 && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
 				{
 					int nBase;
 
@@ -343,7 +342,7 @@ int __fastcall StatsListCalcValue(STATS_STRUCT *ptStats, int nKey)
 			if (ptStats->tGlobalList.hUnit != NULL && (ptStats->tGlobalList.hUnit->eType == UNIT_PLAYER || ptStats->tGlobalList.hUnit->eType == UNIT_MONSTER))
 			{
 				wBaseStat = ptCost->atOps[i].wBaseStat;
-				if (wBaseStat != 0xffff && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
+				if (wBaseStat != 65535 && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
 				{
 					int nBase;
 
@@ -363,7 +362,7 @@ int __fastcall StatsListCalcValue(STATS_STRUCT *ptStats, int nKey)
 			if (ptStats->tGlobalList.hUnit != NULL && (ptStats->tGlobalList.hUnit->eType == UNIT_PLAYER || ptStats->tGlobalList.hUnit->eType == UNIT_MONSTER))
 			{
 				wBaseStat = ptCost->atOps[i].wBaseStat;
-				if (wBaseStat != 0xffff && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
+				if (wBaseStat != 65535 && (ptBaseCost = ItemStatCostGetRec(wBaseStat)) != NULL)
 				{
 					int nBase;
 
@@ -486,7 +485,7 @@ int __fastcall StatsListUpdateOpStat(STATS_STRUCT *ptStats, int nKey, PTITEMSTAT
 	for (i = 0; i < 3; i++)
 	{
 		wStat = ptCost->op_stat[i];
-		if (wStat == 0xffff)
+		if (wStat == 65535)
 			break;
 		ptOther = ItemStatCostGetRec(wStat);
 		nOtherKey = STATKEY_MAKE(wStat, 0);
@@ -502,7 +501,7 @@ int __fastcall StatsListUpdateOpStat(STATS_STRUCT *ptStats, int nKey, PTITEMSTAT
 			if (eType == UNIT_PLAYER || eType == UNIT_MONSTER)
 			{
 				wBaseStat = ptCost->atOps[i].wBaseStat;
-				if (wBaseStat != 0xffff && StatsListGetFullValue(&ptStats->tGlobalList, STATKEY_MAKE(wBaseStat, 0), NULL) > 0)
+				if (wBaseStat != 65535 && StatsListGetFullValue(&ptStats->tGlobalList, STATKEY_MAKE(wBaseStat, 0), NULL) > 0)
 					fKeep = FALSE;
 			}
 			break;
@@ -511,7 +510,7 @@ int __fastcall StatsListUpdateOpStat(STATS_STRUCT *ptStats, int nKey, PTITEMSTAT
 			if (ptStats->tGlobalList.hUnit != NULL && (ptStats->tGlobalList.hUnit->eType == UNIT_PLAYER || ptStats->tGlobalList.hUnit->eType == UNIT_MONSTER))
 			{
 				wBaseStat = ptCost->atOps[i].wBaseStat;
-				if (wBaseStat != 0xffff && StatsUnitGetFullValue(ptStats->tGlobalList.hUnit, wBaseStat, 0) > 0)
+				if (wBaseStat != 65535 && StatsUnitGetFullValue(ptStats->tGlobalList.hUnit, wBaseStat, 0) > 0)
 					fKeep = FALSE;
 			}
 			break;
@@ -541,7 +540,7 @@ int __fastcall StatsListUpdateOpStat(STATS_STRUCT *ptStats, int nKey, PTITEMSTAT
 		StatsListSetFullValue(ptStats, nKey, nValue, ptCost, hUnit);
 		for (i = 0; i < 64; i++)
 		{
-			if (ptCost->awOpStats[i] == 0xffff)
+			if (ptCost->awOpStats[i] == 65535)
 				break;
 			wStat = ptCost->awOpStats[i];
 			ptOther = ItemStatCostGetRec(wStat);
@@ -675,7 +674,7 @@ void __stdcall StatsListFree(PTSTATLIST ptList)
 		StatsListDestroy(ptList);
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 00626cf0 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller: 00626cf0 */
 void __fastcall StatsListFreeOwner(PTSTATLIST ptList)
 {
 	if (ptList != NULL && ptList->dwFlags & STATLIST_FLAG_OWNER)
@@ -1673,7 +1672,7 @@ void __stdcall StatsUnitFreeLists(HUNIT hUnit)
 	for (ptList = ptStats->ptList; ptList != NULL; ptList = ptNext)
 	{
 		ptNext = ptList->ptNext;
-		if (ptList->dwSourceType != UNIT_ITEM && !(ptList->dwFlags & 0x181) && !StatsUnitTestStateKept(hUnit, ptList->dwState))
+		if (ptList->dwSourceType != UNIT_ITEM && !(ptList->dwFlags & 385) && !StatsUnitTestStateKept(hUnit, ptList->dwState))
 		{
 			if (!(ptList->dwFlags & STATLIST_FLAG_OWNER))
 				StatsListDestroy(ptList);
@@ -1759,7 +1758,7 @@ void __stdcall StatsUnitRebuildExport(HUNIT hUnit, HUNIT hItem)
 			for (i = 0; i < 3; i++, pwStat++)
 			{
 				wStat = *pwStat;
-				if (wStat == 0xffff)
+				if (wStat == 65535)
 					break;
 				ptOtherCost = ItemStatCostGetRec(wStat);
 				nKey = STATKEY_MAKE(wStat, 0);

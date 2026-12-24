@@ -1,4 +1,3 @@
-/* The statement logic of ItemOnStat, ItemSetCharges, ItemOnUsable, ItemTestSkillUsable, the drop sound functions and the functions that put on, take off and recount worn items and ItemOnToBodyLocEx follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\Item.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
@@ -25,50 +24,50 @@ static void __fastcall ItemOnStatListCallback(UNIT *ptUnit, DWORD dwState, STATL
 
 struct RAREITEMMODSDATATBLDESC
 {
- 	int			nSize;
- 	RAREAFFIXTXT	*ptItemMods;
- 	RAREAFFIXTXT	*ptSuffixes;
- 	RAREAFFIXTXT	*ptPrefixes;
+	int			nSize;
+	RAREAFFIXTXT	*ptItemMods;
+	RAREAFFIXTXT	*ptSuffixes;
+	RAREAFFIXTXT	*ptPrefixes;
 };
 struct COUNTEDDATATBLDESC
 {
- 	DWORD		dwSize;
- 	void		*ptItemMods;
+	DWORD		dwSize;
+	void		*ptItemMods;
 };
 
 struct ITEMBRIEF
 {
- 	DWORD		dwClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bMode;
- 	DWORD		dwFlags;
- 	BYTE		bPage;
- 	BYTE		bCategory;
- 	int			nSocketed;
+	DWORD		dwClassId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bMode;
+	DWORD		dwFlags;
+	BYTE		bPage;
+	BYTE		bCategory;
+	int			nSocketed;
 };
 
 #pragma pack(push, 1)
 struct SCMD_ITEMEX
 {
- 	BYTE		bCmd;
- 	BYTE		bAction;
- 	BYTE		bSize;
- 	BYTE		bLook;
- 	DWORD		dwId;
- 	BYTE		abItem[244];
+	BYTE		bCmd;
+	BYTE		bAction;
+	BYTE		bSize;
+	BYTE		bLook;
+	DWORD		dwId;
+	BYTE		abItem[244];
 };
 
 struct SCMD_ITEMUNITEX
 {
- 	BYTE		bCmd;
- 	BYTE		bAction;
- 	BYTE		bSize;
- 	BYTE		bLook;
- 	DWORD		dwId;
- 	BYTE		bUnitType;
- 	DWORD		dwUnitId;
- 	BYTE		abItem[244];
+	BYTE		bCmd;
+	BYTE		bAction;
+	BYTE		bSize;
+	BYTE		bLook;
+	DWORD		dwId;
+	BYTE		bUnitType;
+	DWORD		dwUnitId;
+	BYTE		abItem[244];
 };
 #pragma pack(pop)
 
@@ -79,8 +78,8 @@ struct SCMD_ITEMUNITEX
 
 struct ITEMCHOOSENODE
 {
- 	int			nIndex;
- 	void		*ptStat;
+	int			nIndex;
+	void		*ptStat;
 };
 
 static UNIT *__fastcall ItemCreateFromMessageEx(SCMD_ITEMEX *ptCmd, ITEMBRIEF *ptInfo, WORD wX, WORD wY, BOOL fOwn);
@@ -482,13 +481,13 @@ void __fastcall ItemOnDropEx(SCMD_ITEMEX *ptCmd)
 
 struct ITEMKEPTSKILLS
 {
- 	int			nLife;
- 	int			nMana;
- 	int			nStamina;
- 	int			nRight;
- 	int			nLeft;
- 	int			nRightItem;
- 	int			nLeftItem;
+	int			nLife;
+	int			nMana;
+	int			nStamina;
+	int			nRight;
+	int			nLeft;
+	int			nRightItem;
+	int			nLeftItem;
 };
 
 static __inline void ItemKeepSkills(UNIT *hUnit, ITEMKEPTSKILLS *ptKept)
@@ -2276,7 +2275,7 @@ void __fastcall ItemOnGridToBodyLocEx(SCMD_ITEMUNITEX *ptCmd)
 	ItemDestroyStatList(hGridItem);
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 004c2150; in the image until 1.06b): the only user of the list */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else reads the list); 1.14d has it without a caller (004c2150; in the image until 1.06b): the only user of the list */
 DWORD __fastcall ItemCalcFourIfListed(DWORD dwValue)
 {
 	DWORD i;

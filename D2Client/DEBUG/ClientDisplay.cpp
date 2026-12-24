@@ -23,12 +23,12 @@ void __fastcall ClientDisplayTogglePerspective(void)
 	D2GfxTogglePerspective();
 }
 
-void __fastcall ClientDisplayToggleBlendShadow(void) /* STAND-IN: dead function: external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
+void __fastcall ClientDisplayToggleBlendShadow(void) /* STAND-IN: dead function: no caller in 1.10 (no live function of the file names D2GfxToggleBlendShadow); external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
 {
 	D2GfxToggleBlendShadow();
 }
 
-void __fastcall ClientDisplayToggleFlatLighting(void) /* STAND-IN: dead function: external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
+void __fastcall ClientDisplayToggleFlatLighting(void) /* STAND-IN: dead function: no caller in 1.10 (no live function of the file names D2GfxToggleFlatLighting); external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
 {
 	D2GfxToggleFlatLighting();
 }

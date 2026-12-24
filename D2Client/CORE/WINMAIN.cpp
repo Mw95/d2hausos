@@ -244,7 +244,7 @@ void __fastcall ClientSetCharacterDied(void)
 	sgptInitParams->wCharFlags |= 8;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b (no /OPT:REF there), without a caller in 1.14d at the same place */
+/* STAND-IN: dead function: no caller in 1.10 (no live function sets gnAppMode to this value); in the image until 1.06b (no /OPT:REF there), without a caller in 1.14d at the same place */
 void __cdecl ClientExit(void)
 {
 	gnAppMode = APPMODE_EXIT;
@@ -255,7 +255,7 @@ void __fastcall ClientSetExitOnReturn(BOOL fValue)
 	sgfExitOnReturn = fValue;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); in the image until 1.06b, without a caller in 1.14d at the same place */
 BOOL __fastcall ClientGetExitOnReturn(void)
 {
 	return sgfExitOnReturn;

@@ -23,7 +23,7 @@ void __fastcall ScrollDrawSquare(int nX, int nY, DWORD dwArg);
 static void __fastcall ScrollDrawLogicValues(GAMEROOM *hRoom, int nLogic);
 static void __fastcall ScrollDrawWallsAndLogic(GAMEROOM *hRoom, int nLogic);
 
-/* STAND-IN: dead functions (1.14d has them without a caller, 0045ae50 and 0045ae60; in the image until 1.06b): the only users of the word */
+/* STAND-IN: dead functions: no caller in 1.10 (the only users of the words); 1.14d has them without a caller (0045ae50 and 0045ae60; in the image until 1.06b): the only users of the word */
 void __fastcall SCmdSetUnusedDword(DWORD dwValue)
 {
 	sgdw100f836c = dwValue;

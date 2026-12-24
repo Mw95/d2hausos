@@ -4,7 +4,7 @@
 #include "Friendly.h"
 #include "PlayerList.h"
 
-BOOL __fastcall FriendlyClearHostile(GAME *ptGame  , UNIT *hPlayer , UNIT *hUnit)
+BOOL __fastcall FriendlyClearHostile(GAME *ptGame, UNIT *hPlayer, UNIT *hUnit)
 {
 #line 21
 	D2ASSERT(UnitGetType (hPlayer) == UNIT_PLAYER);
@@ -13,7 +13,7 @@ BOOL __fastcall FriendlyClearHostile(GAME *ptGame  , UNIT *hPlayer , UNIT *hUnit
 	return TRUE;
 }
 
-void __fastcall FriendlySetHostile(GAME *ptGame  , UNIT *hPlayer , UNIT *hUnit)
+void __fastcall FriendlySetHostile(GAME *ptGame, UNIT *hPlayer, UNIT *hUnit)
 {
 #line 36
 	D2ASSERT(UnitGetType (hPlayer) == UNIT_PLAYER);

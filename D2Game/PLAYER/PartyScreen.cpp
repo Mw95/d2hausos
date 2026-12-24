@@ -1,4 +1,3 @@
-/* The statement logic of PartyScreenOnLoot (its class test) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\PLAYER\\PartyScreen.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -26,10 +25,10 @@ void __fastcall PartyScreenSendMsg(CLIENT *ptClient, DWORD dwUnitId, BYTE bKind)
 
 struct PARTYJOINARG
 {
- 	UNIT		*hTarget;
- 	UNIT		*hUnit;
- 	WORD		wParty;
- 	BYTE		unobserved_0a[2];
+	UNIT		*hTarget;
+	UNIT		*hUnit;
+	WORD		wParty;
+	BYTE		unobserved_0a[2];
 };
 typedef struct PARTYJOINARG PARTYJOINARG;
 
@@ -424,7 +423,7 @@ static const PARTYCOMMAND sgcptPartyCommands[10] =
 	{ PartyScreenOnLeave },
 };
 
-int __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand  , DWORD dwUnitId, DWORD dwArg)
+int __fastcall PartyScreenCommand(GAME *ptGame, UNIT *hUnit, int eCommand, DWORD dwUnitId, DWORD dwArg)
 {
 	UNIT *hTarget;
 	int nResult;

@@ -24,18 +24,18 @@ struct ButtonImplementation : UIWIDGET
 	virtual int OnArrowLeft(_PARAMS *ptMsg);
 	virtual int GetSelection(void);
 	virtual DWORD SetEnterKey(DWORD dwArg);
- 	DWORD		unobserved_04;
- 	int			nButtonX;
- 	int			nButtonY;
- 	DWORD		unobserved_10[2];
- 	int			nCelHeight;
- 	int			nCelWidth;
- 	DWORD		dwPressed;
- 	DWORD		dwEnterKey;
- 	PFNUIWIDGET	pfnCallback;
- 	DWORD		field_2c;
- 	WORD		wFrame;
- 	DWORD		dwButtonKind;
+	DWORD		unobserved_04;
+	int			nButtonX;
+	int			nButtonY;
+	DWORD		unobserved_10[2];
+	int			nCelHeight;
+	int			nCelWidth;
+	DWORD		dwPressed;
+	DWORD		dwEnterKey;
+	PFNUIWIDGET	pfnCallback;
+	DWORD		field_2c;
+	WORD		wFrame;
+	DWORD		dwButtonKind;
 };
 
 #pragma pack(pop)

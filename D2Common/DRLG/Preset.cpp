@@ -1,4 +1,3 @@
-/* The statement logic of PresetReadFile (the unit part), sConvertOldCells, PresetRegionAttachUnits, sPadItemCode and PresetRoomGetPrestAndFile follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\Preset.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -434,10 +433,10 @@ void __fastcall PresetReadFile(PTPRESETDS1 ptFile, struct HD2ARCHIVE__ *hArchive
 
 struct PRESETCACHE
 {
- 	char		szFileName[MAX_PATH];
- 	LONG		lRefCount;
- 	PTPRESETDS1	ptFile;
- 	struct PRESETCACHE	*ptNext;
+	char		szFileName[MAX_PATH];
+	LONG		lRefCount;
+	PTPRESETDS1	ptFile;
+	struct PRESETCACHE	*ptNext;
 };
 typedef struct PRESETCACHE PRESETCACHE, *PTPRESETCACHE;
 
@@ -1490,7 +1489,7 @@ BYTE *__fastcall PresetRoomGetFile(PTPRESETROOM pRoom)
 	return (BYTE *)pInfo->pSubInfo->pRecord->File[pInfo->pSubInfo->nIndex];
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 00667030 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller: 00667030 */
 void __fastcall PresetRoomGetPrestAndFile(PTPRESETROOM pRoom, DWORD *pdwDef, DWORD *pnIndex)
 {
 	PTPRESETINFO pInfo;

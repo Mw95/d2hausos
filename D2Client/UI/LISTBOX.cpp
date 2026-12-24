@@ -9,16 +9,16 @@
 
 struct LISTBOXLINE
 {
- 	Unicode		wszText1[LISTBOX_MAX_TEXT];
- 	Unicode		wszText2[LISTBOX_MAX_TEXT];
- 	Unicode		wszText3[LISTBOX_MAX_TEXT];
- 	Unicode		wszText4[LISTBOX_MAX_TEXT];
- 	Unicode		wszText5[LISTBOX_MAX_TEXT];
- 	Unicode		wszText6[LISTBOX_MAX_TEXT];
- 	WORD		field_960;
- 	DWORD		dwValue;
- 	DWORD		dwColour;
- 	DWORD		dwFont;
+	Unicode		wszText1[LISTBOX_MAX_TEXT];
+	Unicode		wszText2[LISTBOX_MAX_TEXT];
+	Unicode		wszText3[LISTBOX_MAX_TEXT];
+	Unicode		wszText4[LISTBOX_MAX_TEXT];
+	Unicode		wszText5[LISTBOX_MAX_TEXT];
+	Unicode		wszText6[LISTBOX_MAX_TEXT];
+	WORD		field_960;
+	DWORD		dwValue;
+	DWORD		dwColour;
+	DWORD		dwFont;
 };
 
 struct ListBoxImplementation : UIWIDGET
@@ -51,36 +51,36 @@ struct ListBoxImplementation : UIWIDGET
 	virtual DWORD GetNumEntries(void);
 	virtual void RemoveAllEntries(void);
 	virtual void AddEntry(const Unicode *pwszText1, const Unicode *pwszText2, const Unicode *pwszText3, const Unicode *pwszText4, const Unicode *pwszText5, const Unicode *pwszText6, DWORD dwValue, DWORD dwColour, BOOL fListColour, DWORD dwFont);
- 	DWORD		field_04;
- 	LISTBOXLINE	atLines[LISTBOX_MAX_ENTRIES];
- 	int			nBoxX;
- 	int			nBoxY;
- 	int			nBoxWidth;
- 	int			nBoxHeight;
- 	int			nThumbRange;
- 	DWORD		dwMouseDown;
- 	DWORD		dwUpHeld;
- 	DWORD		dwDownHeld;
- 	DWORD		dwTrackHeld;
- 	int			field_12de8;
- 	int			nTopIndex;
- 	int			nPressedLine;
- 	int			nSelectedIndex;
- 	DWORD		field_12df8;
- 	DWORD		dwListColour;
- 	DWORD		dwListFont;
- 	WORD		mNumEntries;
- 	PFNUIWIDGET	pfnCallback;
- 	int			nLinesShown;
- 	int			nThumbFirst;
- 	int			nThumbLast;
- 	int			nSliderX;
- 	int			nSliderY;
- 	int			nTrackPieces;
- 	int			nTextHeight;
- 	int			nLineSpacing;
- 	DWORD		dwArrowHeldFrames;
- 	DWORD		dwFramesDrawn;
+	DWORD		field_04;
+	LISTBOXLINE	atLines[LISTBOX_MAX_ENTRIES];
+	int			nBoxX;
+	int			nBoxY;
+	int			nBoxWidth;
+	int			nBoxHeight;
+	int			nThumbRange;
+	DWORD		dwMouseDown;
+	DWORD		dwUpHeld;
+	DWORD		dwDownHeld;
+	DWORD		dwTrackHeld;
+	int			field_12de8;
+	int			nTopIndex;
+	int			nPressedLine;
+	int			nSelectedIndex;
+	DWORD		field_12df8;
+	DWORD		dwListColour;
+	DWORD		dwListFont;
+	WORD		mNumEntries;
+	PFNUIWIDGET	pfnCallback;
+	int			nLinesShown;
+	int			nThumbFirst;
+	int			nThumbLast;
+	int			nSliderX;
+	int			nSliderY;
+	int			nTrackPieces;
+	int			nTextHeight;
+	int			nLineSpacing;
+	DWORD		dwArrowHeldFrames;
+	DWORD		dwFramesDrawn;
 };
 
 #pragma pack(pop)

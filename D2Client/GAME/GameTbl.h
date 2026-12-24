@@ -9,7 +9,7 @@
 
 struct SGAMEDATA : TSHashObject<SGAMEDATA, HASHKEY_NONE>
 {
- 	DWORD		unobserved_18[7632 / 4];
+	DWORD		unobserved_18[7632 / 4];
 };
 
 inline const char *StormTypeTag(SGAMEDATA *) { return TAG_SGAMEDATA; }

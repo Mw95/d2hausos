@@ -1,4 +1,3 @@
-/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a5q5.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -821,7 +820,7 @@ BOOL __fastcall A5Q5AncientsBeaten(GAME *ptGame)
 	return FALSE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0058d030), and the line numbers of the file are 1.10's */
+/* STAND-IN: dead function: no caller in 1.10 (no live function compares the class of an ancient with an argument), dropped by the link; 1.14d still has it here (0058d030), and the line numbers of the file are 1.10's */
 UNIT *__fastcall A5Q5FindAncient(GAME *ptGame, int nClass)
 {
 	A5Q5RECORD *pQuestRecord;

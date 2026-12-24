@@ -71,23 +71,23 @@ typedef int (__fastcall *PFNCLIENTRUN)(INIT_PARAMS *ptParams);
 
 struct _CLIENTINT
 {
- 	PFNCLIENTRUN	pfnRun;
+	PFNCLIENTRUN	pfnRun;
 };
 
 struct CLIENTCMDARG
 {
- 	DWORD		unobserved_00[6];
- 	const char	*pszValue;
+	DWORD		unobserved_00[6];
+	const char	*pszValue;
 };
 
 typedef BOOL (__stdcall *PFNCLIENTCMDOPTION)(CLIENTCMDARG *ptArg, DWORD dwArg);
 
 struct CMDARG
 {
- 	DWORD		dwFlags;
- 	int			nId;
- 	const char	*pszName;
- 	PFNCLIENTCMDOPTION	pfnCallback;
+	DWORD		dwFlags;
+	int			nId;
+	const char	*pszName;
+	PFNCLIENTCMDOPTION	pfnCallback;
 };
 
 typedef BOOL (__stdcall *PFNLNGLOAD)(DWORD dwId, char *pszBuffer, int nSize);
@@ -104,20 +104,20 @@ enum
 
 struct CLIENTMSGHANDLER
 {
- 	DWORD		dwType;
- 	DWORD		dwId;
- 	PFNCLIENTMSG	pfnHandler;
+	DWORD		dwType;
+	DWORD		dwId;
+	PFNCLIENTMSG	pfnHandler;
 };
 
 typedef BOOL (__stdcall *PFNCLIENTIDLE)(DWORD dwCount);
 
 struct VIDEOENTRY
 {
- 	int			nId;
- 	const char	*pszFile;
- 	BYTE		fLocal;
- 	BYTE		bSizedName;
- 	BYTE		unobserved_0a[2];
+	int			nId;
+	const char	*pszFile;
+	BYTE		fLocal;
+	BYTE		bSizedName;
+	BYTE		unobserved_0a[2];
 };
 
 typedef void (__fastcall *PFNGAMEDRAW)(DWORD dwArg);
@@ -125,52 +125,52 @@ typedef void (__fastcall *PFNGAMEOPTION)(INIT_PARAMS *ptParams);
 
 struct CLIENTGAMEDATA
 {
- 	int			nDrawMode;
- 	PFNGAMEDRAW	pfnDraw;
- 	struct D2POOLSYSTEM	*ptMemPool;
- 	DWORD		dwTickNow;
- 	DWORD		dwTickFrame;
- 	DWORD		dwDrawCount;
- 	DWORD		dwFrame;
- 	DWORD		dwTickPing;
- 	DWORD		dwTickPingSent;
- 	DWORD		dwPing;
- 	int			nFps;
- 	int			nDrawn;
- 	int			nSkippedFps;
- 	int			nSkipped;
- 	DWORD		dwTickFps;
- 	DWORD		dwTickLatenessGrace;
- 	DWORD		unobserved_40;
- 	DWORD		field_44;
- 	DWORD		dwTickTileClickWait;
- 	DWORD		dwPingCount;
- 	DWORD		dwPingMean;
- 	DWORD		adwPingReply[8];
- 	BOOL		fExpansion;
- 	BOOL		fLadder;
- 	DWORD		dwSkillWaitFrame;
+	int			nDrawMode;
+	PFNGAMEDRAW	pfnDraw;
+	struct D2POOLSYSTEM	*ptMemPool;
+	DWORD		dwTickNow;
+	DWORD		dwTickFrame;
+	DWORD		dwDrawCount;
+	DWORD		dwFrame;
+	DWORD		dwTickPing;
+	DWORD		dwTickPingSent;
+	DWORD		dwPing;
+	int			nFps;
+	int			nDrawn;
+	int			nSkippedFps;
+	int			nSkipped;
+	DWORD		dwTickFps;
+	DWORD		dwTickLatenessGrace;
+	DWORD		unobserved_40;
+	DWORD		field_44;
+	DWORD		dwTickTileClickWait;
+	DWORD		dwPingCount;
+	DWORD		dwPingMean;
+	DWORD		adwPingReply[8];
+	BOOL		fExpansion;
+	BOOL		fLadder;
+	DWORD		dwSkillWaitFrame;
 };
 
 struct GAME1012EE00
 {
- 	DWORD		dwSeed;
- 	DWORD		dwObjectSeed;
+	DWORD		dwSeed;
+	DWORD		dwObjectSeed;
 };
 typedef void (__stdcall *PFNHELLFATAL)(DWORD dwFile, DWORD dwLine, DWORD dwExpression);
 struct TEXTLINE
 {
- 	Unicode		*pwszText;
- 	TEXTLINE	*ptNext;
+	Unicode		*pwszText;
+	TEXTLINE	*ptNext;
 };
 
 #pragma pack(push, 1)
 struct CHATCOMMAND
 {
- 	const char	*pszName;
- 	WORD		wKind;
- 	DWORD		dwNameFollows;
- 	DWORD		fSinglePlayer;
+	const char	*pszName;
+	WORD		wKind;
+	DWORD		dwNameFollows;
+	DWORD		fSinglePlayer;
 };
 #pragma pack(pop)
 
@@ -184,9 +184,9 @@ struct CHATCOMMAND
 #pragma pack(push, 1)
 struct CMDMAPPING
 {
- 	int			eCmd;
- 	WORD		wKey;
- 	DWORD		dwBinding;
+	int			eCmd;
+	WORD		wKey;
+	DWORD		dwBinding;
 };
 #pragma pack(pop)
 
@@ -196,36 +196,36 @@ struct CLIENTGAMEDATATBL
 {
 	CLIENTGAMEDATATBL();
 	~CLIENTGAMEDATATBL();
- 	BYTE		unobserved_00[104];
+	BYTE		unobserved_00[104];
 };
 #pragma pack(push, 1)
 struct GAMESLIDE
 {
- 	DWORD		dwTick;
- 	HCELFILE	hCelFile;
- 	BYTE		bAct;
- 	const char	*pszFile;
+	DWORD		dwTick;
+	HCELFILE	hCelFile;
+	BYTE		bAct;
+	const char	*pszFile;
 };
 #pragma pack(pop)
 
 struct BNCHATEVENT
 {
- 	int			nKind;
- 	DWORD		unobserved_04[5];
- 	char		szName[464];
+	int			nKind;
+	DWORD		unobserved_04[5];
+	char		szName[464];
 };
 
 struct CLIENTCOMINT
 {
- 	void		(__fastcall *pfnSetParams)(void *pParams);
- 	DWORD		unobserved_00[4];
- 	BOOL		(__fastcall *field_10)(const char *pszText);
- 	DWORD		unobserved_14[3];
- 	DWORD		(__fastcall *field_20)(DWORD *pdwFlag, BNCHATEVENT *ptEvent);
- 	DWORD		unobserved_24[26];
- 	DWORD		(__cdecl *field_98)(void);
- 	DWORD		unobserved_94[12];
- 	void		(__cdecl *field_c4)(void);
+	void		(__fastcall *pfnSetParams)(void *pParams);
+	DWORD		unobserved_00[4];
+	BOOL		(__fastcall *field_10)(const char *pszText);
+	DWORD		unobserved_14[3];
+	DWORD		(__fastcall *field_20)(DWORD *pdwFlag, BNCHATEVENT *ptEvent);
+	DWORD		unobserved_24[26];
+	DWORD		(__cdecl *field_98)(void);
+	DWORD		unobserved_94[12];
+	void		(__cdecl *field_c4)(void);
 };
 
 struct MONSTERLEVELSTATS
@@ -248,37 +248,37 @@ struct MONSTERLEVELSTATS
 
 struct GAMEINT1012EDC4
 {
- 	void		(__fastcall *pfnSetParams)(void *pParams);
- 	DWORD		unobserved_00[12];
- 	void		(__fastcall *field_30)(const char *pszGameName, BYTE *pbArg1, BYTE *pbArg2, DWORD dwFlags);
- 	DWORD		unobserved_34[9];
- 	DWORD		(__cdecl *field_58)(void);
- 	DWORD		unobserved_5c[20];
- 	char		(__cdecl *pfnGetBuild)(void);
+	void		(__fastcall *pfnSetParams)(void *pParams);
+	DWORD		unobserved_00[12];
+	void		(__fastcall *field_30)(const char *pszGameName, BYTE *pbArg1, BYTE *pbArg2, DWORD dwFlags);
+	DWORD		unobserved_34[9];
+	DWORD		(__cdecl *field_58)(void);
+	DWORD		unobserved_5c[20];
+	char		(__cdecl *pfnGetBuild)(void);
 };
 
 #define RECORDS_PER_HOLDER	500
 struct RECORD
 {
- 	int			nFrame;
- 	DWORD		dwMsg;
- 	DWORD		dwWParam;
- 	DWORD		dwLParam;
+	int			nFrame;
+	DWORD		dwMsg;
+	DWORD		dwWParam;
+	DWORD		dwLParam;
 };
 struct RECORDHOLDER
 {
- 	RECORD		atRecords[RECORDS_PER_HOLDER];
- 	int			nRecords;
- 	int			nRecordReadCurr;
- 	RECORDHOLDER	*ptNext;
+	RECORD		atRecords[RECORDS_PER_HOLDER];
+	int			nRecords;
+	int			nRecordReadCurr;
+	RECORDHOLDER	*ptNext;
 };
 struct RECORDFILEHEADER
 {
- 	DWORD		dwVersion;
- 	int			nHolders;
- 	int			nRecords;
- 	int			nFrames;
- 	DWORD		dwSeed;
+	DWORD		dwVersion;
+	int			nHolders;
+	int			nRecords;
+	int			nFrames;
+	DWORD		dwSeed;
 };
 #define NUM_SCMDS		174
 
@@ -286,9 +286,9 @@ typedef void (__fastcall *PFNSCMD)(BYTE *pbCmd);
 typedef void (__fastcall *PFNSCMDUNIT)(UNIT *ptUnit, BYTE *pbCmd);
 struct SCMDSTRUCT
 {
- 	PFNSCMD		pfProcess;
- 	int			nCmdSize;
- 	PFNSCMDUNIT	pfProcessUnit;
+	PFNSCMD		pfProcess;
+	int			nCmdSize;
+	PFNSCMDUNIT	pfProcessUnit;
 };
 
 #pragma pack(push, 1)
@@ -296,441 +296,441 @@ struct SCMDSTRUCT
 
 struct UNITPACKETS
 {
- 	int			nTotal;
- 	int			nUsed;
- 	DWORD		field_08;
- 	BYTE		*pbData;
+	int			nTotal;
+	int			nUsed;
+	DWORD		field_08;
+	BYTE		*pbData;
 };
 
 #define NUM_OVERLAY_CLASSES	293
 
 struct UNITMODEARGS
 {
- 	DWORD		field_00;
- 	DWORD		field_04;
- 	DWORD		field_08;
- 	DWORD		field_0c;
- 	int			field_10;
- 	DWORD		field_14;
- 	DWORD		dwHitClass;
+	DWORD		field_00;
+	DWORD		field_04;
+	DWORD		field_08;
+	DWORD		field_0c;
+	int			field_10;
+	DWORD		field_14;
+	DWORD		dwHitClass;
 };
 
 struct PLAYERMOUSE
 {
- 	DWORD		dwFlags;
- 	UNIT		*hUnit;
- 	UNIT		*hSelected;
- 	DWORD		dwX;
- 	DWORD		dwY;
- 	DWORD		dwMoveCmd;
- 	DWORD		dwUnitCmd;
- 	SKILL		*hSkill;
+	DWORD		dwFlags;
+	UNIT		*hUnit;
+	UNIT		*hSelected;
+	DWORD		dwX;
+	DWORD		dwY;
+	DWORD		dwMoveCmd;
+	DWORD		dwUnitCmd;
+	SKILL		*hSkill;
 };
 
 struct CUNITNEWARGS
 {
- 	DWORD		dwId;
- 	DWORD		dwClassId;
- 	DWORD		dwX;
- 	DWORD		dwY;
- 	DWORD		dwFlags;
- 	DWORD		dwPlayerId;
- 	DWORD		dwMode;
+	DWORD		dwId;
+	DWORD		dwClassId;
+	DWORD		dwX;
+	DWORD		dwY;
+	DWORD		dwFlags;
+	DWORD		dwPlayerId;
+	DWORD		dwMode;
 };
 
 struct CMISSILEARGS;
 typedef void (__fastcall *PFNMISSILEMADE)(UNIT *ptMissile, DWORD dwModifyArg);
 struct CMISSILEARGS
 {
- 	DWORD		dwFlags;
- 	UNIT		*hSource;
- 	UNIT		*hSpawnLocation;
- 	UNIT		*hTarget;
- 	DWORD		dwMissile;
- 	int			nX;
- 	int			nY;
- 	int			nDX;
- 	int			nDY;
- 	DWORD		dwFallHeight;
- 	int			nVelocity;
- 	int			nSkill;
- 	int			nLevel;
- 	int			nSubLoops;
- 	DWORD		field_34;
- 	DWORD		field_38;
- 	int			nStartFrame;
- 	int			nActivate;
- 	DWORD		field_44;
- 	int			nRange;
- 	DWORD		dwField4cNew;
- 	PFNMISSILEMADE	pfnModify;
- 	DWORD		dwModifyArg;
+	DWORD		dwFlags;
+	UNIT		*hSource;
+	UNIT		*hSpawnLocation;
+	UNIT		*hTarget;
+	DWORD		dwMissile;
+	int			nX;
+	int			nY;
+	int			nDX;
+	int			nDY;
+	DWORD		dwFallHeight;
+	int			nVelocity;
+	int			nSkill;
+	int			nLevel;
+	int			nSubLoops;
+	DWORD		field_34;
+	DWORD		field_38;
+	int			nStartFrame;
+	int			nActivate;
+	DWORD		field_44;
+	int			nRange;
+	DWORD		dwField4cNew;
+	PFNMISSILEMADE	pfnModify;
+	DWORD		dwModifyArg;
 };
 
 struct UNITFINDARGS
 {
- 	DWORD		dwFlags;
- 	DWORD		field_04;
- 	UNIT		*hExcluded;
- 	int			nX;
- 	int			nY;
- 	int			nDistance;
- 	int			nMaxMatches;
- 	int			nMatches;
- 	void		*pFieldPair;
- 	void		*pfnFind;
- 	BYTE		unobserved_28[56 - 40];
+	DWORD		dwFlags;
+	DWORD		field_04;
+	UNIT		*hExcluded;
+	int			nX;
+	int			nY;
+	int			nDistance;
+	int			nMaxMatches;
+	int			nMatches;
+	void		*pFieldPair;
+	void		*pfnFind;
+	BYTE		unobserved_28[56 - 40];
 };
 struct UNITFINDDATA
 {
- 	void		*pPool;
- 	UNIT		**phUnitsArray;
- 	void		*hRoom;
- 	void		*pfnUnitTest;
- 	DWORD		dwData;
- 	DWORD		dwFlags;
- 	int			nNumUnits;
- 	DWORD		nMaxUnits;
- 	int			nX;
- 	int			nY;
- 	int			nRadius;
+	void		*pPool;
+	UNIT		**phUnitsArray;
+	void		*hRoom;
+	void		*pfnUnitTest;
+	DWORD		dwData;
+	DWORD		dwFlags;
+	int			nNumUnits;
+	DWORD		nMaxUnits;
+	int			nX;
+	int			nY;
+	int			nRadius;
 };
 
 struct ROSTERPETARGS
 {
- 	DWORD		field_00;
- 	DWORD		field_04;
- 	DWORD		field_08;
+	DWORD		field_00;
+	DWORD		field_04;
+	DWORD		field_08;
 };
 
 struct ROSTERPET
 {
- 	int			nClassId;
- 	int			nKind;
- 	DWORD		dwUnitId;
- 	DWORD		dwOwnerId;
- 	DWORD		dwLevelId;
- 	DWORD		field_14;
- 	DWORD		field_18;
- 	DWORD		dwLifePercent;
- 	DWORD		fGone;
- 	ROSTERPETARGS	tInfo;
- 	struct ROSTERPET	*ptNext;
+	int			nClassId;
+	int			nKind;
+	DWORD		dwUnitId;
+	DWORD		dwOwnerId;
+	DWORD		dwLevelId;
+	DWORD		field_14;
+	DWORD		field_18;
+	DWORD		dwLifePercent;
+	DWORD		fGone;
+	ROSTERPETARGS	tInfo;
+	struct ROSTERPET	*ptNext;
 };
 
 struct AUTOMAPCELL
 {
- 	DWORD		dwFromFile;
- 	short		sCelNum;
- 	short		sPixelX;
- 	short		sPixelY;
- 	short		sBalence;
- 	struct AUTOMAPCELL	*ptLess;
- 	struct AUTOMAPCELL	*ptMore;
+	DWORD		dwFromFile;
+	short		sCelNum;
+	short		sPixelX;
+	short		sPixelY;
+	short		sBalence;
+	struct AUTOMAPCELL	*ptLess;
+	struct AUTOMAPCELL	*ptMore;
 };
 
 struct AUTOMAPBLOCK
 {
- 	AUTOMAPCELL	atCell[512];
- 	struct AUTOMAPBLOCK	*ptNext;
+	AUTOMAPCELL	atCell[512];
+	struct AUTOMAPBLOCK	*ptNext;
 };
 struct AUTOMAPLEVEL
 {
- 	DWORD		dwLayer;
- 	DWORD		dwMapStyle;
- 	AUTOMAPCELL	*ptFloorCells;
- 	AUTOMAPCELL	*ptWallCells;
- 	AUTOMAPCELL	*ptUnitCells;
- 	AUTOMAPCELL	*ptExtraCells;
- 	struct AUTOMAPLEVEL	*ptNext;
+	DWORD		dwLayer;
+	DWORD		dwMapStyle;
+	AUTOMAPCELL	*ptFloorCells;
+	AUTOMAPCELL	*ptWallCells;
+	AUTOMAPCELL	*ptUnitCells;
+	AUTOMAPCELL	*ptExtraCells;
+	struct AUTOMAPLEVEL	*ptNext;
 };
 
 struct AUTOMAPSAVE
 {
- 	DWORD		dwLayer;
- 	DWORD		dwMapStyle;
- 	DWORD		dwObjectSeed;
- 	DWORD		dwFloorSize;
- 	DWORD		dwWallsSize;
- 	DWORD		dwUnitsSize;
- 	DWORD		dwExtraSize;
- 	WORD		*apwCells[4];
+	DWORD		dwLayer;
+	DWORD		dwMapStyle;
+	DWORD		dwObjectSeed;
+	DWORD		dwFloorSize;
+	DWORD		dwWallsSize;
+	DWORD		dwUnitsSize;
+	DWORD		dwExtraSize;
+	WORD		*apwCells[4];
 };
 
 struct AUTOMAPHEAD
 {
- 	DWORD		dwVersion;
- 	int			nNextSlot;
- 	DWORD		adwSlotSeeds[4];
+	DWORD		dwVersion;
+	int			nNextSlot;
+	DWORD		adwSlotSeeds[4];
 };
 
 struct AUTOMAPPAIR
 {
- 	int			nCelNum;
- 	int			nGroup;
+	int			nCelNum;
+	int			nGroup;
 };
 
 struct AUTOMAPDRAW
 {
- 	HCELFILE	hCelFile;
- 	int			nLeft;
- 	int			nRight;
- 	int			nTop;
- 	int			nBottom;
- 	int			nFadeOffsetX;
- 	int			nFadeOffsetY;
+	HCELFILE	hCelFile;
+	int			nLeft;
+	int			nRight;
+	int			nTop;
+	int			nBottom;
+	int			nFadeOffsetX;
+	int			nFadeOffsetY;
 };
 
 struct SKILLLEAPSTEP
 {
- 	int			nLimit;
- 	int			nSlope;
- 	int			nBase;
+	int			nLimit;
+	int			nSlope;
+	int			nBase;
 };
 
 struct BITBUFFER
 {
- 	BYTE		unobserved_00[20];
+	BYTE		unobserved_00[20];
 };
 
 #pragma pack(push, 1)
 struct SCMD_01
 {
- 	BYTE		bCmd;
- 	BYTE		bDifficulty;
- 	DWORD		dwArenaFlags;
- 	BYTE		bExpansion;
- 	BYTE		bLadder;
+	BYTE		bCmd;
+	BYTE		bDifficulty;
+	DWORD		dwArenaFlags;
+	BYTE		bExpansion;
+	BYTE		bLadder;
 };
 
 struct SCMD_03
 {
- 	BYTE		bCmd;
- 	BYTE		bAct;
- 	DWORD		dwSeed;
- 	WORD		wLevelId;
- 	DWORD		dwObjectSeed;
+	BYTE		bCmd;
+	BYTE		bAct;
+	DWORD		dwSeed;
+	WORD		wLevelId;
+	DWORD		dwObjectSeed;
 };
 
 struct SCMD_07
 {
- 	BYTE		bCmd;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bLevelId;
+	BYTE		bCmd;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bLevelId;
 };
 
 struct SCMD_09
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bClassId;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bClassId;
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_0A
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
 };
 
 struct SCMD_0C
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	BYTE		field_07;
- 	BYTE		field_08;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bMode;
+	BYTE		field_07;
+	BYTE		field_08;
 };
 
 struct SCMD_0D
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	WORD		field_07;
- 	WORD		field_09;
- 	BYTE		field_0b;
- 	BYTE		bLife;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bMode;
+	WORD		field_07;
+	WORD		field_09;
+	BYTE		field_0b;
+	BYTE		bLife;
 };
 
 struct SCMD_0E
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	BYTE		field_07;
- 	DWORD		field_08;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bMode;
+	BYTE		field_07;
+	DWORD		field_08;
 };
 
 struct SCMD_0F
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	WORD		field_07;
- 	WORD		field_09;
- 	BYTE		field_0b;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bMode;
+	WORD		field_07;
+	WORD		field_09;
+	BYTE		field_0b;
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_10
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	BYTE		field_07;
- 	DWORD		field_08;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bMode;
+	BYTE		field_07;
+	DWORD		field_08;
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_15
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		field_0a;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		field_0a;
 };
 
 struct SCMD_16ENTRY
 {
- 	BYTE		bType;
- 	DWORD		dwId;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bType;
+	DWORD		dwId;
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_16
 {
- 	BYTE		abHeader[3];
- 	BYTE		bNumUpdates;
- 	SCMD_16ENTRY		atUpdates[1];
+	BYTE		abHeader[3];
+	BYTE		bNumUpdates;
+	SCMD_16ENTRY		atUpdates[1];
 };
 
 struct SCMD_17
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		field_06;
- 	BYTE		bMode;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		field_06;
+	BYTE		bMode;
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_18DATA
 {
- 	BYTE		bCmd;
- 	WORD		wHitpoints;
- 	WORD		wMana;
- 	WORD		wStamina;
- 	BYTE		bHpRegen;
- 	BYTE		bManaRecovery;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bDeltaX;
- 	BYTE		bDeltaY;
+	BYTE		bCmd;
+	WORD		wHitpoints;
+	WORD		wMana;
+	WORD		wStamina;
+	BYTE		bHpRegen;
+	BYTE		bManaRecovery;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bDeltaX;
+	BYTE		bDeltaY;
 };
 
 struct SCMD_95DATA
 {
- 	BYTE		bCmd;
- 	WORD		wHitpoints;
- 	WORD		wMana;
- 	WORD		wStamina;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bDeltaX;
- 	BYTE		bDeltaY;
+	BYTE		bCmd;
+	WORD		wHitpoints;
+	WORD		wMana;
+	WORD		wStamina;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bDeltaX;
+	BYTE		bDeltaY;
 };
 
 struct SCMD_96DATA
 {
- 	BYTE		bCmd;
- 	WORD		wStamina;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bDeltaX;
- 	BYTE		bDeltaY;
+	BYTE		bCmd;
+	WORD		wStamina;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bDeltaX;
+	BYTE		bDeltaY;
 };
 
 struct SCMD_19
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bStat;
- 	DWORD		dwValue;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bStat;
+	DWORD		dwValue;
 };
 
 struct SCMD_1A
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	BYTE		bRemove;
- 	DWORD		dwId;
- 	WORD		wSkillId;
- 	BYTE		field_09;
- 	BYTE		bBonus;
- 	BYTE		field_0b;
+	BYTE		bCmd;
+	BYTE		bType;
+	BYTE		bRemove;
+	DWORD		dwId;
+	WORD		wSkillId;
+	BYTE		field_09;
+	BYTE		bBonus;
+	BYTE		field_0b;
 };
 
 struct SCMD_1C
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bLeft;
- 	WORD		wSkillId;
- 	DWORD		dwItemId;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bLeft;
+	WORD		wSkillId;
+	DWORD		dwItemId;
 };
 
 struct SCMD_1F
 {
- 	BYTE		bCmd;
- 	BYTE		bKind;
- 	BYTE		unobserved_02;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		bColor;
- 	BYTE		unobserved_09;
- 	char		szName[16];
- 	char		szText[256];
+	BYTE		bCmd;
+	BYTE		bKind;
+	BYTE		unobserved_02;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		bColor;
+	BYTE		unobserved_09;
+	char		szName[16];
+	char		szText[256];
 };
 
 struct SCMD_20
 {
- 	BYTE		bCmd;
- 	BYTE		bKind;
- 	DWORD		dwId;
- 	BYTE		field_06;
- 	BYTE		unobserved_07;
- 	BYTE		field_08;
- 	BYTE		unobserved_09;
- 	WORD		wString;
- 	BYTE		unobserved_0c[28];
+	BYTE		bCmd;
+	BYTE		bKind;
+	DWORD		dwId;
+	BYTE		field_06;
+	BYTE		unobserved_07;
+	BYTE		field_08;
+	BYTE		unobserved_09;
+	WORD		wString;
+	BYTE		unobserved_0c[28];
 };
 
 struct SCMD_53
 {
- 	BYTE		bCmd;
- 	BYTE		bKind;
- 	BYTE		bColor;
- 	DWORD		dwArg;
- 	BYTE		bWhat;
- 	char		szName[16];
- 	union
+	BYTE		bCmd;
+	BYTE		bKind;
+	BYTE		bColor;
+	DWORD		dwArg;
+	BYTE		bWhat;
+	char		szName[16];
+	union
 	{
 		char		szName2[16];
 		WORD		wClass;
@@ -739,233 +739,233 @@ struct SCMD_53
 
 struct SCMD_21
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		field_06;
- 	BYTE		abQuests[96];
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		field_06;
+	BYTE		abQuests[96];
 };
 
 struct SCMD_22
 {
- 	BYTE		bCmd;
- 	BYTE		abQuestRecord[96];
+	BYTE		bCmd;
+	BYTE		abQuestRecord[96];
 };
 
 struct SCMD_23
 {
- 	BYTE		bCmd;
- 	BYTE		unobserved_01;
- 	BYTE		bResult;
- 	BYTE		unobserved_03[4];
- 	DWORD		dwItemId;
- 	BYTE		unobserved_0b[4];
+	BYTE		bCmd;
+	BYTE		unobserved_01;
+	BYTE		bResult;
+	BYTE		unobserved_03[4];
+	DWORD		dwItemId;
+	BYTE		unobserved_0b[4];
 };
 
 struct SCMD_25
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	WORD		wEvent;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	WORD		wEvent;
 };
 
 struct SCMD_38
 {
- 	BYTE		bCmd;
- 	BYTE		bSpellIcon;
- 	DWORD		dwItemId;
- 	WORD		wSkillId;
+	BYTE		bCmd;
+	BYTE		bSpellIcon;
+	DWORD		dwItemId;
+	WORD		wSkillId;
 };
 
 struct SCMD_39
 {
- 	BYTE		bCmd;
- 	DWORD		dwItemId;
- 	DWORD		dwMask;
- 	DWORD		dwSet;
+	BYTE		bCmd;
+	DWORD		dwItemId;
+	DWORD		dwMask;
+	DWORD		dwSet;
 };
 
 struct SCMD_3B
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
 };
 
 struct SCMD_40
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	BYTE		bField02New;
- 	DWORD		dwId;
- 	BYTE		field_06[4];
+	BYTE		bCmd;
+	BYTE		bType;
+	BYTE		bField02New;
+	DWORD		dwId;
+	BYTE		field_06[4];
 };
 
 struct SCMD_45
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	WORD		wSkillId;
- 	BYTE		bSkillLevel;
- 	BYTE		bTargetType;
- 	DWORD		dwTargetId;
- 	WORD		field_0e;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	WORD		wSkillId;
+	BYTE		bSkillLevel;
+	BYTE		bTargetType;
+	DWORD		dwTargetId;
+	WORD		field_0e;
 };
 
 struct SCMD_46
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	DWORD		dwSkill;
- 	BYTE		bLevel;
- 	WORD		wX;
- 	WORD		wY;
- 	WORD		field_0f;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	DWORD		dwSkill;
+	BYTE		bLevel;
+	WORD		wX;
+	WORD		wY;
+	WORD		field_0f;
 };
 
 struct SCMD_47
 {
- 	BYTE		bCmd;
- 	WORD		wNameString;
- 	DWORD		dwSeed;
+	BYTE		bCmd;
+	WORD		wNameString;
+	DWORD		dwSeed;
 };
 
 struct SCMD_49
 {
- 	BYTE		bCmd;
- 	WORD		wKind;
- 	WORD		awArg[6];
+	BYTE		bCmd;
+	WORD		wKind;
+	WORD		awArg[6];
 };
 
 struct SCMD_4A
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	WORD		wClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bMode;
- 	BYTE		field_0d;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	WORD		wClassId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bMode;
+	BYTE		field_0d;
 };
 
 struct SCMD_4C
 {
- 	BYTE		bCmd;
- 	DWORD		dwCycle;
- 	DWORD		dwAngle;
- 	BYTE		bAlt;
+	BYTE		bCmd;
+	DWORD		dwCycle;
+	DWORD		dwAngle;
+	BYTE		bAlt;
 };
 
 struct SCMD_50
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bType;
- 	WORD		wNameNumber;
- 	WORD		wUniqueMods01;
- 	WORD		wUniqueMod2;
- 	WORD		wChampion;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bType;
+	WORD		wNameNumber;
+	WORD		wUniqueMods01;
+	WORD		wUniqueMod2;
+	WORD		wChampion;
 };
 
 struct SCMD_51
 {
- 	BYTE		bCmd;
- 	DWORD		dwObjectId;
- 	BYTE		bKind;
- 	BYTE		bResult;
+	BYTE		bCmd;
+	DWORD		dwObjectId;
+	BYTE		bKind;
+	BYTE		bResult;
 };
 
 struct SCMD_52
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bClassId;
- 	BYTE		abName[16];
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bClassId;
+	BYTE		abName[16];
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_54
 {
- 	BYTE		abHeader[3];
- 	DWORD		dwUnitId;
- 	BYTE		bClassId;
- 	BYTE		abName[16];
- 	WORD		wLevel;
- 	WORD		wParty;
- 	WORD		field_1a;
- 	WORD		wButton;
- 	WORD		field_1e;
- 	char		szText[1];
+	BYTE		abHeader[3];
+	DWORD		dwUnitId;
+	BYTE		bClassId;
+	BYTE		abName[16];
+	WORD		wLevel;
+	WORD		wParty;
+	WORD		field_1a;
+	WORD		wButton;
+	WORD		field_1e;
+	char		szText[1];
 };
 
 struct SCMD_55
 {
- 	BYTE		bCmd;
- 	DWORD		field_01;
+	BYTE		bCmd;
+	DWORD		field_01;
 };
 
 struct SCMD_59
 {
- 	BYTE		bCmd;
- 	BYTE		bFlags;
- 	BYTE		bLevelId;
- 	DWORD		dwPortalId;
+	BYTE		bCmd;
+	BYTE		bFlags;
+	BYTE		bLevelId;
+	DWORD		dwPortalId;
 };
 
 struct CMSG_NAMED
 {
- 	BYTE		bCmd;
- 	BYTE		bKind;
- 	BYTE		field_02;
- 	BYTE		abText[256];
- 	char		szName[16];
+	BYTE		bCmd;
+	BYTE		bKind;
+	BYTE		field_02;
+	BYTE		abText[256];
+	char		szName[16];
 };
 
 struct CMSG_00
 {
- 	BYTE		bCmd;
- 	char		szGameName[16];
- 	BYTE		bGameType;
- 	BYTE		bClass;
- 	BYTE		bArenaType;
- 	BYTE		bDifficulty;
- 	char		szPlrName[16];
- 	WORD		wArena;
- 	DWORD		dwFlags;
- 	BYTE		field_2b;
- 	BYTE		field_2c;
- 	BYTE		bLanguage;
+	BYTE		bCmd;
+	char		szGameName[16];
+	BYTE		bGameType;
+	BYTE		bClass;
+	BYTE		bArenaType;
+	BYTE		bDifficulty;
+	char		szPlrName[16];
+	WORD		wArena;
+	DWORD		dwFlags;
+	BYTE		field_2b;
+	BYTE		field_2c;
+	BYTE		bLanguage;
 };
 
 struct CMSG_01
 {
- 	BYTE		bCmd;
- 	DWORD		dwToken;
- 	WORD		wGameId;
- 	BYTE		bClass;
- 	DWORD		field_08;
- 	BYTE		bLanguage;
- 	char		szPlrName[16];
+	BYTE		bCmd;
+	DWORD		dwToken;
+	WORD		wGameId;
+	BYTE		bClass;
+	DWORD		field_08;
+	BYTE		bLanguage;
+	char		szPlrName[16];
 };
 
 struct CMSG_05
 {
- 	BYTE		bCmd;
- 	BYTE		bSize;
- 	DWORD		dwTotal;
- 	BYTE		abData[256];
+	BYTE		bCmd;
+	BYTE		bSize;
+	DWORD		dwTotal;
+	BYTE		abData[256];
 };
 
 struct CMSG_06
 {
- 	BYTE		bCmd;
- 	DWORD		dwTick;
- 	DWORD		dwDelay;
+	BYTE		bCmd;
+	DWORD		dwTick;
+	DWORD		dwDelay;
 };
 
 struct CMSG_W
@@ -1030,341 +1030,341 @@ struct CMSG_DDDD
 
 struct CMSG_55
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwItemId;
- 	BYTE		bY;
- 	BYTE		bX;
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	DWORD		dwItemId;
+	BYTE		bY;
+	BYTE		bX;
 };
 
 struct CMSG_56
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwCursorId;
- 	DWORD		dwItemId;
- 	BYTE		bX;
- 	BYTE		bY;
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	DWORD		dwCursorId;
+	DWORD		dwItemId;
+	BYTE		bX;
+	BYTE		bY;
 };
 
 struct CMSG_57
 {
- 	BYTE		bCmd;
- 	BYTE		bLanguage;
- 	char		szText[256];
+	BYTE		bCmd;
+	BYTE		bLanguage;
+	char		szText[256];
 };
 
 struct CMSG_5A
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	char		szText[258];
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	char		szText[258];
 };
 
 struct CMSG_5B
 {
- 	BYTE		bCmd;
- 	BYTE		bIcon;
- 	BYTE		bColor1;
- 	BYTE		bColor2;
+	BYTE		bCmd;
+	BYTE		bIcon;
+	BYTE		bColor1;
+	BYTE		bColor2;
 };
 
 struct CMSG_5C
 {
- 	BYTE		bCmd;
- 	BYTE		bSubCmd;
- 	DWORD		dwRank;
- 	char		szName[16];
+	BYTE		bCmd;
+	BYTE		bSubCmd;
+	DWORD		dwRank;
+	char		szName[16];
 };
 
 struct CMSG_5D
 {
- 	BYTE		bCmd;
- 	BYTE		bCommand;
- 	BYTE		bFlagState;
- 	DWORD		dwUnitId;
+	BYTE		bCmd;
+	BYTE		bCommand;
+	BYTE		bFlagState;
+	DWORD		dwUnitId;
 };
 
 struct CMSG_5E
 {
- 	BYTE		bCmd;
- 	BYTE		bCommand;
- 	DWORD		dwUnitId;
+	BYTE		bCmd;
+	BYTE		bCommand;
+	DWORD		dwUnitId;
 };
 
 struct SCMD_5B
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
- 	BYTE		field_06;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
+	BYTE		field_06;
 };
 
 struct SCMD_5C
 {
- 	BYTE		bCmd;
- 	DWORD		dwObjectId;
- 	WORD		awWaypointHistory[8];
+	BYTE		bCmd;
+	DWORD		dwObjectId;
+	WORD		awWaypointHistory[8];
 };
 
 struct SCMD_5E
 {
- 	BYTE		bCmd;
- 	DWORD		dwUnitId;
- 	WORD		field_05;
+	BYTE		bCmd;
+	DWORD		dwUnitId;
+	WORD		field_05;
 };
 
 struct SCMD_60
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		field_0a;
- 	BYTE		bHitClass;
- 	BYTE		field_0c;
- 	short		field_0d;
- 	BYTE		field_0f;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bMode;
+	WORD		wX;
+	WORD		wY;
+	BYTE		field_0a;
+	BYTE		bHitClass;
+	BYTE		field_0c;
+	short		field_0d;
+	BYTE		field_0f;
 };
 
 struct SCMD_61
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		field_0a;
- 	DWORD		field_0b;
- 	BYTE		field_0f;
- 	BYTE		bHitClass;
- 	BYTE		field_11;
- 	short		field_12;
- 	BYTE		field_14;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bMode;
+	WORD		wX;
+	WORD		wY;
+	BYTE		field_0a;
+	DWORD		field_0b;
+	BYTE		field_0f;
+	BYTE		bHitClass;
+	BYTE		field_11;
+	short		field_12;
+	BYTE		field_14;
 };
 
 struct SCMD_62
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	WORD		field_06;
- 	WORD		field_08;
- 	BYTE		field_0a;
- 	BYTE		field_0b;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bMode;
+	WORD		field_06;
+	WORD		field_08;
+	BYTE		field_0a;
+	BYTE		field_0b;
 };
 
 struct SCMD_63
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	BYTE		field_06;
- 	DWORD		field_07;
- 	BYTE		field_0b;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bMode;
+	BYTE		field_06;
+	DWORD		field_07;
+	BYTE		field_0b;
 };
 
 struct SCMD_64
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	WORD		field_06;
- 	WORD		field_08;
- 	BYTE		field_0a;
- 	BYTE		field_0b;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bMode;
+	WORD		field_06;
+	WORD		field_08;
+	BYTE		field_0a;
+	BYTE		field_0b;
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_MONMODE7
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		field_09;
+	BYTE		bCmd;
+	DWORD		dwId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		field_09;
 };
 
 struct SCMD_65
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bMode;
- 	BYTE		field_06;
- 	DWORD		field_07;
- 	BYTE		field_0b;
- 	WORD		wX;
- 	WORD		wY;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bMode;
+	BYTE		field_06;
+	DWORD		field_07;
+	BYTE		field_0b;
+	WORD		wX;
+	WORD		wY;
 };
 
 struct SCMD_66
 {
- 	BYTE		bCmd;
- 	DWORD		field_01;
- 	WORD		wMissile;
- 	DWORD		dwX;
- 	DWORD		dwY;
- 	DWORD		dwTargetX;
- 	DWORD		dwTargetY;
- 	WORD		wRangeLeft;
- 	BYTE		bLinkedUnitType;
- 	DWORD		dwLinkedUnitId;
- 	BYTE		bLevel;
- 	BYTE		field_1f[2];
+	BYTE		bCmd;
+	DWORD		field_01;
+	WORD		wMissile;
+	DWORD		dwX;
+	DWORD		dwY;
+	DWORD		dwTargetX;
+	DWORD		dwTargetY;
+	WORD		wRangeLeft;
+	BYTE		bLinkedUnitType;
+	DWORD		dwLinkedUnitId;
+	BYTE		bLevel;
+	BYTE		field_1f[2];
 };
 
 struct SCMD_67
 {
- 	BYTE		bCmd;
- 	BYTE		bGate;
- 	DWORD		dwId;
- 	DWORD		dwDeadBodyId;
+	BYTE		bCmd;
+	BYTE		bGate;
+	DWORD		dwId;
+	DWORD		dwDeadBodyId;
 };
 
 struct SCMD_68
 {
- 	BYTE		bCmd;
- 	DWORD		dwUnitId;
- 	WORD		wParty;
- 	WORD		wLevel;
- 	WORD		field_09;
- 	WORD		wButton;
+	BYTE		bCmd;
+	DWORD		dwUnitId;
+	WORD		wParty;
+	WORD		wLevel;
+	WORD		field_09;
+	WORD		wButton;
 };
 
 struct SCMD_69
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
 };
 
 struct SCMD_6C
 {
- 	BYTE		bCmd;
- 	BYTE		bOwnOffer;
- 	DWORD		dwGold;
+	BYTE		bCmd;
+	BYTE		bOwnOffer;
+	DWORD		dwGold;
 };
 
 struct SCMD_6D
 {
- 	BYTE		bCmd;
- 	BYTE		bAdd;
- 	BYTE		bPetType;
- 	WORD		wClassId;
- 	DWORD		dwOwnerId;
- 	DWORD		dwId;
+	BYTE		bCmd;
+	BYTE		bAdd;
+	BYTE		bPetType;
+	WORD		wClassId;
+	DWORD		dwOwnerId;
+	DWORD		dwId;
 };
 
 struct SCMD_6F
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
 };
 
 struct SCMD_70
 {
- 	BYTE		bCmd;
- 	BYTE		bOwnerType;
- 	DWORD		dwOwnerId;
- 	DWORD		dwItemId;
- 	DWORD		dwAction;
- 	DWORD		dwFlagValue;
+	BYTE		bCmd;
+	BYTE		bOwnerType;
+	DWORD		dwOwnerId;
+	DWORD		dwItemId;
+	DWORD		dwAction;
+	DWORD		dwFlagValue;
 };
 
 struct SCMD_74
 {
- 	BYTE		bCmd;
- 	BYTE		bPetType;
- 	WORD		wClassId;
- 	DWORD		dwOwnerId;
- 	DWORD		dwId;
- 	DWORD		field_0c;
- 	DWORD		field_10;
+	BYTE		bCmd;
+	BYTE		bPetType;
+	WORD		wClassId;
+	DWORD		dwOwnerId;
+	DWORD		dwId;
+	DWORD		field_0c;
+	DWORD		field_10;
 };
 
 struct SCMD_75
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	char		szName[16];
- 	DWORD		dwObjectIdA;
- 	DWORD		dwObjectIdB;
+	BYTE		bCmd;
+	DWORD		dwId;
+	char		szName[16];
+	DWORD		dwObjectIdA;
+	DWORD		dwObjectIdB;
 };
 
 struct SCMD_7D
 {
- 	BYTE		bCmd;
- 	BYTE		bType;
- 	DWORD		dwId;
+	BYTE		bCmd;
+	BYTE		bType;
+	DWORD		dwId;
 };
 
 struct SCMD_7E
 {
- 	BYTE		bCmd;
- 	DWORD		dwUnitId;
- 	BYTE		bButton;
+	BYTE		bCmd;
+	DWORD		dwUnitId;
+	BYTE		bButton;
 };
 
 struct SCMD_7F
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	DWORD		dwOtherId;
- 	WORD		wFlags;
+	BYTE		bCmd;
+	DWORD		dwId;
+	DWORD		dwOtherId;
+	WORD		wFlags;
 };
 
 struct SCMD_81
 {
- 	BYTE		bCmd;
- 	BYTE		bAdd;
- 	DWORD		dwId;
- 	DWORD		dwBodyId;
+	BYTE		bCmd;
+	BYTE		bAdd;
+	DWORD		dwId;
+	DWORD		dwBodyId;
 };
 
 struct SCMD_83
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	DWORD		dwX;
- 	DWORD		dwY;
+	BYTE		bCmd;
+	DWORD		dwId;
+	DWORD		dwX;
+	DWORD		dwY;
 };
 
 struct SCMD_84
 {
- 	BYTE		bCmd;
- 	BYTE		unobserved_01;
- 	WORD		awClass[12];
+	BYTE		bCmd;
+	BYTE		unobserved_01;
+	WORD		awClass[12];
 };
 
 struct SCMD_86
 {
- 	BYTE		bCmd;
- 	DWORD		dwId;
- 	BYTE		bDelta;
- 	BYTE		bElemType;
- 	BYTE		bSkillPage;
+	BYTE		bCmd;
+	DWORD		dwId;
+	BYTE		bDelta;
+	BYTE		bElemType;
+	BYTE		bSkillPage;
 };
 
 struct SCMD_87ENTRY
 {
- 	WORD		wSkillId;
- 	BYTE		bLevel;
+	WORD		wSkillId;
+	BYTE		bLevel;
 };
 
 struct SCMD_87
 {
- 	BYTE		bCmd;
- 	BYTE		bNumSkills;
- 	DWORD		dwId;
- 	SCMD_87ENTRY		atSkills[1];
+	BYTE		bCmd;
+	BYTE		bNumSkills;
+	DWORD		dwId;
+	SCMD_87ENTRY		atSkills[1];
 };
 struct INVWEAPONCLASS
 {
- 	int			nType;
- 	WORD		wString;
+	int			nType;
+	WORD		wString;
 };
 
 #pragma pack(pop)
@@ -1391,15 +1391,15 @@ typedef BOOL (__fastcall *PFNCUNITSELECT)(UNIT *hControlUnit, UNIT *ptUnit);
 
 struct CUNITBOX
 {
- 	int			nLeft;
- 	int			nBottom;
- 	int			nRight;
- 	int			nTop;
+	int			nLeft;
+	int			nBottom;
+	int			nRight;
+	int			nTop;
 };
 
 struct MONSTERDATA
 {
- 	struct MONSTATS	*ptMonStats;
+	struct MONSTATS	*ptMonStats;
 	BYTE		abComponentVariations[16];
 	WORD		wNameSeed;
 	WORD		wTypeFlags;
@@ -1434,41 +1434,41 @@ enum
 
 struct MONMODEINFO
 {
- 	DWORD		dwMoveType;
- 	DWORD		dwAnimType;
- 	DWORD		dwEndType;
+	DWORD		dwMoveType;
+	DWORD		dwAnimType;
+	DWORD		dwEndType;
 };
 struct PLRMODEINFO
 {
- 	DWORD		dwMoveType;
- 	DWORD		dwAnimType;
- 	int			nEndType;
+	DWORD		dwMoveType;
+	DWORD		dwAnimType;
+	int			nEndType;
 };
 struct MONMODECMD
 {
- 	DWORD		dwMode;
- 	DWORD		dwMoveOffset;
+	DWORD		dwMode;
+	DWORD		dwMoveOffset;
 };
 typedef void (__fastcall *PFNUNIQUEMOD)(UNIT *ptUnit, DWORD eMod, BOOL fUnique);
 #define NUM_UNIQUEMODS		43
 #define MODE_MISSILEFIRE	4
 struct MONVOICE
 {
- 	DWORD		dwSound;
- 	DWORD		field_04;
- 	DWORD		dwCycleBaseSound;
- 	DWORD		field_0c;
- 	DWORD		dwLastSound;
- 	DWORD		dwLastSoundFrame;
+	DWORD		dwSound;
+	DWORD		field_04;
+	DWORD		dwCycleBaseSound;
+	DWORD		field_0c;
+	DWORD		dwLastSound;
+	DWORD		dwLastSoundFrame;
 };
 typedef DWORD (__fastcall *PFNMISSILEFIND)(UNIT *ptUnit, UNIT *ptOther, DWORD dwContext1, DWORD dwContext2);
 
 struct MONUNIQUE100B4080
 {
- 	WORD		wNameString;
- 	WORD		unobserved_02;
- 	DWORD		dwSeed;
- 	DWORD		unobserved_08[2];
+	WORD		wNameString;
+	WORD		unobserved_02;
+	DWORD		dwSeed;
+	DWORD		unobserved_08[2];
 };
 
 #define NUM_PETICONS		16
@@ -1476,99 +1476,99 @@ struct MONUNIQUE100B4080
 typedef struct INVNAMEDVALUE INVNAMEDVALUE;
 struct INVNAMEDVALUE
 {
- 	WORD		wString;
- 	WORD		field_02;
- 	WORD		field_04;
+	WORD		wString;
+	WORD		field_02;
+	WORD		field_04;
 };
 
 typedef struct INVSPELLROW INVSPELLROW;
 struct INVSPELLROW
 {
- 	DWORD		dwSpellOffset;
- 	DWORD		dwPoints;
- 	BOOL		field_08;
+	DWORD		dwSpellOffset;
+	DWORD		dwPoints;
+	BOOL		field_08;
 };
 
 #pragma pack(push, 1)
 typedef struct INVTAB INVTAB;
 struct INVTAB
 {
- 	int			nX;
- 	int			nY;
- 	WORD		wString;
- 	DWORD		dwSelected;
- 	DWORD		dwEnabled;
+	int			nX;
+	int			nY;
+	WORD		wString;
+	DWORD		dwSelected;
+	DWORD		dwEnabled;
 };
 
 typedef struct INVPAGETAB INVPAGETAB;
 struct INVPAGETAB
 {
- 	DWORD		dwEnabled;
- 	DWORD		dwPressed;
- 	WORD		wString;
- 	DWORD		dwInventoryMode;
- 	WORD		wFrame;
- 	DWORD		dwCursorFrame;
+	DWORD		dwEnabled;
+	DWORD		dwPressed;
+	WORD		wString;
+	DWORD		dwInventoryMode;
+	WORD		wFrame;
+	DWORD		dwCursorFrame;
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct WPTAB
 {
- 	BYTE		fInit;
- 	int			nFirst;
- 	int			nLast;
+	BYTE		fInit;
+	int			nFirst;
+	int			nLast;
         BYTE            bMin;
- 	BYTE		bMax;
+	BYTE		bMax;
 };
 
 struct WPENTRY
 {
- 	DWORD		dwLevel;
- 	BYTE		fActive;
+	DWORD		dwLevel;
+	BYTE		fActive;
 };
 #pragma pack(pop)
 
 struct WPSLOT
 {
- 	int			nIconX;
- 	int			nIconY;
- 	int			nTextX;
- 	int			nTextY;
- 	int			nX;
- 	int			nY;
+	int			nIconX;
+	int			nIconY;
+	int			nTextX;
+	int			nTextY;
+	int			nX;
+	int			nY;
 };
 
 #pragma pack(push, 1)
 struct CMDROW
 {
- 	DWORD		dwCommand;
- 	WORD		wString;
- 	DWORD		dwReserved;
+	DWORD		dwCommand;
+	WORD		wString;
+	DWORD		dwReserved;
 };
 
 struct CMDBUTTON
 {
- 	WORD		wString;
- 	void (__fastcall *pfnPressed)(void);
- 	DWORD		dwColour;
- 	int			nLeft;
- 	int			nRight;
- 	int			nTop;
- 	int			nBottom;
+	WORD		wString;
+	void (__fastcall *pfnPressed)(void);
+	DWORD		dwColour;
+	int			nLeft;
+	int			nRight;
+	int			nTop;
+	int			nBottom;
 };
 #pragma pack(pop)
 
 struct PLAYERLISTNODE
 {
- 	DWORD		dwId;
- 	DWORD		dwFlags;
- 	struct PLAYERLISTNODE	*ptNext;
+	DWORD		dwId;
+	DWORD		dwFlags;
+	struct PLAYERLISTNODE	*ptNext;
 };
 
 struct PLAYERLISTINFO
 {
- 	PLAYERLISTNODE	*ptFirst;
+	PLAYERLISTNODE	*ptFirst;
 };
 
 #define INVALID_PLAYER_ID	0xFFFFFFFFu
@@ -1576,40 +1576,40 @@ struct PLAYERLISTINFO
 
 struct ROSTERBODY
 {
- 	DWORD		dwUnitId;
- 	struct ROSTERBODY	*ptNext;
+	DWORD		dwUnitId;
+	struct ROSTERBODY	*ptNext;
 };
 
 struct ROSTERINFO
 {
- 	char		szName[16];
- 	DWORD		dwUnitId;
- 	DWORD		dwLifePercent;
- 	int			nSortKey;
- 	int			nClassId;
- 	WORD		wLevel;
- 	WORD		wParty;
- 	DWORD		dwLevelId;
- 	DWORD		dwX;
- 	DWORD		dwY;
- 	DWORD		eButton;
- 	PLAYERLISTINFO	*ptPlayerList;
- 	ROSTERBODY	*ptBodyList;
- 	DWORD		dwObjectIdA;
- 	DWORD		dwObjectIdB;
- 	WORD		field_44;
- 	char		szBracedText[4];
- 	char		field_4a[28];
- 	char		szDisplayName[26];
- 	struct ROSTERINFO	*ptNext;
+	char		szName[16];
+	DWORD		dwUnitId;
+	DWORD		dwLifePercent;
+	int			nSortKey;
+	int			nClassId;
+	WORD		wLevel;
+	WORD		wParty;
+	DWORD		dwLevelId;
+	DWORD		dwX;
+	DWORD		dwY;
+	DWORD		eButton;
+	PLAYERLISTINFO	*ptPlayerList;
+	ROSTERBODY	*ptBodyList;
+	DWORD		dwObjectIdA;
+	DWORD		dwObjectIdB;
+	WORD		field_44;
+	char		szBracedText[4];
+	char		field_4a[28];
+	char		szDisplayName[26];
+	struct ROSTERINFO	*ptNext;
 };
 
 struct ROSTERGROUP
 {
- 	WORD		wParty;
- 	WORD		field_02;
- 	ROSTERINFO	*ptRosterList;
- 	struct ROSTERGROUP	*ptNext;
+	WORD		wParty;
+	WORD		field_02;
+	ROSTERINFO	*ptRosterList;
+	struct ROSTERGROUP	*ptNext;
 };
 
 #define NUM_PLRSTATES		160
@@ -1629,16 +1629,16 @@ struct SHRINESTXT;
 
 struct COBJECTDATA
 {
- 	OBJECTSTXT	*ptObjectTxt;
- 	BYTE		field_04;
- 	BYTE		bFlags;
- 	BYTE		unobserved_06[2];
- 	SHRINESTXT	*ptShrineData;
- 	DWORD		unobserved_0c;
- 	DWORD		field_10;
- 	DWORD		field_14;
- 	DWORD		unobserved_18[4];
- 	char		szName[16];
+	OBJECTSTXT	*ptObjectTxt;
+	BYTE		field_04;
+	BYTE		bFlags;
+	BYTE		unobserved_06[2];
+	SHRINESTXT	*ptShrineData;
+	DWORD		unobserved_0c;
+	DWORD		field_10;
+	DWORD		field_14;
+	DWORD		unobserved_18[4];
+	char		szName[16];
 };
 
 typedef BYTE (__fastcall *ptClientObjectProcess)(UNIT *ptUnit);
@@ -1647,134 +1647,134 @@ typedef void (__fastcall *PFNSHRINEUSE)(UNIT *ptUnit, UNIT *ptPlayer, SHRINESTXT
 
 struct SHRINECHART
 {
- 	PFNSHRINEINIT	pfnInit;
- 	PFNSHRINEUSE	pfnUse;
- 	DWORD		dwOverlay;
- 	DWORD		dwOverlay2;
- 	DWORD		dwSound;
+	PFNSHRINEINIT	pfnInit;
+	PFNSHRINEUSE	pfnUse;
+	DWORD		dwOverlay;
+	DWORD		dwOverlay2;
+	DWORD		dwSound;
 };
 
 struct MONKEYVALUE
 {
- 	DWORD		dwValue;
- 	WORD		wKey;
- 	WORD		unobserved_06;
+	DWORD		dwValue;
+	WORD		wKey;
+	WORD		unobserved_06;
 };
 
 struct VIEWNODE
 {
- 	DWORD		dwFlags;
- 	int			nX;
- 	int			nY;
- 	void		*pTileOrUnit;
- 	struct VIEWNODE	*ptNext;
+	DWORD		dwFlags;
+	int			nX;
+	int			nY;
+	void		*pTileOrUnit;
+	struct VIEWNODE	*ptNext;
 };
 
 struct VIEWFRAME
 {
- 	DWORD		dwFlags;
- 	struct VIEWNODE	atNodes[3000];
- 	DWORD		dwNumNodes;
- 	int			nFirstTileX;
- 	int			nFirstTileY;
- 	struct VIEWCELL	*pSquares;
- 	DWORD		dwNumSquares;
- 	DWORD		dwSquareSide;
+	DWORD		dwFlags;
+	struct VIEWNODE	atNodes[3000];
+	DWORD		dwNumNodes;
+	int			nFirstTileX;
+	int			nFirstTileY;
+	struct VIEWCELL	*pSquares;
+	DWORD		dwNumSquares;
+	DWORD		dwSquareSide;
 };
 
 struct CLIENTVIEW
 {
- 	DWORD		dwFlags;
- 	RECT		tRect;
- 	RECT		tRect2New;
- 	int			nX;
- 	int			nY;
- 	BYTE		**pGouraudTblX;
- 	BYTE		*pGouraudTblY;
- 	BYTE		*pGouraudTblXVal;
- 	struct VIEWFRAME	tFrame;
- 	int			nViewTilesAcross;
- 	int			nViewTilesDown;
+	DWORD		dwFlags;
+	RECT		tRect;
+	RECT		tRect2New;
+	int			nX;
+	int			nY;
+	BYTE		**pGouraudTblX;
+	BYTE		*pGouraudTblY;
+	BYTE		*pGouraudTblXVal;
+	struct VIEWFRAME	tFrame;
+	int			nViewTilesAcross;
+	int			nViewTilesDown;
 };
 
 struct VIEWCELL
 {
- 	DWORD		field_00;
- 	BYTE		unobserved_04[4];
- 	int			nTileX;
- 	int			nTileY;
- 	struct VIEWNODE	*field_10;
- 	struct VIEWNODE	*ptWallNodes;
- 	struct VIEWNODE	*ptUnitNodes;
- 	struct VIEWNODE	*ptAboveFloorNodes;
- 	struct VIEWNODE	*ptBeforeFloorNodes;
+	DWORD		field_00;
+	BYTE		unobserved_04[4];
+	int			nTileX;
+	int			nTileY;
+	struct VIEWNODE	*field_10;
+	struct VIEWNODE	*ptWallNodes;
+	struct VIEWNODE	*ptUnitNodes;
+	struct VIEWNODE	*ptAboveFloorNodes;
+	struct VIEWNODE	*ptBeforeFloorNodes;
 };
 
 struct PALSHIFT
 {
- 	int			nCode;
- 	BYTE		aabShift[8][256];
- 	BYTE		aabShiftAlt[8][256];
- 	struct PALSHIFT	*ptNext;
+	int			nCode;
+	BYTE		aabShift[8][256];
+	BYTE		aabShiftAlt[8][256];
+	struct PALSHIFT	*ptNext;
 };
 
 struct PALSHIFTCLASS
 {
- 	int			nCode;
- 	struct PALSHIFT	*ptShift;
+	int			nCode;
+	struct PALSHIFT	*ptShift;
 };
 
 struct LIGHT
 {
- 	DWORD		eUnitType;
- 	DWORD		dwUnitId;
- 	BYTE		fClientId;
- 	BYTE		unobserved_09[3];
- 	int			nType;
- 	int			nX;
- 	int			nY;
- 	int			nRadius;
- 	int			nTargetRadius;
- 	DWORD		dwEnded;
- 	BYTE		bIntensity;
- 	BYTE		bRed;
- 	BYTE		bGreen;
- 	BYTE		bBlue;
- 	LIGHT		*ptNext;
- 	BOOL		fStaticValid;
- 	int			*pnStaticMap;
+	DWORD		eUnitType;
+	DWORD		dwUnitId;
+	BYTE		fClientId;
+	BYTE		unobserved_09[3];
+	int			nType;
+	int			nX;
+	int			nY;
+	int			nRadius;
+	int			nTargetRadius;
+	DWORD		dwEnded;
+	BYTE		bIntensity;
+	BYTE		bRed;
+	BYTE		bGreen;
+	BYTE		bBlue;
+	LIGHT		*ptNext;
+	BOOL		fStaticValid;
+	int			*pnStaticMap;
 };
 
 struct LIGHTCELL
 {
- 	DWORD		dwBlocked;
- 	BYTE		bLight;
- 	BYTE		bRed;
- 	BYTE		bGreen;
- 	BYTE		bBlue;
+	DWORD		dwBlocked;
+	BYTE		bLight;
+	BYTE		bRed;
+	BYTE		bGreen;
+	BYTE		bBlue;
 };
 
 struct WALLPLACE
 {
- 	int			nX;
- 	int			nY;
+	int			nX;
+	int			nY;
 };
 
 struct GFXCOUNTERS
 {
- 	DWORD		dwFloorBytes;
- 	DWORD		field_04;
- 	DWORD		dwFloorMisses;
- 	DWORD		dwSubtileBytes;
- 	DWORD		field_10;
- 	DWORD		dwSubtileMisses;
- 	DWORD		adwSpriteBytes[3];
- 	DWORD		field_24[3];
- 	DWORD		adwSpriteMisses[3];
- 	DWORD		unobserved_3c[3];
- 	DWORD		adwSpriteAccesses[3];
- 	DWORD		unobserved_54[3];
- 	DWORD		field_60[3];
+	DWORD		dwFloorBytes;
+	DWORD		field_04;
+	DWORD		dwFloorMisses;
+	DWORD		dwSubtileBytes;
+	DWORD		field_10;
+	DWORD		dwSubtileMisses;
+	DWORD		adwSpriteBytes[3];
+	DWORD		field_24[3];
+	DWORD		adwSpriteMisses[3];
+	DWORD		unobserved_3c[3];
+	DWORD		adwSpriteAccesses[3];
+	DWORD		unobserved_54[3];
+	DWORD		field_60[3];
 };
 
 struct GFXOVERLAY;
@@ -1786,131 +1786,131 @@ struct PARTICLE;
 
 struct GFXCOFNODE
 {
- 	DWORD		dwMode;
- 	DWORD		dwWClassToken;
- 	GFXCOFDATA	*ptCofData;
- 	DWORD		unobserved_0c;
- 	GFXCOFNODE	*ptNext;
+	DWORD		dwMode;
+	DWORD		dwWClassToken;
+	GFXCOFDATA	*ptCofData;
+	DWORD		unobserved_0c;
+	GFXCOFNODE	*ptNext;
 };
 
 struct GFXCOFDATA
 {
- 	GFXCOFDATA	*ptNext;
- 	DWORD		dwFlags;
- 	DWORD		dwSize;
- 	char		szFileName[8];
- 	BYTE		*lpbData;
+	GFXCOFDATA	*ptNext;
+	DWORD		dwFlags;
+	DWORD		dwSize;
+	char		szFileName[8];
+	BYTE		*lpbData;
 };
 
 struct GFXCOFLAYER
 {
- 	BYTE		bComponent;
- 	BYTE		bShadow;
- 	BYTE		bSelectable;
- 	BYTE		bHasDrawMode;
- 	BYTE		bDrawMode;
- 	char		szWClass[4];
+	BYTE		bComponent;
+	BYTE		bShadow;
+	BYTE		bSelectable;
+	BYTE		bHasDrawMode;
+	BYTE		bDrawMode;
+	char		szWClass[4];
 };
 
 struct GFXCOFHEADER
 {
- 	BYTE		bNumLayers;
- 	BYTE		bNumFrames;
- 	BYTE		bNumDirections;
- 	BYTE		unobserved_03[5];
- 	int			nLeft;
- 	int			nRight;
- 	int			nTop;
- 	int			nBottom;
- 	BYTE		unobserved_18[4];
- 	GFXCOFLAYER	atLayers[1];
+	BYTE		bNumLayers;
+	BYTE		bNumFrames;
+	BYTE		bNumDirections;
+	BYTE		unobserved_03[5];
+	int			nLeft;
+	int			nRight;
+	int			nTop;
+	int			nBottom;
+	BYTE		unobserved_18[4];
+	GFXCOFLAYER	atLayers[1];
 };
 
 struct GFXCLASSSETS
 {
- 	DWORD		adwLoaded[20];
- 	DWORD		adwRequested[20];
+	DWORD		adwLoaded[20];
+	DWORD		adwRequested[20];
 };
 
 struct GFXCOFHASH
 {
- 	BOOL		fLoaded;
- 	BYTE		*lpbFileData;
- 	DWORD		dwFileSize;
- 	GFXCOFDATA	*aptCofData[512];
+	BOOL		fLoaded;
+	BYTE		*lpbFileData;
+	DWORD		dwFileSize;
+	GFXCOFDATA	*aptCofData[512];
 };
 struct GFXOVERLAY
 {
- 	DWORD		eType;
- 	int			eClass;
- 	int			field_08;
- 	int			nSecondClass;
- 	int			nNextState;
- 	int			nAnimRate;
- 	int			nAnimPos;
- 	int			nAnimLength;
- 	DWORD		dwXoffset;
- 	DWORD		dwYoffset;
- 	DWORD		dwLoopWaitTime;
- 	DWORD		dwUpdateTick;
- 	DWORD		dwLoopEndTick;
- 	DWORD		dwPreDraw;
- 	int			nState;
- 	DWORD		dwShown;
- 	LIGHT		*ptLight;
- 	BYTE		unobserved_44[96];
- 	GFXOVERLAY	*ptNext;
+	DWORD		eType;
+	int			eClass;
+	int			field_08;
+	int			nSecondClass;
+	int			nNextState;
+	int			nAnimRate;
+	int			nAnimPos;
+	int			nAnimLength;
+	DWORD		dwXoffset;
+	DWORD		dwYoffset;
+	DWORD		dwLoopWaitTime;
+	DWORD		dwUpdateTick;
+	DWORD		dwLoopEndTick;
+	DWORD		dwPreDraw;
+	int			nState;
+	DWORD		dwShown;
+	LIGHT		*ptLight;
+	BYTE		unobserved_44[96];
+	GFXOVERLAY	*ptNext;
 };
 
 struct PARTICLE
 {
- 	DWORD		dwFlags;
- 	int			nX;
- 	int			nY;
- 	int			nZ;
- 	int			nSpeedX;
- 	int			nSpeedY;
- 	int			nSpeedZ;
- 	int			nAccelX;
- 	int			nAccelY;
- 	int			nAccelZ;
- 	int			nEndX;
- 	int			nEndY;
- 	int			nEndZ;
- 	int			nScreenX;
- 	int			nScreenY;
- 	int			nScreenHeight;
- 	int			nBounces;
- 	int			nBounceKeepPercent;
- 	int			nSteps;
+	DWORD		dwFlags;
+	int			nX;
+	int			nY;
+	int			nZ;
+	int			nSpeedX;
+	int			nSpeedY;
+	int			nSpeedZ;
+	int			nAccelX;
+	int			nAccelY;
+	int			nAccelZ;
+	int			nEndX;
+	int			nEndY;
+	int			nEndZ;
+	int			nScreenX;
+	int			nScreenY;
+	int			nScreenHeight;
+	int			nBounces;
+	int			nBounceKeepPercent;
+	int			nSteps;
 };
 
 struct GFXCOMPONENT
 {
- 	BYTE		bLoaded;
- 	BYTE		unobserved_01;
+	BYTE		bLoaded;
+	BYTE		unobserved_01;
 };
 struct GFXINFO
 {
- 	GFXCOMPONENT	atComponent[20];
- 	GFXCOFNODE	*ptCofNode;
- 	GFXOVERLAY	*ptOverlay;
- 	PARTICLE	*ptParticle;
- 	DWORD		dwFirstShift;
- 	DWORD		dwShift;
+	GFXCOMPONENT	atComponent[20];
+	GFXCOFNODE	*ptCofNode;
+	GFXOVERLAY	*ptOverlay;
+	PARTICLE	*ptParticle;
+	DWORD		dwFirstShift;
+	DWORD		dwShift;
 };
 
 #define NUM_CURSORS			7
 typedef void (__cdecl *PFNCURSORDRAW)(void);
 struct CURSORDATA
 {
- 	BOOL		fAnimated;
- 	BOOL		fLoop;
- 	int			nFrames;
- 	int			nFrameStep;
- 	BOOL		fPressAnim;
- 	PFNCURSORDRAW	pfnDraw;
- 	const char	*pszName;
+	BOOL		fAnimated;
+	BOOL		fLoop;
+	int			nFrames;
+	int			nFrameStep;
+	BOOL		fPressAnim;
+	PFNCURSORDRAW	pfnDraw;
+	const char	*pszName;
 };
 
 #define UiWidgetAlloc(nSize) \
@@ -1962,8 +1962,8 @@ struct SpinnerWrapper : UIWIDGET
 	virtual int OnArrowLeft(_PARAMS *ptMsg);
 	virtual int GetSelection(void);
 	virtual DWORD GetStep(DWORD dwArg);
- 	DWORD		field_04;
- 	SpinnerImplementation	*ptInner;
+	DWORD		field_04;
+	SpinnerImplementation	*ptInner;
 };
 
 struct EditBoxImplementation;
@@ -1993,8 +1993,8 @@ struct EditBoxWrapper : UIWIDGET
 	virtual DWORD SetWidth(DWORD dwArg);
 	virtual DWORD SetKeyRepeat(DWORD dwArg);
 	virtual DWORD SetDigitsOnly(DWORD dwArg);
- 	DWORD		field_04;
- 	EditBoxImplementation	*ptInner;
+	DWORD		field_04;
+	EditBoxImplementation	*ptInner;
 };
 
 struct ButtonImplementation;
@@ -2015,8 +2015,8 @@ struct ButtonWrapper : UIWIDGET
 	virtual int OnArrowLeft(_PARAMS *ptMsg);
 	virtual int GetSelection(void);
 	virtual DWORD SetEnterKey(DWORD dwArg);
- 	DWORD		field_04;
- 	ButtonImplementation	*ptInner;
+	DWORD		field_04;
+	ButtonImplementation	*ptInner;
 };
 
 struct ListBoxImplementation;
@@ -2040,8 +2040,8 @@ struct ListBoxWrapper : UIWIDGET
 	virtual DWORD GetEntryValue(DWORD dwLine);
 	virtual DWORD GetNumEntries(void);
 	virtual void RemoveAllEntries(void);
- 	DWORD		field_04;
- 	ListBoxImplementation	*ptInner;
+	DWORD		field_04;
+	ListBoxImplementation	*ptInner;
 };
 
 #define MAX_DIALOG_LINES		10
@@ -2052,154 +2052,154 @@ struct ListBoxWrapper : UIWIDGET
 
 struct DIALOGLINE
 {
- 	Unicode		wszText[120];
- 	int			nHeight;
- 	int			nX;
- 	int			nWidth;
- 	DWORD		field_fc;
- 	DWORD		dwFont;
- 	DWORD		dwColor;
- 	PFNUIWIDGET	pfnAnswer;
- 	BOOL		bSelectable;
+	Unicode		wszText[120];
+	int			nHeight;
+	int			nX;
+	int			nWidth;
+	DWORD		field_fc;
+	DWORD		dwFont;
+	DWORD		dwColor;
+	PFNUIWIDGET	pfnAnswer;
+	BOOL		bSelectable;
 };
 
 struct DIALOGWIDGET
 {
- 	UIWIDGET	*ptWidget;
- 	DIALOGWIDGET	*pNext;
+	UIWIDGET	*ptWidget;
+	DIALOGWIDGET	*pNext;
 };
 
 struct DIALOG
 {
- 	DWORD		dwTick;
- 	DWORD		unobserved_04;
- 	HCELFILE	hBackground;
- 	BOOL		fHasBackground;
- 	DWORD		dwButtonDown;
- 	DWORD		dwTopByUnselectable;
- 	DWORD		dwTakeChars;
- 	DWORD		dwNoCancelKey;
- 	DWORD		dwTakeGameKeys;
- 	int			nAnchorX;
- 	int			nAnchorY;
- 	int			nLeft;
- 	int			nTop;
- 	int			nWidth;
- 	int			nHeight;
- 	DWORD		unobserved_3c[2];
- 	int			nHighlightLine;
- 	int			nPointerLine;
- 	int			nSelectableLines;
- 	int			NumLines;
- 	DWORD		dwDrawCount;
- 	BOOL		bAutoSize;
- 	DWORD		eHighlight;
- 	PFNUIWIDGET	pfnCancel;
- 	PFNUIWIDGET	pfnOutside;
- 	DIALOGLINE	Line[MAX_DIALOG_LINES];
- 	DIALOGWIDGET	*ptWidgets;
- 	DIALOG		*ptNext;
+	DWORD		dwTick;
+	DWORD		unobserved_04;
+	HCELFILE	hBackground;
+	BOOL		fHasBackground;
+	DWORD		dwButtonDown;
+	DWORD		dwTopByUnselectable;
+	DWORD		dwTakeChars;
+	DWORD		dwNoCancelKey;
+	DWORD		dwTakeGameKeys;
+	int			nAnchorX;
+	int			nAnchorY;
+	int			nLeft;
+	int			nTop;
+	int			nWidth;
+	int			nHeight;
+	DWORD		unobserved_3c[2];
+	int			nHighlightLine;
+	int			nPointerLine;
+	int			nSelectableLines;
+	int			NumLines;
+	DWORD		dwDrawCount;
+	BOOL		bAutoSize;
+	DWORD		eHighlight;
+	PFNUIWIDGET	pfnCancel;
+	PFNUIWIDGET	pfnOutside;
+	DIALOGLINE	Line[MAX_DIALOG_LINES];
+	DIALOGWIDGET	*ptWidgets;
+	DIALOG		*ptNext;
 };
 
 struct UNITSTATEOVERLAY
 {
- 	DWORD		dwState;
- 	int			nOverlay;
+	DWORD		dwState;
+	int			nOverlay;
 };
 #define NUM_UNITSTATEOVERLAYS	7
 
 struct UNITSNDHITCLASS
 {
- 	DWORD		dwSound;
- 	int			nFrames;
+	DWORD		dwSound;
+	int			nFrames;
 };
 #define NUM_EHITCLASSES			14
 #define EHITCLASS_NONE			0
 
 struct UNITSNDNODE
 {
- 	DWORD		hInst;
- 	struct UNITSNDNODE	*ptNext;
+	DWORD		hInst;
+	struct UNITSNDNODE	*ptNext;
 };
 
 #define NUM_PLAYERCLASS			7
 struct UNITSNDPLAYER
 {
- 	DWORD		dwGetHitSound;
- 	DWORD		dwDeathSound;
- 	DWORD		field_08;
- 	DWORD		field_0c;
- 	DWORD		field_10;
- 	DWORD		dwTradeSound;
- 	DWORD		field_18;
- 	DWORD		dwTownSkillSound;
- 	DWORD		field_20;
- 	DWORD		field_24;
- 	DWORD		dwFootstepSound;
+	DWORD		dwGetHitSound;
+	DWORD		dwDeathSound;
+	DWORD		field_08;
+	DWORD		field_0c;
+	DWORD		field_10;
+	DWORD		dwTradeSound;
+	DWORD		field_18;
+	DWORD		dwTownSkillSound;
+	DWORD		field_20;
+	DWORD		field_24;
+	DWORD		dwFootstepSound;
 };
 
 #define NUM_OBJECTS				573
 struct UNITSNDOBJECT
 {
- 	DWORD		adwSound[NUM_OBJECTMODES];
- 	DWORD		dwSound1;
- 	int			nSound1Mode;
- 	DWORD		dwSound2;
- 	int			nSound2Mode;
+	DWORD		adwSound[NUM_OBJECTMODES];
+	DWORD		dwSound1;
+	int			nSound1Mode;
+	DWORD		dwSound2;
+	int			nSound2Mode;
 };
 
 #define NUM_UNITSNDLEVELSONGS	20
 #define NUM_UNITSNDSONGLEVELS	10
 struct UNITSNDLEVELSONG
 {
- 	int			anLevel[NUM_UNITSNDSONGLEVELS];
- 	DWORD		dwQuestId;
- 	WORD		wEvent;
- 	BYTE		unobserved_2e[2];
+	int			anLevel[NUM_UNITSNDSONGLEVELS];
+	DWORD		dwQuestId;
+	WORD		wEvent;
+	BYTE		unobserved_2e[2];
 };
 
 struct SOUNDENVIRON
 {
- 	int			nSong;
- 	DWORD		dwDayAmbience;
- 	DWORD		dwNightAmbience;
- 	DWORD		dwDayEvent;
- 	DWORD		dwNightEvent;
- 	DWORD		dwEventDelay;
- 	BYTE		bIndoors;
- 	BYTE		unobserved_19[3];
- 	int			nMaterial1;
- 	int			nMaterial2;
- 	DWORD		dwEAXEnviron;
- 	int			nEAXEnvSize;
- 	int			nEAXEnvDiff;
- 	DWORD		dwEAXRoomVol;
- 	DWORD		dwEAXRoomHF;
- 	int			nEAXDecayTime;
- 	int			nEAXDecayHF;
- 	DWORD		dwEAXReflect;
- 	int			nEAXReflectDelay;
- 	DWORD		dwEAXReverb;
- 	int			nEAXRevDelay;
- 	int			nEAXRoomRoll;
- 	int			nEAXAirAbsorb;
+	int			nSong;
+	DWORD		dwDayAmbience;
+	DWORD		dwNightAmbience;
+	DWORD		dwDayEvent;
+	DWORD		dwNightEvent;
+	DWORD		dwEventDelay;
+	BYTE		bIndoors;
+	BYTE		unobserved_19[3];
+	int			nMaterial1;
+	int			nMaterial2;
+	DWORD		dwEAXEnviron;
+	int			nEAXEnvSize;
+	int			nEAXEnvDiff;
+	DWORD		dwEAXRoomVol;
+	DWORD		dwEAXRoomHF;
+	int			nEAXDecayTime;
+	int			nEAXDecayHF;
+	DWORD		dwEAXReflect;
+	int			nEAXReflectDelay;
+	DWORD		dwEAXReverb;
+	int			nEAXRevDelay;
+	int			nEAXRoomRoll;
+	int			nEAXAirAbsorb;
 };
 
 struct SOUNDENVIRONBLOCK
 {
- 	DWORD		dwEnviron;
- 	float		flEnvSize;
- 	float		flEnvDiff;
- 	DWORD		dwRoomVol;
- 	DWORD		dwRoomHF;
- 	float		flDecayTime;
- 	float		flDecayHF;
- 	DWORD		dwReflect;
- 	float		flReflectDelay;
- 	DWORD		dwReverb;
- 	float		flRevDelay;
- 	float		flRoomRoll;
- 	float		flAirAbsorb;
+	DWORD		dwEnviron;
+	float		flEnvSize;
+	float		flEnvDiff;
+	DWORD		dwRoomVol;
+	DWORD		dwRoomHF;
+	float		flDecayTime;
+	float		flDecayHF;
+	DWORD		dwReflect;
+	float		flReflectDelay;
+	DWORD		dwReverb;
+	float		flRevDelay;
+	float		flRoomRoll;
+	float		flAirAbsorb;
 };
 
 #define NUM_SOUNDS				4698
@@ -2210,47 +2210,47 @@ struct SOUNDENVIRONBLOCK
 #pragma pack(push, 1)
 struct SOUNDHEADER
 {
- 	char		szFilename[60];
- 	BYTE		Volume;
- 	BYTE		GroupSize;
- 	BYTE		Loop;
- 	BYTE		FadeIn;
- 	BYTE		FadeOut;
- 	BYTE		DeferInst;
- 	BYTE		StopInst;
- 	WORD		Duration;
- 	short		Compound;
- 	int			Falloff;
- 	BYTE		Reverb;
- 	BYTE		Cache;
- 	BYTE		AsyncOnly;
- 	BYTE		Priority;
- 	BYTE		Stream;
- 	BYTE		Stereo;
- 	BYTE		Tracking;
- 	BYTE		Solo;
- 	BYTE		MusicVol;
- 	DWORD		adwBlocks[3];
- 	int			nGroupFirst;
- 	int			nLastPlayed;
- 	int			nPrevPlayed;
- 	void		*pbWaveData;
- 	DWORD		dwWaveSize;
- 	void		*pSamples;
- 	DWORD		dwSamplesSize;
- 	DWORD		dwLastUseTick;
- 	BYTE		bNumBlocks;
- 	BYTE		bUnplayable;
- 	struct ASYNCDATA		*ptAsyncData;
- 	int			eDataState;
- 	DWORD		dwRefCount;
+	char		szFilename[60];
+	BYTE		Volume;
+	BYTE		GroupSize;
+	BYTE		Loop;
+	BYTE		FadeIn;
+	BYTE		FadeOut;
+	BYTE		DeferInst;
+	BYTE		StopInst;
+	WORD		Duration;
+	short		Compound;
+	int			Falloff;
+	BYTE		Reverb;
+	BYTE		Cache;
+	BYTE		AsyncOnly;
+	BYTE		Priority;
+	BYTE		Stream;
+	BYTE		Stereo;
+	BYTE		Tracking;
+	BYTE		Solo;
+	BYTE		MusicVol;
+	DWORD		adwBlocks[3];
+	int			nGroupFirst;
+	int			nLastPlayed;
+	int			nPrevPlayed;
+	void		*pbWaveData;
+	DWORD		dwWaveSize;
+	void		*pSamples;
+	DWORD		dwSamplesSize;
+	DWORD		dwLastUseTick;
+	BYTE		bNumBlocks;
+	BYTE		bUnplayable;
+	struct ASYNCDATA		*ptAsyncData;
+	int			eDataState;
+	DWORD		dwRefCount;
 };
 #pragma pack(pop)
 
 struct SOUNDHDRNODE
 {
- 	int			eSound;
- 	struct SOUNDHDRNODE	*ptNext;
+	int			eSound;
+	struct SOUNDHDRNODE	*ptNext;
 };
 #pragma pack(push, 1)
 
@@ -2258,40 +2258,40 @@ struct SOUNDCHANNEL;
 struct SOUNDUNITNODE;
 struct SOUNDINST
 {
- 	DWORD		dwInUse;
- 	int			nSound;
- 	DWORD		hInst;
- 	float		afPos[3];
- 	float		flLengthSquared;
- 	int			nVolume;
- 	float		flReverbMix;
- 	DWORD		dwStreamStart;
- 	struct SOUNDUNITNODE	*ptUnitList;
- 	struct SOUNDCHANNEL	*hChannel;
- 	DWORD		dwPlayState;
- 	DWORD		dwStartTick;
- 	DWORD		dwFlags;
- 	BYTE		bPriority;
- 	DWORD		dwStopped;
- 	DWORD		dwStreamPosition;
- 	DWORD		dwFading;
- 	int			nFadeStartVolume;
- 	int			nFadeEndVolume;
- 	DWORD		dwFadeStartTick;
- 	DWORD		dwFadeEndTick;
+	DWORD		dwInUse;
+	int			nSound;
+	DWORD		hInst;
+	float		afPos[3];
+	float		flLengthSquared;
+	int			nVolume;
+	float		flReverbMix;
+	DWORD		dwStreamStart;
+	struct SOUNDUNITNODE	*ptUnitList;
+	struct SOUNDCHANNEL	*hChannel;
+	DWORD		dwPlayState;
+	DWORD		dwStartTick;
+	DWORD		dwFlags;
+	BYTE		bPriority;
+	DWORD		dwStopped;
+	DWORD		dwStreamPosition;
+	DWORD		dwFading;
+	int			nFadeStartVolume;
+	int			nFadeEndVolume;
+	DWORD		dwFadeStartTick;
+	DWORD		dwFadeEndTick;
 };
 #pragma pack(pop)
 
 struct SOUNDINSTNODE
 {
- 	SOUNDINST	*ptInst;
- 	struct SOUNDINSTNODE	*ptNext;
+	SOUNDINST	*ptInst;
+	struct SOUNDINSTNODE	*ptNext;
 };
 
 struct SOUNDUNITNODE
 {
- 	UNIT		*ptUnit;
- 	struct SOUNDUNITNODE	*ptNext;
+	UNIT		*ptUnit;
+	struct SOUNDUNITNODE	*ptNext;
 };
 
 #define NUM_SOUNDCHANNELS		16
@@ -2299,12 +2299,12 @@ struct SOUNDUNITNODE
 struct D2SAMPLE;
 struct SOUNDCHANNEL
 {
- 	struct D2SAMPLE	*ptSample;
- 	DWORD		dwFlags;
- 	SOUNDINST	*ptInst;
- 	float		afPos[3];
- 	int			nVolume;
- 	float		flReverbMix;
+	struct D2SAMPLE	*ptSample;
+	DWORD		dwFlags;
+	SOUNDINST	*ptInst;
+	float		afPos[3];
+	int			nVolume;
+	float		flReverbMix;
 };
 
 struct SKILLSTXT;

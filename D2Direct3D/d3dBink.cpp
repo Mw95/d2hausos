@@ -19,10 +19,10 @@ extern "C"
 
 struct BINK
 {
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		field_08;
- 	DWORD		field_0c;
+	DWORD		dwWidth;
+	DWORD		dwHeight;
+	DWORD		field_08;
+	DWORD		field_0c;
 };
 
 static DWORD sgnBinkX = 0;

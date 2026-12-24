@@ -1022,11 +1022,11 @@ typedef struct LVLPRESTTXT LVLPRESTTXT, *PTLVLPRESTTXT;
 
 struct DRLGGRID
 {
- 	int			*pnCells;
- 	int			*pnRowStarts;
- 	int			nWidth;
- 	int			nHeight;
- 	DWORD		dwIsView;
+	int			*pnCells;
+	int			*pnRowStarts;
+	int			nWidth;
+	int			nHeight;
+	DWORD		dwIsView;
 };
 typedef struct DRLGGRID DRLGGRID, *PTDRLGGRID;
 
@@ -1498,11 +1498,11 @@ typedef struct ITEMTYPESTXT ITEMTYPESTXT, *PTITEMTYPESTXT;
 
 struct MAGICITEMMODSDATATBLDESC
 {
- 	int			nSize;
- 	PTMAGICAFFIXTXT	ptItemMods;
- 	PTMAGICAFFIXTXT	ptSuffixes;
- 	PTMAGICAFFIXTXT	ptPrefixes;
- 	PTMAGICAFFIXTXT	ptAutoMagic;
+	int			nSize;
+	PTMAGICAFFIXTXT	ptItemMods;
+	PTMAGICAFFIXTXT	ptSuffixes;
+	PTMAGICAFFIXTXT	ptPrefixes;
+	PTMAGICAFFIXTXT	ptAutoMagic;
 };
 typedef struct MAGICITEMMODSDATATBLDESC MAGICITEMMODSDATATBLDESC;
 

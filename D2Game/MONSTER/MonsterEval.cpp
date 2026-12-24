@@ -1,4 +1,3 @@
-/* The statement logic of MonsterEvalSetDamage and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterEval.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -16,7 +15,7 @@ BOOL __fastcall MonsterEvalIsAlive(UNIT *hUnit)
 	return FALSE;
 }
 
-void __fastcall MonsterEvalKilled(UNIT *hKiller  , UNIT *hUnit, GAME *ptGame)
+void __fastcall MonsterEvalKilled(UNIT *hKiller, UNIT *hUnit, GAME *ptGame)
 {
 	if (hKiller == NULL || hUnit == NULL)
 		return;
@@ -214,7 +213,7 @@ void __fastcall MonsterEvalSetDamage(UNIT *hUnit, int eMode)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005a5470) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (005a5470) */
 void __fastcall MonsterEvalHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nToHit, DWORD dwUnused)
 {
 	SUnitDmgHit(ptGame, hUnit, hTarget, nToHit);

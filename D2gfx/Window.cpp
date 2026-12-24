@@ -10,8 +10,8 @@
 
 struct D2GFXAPPBAR
 {
- 	HWND		hWnd;
- 	WINDOWPLACEMENT	tPlacement;
+	HWND		hWnd;
+	WINDOWPLACEMENT	tPlacement;
 };
 
 #define WINDOW_APPBARS		4

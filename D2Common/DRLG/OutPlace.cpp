@@ -1110,15 +1110,15 @@ static void __fastcall sLinkOutdoorLevels(DRLGACTCTX *ptAct, int nFirst, int nLa
 
 struct JUNGLEINFO
 {
- 	DRLGCOORDS	tCoords;
- 	int			nSide;
- 	int			nBranch;
- 	struct JUNGLEINFO	*ptBaseOn;
- 	struct JUNGLEINFO	*aptBranches[JUNGLE_MAX_ATTACH];
- 	int			nCellX;
- 	int			nCellY;
- 	int			*pnJungleDefs;
- 	int			nNumClearings;
+	DRLGCOORDS	tCoords;
+	int			nSide;
+	int			nBranch;
+	struct JUNGLEINFO	*ptBaseOn;
+	struct JUNGLEINFO	*aptBranches[JUNGLE_MAX_ATTACH];
+	int			nCellX;
+	int			nCellY;
+	int			*pnJungleDefs;
+	int			nNumClearings;
 };
 typedef struct JUNGLEINFO JUNGLEINFO;
 

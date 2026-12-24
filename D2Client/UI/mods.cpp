@@ -1,4 +1,3 @@
-/* The statement logic of UIModsWriteStatLines, UIModsWriteModLine, UIModsCalcShownValue, UIModsTestGroup, UIModsGetMonType, UIModsWriteRuneMods, UIModsWriteGemMods, UIModsWriteSetBonusLines and UIModsWriteSkillLines follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\mods.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -11,21 +10,21 @@
 
 struct MODSTAT
 {
- 	int			nStat;
- 	int			nType;
- 	WORD		wPositive;
- 	WORD		wNegative;
- 	DWORD		nOrder;
+	int			nStat;
+	int			nType;
+	WORD		wPositive;
+	WORD		wNegative;
+	DWORD		nOrder;
 };
 
 struct MODRANGE
 {
- 	int			nMin;
- 	int			nMax;
- 	int			nLength;
- 	int			nCount;
- 	BOOL		fBoth;
- 	BOOL		fDone;
+	int			nMin;
+	int			nMax;
+	int			nLength;
+	int			nCount;
+	BOOL		fBoth;
+	BOOL		fDone;
 };
 
 struct MODENTRY
@@ -218,7 +217,7 @@ PTMONTYPETXT UIModsGetMonType(int nRow)
 	return sgptDataTables->ptMonTypeTxt;
 }
 
-/* STAND-IN: dead function: live until 1.09d (the skill lines of an item); 1.10 calls it no more. Evidence: D2Common's import order (#11010 and #11270 are named here first); 1.14d has it at this place */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded); live until 1.09d (the skill lines of an item); 1.10 calls it no more. Evidence: D2Common's import order (#11010 and #11270 are named here first); 1.14d has it at this place */
 void __fastcall UIModsWriteSkillLines(UNIT *ptItem, Unicode *pwszText, int nMax, DWORD dwFlag, int nStat)
 {
 	Unicode wszLine[128];

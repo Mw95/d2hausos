@@ -1,4 +1,3 @@
-/* The statement logic of AiStepCommand and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\Ai\\AiGeneral.cpp"
 #include "D2Macros.h"
@@ -156,7 +155,7 @@ AICOMMAND *__fastcall AiGetCommand(UNIT *hUnit)
 	return ptAi->ptCommand;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0058eea0) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function runs along the ring by a count), dropped by the link; 1.14d still has it here (0058eea0) */
 void __fastcall AiStepCommand(UNIT *hUnit, int nSteps, AICOMMAND *ptCommand)
 {
 	AIGENERAL *ptAi;

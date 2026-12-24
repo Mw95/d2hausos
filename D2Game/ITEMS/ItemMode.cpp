@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\ITEMS\\ItemMode.cpp"	/* The statement logic of ITEMSModeStatChanged, the book and weapon skill functions, the carry-one test, the function that gives a corpse's items back, the replenish functions, ITEMSModeStackScroll, ITEMSModeTestCodePair, ITEMSModeGetOtherBodyItem and ITEMSModeClearMarkedItems, ITEMSModeFillCreate, ITEMSModePickupGold, ITEMSModeSwapBodyItem, ITEMSModeScrollToTome, ITEMSModeSameAffixes, ITEMSModeOfferAddEffects, ITEMSModeTestRequired and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\ITEMS\\ItemMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
 #include "../GAME/Clients.h"
@@ -38,9 +38,9 @@ typedef struct BELTSTXT BELTSTXT;
 
 struct ITEMQUEST
 {
- 	int			nQuest;
- 	BYTE		bItemQuest;
- 	BYTE		unobserved_05[3];
+	int			nQuest;
+	BYTE		bItemQuest;
+	BYTE		unobserved_05[3];
 };
 static ITEMQUEST sgatItemQuests[4] =
 {
@@ -55,26 +55,22 @@ static BOOL __fastcall ITEMSModeListHasQuestItem(UNIT *hItem, ITEMSTXT *ptItemSt
 
 struct ITEMHANDINFO
 {
- 	BOOL		fBow;
- 	BOOL		fCrossbow;
- 	BOOL		fBowQuiver;
- 	BOOL		fXbowQuiver;
- 	BOOL		fShield;
- 	BOOL		fWeapon;
- 	BOOL		fTwoHanded;
- 	BOOL		fDualWield;
- 	BOOL		fThrowable;
- 	BOOL		fRing;
+	BOOL		fBow;
+	BOOL		fCrossbow;
+	BOOL		fBowQuiver;
+	BOOL		fXbowQuiver;
+	BOOL		fShield;
+	BOOL		fWeapon;
+	BOOL		fTwoHanded;
+	BOOL		fDualWield;
+	BOOL		fThrowable;
+	BOOL		fRing;
 };
 
 static void *ITEMSModeGetItemInventory(UNIT *hItem)
 {
 	return hItem->ptInventory;
 }
-
-
-
-
 
 void __fastcall ITEMSModeStatChanged(void *pContext, UNIT *hUnit, UNIT *hItem, int nKey, int nOld, int nNew)
 {
@@ -360,8 +356,6 @@ void __fastcall INVENTORYModeSendChangedItem(UNIT *hItem, CLIENT *ptClient)
 		SCmdSendItemOnGround(ptClient, hPlayer, hItem, 0);
 }
 
-
-
 void ITEMSModeClearMarkedItems(UNIT *hUnit, const char *pszFile, int nLine)
 {
 	void *ptNode;
@@ -383,7 +377,7 @@ void ITEMSModeClearMarkedItems(UNIT *hUnit, const char *pszFile, int nLine)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0055bfe0, line 485; 1.10's lines are 8 lower before and behind it) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (0055bfe0, line 485; 1.10's lines are 8 lower before and behind it) */
 void __fastcall ITEMSModeClearMarked(UNIT *hUnit)
 {
 #line 477
@@ -396,7 +390,6 @@ __inline int __fastcall ITEMSModeGetBookSkill(UNIT *hItem)
 
 #line 484
 	D2ASSERT(hItem);
-
 
 	if (ITEMSIsA(hItem, ITEMTYPE_SCROLL) || ITEMSIsA(hItem, ITEMTYPE_TOME))
 	{
@@ -411,7 +404,6 @@ __inline int __fastcall ITEMSModeGetBookSkill(UNIT *hItem)
 	}
 	return -1;
 }
-
 
 static BOOL __fastcall ITEMSModeUpdateBookSkill(UNIT *hUnit, UNIT *hItem, BOOL fAdd)
 {
@@ -459,7 +451,6 @@ static BOOL __fastcall ITEMSModeUpdateBookSkill(UNIT *hUnit, UNIT *hItem, BOOL f
 			SCmdSendSkillState(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), (WORD)nSkill, (BYTE)nCount);
 			if (!nCount)
 			{
-
 				if (UnitGetLeftSkill(hUnit) == hSkill)
 					SkillsSetCurrent(hUnit, TRUE, 0, -1);
 				if (UnitGetRightSkill(hUnit) == hSkill)
@@ -498,7 +489,6 @@ void __fastcall ITEMSModeApplyEffects(GAME *ptGame, UNIT *hItem, UNIT *hUnit, BO
 	}
 	if (UnitGetType(hUnit) == UNIT_PLAYER && StatsGetState(hUnit, STATE_PLAYERBODY))
 		return;
-
 	if (ITEMSIsA(hItem, ITEMTYPE_GEM))
 	{
 		if (UnitGetType(hUnit) != UNIT_ITEM)
@@ -550,12 +540,10 @@ void __fastcall ITEMSModeApplyEffects(GAME *ptGame, UNIT *hItem, UNIT *hUnit, BO
 		UnitUpdateAnimRate(hUnit, D2_THIS_FILE, __LINE__);
 }
 
-
 void __fastcall ITEMSModeApplyHirelingEffects(GAME *ptGame, UNIT *hItem, UNIT *hUnit, BOOL fForce)
 {
 	ITEMSModeApplyEffects(ptGame, hItem, hUnit, fForce);
 }
-
 
 void ITEMSModeRemoveItemSkill(UNIT *hUnit, UNIT *hItem)
 {
@@ -599,7 +587,6 @@ void __fastcall ITEMSModeRemoveEffects(GAME *ptGame, UNIT *hItem, UNIT *hUnit, B
 
 static BOOL __fastcall ITEMSModeListHasQuestItem(UNIT *hItem, ITEMSTXT *ptItemStats, void *ptNode);
 
-
 BOOL __fastcall ITEMSModeTestCodePair(ITEMSTXT *ptStatsA, ITEMSTXT *ptStatsB, int nCodeA, int nCodeB)
 {
 	if (ptStatsA->code == nCodeA && ptStatsB->code == nCodeB)
@@ -628,7 +615,6 @@ BOOL __fastcall ITEMSModeCanTakeQuestItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem
 	ptItemStats = ItemTblsGetItemStats(UnitGetClass(hItem));
 	if (ptItemStats == NULL)
 		return FALSE;
-
 	if (ITEMSModeGetCarryOne(hItem) && ITEMSModeListHasQuestItem(hItem, ptItemStats, ptHead))
 		return FALSE;
 	if (!ptItemStats->quest)
@@ -687,7 +673,6 @@ BOOL __fastcall ITEMSModeCanTakeQuestItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem
 	return TRUE;
 }
 
-
 static BOOL __fastcall ITEMSModeListHasQuestItem(UNIT *hItem, ITEMSTXT *ptItemStats, void *ptNode)
 {
 	void *ptNext;
@@ -713,31 +698,21 @@ static BOOL __fastcall ITEMSModeListHasQuestItem(UNIT *hItem, ITEMSTXT *ptItemSt
 			ptInvStats = ItemTblsGetItemStats(UnitGetClass(hInvItem));
 			if (ptInvStats->quest && ITEMSDataGetPage(hInvItem) != 1 && ptInvStats->quest == ptItemStats->quest
 				&& (ptItemStats->code == ptInvStats->code
-				|| (ptItemStats->code == 540291946 && ptInvStats->code == 540291943)
-				|| (ptItemStats->code == 540291943 && ptInvStats->code == 540291946)
-				|| (ptItemStats->code == 544435042 && ptInvStats->code == 543452002)
-				|| (ptItemStats->code == 543452002 && ptInvStats->code == 544435042)
-				|| (ptItemStats->code == 540226404 && ptInvStats->code == 540226407)
-				|| (ptItemStats->code == 540226407 && ptInvStats->code == 540226404)
-				|| (ptItemStats->code == 544502632 && ptInvStats->code == 543585133)
-				|| (ptItemStats->code == 543585133 && ptInvStats->code == 544502632)
-				|| (ptItemStats->code == 544502632 && ptInvStats->code == 544237942)
-				|| (ptItemStats->code == 544237942 && ptInvStats->code == 544502632)
-				|| (ptItemStats->code == 540173937 && ptInvStats->code == 540108401)
-				|| (ptItemStats->code == 540108401 && ptInvStats->code == 540173937)
-				|| (ptItemStats->code == 540173937 && ptInvStats->code == 544368753)
-				|| (ptItemStats->code == 544368753 && ptInvStats->code == 540173937)
-				|| (ptItemStats->code == 540173937 && ptInvStats->code == 544826737)
-				|| (ptItemStats->code == 544826737 && ptInvStats->code == 540173937)
-				|| (ptItemStats->code == 540173937 && ptInvStats->code == 544367217)
-				|| (ptItemStats->code == 544367217 && ptInvStats->code == 540173937)))
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 540291946, 540291943)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 544435042, 543452002)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 540226404, 540226407)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 544502632, 543585133)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 544502632, 544237942)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 540173937, 540108401)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 540173937, 544368753)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 540173937, 544826737)
+				|| ITEMSModeTestCodePair(ptItemStats, ptInvStats, 540173937, 544367217)))
 				return TRUE;
 		}
 		ptNode = ptNext;
 	}
 	return FALSE;
 }
-
 
 static __inline void ITEMSModeDropBack(UNIT *hUnit, UNIT *hItem, int nEvent)
 {
@@ -837,7 +812,6 @@ void __fastcall ITEMSModePickupGold(GAME *ptGame, UNIT *hUnit, UNIT *hGold)
 	}
 }
 
-
 static void __fastcall ITEMSModeGetHandInfo(UNIT *hUnit, UNIT *hItem, ITEMHANDINFO *ptInfo)
 {
 
@@ -846,7 +820,6 @@ static void __fastcall ITEMSModeGetHandInfo(UNIT *hUnit, UNIT *hItem, ITEMHANDIN
 #line 1637
 	D2ASSERT(hUnit);
 	memset(ptInfo, 0, sizeof(ITEMHANDINFO));
-
 	if (UnitGetType(hUnit) == UNIT_PLAYER && UnitGetClass(hUnit) == 4)
 		ptInfo->fDualWield = TRUE;
 	if (UnitGetType(hUnit) == UNIT_PLAYER && UnitGetClass(hUnit) == 6 && ITEMSIsA(hItem, ITEMTYPE_HANDTOHAND))
@@ -903,7 +876,6 @@ BOOL __fastcall ITEMSModeFindBodyLoc(UNIT *hUnit, UNIT *hItem, int *pnLoc, BOOL 
 #line 1740
 	D2ASSERT(hItem);
 	{
-
 		if (fNoFit)
 		{
 			if (!ITEMSTestHasBodyLoc(hItem))
@@ -962,15 +934,12 @@ BOOL __fastcall ITEMSModeFindBodyLoc(UNIT *hUnit, UNIT *hItem, int *pnLoc, BOOL 
 		return TRUE; }
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0055d920) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d still has it here (0055d920) */
 void __fastcall ITEMSModeNothing(GAME *ptGame, UNIT *hUnit)
 {
 }
 
 static __inline BOOL ITEMSModeStackOntoInventory(GAME *ptGame, UNIT *hUnit, UNIT *hItem, int *pnResult);
-
-
-
 
 static __inline void ITEMSModeLeaveRoom(UNIT *hItem)
 {
@@ -1045,7 +1014,6 @@ static BOOL __fastcall ITEMSModeStackItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem
 		D2ASSERT(nQuantity >= 0);
 		if (ITEMSTestTypeHasDurability(hItem))
 		{
-
 			nDurability = StatsUnitGetValue(hItem, STATS_DURABILITY, 0);
 			if (nDurability < StatsUnitGetValue(hDest, STATS_DURABILITY, 0))
 			{
@@ -1586,12 +1554,6 @@ BOOL __fastcall ITEMSModeTakeToCursor(GAME *ptGame, UNIT *hUnit, DWORD dwItemId,
 	return TRUE;
 }
 
-
-
-
-
-
-
 static __inline void ITEMSModeOfferAddEffects(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 {
 	void *hInventory;
@@ -1613,7 +1575,6 @@ static __inline void ITEMSModeOfferAddEffects(GAME *ptGame, UNIT *hUnit, UNIT *h
 		ITEMSModeApplyEffects(ptGame, hItem, hUnit, TRUE);
 }
 
-
 BOOL __fastcall ITEMSModeTestRequired(UNIT *hUnit, UNIT *hItem)
 {
 	BOOL fFits;
@@ -1633,7 +1594,6 @@ BOOL __fastcall ITEMSModeTestRequired(UNIT *hUnit, UNIT *hItem)
 	return fFits;
 }
 
-
 struct ITEMMODESTATE
 {
 	int nLife;
@@ -1644,7 +1604,6 @@ struct ITEMMODESTATE
 	int nRightItemId;
 	int nLeftItemId;
 };
-
 
 CLIENT *__fastcall ITEMSModeGetOwnerClient(UNIT *hUnit)
 {
@@ -1659,8 +1618,6 @@ CLIENT *__fastcall ITEMSModeGetOwnerClient(UNIT *hUnit)
 		return SUnitGetClient(hOwner, D2_THIS_FILE, __LINE__);
 	return NULL;
 }
-
-
 
 void __fastcall ITEMSModeRecheckEquipment(GAME *ptGame, UNIT *hUnit, BOOL fSend)
 {
@@ -1819,7 +1776,6 @@ static void __fastcall ITEMSModeRestoreSkills(UNIT *hUnit, ITEMMODESTATE *ptStat
 	}
 }
 
-
 void __fastcall ITEMSModeCheckEquipment(GAME *ptGame, UNIT *hUnit, BOOL fRecheck, BOOL fSend)
 {
 	ITEMSModeRecheckEquipment(ptGame, hUnit, fSend);
@@ -1833,7 +1789,6 @@ BOOL __fastcall ITEMSModeEquipCursorItem(GAME *ptGame, UNIT *hUnit, DWORD dwItem
 	UNIT *hOther;
 	BOOL fSwitch;
 	int nPage;
-
 
 	fSwitch = FALSE;
 	if (bLoc == BODYLOC_RARM_SWITCH || bLoc == BODYLOC_LARM_SWITCH)
@@ -1915,11 +1870,9 @@ BOOL __fastcall ITEMSModeEquipCursorItem(GAME *ptGame, UNIT *hUnit, DWORD dwItem
 	return TRUE;
 }
 
-
 void __fastcall ITEMSModeRemoveSetBonus(UNIT *hUnit, UNIT *hItem, BOOL fForce)
 {
 }
-
 
 static BOOL ITEMSModeSkillUsable(UNIT *hUnit, void *hSkill)
 {
@@ -1932,12 +1885,10 @@ static BOOL ITEMSModeSkillUsable(UNIT *hUnit, void *hSkill)
 	return TRUE;
 }
 
-
 static __inline BOOL ITEMSModeIsThrownOnly(UNIT *hWeapon)
 {
 	return hWeapon && ITEMSIsA(hWeapon, ITEMTYPE_THROWNWEAPON) && !ITEMSIsA(hWeapon, ITEMTYPE_MELEE);
 }
-
 
 static __inline BOOL ITEMSModeSkillThrows(UNIT *hUnit, void *hSkill)
 {
@@ -1952,7 +1903,6 @@ static __inline BOOL ITEMSModeSkillThrows(UNIT *hUnit, void *hSkill)
 		return FALSE;
 	return ITEMSModeSkillUsable(hUnit, hSkill);
 }
-
 
 static __inline void ITEMSModeRestoreHandSkill(UNIT *hUnit, void *hSkillCurr, BOOL fLeft)
 {
@@ -1970,7 +1920,6 @@ static __inline void ITEMSModeRestoreHandSkill(UNIT *hUnit, void *hSkillCurr, BO
 	if (hSkill && hSkill != hSkillCurr && ITEMSModeSkillUsable(hUnit, hSkill))
 		SkillsSetCurrent(hUnit, fLeft, dwSkill, nItemId);
 }
-
 
 void __fastcall ITEMSModeUpdateWeaponSkills(UNIT *hUnit)
 {
@@ -2511,8 +2460,6 @@ BOOL __fastcall ITEMSModeEquipTwoHands(GAME *ptGame, UNIT *hUnit, DWORD dwItemId
 static BYTE sgfCubeClassFound;
 static int sgnCubeClass;
 
-
-
 struct ITEMSWITCHSLOT
 {
 	int nLoc;
@@ -2683,7 +2630,6 @@ BOOL __fastcall ITEMSModeSwapGridItem(GAME *ptGame, UNIT *hUnit, DWORD dwItemId,
 	BYTE bPage;
 	void *hInventory;
 
-
 #line 3759
 	D2ASSERT(ptGame);
 #line 3760
@@ -2840,14 +2786,11 @@ static int __fastcall ITEMSModeGetTomeSkill(UNIT *hItem)
 	return nSkill;
 }
 
-
 #define ITEMSModeIsEmptyTome(hItem) \
 	(ITEMSGetType(hItem) == ITEMTYPE_TOME && StatsUnitGetValue(hItem, STATS_QUANTITY, 0) <= 0)
 
-
 #define ITEMSModeSendUseFailed(hUnit, hTarget) \
 	SCmdSendUnitTypeId(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 124, (BYTE)UnitGetType(hTarget), UnitGetId(hTarget))
-
 
 static __inline void ITEMSModeUseItemRemove(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 {
@@ -3013,7 +2956,6 @@ BOOL __fastcall ITEMSModeUseItemOnItem(GAME *ptGame, UNIT *hUnit, DWORD dwItemId
 	return TRUE;
 }
 
-
 #define ITEMSModeSpendSkillCharge(hUnit, nSkill) \
 	{ \
 		void *hSkill; \
@@ -3032,8 +2974,6 @@ BOOL __fastcall ITEMSModeUseItemOnItem(GAME *ptGame, UNIT *hUnit, DWORD dwItemId
 			SCmdSendSkillState(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), (WORD)nSkill, (BYTE)nCount); \
 		} \
 	}
-
-
 
 BOOL __fastcall ITEMSModeUseItem(GAME *ptGame, UNIT *hUnit, DWORD dwItemId, DWORD dwX, DWORD dwY, int *pnResult)
 {
@@ -3127,7 +3067,7 @@ BOOL __fastcall ITEMSModeUseItem(GAME *ptGame, UNIT *hUnit, DWORD dwItemId, DWOR
 	}
 	if (ptItemStats->code == 540177012)
 	{
-
+#line 4302
 		ITEMSModeClearMarkedItems(hUnit, D2_THIS_FILE, __LINE__);
 		if (StepTestGridBit(ptQuest, 37, 8) && !StepTestGridBit(ptQuest, 37, 7))
 		{
@@ -3181,7 +3121,6 @@ static __inline BOOL ITEMSModeStackOnto(GAME *ptGame, UNIT *hUnit, UNIT *hItem, 
 	nQuantity = nDstValue + nSrcValue;
 	if (ITEMSTestTypeHasDurability(hItem))
 	{
-
 		nDurability = StatsUnitGetValue(hItem, STATS_DURABILITY, 0);
 		if (nDurability < StatsUnitGetValue(hTarget, STATS_DURABILITY, 0))
 		{
@@ -3364,7 +3303,6 @@ BOOL __fastcall ITEMSModeTakeFromBelt(GAME *ptGame, UNIT *hUnit, DWORD dwItemId,
 	ITEMSDataSetCmdFlags(hItem, 2048, 1);
 	UnitSetChanged(hUnit, 1);
 	(void)INVENTORYAddDeltaNode(hInventory, hItem);
-
 	ITEMSModeBeltShiftDown(ptGame, hUnit, nSlot);
 	return TRUE;
 }
@@ -3459,7 +3397,6 @@ void __fastcall ITEMSModeBeltShiftDown(GAME *ptGame, UNIT *hUnit, int dwSlot)
 	int nToIndex;
 	UNIT *hItem;
 
-
 	hInventory = hUnit->ptInventory;
 	nColumn = dwSlot & 3;
 	dwSlot = 0;
@@ -3528,7 +3465,6 @@ BOOL __fastcall ITEMSModeUseBeltItem(GAME *ptGame, UNIT *hUnit, DWORD dwItemId, 
 	}
 	if (PlrTradeIsTrading(ptGame, hUnit))
 		return FALSE;
-
 	hTarget = hUnit;
 	if (fToMerc && UnitGetType(hUnit) == UNIT_PLAYER && ptGame->fExpansion && (ITEMSIsA(hItem, ITEMTYPE_HEALINGPOTION) || ITEMSIsA(hItem, ITEMTYPE_THAWINGPOTION) || ITEMSIsA(hItem, ITEMTYPE_ANTIDOTEPOTION)))
 	{
@@ -3588,7 +3524,6 @@ BOOL __fastcall ITEMSModeFreeCursorItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 	return TRUE;
 }
 
-
 struct RUNESTXT109L
 {
 	char name[64];
@@ -3643,7 +3578,6 @@ BOOL __fastcall ITEMSModeSocketGem(GAME *ptGame, UNIT *hUnit, DWORD dwGemId, DWO
 			return FALSE;
 		if (UnitGetType(hGem) != UNIT_ITEM || UnitGetType(hItem) != UNIT_ITEM)
 			return FALSE;
-
 		if (!ITEMSIsGem(hGem))
 			return FALSE;
 #line 5053
@@ -3671,7 +3605,6 @@ BOOL __fastcall ITEMSModeSocketGem(GAME *ptGame, UNIT *hUnit, DWORD dwGemId, DWO
 			ITEMSModeApplyEffects(ptGame, hGem, hItem, FALSE);
 			StatsUnitRebuildExport(hGem, hItem);
 			UnitSetMode(hGem, ITEMMODE_SOCKETED);
-
 			if (ITEMSGetRuneWord(hItem))
 			{
 				ITEMSCalculateRuneItemMods(hItem, hGem, 0);
@@ -3797,7 +3730,6 @@ BOOL __fastcall ITEMSModePutInCube(GAME *ptGame, UNIT *hUnit, DWORD dwItemId, DW
 	D2ASSERT(hUnit);
 	ITEMSModeClearMarkedItems(hUnit, D2_THIS_FILE, __LINE__);
 	*pnResult = 0;
-
 	hCube = SUnitFind(ptGame, UNIT_ITEM, dwCubeId);
 	if (hCube == NULL || UnitGetMode(hCube) != 0 || ITEMSGetTypeCode(hCube) != 544763746)
 	{
@@ -3897,9 +3829,6 @@ BOOL __fastcall ITEMSModeEquipFromGrid(GAME *ptGame, UNIT *hUnit, DWORD dwItemId
 	return FALSE;
 }
 
-
-
-
 static BOOL __fastcall ITEMSModeReplenishStat(GAME *ptGame, UNIT *hItem, int eStat, int nStat, int nMax)
 {
 	int nRate;
@@ -3927,7 +3856,6 @@ static BOOL __fastcall ITEMSModeReplenishStat(GAME *ptGame, UNIT *hItem, int eSt
 				if (ptClient)
 				{
 					SCmdSendItemStat(ptClient, hItem, 1, nStat, nValue, 0);
-
 #line 5442
 					if (nValue >= 1 && ITEMSDataTestFlagsDebug(hItem, ITEMFLAG_BROKEN, __LINE__, D2_THIS_FILE))
 						ITEMSModeRepairItem(ptGame, hOwner, hItem);
@@ -3950,7 +3878,6 @@ void __fastcall ITEMSModeEventReplenish(GAME *ptGame, UNIT *hItem)
 	if (ITEMSGetTypeStackable(hItem))
 		ITEMSModeReplenishStat(ptGame, hItem, STATS_ITEM_REPLENISH_QUANTITY, STATS_QUANTITY, ITEMSGetTypeMaxStack(hItem));
 }
-
 
 static void __fastcall ITEMSModeEventNone(GAME *ptGame, UNIT *hItem)
 {
@@ -4007,15 +3934,13 @@ BOOL __fastcall ITEMSModeUseKey(GAME *ptGame, UNIT *hUnit)
 	return FALSE;
 }
 
-
 struct ITEMMODEDIFFICULTY
 {
- 	BYTE		unobserved_00[8];
- 	int			UberCodeOddsNormal;
- 	int			UberCodeOddsGood;
- 	BYTE		unobserved_10[32 - 16];
+	BYTE		unobserved_00[8];
+	int			UberCodeOddsNormal;
+	int			UberCodeOddsGood;
+	BYTE		unobserved_10[32 - 16];
 };
-
 
 static __inline void ITEMSModeFillCreate(GAME *ptGame, UNIT *hItem, int nClassId, ITEMCREATE *ptCreate)
 {
@@ -4101,7 +4026,6 @@ BOOL __fastcall ITEMSModeEquipFromGround(GAME *ptGame, UNIT *hUnit, UNIT *hItem,
 	{
 		if (INVENTORYSetLocSlot(hInventory, hItem, eWeaponPlace))
 		{
-
 #line 5650
 			D2ASSERT(eWeaponPlace != INVBODYLOC_RARM2 && eWeaponPlace != INVBODYLOC_LARM2);
 			if (INVENTORYAddItem(hInventory, hItem, 3))
@@ -4131,10 +4055,6 @@ BOOL __fastcall ITEMSModeEquipFromGround(GAME *ptGame, UNIT *hUnit, UNIT *hItem,
 	return FALSE;
 }
 
-
-
-
-
 int ITEMSModeGetOtherBodyLoc(int eLoc)
 {
 	switch (eLoc)
@@ -4154,7 +4074,6 @@ int ITEMSModeGetOtherBodyLoc(int eLoc)
 	}
 	return 0;
 }
-
 
 __inline UNIT *ITEMSModeGetOtherBodyItem(void *hInventory, UNIT *hEquipped, int eLoc)
 {
@@ -4264,7 +4183,6 @@ BOOL __fastcall ITEMSTransferDeadBodyItemsToPlayer(GAME *ptGame, UNIT *hPlayer, 
 	hBodyInventory = hDeadBody->ptInventory;
 	if (hPlayerInventory == NULL || hBodyInventory == NULL)
 		return FALSE;
-
 	do
 	{
 		fChanged = FALSE;
@@ -4343,7 +4261,6 @@ BOOL __fastcall ITEMSTransferDeadBodyItemsToPlayer(GAME *ptGame, UNIT *hPlayer, 
 			}
 		}
 	} while (nCount && fChanged);
-
 	fGrid = FALSE;
 	while (1)
 	{
@@ -4405,11 +4322,9 @@ BOOL __fastcall ITEMSTransferDeadBodyItemsToPlayer(GAME *ptGame, UNIT *hPlayer, 
 	return fAll;
 }
 
-
 void __fastcall ITEMSModeRefreshItems(GAME *ptGame, UNIT *hUnit, BOOL fSend)
 {
 }
-
 
 void __fastcall ITEMSModeReapplyStats(GAME *ptGame, UNIT *hUnit)
 {
@@ -4476,7 +4391,6 @@ int __fastcall ITEMSModeCountContents(UNIT *hItem, int eItemType)
 	return nCount;
 }
 
-
 BOOL __fastcall ITEMSModeCopySockets(GAME *ptGame, UNIT *hUnit, UNIT *hSource, UNIT *hDest, BOOL fSend)
 {
 	void *pInventory;
@@ -4505,7 +4419,6 @@ BOOL __fastcall ITEMSModeCopySockets(GAME *ptGame, UNIT *hUnit, UNIT *hSource, U
 	}
 	return TRUE;
 }
-
 
 UNIT * __fastcall ITEMSModeFindTomeFor(GAME *ptGame, UNIT *hUnit, UNIT *hScroll, int *pnFree)
 {
@@ -4554,7 +4467,6 @@ lNext:
 	return NULL;
 }
 
-
 void __fastcall ITEMSModeFillTome(GAME *ptGame, UNIT *hUnit, UNIT *hTome, int nCount)
 {
 	StatsUnitAddValue(hTome, STATS_QUANTITY, nCount, 0);
@@ -4562,7 +4474,6 @@ void __fastcall ITEMSModeFillTome(GAME *ptGame, UNIT *hUnit, UNIT *hTome, int nC
 	SCmdSendItemStat(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), hTome, 1, STATS_QUANTITY, StatsUnitGetValue(hTome, STATS_QUANTITY, 0), 0);
 	ITEMSModeAddBookCharges(hUnit, hTome, nCount);
 }
-
 
 static __inline BOOL ITEMSModeSameAffixes(UNIT *hItem1, UNIT *hItem2)
 {
@@ -4578,7 +4489,7 @@ static __inline BOOL ITEMSModeSameAffixes(UNIT *hItem1, UNIT *hItem2)
 	return ITEMSDataGetAutoAffix(hItem1) == ITEMSDataGetAutoAffix(hItem2);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it (its assert was line 6338) */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it (its assert was line 6338) */
 UNIT * __fastcall ITEMSModeStackScroll(GAME *ptGame, UNIT *hUnit, UNIT *hScroll, BOOL fTest)
 {
 	void *ptNode;
@@ -4661,8 +4572,6 @@ void __fastcall ITEMSModeRepairItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 		ITEMSModeUpdateWeaponSkills(hUnit);
 }
 
-
-
 void __fastcall ITEMSModeResetScrollSkill(UNIT *hUnit, UNIT *hItem)
 {
 	int nSkill;
@@ -4732,9 +4641,9 @@ BOOL __fastcall ITEMSModeSetHandItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
    (5921 -> 5967) as in 1.06 (5196 -> 5242) with this function between them; its assert text is not in 1.07's .data (dropped). */
 struct ITEMCODELIST
 {
- 	BYTE		bCount;
- 	BYTE		unobserved_01[3];
- 	DWORD		adwCode[30];
+	BYTE		bCount;
+	BYTE		unobserved_01[3];
+	DWORD		adwCode[30];
 };
 
 /* FIT: the text is 1.14d's (0055fb80: two lists, the step to the ultra code); 1.09d's has one list; 1.10 dropped the function, so nothing in 1.10 decides */
@@ -4789,7 +4698,6 @@ void __fastcall ITEMSModeUnequipAll(GAME *ptGame, UNIT *hUnit)
 		hInvItem = INVENTORYNodeGetKeyA(ptNode);
 #line 6586
 		D2ASSERT(hInvItem);
-
 		if (INVENTORYNodeGetCategory(ptNode) != 3 && (INVENTORYNodeGetCategory(ptNode) != 1 || !ITEMSTestCharmActive(hInvItem, hUnit)))
 			continue;
 		ITEMSTestSetComplete(hUnit, hInvItem);
@@ -4807,15 +4715,12 @@ void __fastcall ITEMSModeUnequipAll(GAME *ptGame, UNIT *hUnit)
 	INVENTORYSoftReset(hInventory);
 }
 
-
 void __fastcall ITEMSModeUpdateCharms(GAME *ptGame, UNIT *hUnit, BOOL fChanged)
 {
 	ITEMSModeRecheckEquipment(ptGame, hUnit, FALSE);
 	if (fChanged)
 		UnitSetChanged(hUnit, 1);
 }
-
-
 
 void __fastcall ITEMSModeIdentifyItem(GAME *ptGame, UNIT *hItem, UNIT *hUnit)
 {
@@ -4827,13 +4732,10 @@ void __fastcall ITEMSModeIdentifyItem(GAME *ptGame, UNIT *hItem, UNIT *hUnit)
 	}
 }
 
-
 void __fastcall ITEMSModeApplySocketEffects(GAME *ptGame, UNIT *hItem, UNIT *hParent)
 {
 	ITEMSModeApplyEffects(ptGame, hItem, hParent, FALSE);
 }
-
-
 
 void __fastcall ITEMSModeDeleteItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 {

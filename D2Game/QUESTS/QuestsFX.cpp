@@ -9,7 +9,7 @@
 
 #define QUESTSFX_STAIRS		386
 
-void __fastcall QuestsFXOnBloodravenDeath(GAME *ptGame  , UNIT *hUnit)
+void __fastcall QuestsFXOnBloodravenDeath(GAME *ptGame, UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 35, 25, 125, TRUE);
 }
@@ -18,7 +18,7 @@ void __fastcall QuestsFXOnAncientDeath(GAME *ptGame, UNIT *hUnit)
 {
 }
 
-void __fastcall QuestsFXAffectNear(GAME *ptGame  , UNIT *hUnit, int nRange, int nDelayMin  , int nDelayMax , BOOL fUndead)
+void __fastcall QuestsFXAffectNear(GAME *ptGame, UNIT *hUnit, int nRange, int nDelayMin, int nDelayMax, BOOL fUndead)
 {
 	UNITFINDDATA tFind;
 	UNITFINDARGS tArgs;
@@ -64,7 +64,7 @@ void __fastcall QuestsFXAffectNear(GAME *ptGame  , UNIT *hUnit, int nRange, int 
 	UnitFindsFreeArray(&tFind);
 }
 
-void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame  , UNIT *hUnit)
+void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame, UNIT *hUnit)
 {
 	MISSILECREATE tCreate;
 
@@ -78,12 +78,12 @@ void __fastcall QuestsFXOnMephistoDeath(GAME *ptGame  , UNIT *hUnit)
 	MissilesCreate(ptGame, &tCreate);
 }
 
-void __fastcall QuestsFXOnAndarielDeath(GAME *ptGame  , UNIT *hUnit)
+void __fastcall QuestsFXOnAndarielDeath(GAME *ptGame, UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 35, 1, 51, FALSE);
 }
 
-void __fastcall QuestsFXOnRadamentDeath(GAME *ptGame  , UNIT *hUnit)
+void __fastcall QuestsFXOnRadamentDeath(GAME *ptGame, UNIT *hUnit)
 {
 	int nDelayMax;
 	int nY;
@@ -97,7 +97,7 @@ void __fastcall QuestsFXOnRadamentDeath(GAME *ptGame  , UNIT *hUnit)
 	SkillsCreateMissileAt(ptGame, hUnit, 0, 1, MISSILE_RADAMENTDEATH, (UnitReadX(hUnit)), nY);
 }
 
-void __fastcall QuestsFXOpenStairs(GAME *ptGame  , UNIT *hUnit)
+void __fastcall QuestsFXOpenStairs(GAME *ptGame, UNIT *hUnit)
 {
 	MISSILECREATE tCreate;
 	OBJECTSTXT *ptObjectTxt;
@@ -131,7 +131,7 @@ void __fastcall QuestsFXOpenStairs(GAME *ptGame  , UNIT *hUnit)
 	EventAdd(ptGame, hStairs, EVENT_MODEEND, ptGame->nFrame + ((DWORD)ptObjectTxt->FrameCnt[1] >> 8), 0, 0);
 }
 
-void __fastcall QuestsFXOnIzualDeath(GAME *ptGame  , UNIT *hUnit)
+void __fastcall QuestsFXOnIzualDeath(GAME *ptGame, UNIT *hUnit)
 {
 	QuestsFXAffectNear(ptGame, hUnit, 105, 1, 2, FALSE);
 }

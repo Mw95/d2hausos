@@ -1,4 +1,3 @@
-/* The statement logic of the two hook setters and the two functions that call the hooks follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\D2Com.cpp"
 #include "D2Common.h"
 #include "Macros.h"
@@ -39,7 +38,7 @@ void __stdcall D2ComSetSlotHook(void *pfnHook)
 {
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 00611620 */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else reads the pointer); 1.14d has it without a caller: 00611620 */
 void __fastcall D2ComCallSlotHook(void *pOwner, BYTE *pbResult, int nValue)
 {
 	*pbResult = 0;
@@ -51,7 +50,7 @@ void __stdcall D2ComSetQueryHook(DWORD dwUnused)
 {
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 00611650 */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else reads the pointer); 1.14d has it without a caller: 00611650 */
 DWORD __fastcall D2ComCallQueryHook(void)
 {
 	if (sgpfnQueryHook)

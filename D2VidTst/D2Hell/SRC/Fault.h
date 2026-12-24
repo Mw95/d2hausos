@@ -153,8 +153,8 @@ template <class T, int nExplicitOffset> struct TSExplicitList : TSList<T>
 
 struct TMESSAGESOURCE
 {
- 	TSLink<TMESSAGESOURCE>	m_link;
- 	PFNMESSAGESOURCE	pfnMessageSource;
+	TSLink<TMESSAGESOURCE>	m_link;
+	PFNMESSAGESOURCE	pfnMessageSource;
 };
 
 #endif

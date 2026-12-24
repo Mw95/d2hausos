@@ -1,4 +1,3 @@
-/* The statement logic of the functions of the mods, those that choose and copy them and those that spawn bosses and their followers, MonsterUniqueModInitResist, MonsterUniqueRollChampionMod, MonsterUniqueModInitStats and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterUnique.cpp"
 
 #include <string.h>
@@ -86,11 +85,11 @@ __inline DWORD MonsterUniqueTestMonType(UNIT *hUnit, int nType)
 		return 0;
 	if (ptStats->MonType < 0)
 		return 0;
-	if ( ptStats->MonType >= sgptDataTables->nNumMonTypes)
+	if (ptStats->MonType >= sgptDataTables->nNumMonTypes)
 		return 0;
 	if (nType < 0)
 		return 0;
-	if ( nType >= sgptDataTables->nNumMonTypes)
+	if (nType >= sgptDataTables->nNumMonTypes)
 		return 0;
 	nWord = sgptDataTables->nMonTypeEquivWords * nType + (ptStats->MonType >> 5);
 	return sgptDataTables->pdwMonTypeEquivBits[nWord] & gdwBitMasks[ptStats->MonType & 31];
@@ -217,7 +216,7 @@ void MonsterUniqueSetSuperUnique(UNIT *hUnit, short nSuper)
 		hUnit->uTypeData.ptMonsterData->wSuperUnique = nSuper;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005a0280) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function looks for a champion mod among the mods of a unit), dropped by the link; 1.14d still has it here (005a0280) */
 int __fastcall MonsterUniqueGetChampionMod(UNIT *hUnit)
 {
 	MONSTERDATA *ptMonster;

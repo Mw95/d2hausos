@@ -1,4 +1,3 @@
-/* The statement logic of SrpBigShl, AddUnsigned, SubtractUnsigned, Mul, DivUnsigned, Mod, ModUnsigned, MulMod, PowModUnsigned and IsPrime follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "SRP.h"
 
 BIGDATA *__fastcall SrpBigFromUnsigned(DWORD dwValue)

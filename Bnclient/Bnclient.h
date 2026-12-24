@@ -26,22 +26,22 @@ void __cdecl SLogWrite(DWORD dwLog, const char *pszFormat, ...);
 
 struct BNHEADER
 {
- 	BYTE		bSignature;
- 	BYTE		bMessage;
- 	WORD		wLength;
+	BYTE		bSignature;
+	BYTE		bMessage;
+	WORD		wLength;
 };
 
 struct BNRESOLVE
 {
- 	char		*pszResult;
- 	char		*pszHost;
+	char		*pszResult;
+	char		*pszHost;
 };
 
 struct BNSERVER
 {
- 	char		szHost[256];
- 	SAFESOCK	*ptSock;
- 	DWORD		unobserved_104;
+	char		szHost[256];
+	SAFESOCK	*ptSock;
+	DWORD		unobserved_104;
 };
 
 #ifndef BNGATEWAYACCESS_API
@@ -95,54 +95,54 @@ private:
 
 struct BNDOWNLOAD
 {
- 	WORD		wLength;
- 	BYTE		field_02;
- 	BYTE		field_03;
- 	DWORD		dwPlatform;
- 	DWORD		dwProduct;
- 	DWORD		dwFirst;
- 	DWORD		dwSecond;
- 	DWORD		dwOffset;
- 	FILETIME	tTime;
- 	char		szFile[260];
- 	char		szText[260];
- 	DWORD		dwKind;
- 	DWORD		dwFlags;
+	WORD		wLength;
+	BYTE		field_02;
+	BYTE		field_03;
+	DWORD		dwPlatform;
+	DWORD		dwProduct;
+	DWORD		dwFirst;
+	DWORD		dwSecond;
+	DWORD		dwOffset;
+	FILETIME	tTime;
+	char		szFile[260];
+	char		szText[260];
+	DWORD		dwKind;
+	DWORD		dwFlags;
 };
 
 struct BNDLREPLY
 {
- 	DWORD		field_00;
- 	DWORD		dwFileBytes;
- 	DWORD		dwFirst;
- 	DWORD		dwSecond;
- 	FILETIME	tTime;
- 	char		szFile[1];
+	DWORD		field_00;
+	DWORD		dwFileBytes;
+	DWORD		dwFirst;
+	DWORD		dwSecond;
+	FILETIME	tTime;
+	char		szFile[1];
 };
 
 struct BNAD
 {
- 	DWORD		dwFirst;
- 	DWORD		dwSecond;
- 	char		*pszFile;
- 	char		*pszText;
- 	BYTE		*pbData;
- 	DWORD		dwBytes;
+	DWORD		dwFirst;
+	DWORD		dwSecond;
+	char		*pszFile;
+	char		*pszText;
+	BYTE		*pbData;
+	DWORD		dwBytes;
 };
 
 struct BNEXTRAWORK
 {
- 	WORD		wType;
- 	WORD		wLength;
- 	BYTE		abData[4096];
+	WORD		wType;
+	WORD		wLength;
+	BYTE		abData[4096];
 };
 
 typedef BOOL (__fastcall *PFNBNRECV)(BYTE *pbData, DWORD dwLength);
 
 struct BNERRINFO
 {
- 	DWORD		dwReason;
- 	const char	*pszInfo;
+	DWORD		dwReason;
+	const char	*pszInfo;
 };
 
 #define BN_PLATFORM			1230518326
@@ -153,9 +153,9 @@ struct BNERRINFO
 
 struct BNREPLY35
 {
- 	DWORD		dwLength;
- 	BYTE		abData[20];
- 	DWORD		dwRealmPort;
+	DWORD		dwLength;
+	BYTE		abData[20];
+	DWORD		dwRealmPort;
 };
 
 struct INIT_PARAMS;
@@ -165,56 +165,56 @@ typedef void (__stdcall *PFNBNNEWSRESET)(void);
 
 struct BNCLIENTINTERFACE
 {
- 	void		(__fastcall *pfnSetParams)(INIT_PARAMS *ptParams);
- 	HANDLE		(__fastcall *pfnConnect)(void);
- 	BOOL		(__fastcall *pfnLogin)(const char *pszFirst, const char *pszSecond);
- 	BOOL		(__fastcall *pfnLoginResult)(void);
- 	BOOL		(__fastcall *pfnDisconnect)(void);
- 	BOOL		(__fastcall *pfnSend0E)(const char *pszLine);
- 	char *		(__fastcall *pfnGetName)(void);
- 	BOOL		(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForced, BOOL fClassic);
- 	BYTE *		(__fastcall *pfnRequest0B)(BOOL fClassic);
- 	DWORD		(__fastcall *pfnPop)(int *pnKind, BYTE *pbData);
- 	BOOL		(__fastcall *pfnGetError)(BNERRINFO *errInfo);
- 	BOOL		(__fastcall *pfnRequestFile)(const char *pszFile, DWORD dwKind);
- 	BOOL		(__fastcall *pfnSend15)(void);
- 	BOOL		(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwFourth);
- 	BYTE *		(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond, DWORD dwUnused1, DWORD dwUnused2);
- 	BOOL		(__fastcall *pfnSend22)(const char *pszFirst, const char *pszSecond);
- 	BYTE *		(__fastcall *pfnRequestRealmList)(void);
- 	BNREPLY35 *	(__fastcall *pfnRequest35)(const char *pszRealm, const char *pszSecond);
- 	BOOL		(__fastcall *pfnApplyPatch)(int *pnStatus);
- 	DWORD		(__fastcall *pfnGetProgress)(void);
- 	unsigned long (__fastcall *pfnDownloadPatch)(const char *pszList, DWORD dwLength);
- 	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, DWORD dwFlags);
- 	BOOL		(__fastcall *pfnLeaveChannel)(void);
- 	int			(__fastcall *pfnZero)(void);
- 	BOOL		(__fastcall *pfnCreateAccount)(const char *pszFirst, const char *pszSecond);
- 	BOOL		(__fastcall *pfnCreateAccountResult)(DWORD *pdwResult);
- 	BOOL		(__fastcall *pfnIsConnected)(void);
- 	BOOL		(__fastcall *pfnSend16)(DWORD dwFirst, BOOL fSecond);
- 	void		(__fastcall *pfnCancelDownload)(void);
- 	int			(__fastcall *pfnSend27)(const char *pszSubject, DWORD dwCount, const char **ppszKeys, const char **ppszValues);
- 	BOOL		(__fastcall *pfnSend26)(const char *pszSubject, DWORD dwCount, DWORD dwId, const char **ppszKeys);
- 	BOOL		(__fastcall *pfnReadUserData)(DWORD dwCount, DWORD dwId, char **ppszValues, DWORD *pdwSizes);
- 	void		(__fastcall *pfnGetStage)(int *pState);
- 	void		(__cdecl *pfnLogPrintf)(const char *pszFormat, ...);
- 	BOOL		(__cdecl *pfnLogControl)(int nWhat, ...);
- 	BOOL		(__fastcall *pfnGet1C)(DWORD *pdwResult);
- 	BOOL		(__fastcall *pfnSend02)(void);
- 	BOOL		(__fastcall *pfnCheckCDKey)(void);
- 	BNGatewayAccess * (__cdecl *pfnGetGateways)(void);
- 	BOOL		(__fastcall *pfnChangePassword)(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
- 	BOOL		(__fastcall *pfnChangePasswordResult)(DWORD *pdwResult);
- 	BYTE *		(__fastcall *pfnQueryAdUrl)(DWORD dwId);
- 	BOOL		(__fastcall *pfnNewsStart)(PFNBNNEWSITEM pfnItem, PFNBNNEWSRESET pfnReset);
- 	BOOL		(__fastcall *pfnNewsStop)(void);
- 	char		(__fastcall *pfnGetVersionChar)(void);
- 	BOOL		(__fastcall *pfnGetEmailWanted)(void);
- 	BOOL		(__fastcall *pfnSend59)(const char *pszEmail);
- 	BOOL		(__fastcall *pfnSend5A)(const char *pszAccount, const char *pszEmail);
- 	BOOL		(__fastcall *pfnSend5B)(const char *pszAccount, const char *pszOldEmail, const char *pszNewEmail);
- 	BOOL		(__fastcall *pfnSend1F)(void);
+	void		(__fastcall *pfnSetParams)(INIT_PARAMS *ptParams);
+	HANDLE		(__fastcall *pfnConnect)(void);
+	BOOL		(__fastcall *pfnLogin)(const char *pszFirst, const char *pszSecond);
+	BOOL		(__fastcall *pfnLoginResult)(void);
+	BOOL		(__fastcall *pfnDisconnect)(void);
+	BOOL		(__fastcall *pfnSend0E)(const char *pszLine);
+	char *		(__fastcall *pfnGetName)(void);
+	BOOL		(__fastcall *pfnSend0C)(const char *pszChannel, BOOL fForced, BOOL fClassic);
+	BYTE *		(__fastcall *pfnRequest0B)(BOOL fClassic);
+	DWORD		(__fastcall *pfnPop)(int *pnKind, BYTE *pbData);
+	BOOL		(__fastcall *pfnGetError)(BNERRINFO *errInfo);
+	BOOL		(__fastcall *pfnRequestFile)(const char *pszFile, DWORD dwKind);
+	BOOL		(__fastcall *pfnSend15)(void);
+	BOOL		(__fastcall *pfnSend1C)(const char *pszFirst, const char *pszSecond, const char *pszThird, DWORD dwFourth);
+	BYTE *		(__fastcall *pfnRequest09)(const char *pszFirst, const char *pszSecond, DWORD dwUnused1, DWORD dwUnused2);
+	BOOL		(__fastcall *pfnSend22)(const char *pszFirst, const char *pszSecond);
+	BYTE *		(__fastcall *pfnRequestRealmList)(void);
+	BNREPLY35 *	(__fastcall *pfnRequest35)(const char *pszRealm, const char *pszSecond);
+	BOOL		(__fastcall *pfnApplyPatch)(int *pnStatus);
+	DWORD		(__fastcall *pfnGetProgress)(void);
+	unsigned long (__fastcall *pfnDownloadPatch)(const char *pszList, DWORD dwLength);
+	BOOL		(__fastcall *pfnEnterChat)(const char *pszFirst, const char *pszSecond, DWORD dwThird, const char *pszFourth, DWORD dwFlags);
+	BOOL		(__fastcall *pfnLeaveChannel)(void);
+	int			(__fastcall *pfnZero)(void);
+	BOOL		(__fastcall *pfnCreateAccount)(const char *pszFirst, const char *pszSecond);
+	BOOL		(__fastcall *pfnCreateAccountResult)(DWORD *pdwResult);
+	BOOL		(__fastcall *pfnIsConnected)(void);
+	BOOL		(__fastcall *pfnSend16)(DWORD dwFirst, BOOL fSecond);
+	void		(__fastcall *pfnCancelDownload)(void);
+	int			(__fastcall *pfnSend27)(const char *pszSubject, DWORD dwCount, const char **ppszKeys, const char **ppszValues);
+	BOOL		(__fastcall *pfnSend26)(const char *pszSubject, DWORD dwCount, DWORD dwId, const char **ppszKeys);
+	BOOL		(__fastcall *pfnReadUserData)(DWORD dwCount, DWORD dwId, char **ppszValues, DWORD *pdwSizes);
+	void		(__fastcall *pfnGetStage)(int *pState);
+	void		(__cdecl *pfnLogPrintf)(const char *pszFormat, ...);
+	BOOL		(__cdecl *pfnLogControl)(int nWhat, ...);
+	BOOL		(__fastcall *pfnGet1C)(DWORD *pdwResult);
+	BOOL		(__fastcall *pfnSend02)(void);
+	BOOL		(__fastcall *pfnCheckCDKey)(void);
+	BNGatewayAccess * (__cdecl *pfnGetGateways)(void);
+	BOOL		(__fastcall *pfnChangePassword)(const char *pszAccount, const char *pszOldPassword, const char *pszNewPassword);
+	BOOL		(__fastcall *pfnChangePasswordResult)(DWORD *pdwResult);
+	BYTE *		(__fastcall *pfnQueryAdUrl)(DWORD dwId);
+	BOOL		(__fastcall *pfnNewsStart)(PFNBNNEWSITEM pfnItem, PFNBNNEWSRESET pfnReset);
+	BOOL		(__fastcall *pfnNewsStop)(void);
+	char		(__fastcall *pfnGetVersionChar)(void);
+	BOOL		(__fastcall *pfnGetEmailWanted)(void);
+	BOOL		(__fastcall *pfnSend59)(const char *pszEmail);
+	BOOL		(__fastcall *pfnSend5A)(const char *pszAccount, const char *pszEmail);
+	BOOL		(__fastcall *pfnSend5B)(const char *pszAccount, const char *pszOldEmail, const char *pszNewEmail);
+	BOOL		(__fastcall *pfnSend1F)(void);
 };
 
 extern INIT_PARAMS *gptParams;
@@ -247,11 +247,11 @@ DWORD __fastcall BnMessQueueGetLogonType(void);
 
 struct BNKEYRECORD
 {
- 	DWORD		dwKeyLength;
- 	DWORD		dwProduct;
- 	DWORD		dwValue1;
- 	DWORD		dwZero;
- 	BYTE		abHash[20];
+	DWORD		dwKeyLength;
+	DWORD		dwProduct;
+	DWORD		dwValue1;
+	DWORD		dwZero;
+	BYTE		abHash[20];
 };
 
 BOOL __fastcall BnCDKeyFill(BNKEYRECORD *ptKey, DWORD dwToken, DWORD dwIndex);

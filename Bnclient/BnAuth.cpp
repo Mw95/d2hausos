@@ -1,4 +1,3 @@
-/* The statement logic of BnAuthSendInfo follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Bnclient.h"
 #include "Storm.h"
 #include "SRP/SRP.h"

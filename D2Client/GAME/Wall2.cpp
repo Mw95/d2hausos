@@ -1,4 +1,3 @@
-/* The statement logic of the two unit helpers and Wall2AddRoom follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\Wall2.cpp"
 #include "D2Client.h"
 #define D2UNITINFO		D2CMPUNITINFO_
@@ -25,10 +24,10 @@ static void __fastcall Wall2AddUnitNode(VIEWFRAME *ptFrame, VIEWCELL *ptSquare, 
 
 struct WALL2CONTEXT
 {
- 	CLIENTVIEW	*pWall;
- 	RECT		tRect;
- 	GAMEROOM		*hRoom;
- 	DWORD		dwArg;
+	CLIENTVIEW	*pWall;
+	RECT		tRect;
+	GAMEROOM		*hRoom;
+	DWORD		dwArg;
 };
 
 static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext);

@@ -1,4 +1,3 @@
-/* The statement logic of SUniToCodePage follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Storm.h"
 
 #define UNI_NOLIMIT		2147483647

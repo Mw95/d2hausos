@@ -1,4 +1,3 @@
-/* The statement logic of SUnitMsgSendUnit, SUnitMsgSendAllStates, SUnitMsgSendChangedStates and SUnitMsgUnitStatDelta follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\UNIT\\SUnitMsg.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -30,7 +29,7 @@ static __inline void *UnitReadPath(UNIT *hUnit)
 	return hUnit->ptPath;
 }
 
-void __fastcall SUnitMsgSendUnit(GAME *ptGame  , UNIT *hUnit , CLIENT *ptClient  )
+void __fastcall SUnitMsgSendUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient)
 {
 	GAMECOORD tPos;
 	WORD wClassId;
@@ -367,12 +366,12 @@ void __fastcall SUnitMsgSendOverlay(UNIT *hUnit, CLIENT *ptClient)
 	SCmdSendOverlay(ptClient, (BYTE)UnitGetType(hUnit), UnitGetId(hUnit), (WORD)nOverlay);
 }
 
-void __fastcall SUnitMsgSendRemove(UNIT *hUnit  , CLIENT *ptClient )
+void __fastcall SUnitMsgSendRemove(UNIT *hUnit, CLIENT *ptClient)
 {
 	SCmdSendUnitRemove(ptClient, S2C_UNIT_DESPAWN, (BYTE)hUnit->eType, hUnit->dwId);
 }
 
-void __fastcall SUnitMsgSendChat(UNIT *hUnit  , CLIENT *ptClient )
+void __fastcall SUnitMsgSendChat(UNIT *hUnit, CLIENT *ptClient)
 {
 	SCMDCHATDATA tChatData;
 	void *hChatNode;
@@ -578,7 +577,7 @@ void __fastcall SUnitMsgUnitStat(UNIT *hUnit, WORD wStat, DWORD dwValue)
 	SUnitMsgQueue(hUnit, &ptMsg->tHead);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it; SUnitMsgSendQueued still sends the message */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its lines 693 and 698), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it; SUnitMsgSendQueued still sends the message */
 void __fastcall SUnitMsgUnitStatDelta(UNIT *hUnit, WORD wStat, DWORD dwOld, DWORD dwNew)
 {
 	struct UNITMSGSTATDELTA *ptMsg;

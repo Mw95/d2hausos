@@ -1,4 +1,3 @@
-/* The statement logic of QuestsOfferFigurineMonster, QuestsUnitKilled (its lookup), QuestsRemoveTimer, QuestsIsAndarielKilled and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\QUESTS\\QUESTS.CPP"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -49,28 +48,28 @@
 #include "a5q6.h"
 #include "../MONSTER/MonsterSpawn.h"
 
-static void __fastcall QuestsUnitCallback(QUESTPARAM *pqParam  , BYTE fForce);
+static void __fastcall QuestsUnitCallback(QUESTPARAM *pqParam, BYTE fForce);
 
-static void __fastcall QuestsCallback(QUESTPARAM *pqParam  , BYTE fForce, BYTE fSameAct);
+static void __fastcall QuestsCallback(QUESTPARAM *pqParam, BYTE fForce, BYTE fSameAct);
 
 struct QUESTINITROW
 {
- 	PFNQUESTINIT	pQuestInit;
- 	BYTE		bAct;
- 	BYTE		unobserved_05[3];
- 	DWORD		field_08;
- 	BYTE		bNoReset;
- 	BYTE		unobserved_0d[3];
- 	int			nQuestId;
- 	int			nRecordWord;
+	PFNQUESTINIT	pQuestInit;
+	BYTE		bAct;
+	BYTE		unobserved_05[3];
+	DWORD		field_08;
+	BYTE		bNoReset;
+	BYTE		unobserved_0d[3];
+	int			nQuestId;
+	int			nRecordWord;
 };
 typedef struct QUESTINITROW QUESTINITROW;
 
 struct QUESTINTROROW
 {
- 	PFNQUESTINIT	pQuestInit;
- 	BYTE		bAct;
- 	BYTE		unobserved_05[3];
+	PFNQUESTINIT	pQuestInit;
+	BYTE		bAct;
+	BYTE		unobserved_05[3];
 };
 typedef struct QUESTINTROROW QUESTINTROROW;
 
@@ -172,7 +171,7 @@ static DWORD sgdwQuestDebug;
 
 #define UnitGetPlayerInfo(hUnit)	UnitGetPlrInfo(hUnit)
 
-void __fastcall QuestsFreeUnitLinks(GAME *ptGame  , QUESTLINK *pHead)
+void __fastcall QuestsFreeUnitLinks(GAME *ptGame, QUESTLINK *pHead)
 {
 	QUESTLINK *pNext;
 
@@ -185,7 +184,7 @@ void __fastcall QuestsFreeUnitLinks(GAME *ptGame  , QUESTLINK *pHead)
 	}
 }
 
-static __inline BOOL QuestsLinkUnit(GAME *ptGame, UNIT *hUnit  , QUEST *pQuest)
+static __inline BOOL QuestsLinkUnit(GAME *ptGame, UNIT *hUnit, QUEST *pQuest)
 {
 	QUESTLINK *pHead;
 
@@ -205,7 +204,7 @@ static __inline BOOL QuestsLinkUnit(GAME *ptGame, UNIT *hUnit  , QUEST *pQuest)
 	return TRUE;
 }
 
-QUEST * __fastcall QuestsFind(GAME *ptGame  , int nId  )
+QUEST * __fastcall QuestsFind(GAME *ptGame, int nId)
 {
 	QUESTHEAD *pQuestHead;
 	QUEST *pQuest;
@@ -227,7 +226,7 @@ QUEST * __fastcall QuestsFind(GAME *ptGame  , int nId  )
 	return NULL;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00543690) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function looks for a quest number in the list of a unit), dropped by the link; 1.14d still has it here (00543690) */
 QUEST * __fastcall QuestsFindOfUnit(UNIT *hUnit, int nId)
 {
 	QUESTLINK *pLink;
@@ -240,7 +239,7 @@ QUEST * __fastcall QuestsFindOfUnit(UNIT *hUnit, int nId)
 	return NULL;
 }
 
-void __fastcall QuestsAttachLevelQuest(GAME *ptGame  , UNIT *hUnit , GAMEROOM *hRoom, BOOL fAttach)
+void __fastcall QuestsAttachLevelQuest(GAME *ptGame, UNIT *hUnit, GAMEROOM *hRoom, BOOL fAttach)
 {
 	int nLevelId;
 	LEVELDATAREC *ptLevel;
@@ -265,7 +264,7 @@ void __fastcall QuestsAttachLevelQuest(GAME *ptGame  , UNIT *hUnit , GAMEROOM *h
 	}
 }
 
-BOOL __fastcall QuestsAttachUnit(GAME *ptGame  , UNIT *hUnit , int nQuest  )
+BOOL __fastcall QuestsAttachUnit(GAME *ptGame, UNIT *hUnit, int nQuest)
 {
 	QUEST *pQuest;
 	DWORD dwType;
@@ -301,7 +300,7 @@ BOOL __fastcall QuestsAttachUnit(GAME *ptGame  , UNIT *hUnit , int nQuest  )
 	return FALSE;
 }
 
-void __fastcall QuestsNpcTable(QUEST *pQuest  , void *pArg, int nNpcClass, int nIndex)
+void __fastcall QuestsNpcTable(QUEST *pQuest, void *pArg, int nNpcClass, int nIndex)
 {
 	const QUESTNPCTABLE *ptTable;
 	const struct QUESTNPCENTRY *ptEntry;
@@ -322,7 +321,7 @@ void __fastcall QuestsNpcTable(QUEST *pQuest  , void *pArg, int nNpcClass, int n
 	}
 }
 
-void __fastcall QuestsInit(GAME *ptGame  )
+void __fastcall QuestsInit(GAME *ptGame)
 {
 	QUESTHEAD *pQuestHead;
 	QUEST *pQuest;
@@ -391,7 +390,7 @@ void __fastcall QuestsInit(GAME *ptGame  )
 	ptGame->pQuestHead = pQuestHead;
 }
 
-void __fastcall QuestsFree(GAME *ptGame  )
+void __fastcall QuestsFree(GAME *ptGame)
 {
 	QUESTHEAD *pQuestHead;
 	QUEST *pQuest;
@@ -428,7 +427,7 @@ void __fastcall QuestsFree(GAME *ptGame  )
 	D2FREEPOOL(ptGame->pMemPool, pQuestHead);
 }
 
-D2SEED * __fastcall QuestsGetSeed(GAME *ptGame  )
+D2SEED * __fastcall QuestsGetSeed(GAME *ptGame)
 {
 	QUESTHEAD *pQuestHead;
 
@@ -447,7 +446,7 @@ __inline int SuperUniqueGetNumber(int nRow)
 	return sgptDataTables->ptSuperUniquesTxt[nRow].hcIdx;
 }
 
-void __fastcall QuestsUnitKilled(GAME *ptGame  , UNIT *hUnit , UNIT *hKiller)
+void __fastcall QuestsUnitKilled(GAME *ptGame, UNIT *hUnit, UNIT *hKiller)
 {
 	QUESTPARAM tParam;
 	CLIENT *ptClient;
@@ -511,7 +510,7 @@ void __fastcall QuestsUnitKilled(GAME *ptGame  , UNIT *hUnit , UNIT *hKiller)
 	QuestsUnitCallback(&tParam, fForce);
 }
 
-static void __fastcall QuestsUnitCallback(QUESTPARAM *pqParam  , BYTE fForce)
+static void __fastcall QuestsUnitCallback(QUESTPARAM *pqParam, BYTE fForce)
 {
 	UNIT *hUnit = pqParam->hEventUnit;
 
@@ -529,7 +528,7 @@ static void __fastcall QuestsUnitCallback(QUESTPARAM *pqParam  , BYTE fForce)
 	}
 }
 
-void __fastcall QuestsLevelChange(GAME *ptGame  , DWORD dwLevelOld, DWORD dwLevelNew, UNIT *hUnit  )
+void __fastcall QuestsLevelChange(GAME *ptGame, DWORD dwLevelOld, DWORD dwLevelNew, UNIT *hUnit)
 {
 	QUESTPARAM tParam;
 
@@ -541,7 +540,7 @@ void __fastcall QuestsLevelChange(GAME *ptGame  , DWORD dwLevelOld, DWORD dwLeve
 	QuestsCallback(&tParam, TRUE, FALSE);
 }
 
-static void __fastcall QuestsCallback(QUESTPARAM *pqParam  , BYTE fForce, BYTE fSameAct)
+static void __fastcall QuestsCallback(QUESTPARAM *pqParam, BYTE fForce, BYTE fSameAct)
 {
 	QUEST *pQuest;
 	GAMEROOM *hRoom;
@@ -568,7 +567,7 @@ static void __fastcall QuestsCallback(QUESTPARAM *pqParam  , BYTE fForce, BYTE f
 	}
 }
 
-void __fastcall QuestsPlayerDropped(GAME *ptGame  , UNIT *hUnit )
+void __fastcall QuestsPlayerDropped(GAME *ptGame, UNIT *hUnit)
 {
 	void *pInventory;
 	QUESTPARAM tParam;
@@ -606,7 +605,7 @@ void __fastcall QuestsPlayerDropped(GAME *ptGame  , UNIT *hUnit )
 	QuestsCallback(&tParam, TRUE, FALSE);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00543ce0) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function sends callback 0 to the quests of a unit), dropped by the link; 1.14d still has it here (00543ce0) */
 void __fastcall QuestsUnitMessage(GAME *ptGame, UNIT *hPlayer, UNIT *hUnit)
 {
 	QUESTPARAM tParam;
@@ -618,7 +617,7 @@ void __fastcall QuestsUnitMessage(GAME *ptGame, UNIT *hPlayer, UNIT *hUnit)
 	QuestsUnitCallback(&tParam, FALSE);
 }
 
-void __fastcall QuestsNpcMessage(CLIENT *ptClient  , UNIT *hUnit , UNIT *hNpc, void *pTextList)
+void __fastcall QuestsNpcMessage(CLIENT *ptClient, UNIT *hUnit, UNIT *hNpc, void *pTextList)
 {
 	QUESTPARAM tParam;
 
@@ -630,7 +629,7 @@ void __fastcall QuestsNpcMessage(CLIENT *ptClient  , UNIT *hUnit , UNIT *hNpc, v
 	QuestsCallback(&tParam, TRUE, TRUE);
 }
 
-void __fastcall QuestsNpcActivate(GAME *ptGame  , UNIT *hUnit , UNIT *hNpc)
+void __fastcall QuestsNpcActivate(GAME *ptGame, UNIT *hUnit, UNIT *hNpc)
 {
 	QUESTPARAM tParam;
 
@@ -641,7 +640,7 @@ void __fastcall QuestsNpcActivate(GAME *ptGame  , UNIT *hUnit , UNIT *hNpc)
 	QuestsCallback(&tParam, TRUE, TRUE);
 }
 
-void __fastcall QuestsItemAcquired(GAME *ptGame  , UNIT *hUnit , UNIT *hItem  )
+void __fastcall QuestsItemAcquired(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 {
 	QUESTPARAM tParam;
 
@@ -652,7 +651,7 @@ void __fastcall QuestsItemAcquired(GAME *ptGame  , UNIT *hUnit , UNIT *hItem  )
 	QuestsUnitCallback(&tParam, FALSE);
 }
 
-void __fastcall QuestsItemDropped(GAME *ptGame  , UNIT *hUnit , UNIT *hItem  )
+void __fastcall QuestsItemDropped(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 {
 	QUESTPARAM tParam;
 
@@ -663,7 +662,7 @@ void __fastcall QuestsItemDropped(GAME *ptGame  , UNIT *hUnit , UNIT *hItem  )
 	QuestsUnitCallback(&tParam, FALSE);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00543de0) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function sends callback 6), dropped by the link; 1.14d still has it here (00543de0) */
 void __fastcall QuestsUnitGone(GAME *ptGame, UNIT *hUnit)
 {
 	QUESTPARAM tParam;
@@ -675,7 +674,7 @@ void __fastcall QuestsUnitGone(GAME *ptGame, UNIT *hUnit)
 	QuestsUnitCallback(&tParam, FALSE);
 }
 
-void __fastcall QuestsUpdateTimers(GAME *ptGame  )
+void __fastcall QuestsUpdateTimers(GAME *ptGame)
 {
 	QUESTHEAD *pQuestHead;
 	QUESTTIMER *pTimer;
@@ -724,7 +723,7 @@ void __fastcall QuestsUpdateTimers(GAME *ptGame  )
 	pQuestHead->bExecuting = FALSE;
 }
 
-void __fastcall QuestsAddTimer(QUEST *pQuest  , PFNQUESTTIMER pfnTimer, DWORD dwInterval)
+void __fastcall QuestsAddTimer(QUEST *pQuest, PFNQUESTTIMER pfnTimer, DWORD dwInterval)
 {
 	QUESTHEAD *pQuestHead;
 	QUESTTIMER *pTimer;
@@ -746,7 +745,7 @@ void __fastcall QuestsAddTimer(QUEST *pQuest  , PFNQUESTTIMER pfnTimer, DWORD dw
 	pQuestHead->pTimers = pTimer;
 }
 
-void __fastcall QuestsGetStatus(QUEST *pQuest  , BYTE *pbStatus, void *pRecord)
+void __fastcall QuestsGetStatus(QUEST *pQuest, BYTE *pbStatus, void *pRecord)
 {
 	DWORD dwBit14;
 
@@ -792,7 +791,7 @@ set12:
 	*pbStatus = pQuest->bStatus;
 }
 
-void __fastcall QuestsSendAllStatus(GAME *ptGame  , UNIT *hPlayer )
+void __fastcall QuestsSendAllStatus(GAME *ptGame, UNIT *hPlayer)
 {
 	QUESTHEAD *pQuestHead;
 	QUEST *pQuest;
@@ -866,13 +865,13 @@ void __fastcall QuestsSendAllStatus(GAME *ptGame  , UNIT *hPlayer )
 	SCmdSendQuestLog(ptClient, &tStatus);
 }
 
-void __fastcall QuestsDebugMessage(GAME *ptGame  , const char *szText, const char *szFile, int nLine)
+void __fastcall QuestsDebugMessage(GAME *ptGame, const char *szText, const char *szFile, int nLine)
 {
 	if (sgdwQuestDebug)
 		PlrMsgSendChatAll(ptGame, szText, 4);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00544090) */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else sets sgdwQuestDebug), dropped by the link; 1.14d still has it here (00544090) */
 void __fastcall QuestsSetDebug(DWORD dwDebug)
 {
 	sgdwQuestDebug = dwDebug;
@@ -910,7 +909,7 @@ static __inline void __fastcall QuestsRemoveHeldItem(GAME *ptGame, UNIT *hUnit, 
 	}
 }
 
-void __fastcall QuestsRemoveItem(GAME *ptGame  , UNIT *hUnit , DWORD dwType)
+void __fastcall QuestsRemoveItem(GAME *ptGame, UNIT *hUnit, DWORD dwType)
 {
 	UNIT *hItem;
 	void *ptInventory;
@@ -923,7 +922,7 @@ void __fastcall QuestsRemoveItem(GAME *ptGame  , UNIT *hUnit , DWORD dwType)
 	}
 }
 
-void __fastcall QuestsSendStatus(GAME *ptGame  , UNIT *hPlayer , BYTE bQuest)
+void __fastcall QuestsSendStatus(GAME *ptGame, UNIT *hPlayer, BYTE bQuest)
 {
 	QUEST *pQuestInfo;
 	CLIENT *ptClient;
@@ -969,7 +968,7 @@ void __fastcall QuestsSendStatus(GAME *ptGame  , UNIT *hPlayer , BYTE bQuest)
 	}
 }
 
-void __fastcall QuestsSetStatus(QUEST *pQuest  , DWORD bStatus, void *pArg, PFNSUNITITERATE pfnIterate  , BYTE fIterate)
+void __fastcall QuestsSetStatus(QUEST *pQuest, DWORD bStatus, void *pArg, PFNSUNITITERATE pfnIterate, BYTE fIterate)
 {
 	pQuest->bStatus = bStatus;
 	if (fIterate == 1)
@@ -984,7 +983,7 @@ void __fastcall QuestsSetStatus(QUEST *pQuest  , DWORD bStatus, void *pArg, PFNS
 	}
 }
 
-void __fastcall QuestsSetState(QUEST *pQuest  , int nState, const char *szFile, int nLine)
+void __fastcall QuestsSetState(QUEST *pQuest, int nState, const char *szFile, int nLine)
 {
 	char szText[128];
 
@@ -994,7 +993,7 @@ void __fastcall QuestsSetState(QUEST *pQuest  , int nState, const char *szFile, 
 		PlrMsgSendChatAll(pQuest->ptGame, szText, 4);
 }
 
-void __fastcall QuestsMonsterMessage(GAME *ptGame  , UNIT *hUnit , DWORD dwMonsterId, WORD wMessage)
+void __fastcall QuestsMonsterMessage(GAME *ptGame, UNIT *hUnit, DWORD dwMonsterId, WORD wMessage)
 {
 	QUESTPARAM tParam;
 	UNIT *hMonster;
@@ -1028,7 +1027,7 @@ static __inline void QuestsResetQuest(GAME *ptGame, int nId)
 	pQuestInfo->bStatus = 0;
 }
 
-void __fastcall QuestsPlayerStarted(GAME *ptGame  , UNIT *hUnit , BOOL fNoReset)
+void __fastcall QuestsPlayerStarted(GAME *ptGame, UNIT *hUnit, BOOL fNoReset)
 {
 	QUESTHEAD *pQuestHead;
 	QUEST *pQuest;
@@ -1145,7 +1144,7 @@ void __fastcall QuestsPlayerStarted(GAME *ptGame  , UNIT *hUnit , BOOL fNoReset)
 	}
 }
 
-DWORD __stdcall QuestsGetPickedSet(GAME *ptGame  )
+DWORD __stdcall QuestsGetPickedSet(GAME *ptGame)
 {
 	QUESTHEAD *pQuestHead;
 
@@ -1157,7 +1156,7 @@ DWORD __stdcall QuestsGetPickedSet(GAME *ptGame  )
 	return pQuestHead->bPickedSet;
 }
 
-BOOL __stdcall QuestsTestQuest(GAME *ptGame  , int nQuest  )
+BOOL __stdcall QuestsTestQuest(GAME *ptGame, int nQuest)
 {
 	QUESTHEAD *pQuestHead;
 	QUEST *pQuest;
@@ -1175,7 +1174,7 @@ BOOL __stdcall QuestsTestQuest(GAME *ptGame  , int nQuest  )
 	return TRUE;
 }
 
-void __fastcall QuestsSendRecord(GAME *ptGame  , CLIENT *ptClient )
+void __fastcall QuestsSendRecord(GAME *ptGame, CLIENT *ptClient)
 {
 	QUESTHEAD *pQuestHead;
 	QUESTRECORDMSG tMsg;
@@ -1188,7 +1187,7 @@ void __fastcall QuestsSendRecord(GAME *ptGame  , CLIENT *ptClient )
 	SCmdSendQuestRecord(ptClient, &tMsg);
 }
 
-BOOL __fastcall QuestsNpcActive(GAME *ptGame  , UNIT *hPlayer , UNIT *hNPC  )
+BOOL __fastcall QuestsNpcActive(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC)
 {
 	QUESTHEAD *pQuestHead;
 	QUEST *pQuest;
@@ -1242,7 +1241,7 @@ BOOL __fastcall QuestsNpcActive(GAME *ptGame  , UNIT *hPlayer , UNIT *hNPC  )
 	return FALSE;
 }
 
-void __fastcall QuestsSetRecordBit(GAME *ptGame  , int nQuest, int nBit)
+void __fastcall QuestsSetRecordBit(GAME *ptGame, int nQuest, int nBit)
 {
 	QUESTHEAD *pQuestHead;
 
@@ -1252,7 +1251,7 @@ void __fastcall QuestsSetRecordBit(GAME *ptGame  , int nQuest, int nBit)
 	QuestRecordSetBit(pQuestHead->pQuestRecord, nQuest, nBit);
 }
 
-DWORD __fastcall QuestsGetRecordBit(GAME *ptGame  , int nQuest, int nBit)
+DWORD __fastcall QuestsGetRecordBit(GAME *ptGame, int nQuest, int nBit)
 {
 	QUESTHEAD *pQuestHead;
 
@@ -1262,7 +1261,7 @@ DWORD __fastcall QuestsGetRecordBit(GAME *ptGame  , int nQuest, int nBit)
 	return StepTestGridBit(pQuestHead->pQuestRecord, nQuest, nBit);
 }
 
-void __fastcall QuestsObjectSpawned(GAME *ptGame  , GAMEROOM *hRoom, int nX, int nY, int nClass)
+void __fastcall QuestsObjectSpawned(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nClass)
 {
 	void __fastcall A2Q4ObjectSpawned(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY);
 	void __fastcall A2Q4BlockerSpawned(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY);
@@ -1278,7 +1277,7 @@ void __fastcall QuestsObjectSpawned(GAME *ptGame  , GAMEROOM *hRoom, int nX, int
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 2117), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 DWORD __fastcall QuestsIsAndarielKilled(GAME *ptGame)
 {
 	DWORD __fastcall A1Q6IsBossKilled(QUEST *pQuest);
@@ -1299,7 +1298,7 @@ DWORD __fastcall QuestsIsAndarielKilled(GAME *ptGame)
 	return FALSE;
 }
 
-void __fastcall QuestsUseItem(GAME *ptGame  , UNIT *hUnit  , DWORD dwItemId)
+void __fastcall QuestsUseItem(GAME *ptGame, UNIT *hUnit, DWORD dwItemId)
 {
 	UNIT *hItem;
 	ITEMSTXT *ptItemStats;
@@ -1318,7 +1317,7 @@ void __fastcall QuestsUseItem(GAME *ptGame  , UNIT *hUnit  , DWORD dwItemId)
 		A2Q6SendLevel(ptGame, hUnit);
 }
 
-void __fastcall QuestsInitJerhynMonster(OBJINIT *ptInit  )
+void __fastcall QuestsInitJerhynMonster(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -1327,7 +1326,7 @@ void __fastcall QuestsInitJerhynMonster(OBJINIT *ptInit  )
 		A2Q4ObjInitMonster(pQuest, ptInit);
 }
 
-void __fastcall QuestsInitJerhynNpc(OBJINIT *ptInit  )
+void __fastcall QuestsInitJerhynNpc(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -1336,7 +1335,7 @@ void __fastcall QuestsInitJerhynNpc(OBJINIT *ptInit  )
 		A2Q4ObjInitNpc(pQuest, ptInit);
 }
 
-void __fastcall QuestsInitTaintedSunAltar(OBJINIT *ptInit  )
+void __fastcall QuestsInitTaintedSunAltar(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -1350,7 +1349,7 @@ void __fastcall QuestsInitTaintedSunAltar(OBJINIT *ptInit  )
 		UnitSetMode(ptInit->hObject, 2);
 }
 
-void __fastcall QuestsInitMalus(OBJINIT *ptInit  )
+void __fastcall QuestsInitMalus(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -1364,7 +1363,7 @@ void __fastcall QuestsInitMalus(OBJINIT *ptInit  )
 		UnitSetMode(ptInit->hObject, 2);
 }
 
-void __fastcall QuestsInitGibbet(OBJINIT *ptInit  )
+void __fastcall QuestsInitGibbet(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -1383,7 +1382,7 @@ void __cdecl QuestsClearGate(void)
 	sgbQuestGate = 0;
 }
 
-void __fastcall QuestsObjectOperate(GAME *ptGame  , UNIT *hObject )
+void __fastcall QuestsObjectOperate(GAME *ptGame, UNIT *hObject)
 {
 	QUEST *pQuest;
 	GAMEROOM *hRoom;
@@ -1473,7 +1472,7 @@ void __fastcall QuestsObjectOperate(GAME *ptGame  , UNIT *hObject )
 	}
 }
 
-void __fastcall QuestsInitLamTome(OBJINIT *ptInit  )
+void __fastcall QuestsInitLamTome(OBJINIT *ptInit)
 {
 	QUEST *pQuestInfo;
 
@@ -1488,7 +1487,7 @@ void __fastcall QuestsInitLamTome(OBJINIT *ptInit  )
 	A3Q1ObjectMode(pQuestInfo, ptInit);
 }
 
-void __fastcall QuestsOfferFigurineMonster(GAME *ptGame  , UNIT *hMonster)
+void __fastcall QuestsOfferFigurineMonster(GAME *ptGame, UNIT *hMonster)
 {
 	QUEST *pQuest;
 	MONSTATS *ptStats;
@@ -1503,7 +1502,7 @@ void __fastcall QuestsOfferFigurineMonster(GAME *ptGame  , UNIT *hMonster)
 		A3Q4MonsterAct(pQuest, hMonster);
 }
 
-void __fastcall QuestsReleasePickedMonster(GAME *ptGame  , UNIT *hUnit  )
+void __fastcall QuestsReleasePickedMonster(GAME *ptGame, UNIT *hUnit)
 {
 	QUESTLINK *pHead;
 	QUEST *pQuest;
@@ -1586,7 +1585,7 @@ static __inline BOOL QuestsListMetI(PLRINTRO *ptIntro, SCMDNPCINTROS *ptMsg, con
 	return fAny;
 }
 
-void __fastcall QuestsSendIntroduced(GAME *ptGame  , UNIT *hUnit , BYTE bAct)
+void __fastcall QuestsSendIntroduced(GAME *ptGame, UNIT *hUnit, BYTE bAct)
 {
 	PLRINTRO *ptIntro;
 	SCMDNPCINTROS tMsg;
@@ -1622,7 +1621,7 @@ void __fastcall QuestsSendIntroduced(GAME *ptGame  , UNIT *hUnit , BYTE bAct)
 static void __fastcall QuestsSetIntroduced(GAME *ptGame, UNIT *hUnit, BYTE bAct);
 static void __fastcall QuestsSetIntroducedList(GAME *ptGame, UNIT *hUnit, const int *pnNpcs, int nCount);
 
-void __fastcall QuestsChangedLevel(GAME *ptGame  , UNIT *hUnit , UNIT *hNpc, DWORD dwLevelNew, DWORD dwLevelOld)
+void __fastcall QuestsChangedLevel(GAME *ptGame, UNIT *hUnit, UNIT *hNpc, DWORD dwLevelNew, DWORD dwLevelOld)
 {
 
 	QUEST *pQuestInfo;
@@ -1720,7 +1719,7 @@ void __fastcall QuestsChangedLevel(GAME *ptGame  , UNIT *hUnit , UNIT *hNpc, DWO
 	}
 }
 
-void __fastcall QuestsObjectLevel(GAME *ptGame  , UNIT *hPlayer , DWORD dwLevelId, UNIT *hObject  )
+void __fastcall QuestsObjectLevel(GAME *ptGame, UNIT *hPlayer, DWORD dwLevelId, UNIT *hObject)
 {
 	PLRINFO *ptInfo;
 	CLIENT *ptClient;
@@ -1787,7 +1786,7 @@ static void __fastcall QuestsSetIntroduced(GAME *ptGame, UNIT *hUnit, BYTE bAct)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005451b0) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file tests this bit of an item), dropped by the link; 1.14d still has it here (005451b0) */
 BOOL __fastcall QuestsHasQuestItem(UNIT *hUnit)
 {
 	void *ptNode;
@@ -1852,7 +1851,7 @@ BOOL __fastcall QuestsPlayersFind(QUESTPLAYERS *pPlayers, DWORD dwUnitId)
 	return FALSE;
 }
 
-BOOL __fastcall QuestsHasPlayer(QUEST *pQuest  , DWORD dwUnitId)
+BOOL __fastcall QuestsHasPlayer(QUEST *pQuest, DWORD dwUnitId)
 {
 	int nCount;
 	int i;
@@ -1876,7 +1875,7 @@ void __fastcall QuestsPlayersClear(QUESTPLAYERS *pPlayers)
 	pPlayers->wCount = 0;
 }
 
-void __fastcall QuestsPlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall QuestsPlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	if (pQuest->tPlayers.wCount > 0)
 		QuestsPlayersRemove(&pQuest->tPlayers, UnitGetId(pqParam->hPlayer));
@@ -1931,7 +1930,7 @@ void __fastcall QuestsFindSpot(GAMEROOM *hRoom, GAMECOORD *ptCoord, int nSize, D
 	*phRoom = NULL;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005454e0) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names DungeonRoomAddNode), dropped by the link; 1.14d still has it here (005454e0) */
 void __fastcall QuestsRemoveItem(GAME *ptGame, UNIT *hItem)
 {
 	DungeonRoomAddNode(UnitGetPathRoom(hItem), UnitGetType(hItem), UnitGetId(hItem));
@@ -1941,7 +1940,7 @@ void __fastcall QuestsRemoveItem(GAME *ptGame, UNIT *hItem)
 	ITEMSFree(ptGame, hItem);
 }
 
-void __fastcall QuestsPlayerDone(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall QuestsPlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -1956,7 +1955,7 @@ void __fastcall QuestsPlayerDone(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsPlayersRemove(&pQuest->tPlayers, UnitGetId(pqParam->hPlayer));
 }
 
-void __fastcall QuestsSendPlayerRecord(GAME *ptGame  , UNIT *hUnit )
+void __fastcall QuestsSendPlayerRecord(GAME *ptGame, UNIT *hUnit)
 {
 	void *pRecord;
 
@@ -1965,7 +1964,7 @@ void __fastcall QuestsSendPlayerRecord(GAME *ptGame  , UNIT *hUnit )
 	SCmdSendQuests(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), S2C_NPC_DIALOG, 6, 0, pRecord, 0);
 }
 
-void __fastcall QuestsPlayersSetStatus(GAME *ptGame  , QUESTPLAYERS *pPlayers , int nQuest, DWORD dwEvent)
+void __fastcall QuestsPlayersSetStatus(GAME *ptGame, QUESTPLAYERS *pPlayers, int nQuest, DWORD dwEvent)
 {
 	UNIT *hPlayer;
 	void *pRecord;
@@ -1988,7 +1987,7 @@ void __fastcall QuestsPlayersSetStatus(GAME *ptGame  , QUESTPLAYERS *pPlayers , 
 	}
 }
 
-void __fastcall QuestsSendUnitMessage(UNIT *hPlayer  , UNIT *hUnit , WORD wMessage)
+void __fastcall QuestsSendUnitMessage(UNIT *hPlayer, UNIT *hUnit, WORD wMessage)
 {
 	CLIENT *ptClient;
 	SCMDNPCTEXT tMsg;
@@ -2004,13 +2003,13 @@ void __fastcall QuestsSendUnitMessage(UNIT *hPlayer  , UNIT *hUnit , WORD wMessa
 	SCmdSendUnitMessage(ptClient, &tMsg);
 }
 
-void __fastcall QuestsSetAll(GAME *ptGame  , BYTE bValue)
+void __fastcall QuestsSetAll(GAME *ptGame, BYTE bValue)
 {
 	ptGame->pQuestHead->bTrigger = bValue;
 	SUnitIterate(ptGame, UNIT_PLAYER, NULL, QuestsSendAllCb);
 }
 
-BOOL __fastcall QuestsSendAllCb(GAME *ptGame  , UNIT *hUnit  , void *pArg)
+BOOL __fastcall QuestsSendAllCb(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUESTFLAGMSG tFlag;
 
@@ -2022,7 +2021,7 @@ BOOL __fastcall QuestsSendAllCb(GAME *ptGame  , UNIT *hUnit  , void *pArg)
 	return FALSE;
 }
 
-void __fastcall QuestsTextMessage(GAME *ptGame  , UNIT *hUnit , UNIT *hNpc)
+void __fastcall QuestsTextMessage(GAME *ptGame, UNIT *hUnit, UNIT *hNpc)
 {
 	QUESTPARAM tParam;
 	SCMDNPCTEXT tMsg;
@@ -2047,14 +2046,14 @@ void __fastcall QuestsTextMessage(GAME *ptGame  , UNIT *hUnit , UNIT *hNpc)
 	QuestsSendRecord(ptGame, ptClient);
 }
 
-BOOL __fastcall QuestsPortalSpot(GAME *ptGame  , GAMECOORD *ptCoord, int nType, GAMEROOM **phRoom)
+BOOL __fastcall QuestsPortalSpot(GAME *ptGame, GAMECOORD *ptCoord, int nType, GAMEROOM **phRoom)
 {
 	if (nType == 73)
 		return A2Q6PortalSpot(ptGame, ptCoord, phRoom);
 	return FALSE;
 }
 
-BOOL __fastcall QuestsOperateObject(OBJOPERATE *pObjectParam  )
+BOOL __fastcall QuestsOperateObject(OBJOPERATE *pObjectParam)
 {
 	OBJECTSTXT *ptObjectTxt;
 	GAMECOORD tCoord;
@@ -2076,7 +2075,7 @@ BOOL __fastcall QuestsOperateObject(OBJOPERATE *pObjectParam  )
 	return FALSE;
 }
 
-void __fastcall QuestsSendFlag(UNIT *hUnit  , DWORD bQuest)
+void __fastcall QuestsSendFlag(UNIT *hUnit, DWORD bQuest)
 {
 	SCMDQUESTSTATUS tMsg;
 
@@ -2088,7 +2087,7 @@ void __fastcall QuestsSendFlag(UNIT *hUnit  , DWORD bQuest)
 	SCmdSendQuestStatus(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), &tMsg);
 }
 
-void __fastcall QuestsSendFlagInAct(UNIT *hUnit  , DWORD bQuest, DWORD bAct)
+void __fastcall QuestsSendFlagInAct(UNIT *hUnit, DWORD bQuest, DWORD bAct)
 {
 	SCMDQUESTSTATUS tMsg;
 	GAMEROOM *hRoom;
@@ -2112,7 +2111,7 @@ void __fastcall QuestsSendFlagInAct(UNIT *hUnit  , DWORD bQuest, DWORD bAct)
 	SCmdSendQuestStatus(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), &tMsg);
 }
 
-void __fastcall QuestsDropItem(QUEST *pQuest  , QUESTPARAM *pqParam , int nTreasureClass)
+void __fastcall QuestsDropItem(QUEST *pQuest, QUESTPARAM *pqParam, int nTreasureClass)
 {
 }
 
@@ -2243,7 +2242,7 @@ void __fastcall QuestsObjectPreset(GAME *ptGame, UNIT *hObject, PRESETFILELIST *
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall QuestsRemoveTimer(QUEST *pQuest, PFNQUESTTIMER pfnTimer)
 {
 	QUESTHEAD *pQuestHead;

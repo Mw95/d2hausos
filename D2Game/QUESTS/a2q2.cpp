@@ -1,4 +1,3 @@
-/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a2q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -43,7 +42,7 @@ static void __fastcall A2Q2PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
 #undef D2_THIS_FILE
 #define D2_THIS_FILE "..\\D2Game/Quests/a2q4.cpp"
-void __fastcall A2Q4StaffMade(GAME *ptGame  , UNIT *hUnit )
+void __fastcall A2Q4StaffMade(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A2Q2RECORD *pStaffRecord;
@@ -95,7 +94,7 @@ void __fastcall A2Q4StaffMade(GAME *ptGame  , UNIT *hUnit )
 	UnitClearCollision(hObject);
 }
 
-BYTE __fastcall A2Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+BYTE __fastcall A2Q2StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	UNIT *hScroll;
 	UNIT *hShaft;
@@ -177,7 +176,7 @@ BYTE __fastcall A2Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameReco
 #undef D2_THIS_FILE
 #define D2_THIS_FILE "..\\D2Game/Quests/a2q2.cpp"
 
-void __fastcall A2Q2Init(QUEST *pQuest  )
+void __fastcall A2Q2Init(QUEST *pQuest)
 {
 	A2Q2RECORD *pRecord;
 	int i;
@@ -207,7 +206,7 @@ void __fastcall A2Q2Init(QUEST *pQuest  )
 	pQuest->bStatus = 13;
 }
 
-void __fastcall A2Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	WORD wNpcClass;
 	WORD wMessage;
@@ -257,7 +256,7 @@ void __fastcall A2Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A2Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -298,7 +297,7 @@ void __fastcall A2Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, pqParam->pTextList, dwClass, bItem);
 }
 
-void __fastcall A2Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	if (pqParam->dwLevelOld == 40)
 		QuestsPlayerLeft(pQuest, pqParam);
@@ -346,7 +345,7 @@ BYTE __fastcall A2Q1IsDone(GAME *ptGame)
 	return TRUE;
 }
 
-void __fastcall A2Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2ItemAcquired(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	ITEMSTXT *ptItemStats;
 	GAME *ptGame;
@@ -393,7 +392,7 @@ void __fastcall A2Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 		A2Q2PieceAcquired(pQuest, pqParam, dwBit3);
 }
 
-BOOL __fastcall A2Q2NeedsStatus(GAME *ptGame  , UNIT *hUnit )
+BOOL __fastcall A2Q2NeedsStatus(GAME *ptGame, UNIT *hUnit)
 {
 	PLRINFO *ptInfo;
 	QUESTBITARRAY *pRecord;
@@ -405,7 +404,7 @@ BOOL __fastcall A2Q2NeedsStatus(GAME *ptGame  , UNIT *hUnit )
 	return TRUE;
 }
 
-void __fastcall A2Q2ItemDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2ItemDropped(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	ITEMSTXT *ptItemStats;
 	GAME *ptGame;
@@ -425,7 +424,7 @@ void __fastcall A2Q2ItemDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestRecordClearBit(pRecord, 10, 5);
 }
 
-void __fastcall A2Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;

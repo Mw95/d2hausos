@@ -1,4 +1,3 @@
-/* The statement logic of the percent helper and the inline record getters follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #ifndef LEVEL_ACT_1_TOWN
 #define LEVEL_ACT_1_TOWN 1
 #endif

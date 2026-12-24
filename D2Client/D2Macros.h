@@ -4,7 +4,6 @@
 #include "Macros.h"
 #include "GameData.h"
 
-
 #define D2ASSERTEXPR(expr) \
 	((expr) ? (void)0 : (ErrorManagerAssert(#expr, D2_THIS_FILE, __LINE__), exit(-1)))
 

@@ -1,4 +1,3 @@
-/* The statement logic of UIUseItemDrawContents and UIUseItemDrawPanel follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\useitem.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
@@ -8,18 +7,18 @@
 
 struct USEITEMBUTTON
 {
- 	WORD		wString;
- 	int			nHintX;
- 	int			nHintY;
- 	int			nX;
- 	int			nY;
- 	int			nLeft;
- 	int			nRight;
- 	int			nTop;
- 	int			nBottom;
- 	DWORD		dwFrame;
- 	BYTE		fPressed;
- 	BYTE		fHeld;
+	WORD		wString;
+	int			nHintX;
+	int			nHintY;
+	int			nX;
+	int			nY;
+	int			nLeft;
+	int			nRight;
+	int			nTop;
+	int			nBottom;
+	DWORD		dwFrame;
+	BYTE		fPressed;
+	BYTE		fHeld;
 };
 
 #pragma pack(pop)
@@ -66,7 +65,7 @@ static void __fastcall UIUseItemToggleItem(UNIT *hItem);
 static void __fastcall UIUseItemDrawContents(void);
 void __fastcall UIUseItemOpenPanel(void);
 
-/* STAND-IN: dead function (1.14d has it without a caller, 004bf9c0, in front of UIUseItemInit; every line number of the file is 1.10's) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d has it without a caller (004bf9c0, in front of UIUseItemInit; every line number of the file is 1.10's) */
 void __fastcall UIUseItemNothing(void)
 {
 }
@@ -499,7 +498,7 @@ void __fastcall UIUseItemDrawPanel(void)
 	D2ASSERT(0);
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 004c0080, between the lines 708 and 797; every line number of the file is 1.10's) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d has it without a caller (004c0080, between the lines 708 and 797; every line number of the file is 1.10's) */
 void __fastcall UIUseItemNothingSecond(void)
 {
 }

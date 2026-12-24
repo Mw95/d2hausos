@@ -1,4 +1,3 @@
-/* The statement logic of the account and mail pages follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "D2Launch.h"
 
 static DWORD sgadwBNetUnused[9] = {0}; /* STAND-IN: dead data: 1.10 0x6fa3b814-0x6fa3b837, 36 bytes of .bss nothing references: all zero, so no strings and no table; 44 bytes in 1.04b - 1.09d, none in 1.03, no clear place in 1.14d. At the end of BNet.cpp it gives the same file; 1.10 beta 1 still has BNetConnect and BNetError there but not these bytes, so rather here or in the eighth file */

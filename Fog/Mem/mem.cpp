@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\Mem\\mem.cpp"	/* The statement logic of MemPoolSystemInit follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\Mem\\mem.cpp"
 #include "FogLocal.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -26,7 +26,6 @@ extern const DWORD gdwInvBitMasks[32];
 
 struct D2POOL;
 
-
 struct D2POOLLARGEHDR
 {
 	D2POOLLARGEHDR	*pNext;
@@ -34,44 +33,43 @@ struct D2POOLLARGEHDR
 
 struct D2POOLBLOCK
 {
- 	BYTE		*pbElements;
- 	DWORD		*pUsageTable;
- 	int			nUsedElements;
- 	D2POOLBLOCK	*ptPrev;
- 	D2POOLBLOCK	*ptNext;
- 	D2POOL		*ptPool;
+	BYTE		*pbElements;
+	DWORD		*pUsageTable;
+	int			nUsedElements;
+	D2POOLBLOCK	*ptPrev;
+	D2POOLBLOCK	*ptNext;
+	D2POOL		*ptPool;
 };
 
 struct D2POOL
 {
- 	CRITICAL_SECTION	tLock;
- 	int			nElementSize;
- 	int			nMemBlocksPerPool;
- 	int			nBlockBytes;
- 	int			nNumPoolBlocks;
- 	D2POOLBLOCK	*ptHead;
- 	D2POOLBLOCK	*pTail;
+	CRITICAL_SECTION	tLock;
+	int			nElementSize;
+	int			nMemBlocksPerPool;
+	int			nBlockBytes;
+	int			nNumPoolBlocks;
+	D2POOLBLOCK	*ptHead;
+	D2POOLBLOCK	*pTail;
 };
 
 struct D2POOLTREE
 {
- 	D2POOLBLOCK	*ptPoolBlock;
- 	BYTE		*pbElements;
+	D2POOLBLOCK	*ptPoolBlock;
+	BYTE		*pbElements;
 };
-
 
 struct D2POOLSYSTEM
 {
- 	BOOL		fDisabled;
- 	CRITICAL_SECTION	tLock;
- 	int			nPools;
- 	D2POOL		tPools[D2POOL_MAX_POOLS];
- 	int			nNumTreeEntries;
- 	int			nMaxPoolBlocks;
- 	D2POOLTREE	*ptBlockTree;
- 	D2POOLLARGEHDR	*ptLargeBlocks[D2POOL_LARGE_HASH];
- 	int			nPoolBytes;
- 	char		szName[32];
+	BOOL		fDisabled;
+	CRITICAL_SECTION	tLock;
+	int			nPools;
+	D2POOL		tPools[D2POOL_MAX_POOLS];
+	int			nNumTreeEntries;
+	int			nMaxPoolBlocks;
+	D2POOLTREE	*ptBlockTree;
+	D2POOLLARGEHDR	*ptLargeBlocks[D2POOL_LARGE_HASH];
+	int			nPoolBytes;
+	char		szName[32];
 };
 
 struct D2MEMORYSYSTEM
@@ -132,7 +130,6 @@ int MemGetPoolClass(int nSize)
 		__asm mov nBit, eax \
 	}
 
-
 #define MEMCHECKOUTOFMEMORY(p, ptPoolSystem, pszText) \
 	if (!(p)) \
 	{ \
@@ -183,7 +180,6 @@ void * __fastcall MemLargeAlloc(D2POOLSYSTEM *ptPoolSystem, int nSize, const cha
 	return pHdr + 1;
 }
 
-
 static void __fastcall MemLargeUnlink(D2POOLSYSTEM *ptPoolSystem, int nHash, D2POOLLARGEHDR *pPrev, D2POOLLARGEHDR *pHdr)
 {
 	if (!pPrev)
@@ -191,7 +187,6 @@ static void __fastcall MemLargeUnlink(D2POOLSYSTEM *ptPoolSystem, int nHash, D2P
 	else
 		pPrev->pNext = pHdr->pNext;
 }
-
 
 void __fastcall MemLargeFree(D2POOLSYSTEM *ptPoolSystem, void *pMemory, const char *pszFile, int nLine)
 {
@@ -268,12 +263,10 @@ static __inline int MemPoolBlockBytes(D2POOL *pPool)
 	return pPool->nBlockBytes + MemPoolUsageBytes(pPool) + sizeof(D2POOLBLOCK);
 }
 
-
 static __inline int MemGetPoolIndex(int nSize)
 {
 	return nSize <= 16 ? 0 : MemGetPoolClass(nSize) - 4;
 }
-
 
 #define MEMTREEGROW(ptPoolSystem) \
 	if ((ptPoolSystem)->nNumTreeEntries >= (ptPoolSystem)->nMaxPoolBlocks) \
@@ -556,7 +549,6 @@ static __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *p
 	FOG_LEAVE_CRITICAL_SECTION(&ptPoolSystem->tLock);
 	return pPoolBlock;
 }
-
 
 static __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
 {
@@ -901,7 +893,6 @@ DWORD __cdecl MemPoolSystemInit(D2POOLSYSTEM **pptPoolSystem, const char *pszNam
 		SStrCopy(ptPoolSystem->szName, pszName, sizeof(ptPoolSystem->szName));
 		ptPoolSystem->szName[sizeof(ptPoolSystem->szName) - 1] = '\0';
 	}
-
 	nValue = MemGetPoolIndex(nLargestSize);
 	nPools = nValue + 1;
 #line 2148
@@ -946,8 +937,6 @@ void __cdecl MemPoolSystemDisable(D2POOLSYSTEM *ptPoolSystem, BOOL fDisable)
 	FOG_LEAVE_CRITICAL_SECTION(&ptSystem->tLock);
 }
 
-
-
 void __cdecl MemPoolSystemDebug(D2POOLSYSTEM *ptPoolSystem)
 {
 }
@@ -967,7 +956,6 @@ DWORD __cdecl MemPoolSystemGetSize(D2POOLSYSTEM *ptPoolSystem)
 	FOG_LEAVE_CRITICAL_SECTION(&ptSystem->tLock);
 	return dwSize;
 }
-
 
 int __fastcall MemPoolGetActualSize(void *pMemory)
 {

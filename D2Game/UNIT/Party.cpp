@@ -1,4 +1,3 @@
-/* The statement logic of PartyCountMembers and PartyShareGold follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\UNIT\\Party.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -14,7 +13,7 @@
 static void __fastcall PartyAddLevel(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall PartyCountLiving(GAME *ptGame, UNIT *hUnit, void *pArg);
 
-void __fastcall PartySystemCreate(GAME *ptGame  )
+void __fastcall PartySystemCreate(GAME *ptGame)
 {
 	PARTYSYSTEM *ptSystem;
 
@@ -31,7 +30,7 @@ void __fastcall PartySystemCreate(GAME *ptGame  )
 	ptGame->hParty = ptSystem;
 }
 
-void __fastcall PartySystemFree(GAME *ptGame  )
+void __fastcall PartySystemFree(GAME *ptGame)
 {
 	PARTYSYSTEM *ptSystem;
 	PARTY *ptParty;
@@ -90,7 +89,7 @@ static __inline WORD PartyDrawId(GAME *ptGame)
 	return wId;
 }
 
-WORD __fastcall PartyCreate(GAME *ptGame  )
+WORD __fastcall PartyCreate(GAME *ptGame)
 {
 	PARTYSYSTEM *ptSystem;
 	PARTY *ptParty;
@@ -109,7 +108,7 @@ WORD __fastcall PartyCreate(GAME *ptGame  )
 	return ptParty->wId;
 }
 
-static __inline void PartyDelete(GAME *ptGame, PARTY *ptParty  )
+static __inline void PartyDelete(GAME *ptGame, PARTY *ptParty)
 {
 	PARTYMEMBER *ptMember;
 	PARTYMEMBER *ptNextMember;
@@ -177,7 +176,7 @@ static __inline PARTY *PartyFind(GAME *ptGame, WORD wParty)
 	return NULL;
 }
 
-BOOL __fastcall PartyAddPlayer(GAME *ptGame  , WORD wParty, UNIT *hPlayer  )
+BOOL __fastcall PartyAddPlayer(GAME *ptGame, WORD wParty, UNIT *hPlayer)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptNode;
@@ -233,7 +232,7 @@ int __fastcall PartyCountMembers(GAME *ptGame, WORD wParty)
 	return nMembers;
 }
 
-void __fastcall PartyRemovePlayer(GAME *ptGame  , UNIT *hPlayer )
+void __fastcall PartyRemovePlayer(GAME *ptGame, UNIT *hPlayer)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -272,7 +271,7 @@ void __fastcall PartyRemovePlayer(GAME *ptGame  , UNIT *hPlayer )
 	PartyRemove(ptGame, wParty);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; live until 1.09d, and 1.14d still has it between PartyShareGold and PartySendLives, uncalled */
+/* STAND-IN: dead function: no caller in 1.10 (PartyAddLevel, its callback, would have stayed), dropped by the link; live until 1.09d, and 1.14d still has it between PartyShareGold and PartySendLives, uncalled */
 int __fastcall PartyGetLevelSum(GAME *ptGame, UNIT *hUnit)
 {
 	int nLevels;
@@ -293,7 +292,7 @@ int PartyCountLivingInLevel(GAME *ptGame, UNIT *hUnit)
 	return nLiving;
 }
 
-void __fastcall PartyCountLiving(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall PartyCountLiving(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	if (!hUnit)
 		return;
@@ -302,7 +301,7 @@ void __fastcall PartyCountLiving(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	(*(int *)pArg)++;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the callback of PartyGetLevelSum, live until 1.09d; 1.14d still has it, three lines behind PartyCountLiving */
+/* STAND-IN: dead function: no caller in 1.10 (as a callback it would have stayed), dropped by the link; the callback of PartyGetLevelSum, live until 1.09d; 1.14d still has it, three lines behind PartyCountLiving */
 static void __fastcall PartyAddLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	if (SUnitIsDead(hUnit))
@@ -310,7 +309,7 @@ static void __fastcall PartyAddLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 	*(int *)pArg += StatsUnitGetValue(hUnit, STATS_LEVEL, 0);
 }
 
-void __fastcall PartyForEach(GAME *ptGame  , WORD wParty, PFNPARTYCALLBACK pfnCallback, void *pArg)
+void __fastcall PartyForEach(GAME *ptGame, WORD wParty, PFNPARTYCALLBACK pfnCallback, void *pArg)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -327,7 +326,7 @@ void __fastcall PartyForEach(GAME *ptGame  , WORD wParty, PFNPARTYCALLBACK pfnCa
 	}
 }
 
-void __fastcall PartyForEachInLevel(GAME *ptGame  , UNIT *hUnit , PFNPARTYCALLBACK pfnCallback, void *pArg)
+void __fastcall PartyForEachInLevel(GAME *ptGame, UNIT *hUnit, PFNPARTYCALLBACK pfnCallback, void *pArg)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -383,7 +382,7 @@ static __inline void PartyCalcGold(UNIT *hUnit, int nGold, int *pnGive, int *pnL
 	}
 }
 
-int __fastcall PartyShareGold(GAME *ptGame  , UNIT *hUnit , int nGold)
+int __fastcall PartyShareGold(GAME *ptGame, UNIT *hUnit, int nGold)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -440,7 +439,7 @@ int __fastcall PartyShareGold(GAME *ptGame  , UNIT *hUnit , int nGold)
 	return nLeft;
 }
 
-void __fastcall PartySendLives(GAME *ptGame  , UNIT *hUnit )
+void __fastcall PartySendLives(GAME *ptGame, UNIT *hUnit)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;
@@ -464,7 +463,7 @@ void __fastcall PartySendLives(GAME *ptGame  , UNIT *hUnit )
 	}
 }
 
-WORD __fastcall PartyGetId(GAME *ptGame  , UNIT *hPlayer )
+WORD __fastcall PartyGetId(GAME *ptGame, UNIT *hPlayer)
 {
 	PARTY *ptParty;
 	PARTYMEMBER *ptMember;

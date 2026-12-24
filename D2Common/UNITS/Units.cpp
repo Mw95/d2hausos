@@ -1,4 +1,3 @@
-/* The statement logic of the functions that 1.10 rewrote, the weapon class reader, UnitReadRoom, UnitIsBarbarian and the functions from UnitGetOverlayHeightClass to UnitIsNearObject, UnitGetWeaponNumber, UnitGetTypeFlags, UnitKeepLinkedUnit, UnitSetLinkedUnit, UnitUpdateMonsterSpeed, UnitGetModeSpeedBase, UnitInitModeAnim and UnitTestLineCollision follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\UNITS\\Units.cpp"
 #include "../D2Common.h"
 #include "../GameNumbers.h"
@@ -158,7 +157,7 @@ void __stdcall UnitFree(PTUNIT ptUnit)
 	}
 }
 
-/* STAND-IN: dead function: uncalled since 1.06b (in 1.06b's image), uncalled in 1.14d at the same place; its lines 1705, 1707 fit 1.10's gap 1694 - 1726 */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its lines 1705 and 1707); uncalled since 1.06b (in 1.06b's image), uncalled in 1.14d at the same place; its lines 1705, 1707 fit 1.10's gap 1694 - 1726 */
 void __fastcall UnitSetRoomTilePath(PTUNIT ptUnit, int nX, int nY, int nTargetX, int nTargetY)
 {
 	PTUNITAUXBLOCK ptAux;
@@ -422,7 +421,7 @@ void __stdcall UnitGetScreenPosition(PTUNIT ptUnit, GAMECOORD *ptOut)
 	ptOut->dwY = PathGetScreenY(ptUnit->ptPath);
 }
 
-/* STAND-IN: dead function: uncalled since 1.06b (in 1.06b's image), uncalled in 1.14d at the same place; 24 and 13 lines to its neighbours as in 1.09d */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its lines 2041 and 2043); uncalled since 1.06b (in 1.06b's image), uncalled in 1.14d at the same place; 24 and 13 lines to its neighbours as in 1.09d */
 void __fastcall UnitSetRoomTileGameCoord(PTUNIT ptUnit, int nX, int nY)
 {
 	PTUNITAUXBLOCK ptAux;
@@ -598,7 +597,7 @@ void __stdcall UnitSetTargetStrict(PTUNIT ptUnit, HUNIT hTarget)
 	PathSetTarget(ptUnit->ptPath, hTarget);
 }
 
-/* STAND-IN: dead function: uncalled in 1.06b's image and in 1.14d at the same place; 88 lines from 2264 to 2352 in both 1.10 and 1.14d, 74 in 1.06b and 1.09d */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file has its text); uncalled in 1.06b's image and in 1.14d at the same place; 88 lines from 2264 to 2352 in both 1.10 and 1.14d, 74 in 1.06b and 1.09d */
 void __stdcall UnitUpdateMonsterSpeed(PTUNIT ptUnit)
 {
 	PTMONSTATS ptMonStats;

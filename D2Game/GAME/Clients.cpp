@@ -1,4 +1,3 @@
-/* The statement logic of ClientUpdateSummary, ClientAddNear, ClientStoreNear, ClientsRemove and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Clients.cpp"
 #include <stdio.h>
 #include "../D2game.h"
@@ -482,7 +481,7 @@ void __fastcall ClientUpdateSummary(CLIENT *ptClient, BYTE *pbOut)
 		*pbSummary = 0;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 975), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall ClientReadGfx(CLIENT *ptClient, UNIT *hUnit, BYTE *pbOut, DWORD nSize)
 {
 	BYTE abUnused[16];
@@ -493,7 +492,7 @@ void __fastcall ClientReadGfx(CLIENT *ptClient, UNIT *hUnit, BYTE *pbOut, DWORD 
 	INVENTORYWriteSaveHeaderItems(hUnit, pbOut, abUnused);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 986), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall ClientReadColors(CLIENT *ptClient, UNIT *hUnit, BYTE *pbOut, DWORD nSize)
 {
 	BYTE abUnused[16];
@@ -919,7 +918,7 @@ void __fastcall ClientSetRoom(CLIENT *ptClient, GAMEROOM *hRoom)
 	ptClient->hRoom = hRoom;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00538230, 0053a280): the lines from 1951 to 2565 of 1.14d are 32 more than 1.10's, here too */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 1934), dropped by the link; 1.14d still has it here (00538230, 0053a280): the lines from 1951 to 2565 of 1.14d are 32 more than 1.10's, here too */
 GAMEROOM *__fastcall ClientGetRoom(CLIENT *ptClient)
 {
 #line 1934
@@ -978,7 +977,7 @@ void __fastcall ClientSetChecksum(CLIENT *ptClient, DWORD dwValue)
 	ptClient->dwChecksum = dwValue;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 2038), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 BYTE __fastcall ClientGetSaveAct(CLIENT *ptClient)
 {
 #line 2038
@@ -986,7 +985,7 @@ BYTE __fastcall ClientGetSaveAct(CLIENT *ptClient)
 	return ptClient->bSaveAct;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 2050), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall ClientSetSaveAct(CLIENT *ptClient, BYTE bAct)
 {
 #line 2050
@@ -994,7 +993,7 @@ void __fastcall ClientSetSaveAct(CLIENT *ptClient, BYTE bAct)
 	ptClient->bSaveAct = bAct;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded; SUnitSendNewToClient, which calls it, is dropped as well), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall ClientUnitEntered(CLIENT *ptClient, UNIT *hUnit)
 {
 	void __fastcall SUnitMsgSendUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient);
@@ -1023,7 +1022,7 @@ void __fastcall ClientUnitEntered(CLIENT *ptClient, UNIT *hUnit)
 	SUnitMsgSendUnit(ptGame, hUnit, ptClient);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall ClientUnitLeft(CLIENT *ptClient, UNIT *hUnit)
 {
 	void __fastcall SUnitMsgSendRemove(UNIT *hUnit, CLIENT *ptClient);
@@ -1132,7 +1131,7 @@ void __fastcall ClientSetField42c(CLIENT *ptClient, DWORD dwValue)
 	ptClient->dwField42cNew = dwValue;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 2409), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 DWORD __fastcall ClientGetField42c(CLIENT *ptClient)
 {
 #line 2409
@@ -1186,7 +1185,7 @@ char * __fastcall ClientGetName(CLIENT *ptClient)
 	return ptClient->szName;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 2519), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall ClientSetSeesOtherTags(CLIENT *ptClient, BOOL fSees)
 {
 #line 2519
@@ -1695,7 +1694,7 @@ BOOL __fastcall ClientLongMovesFull(GAME *ptGame, UNIT *hUnit)
 	return TRUE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00539470) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has their lines 3320 and 1945), dropped by the link; 1.14d still has it here (00539470) */
 DWORD __fastcall ClientGetLocale(CLIENT *ptClient)
 {
 #line 3320
@@ -1722,7 +1721,7 @@ UNIT *__fastcall ClientGetLifeManaUnit(GAME *ptGame, CLIENT *ptClient)
 	return hUnit;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall ClientChangeClass(CLIENT *ptClient, DWORD dwClass)
 {
 	UNIT *hUnit;

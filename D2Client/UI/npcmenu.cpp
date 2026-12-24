@@ -1,4 +1,3 @@
-/* The statement logic of UINPCMenuOnTransactionResult follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\npcmenu.cpp"
 #define PlayerClearKept_IN_FILE
 #include "D2Client.h"
@@ -16,110 +15,110 @@ struct NPCRECORD;
 
 struct UISTATEITEM
 {
- 	WORD		wNameString;
- 	BYTE		unobserved_02[2];
- 	DWORD		dwSeed;
- 	BOOL		fUsed;
- 	BYTE		unobserved_0c[4];
+	WORD		wNameString;
+	BYTE		unobserved_02[2];
+	DWORD		dwSeed;
+	BOOL		fUsed;
+	BYTE		unobserved_0c[4];
 };
 struct UISTATE
 {
- 	BYTE		field_00;
- 	BYTE		fText;
- 	BYTE		bEntriesRolled;
- 	DWORD		CurrentState;
- 	BYTE		unobserved_07[4];
- 	DWORD		dwPlayerGold;
- 	WORD		wScrollText;
- 	WORD		wFollowUpText;
- 	WORD		wChosenText;
- 	NPCRECORD	*ptRecord;
- 	DWORD		dwRecordIndex;
- 	UISTATEITEM	atItems[10];
- 	DWORD		dwNpcId;
- 	BOOL		fNpc;
- 	DWORD		dwNpcClass;
- 	DWORD		Transaction;
- 	BYTE		unobserved_cd[4];
- 	DWORD		dwQuestMessagePending;
- 	WORD		wQuestMessageKind;
- 	DWORD		dwSoldFromCursor;
- 	struct QUESTBITARRAY	*dwPlayerQuestRecord;
- 	struct QUESTBITARRAY	*dwGameQuestRecord;
- 	DWORD		field_e3;
- 	DWORD		field_e7;
- 	DWORD		dwWaitLimitTick;
- 	DWORD		dwWaitEndTick;
- 	DWORD		dwBoughtItemSound;
- 	DIALOG		*hDialogConfirm;
- 	DIALOG		*hDialogResults;
- 	DIALOG		*hDialogWaiting;
- 	DIALOG		*hDialogMainMenu;
- 	DIALOG		*hDialogTalkMenu;
- 	DIALOG		*hDialogHireList;
- 	DIALOG		*hDialogInterrupt;
- 	DWORD		dwPrice;
- 	ListBoxWrapper	*ptList;
- 	SCMD_23		tCmd;
- 	DWORD		dwItemAnswerPending;
- 	WORD		awTextsShown[10];
- 	WORD		wNumTextsShown;
- 	DWORD		dwTradeKind;
- 	BOOL		fSound;
- 	DWORD		dwSound;
- 	DWORD		field_150;
- 	DWORD		field_154;
- 	DWORD		dwUpdateTick;
+	BYTE		field_00;
+	BYTE		fText;
+	BYTE		bEntriesRolled;
+	DWORD		CurrentState;
+	BYTE		unobserved_07[4];
+	DWORD		dwPlayerGold;
+	WORD		wScrollText;
+	WORD		wFollowUpText;
+	WORD		wChosenText;
+	NPCRECORD	*ptRecord;
+	DWORD		dwRecordIndex;
+	UISTATEITEM	atItems[10];
+	DWORD		dwNpcId;
+	BOOL		fNpc;
+	DWORD		dwNpcClass;
+	DWORD		Transaction;
+	BYTE		unobserved_cd[4];
+	DWORD		dwQuestMessagePending;
+	WORD		wQuestMessageKind;
+	DWORD		dwSoldFromCursor;
+	struct QUESTBITARRAY	*dwPlayerQuestRecord;
+	struct QUESTBITARRAY	*dwGameQuestRecord;
+	DWORD		field_e3;
+	DWORD		field_e7;
+	DWORD		dwWaitLimitTick;
+	DWORD		dwWaitEndTick;
+	DWORD		dwBoughtItemSound;
+	DIALOG		*hDialogConfirm;
+	DIALOG		*hDialogResults;
+	DIALOG		*hDialogWaiting;
+	DIALOG		*hDialogMainMenu;
+	DIALOG		*hDialogTalkMenu;
+	DIALOG		*hDialogHireList;
+	DIALOG		*hDialogInterrupt;
+	DWORD		dwPrice;
+	ListBoxWrapper	*ptList;
+	SCMD_23		tCmd;
+	DWORD		dwItemAnswerPending;
+	WORD		awTextsShown[10];
+	WORD		wNumTextsShown;
+	DWORD		dwTradeKind;
+	BOOL		fSound;
+	DWORD		dwSound;
+	DWORD		field_150;
+	DWORD		field_154;
+	DWORD		dwUpdateTick;
 };
 
 struct NPCMENUTRADE
 {
- 	BYTE		bHasItem;
- 	DWORD		dwItemClassId;
- 	DWORD		dwItemId;
- 	DWORD		dwCancelTick;
- 	DWORD		dwNumCancelled;
- 	DWORD		dwSendTick;
- 	Unicode		wszText[40];
+	BYTE		bHasItem;
+	DWORD		dwItemClassId;
+	DWORD		dwItemId;
+	DWORD		dwCancelTick;
+	DWORD		dwNumCancelled;
+	DWORD		dwSendTick;
+	Unicode		wszText[40];
 };
 
 struct NPCENTRY
 {
- 	WORD		wText;
- 	BYTE		bQuestTest;
- 	DWORD		dwQuestTestWanted;
- 	DWORD		dwQuest;
- 	DWORD		dwPlayerClass;
+	WORD		wText;
+	BYTE		bQuestTest;
+	DWORD		dwQuestTestWanted;
+	DWORD		dwQuest;
+	DWORD		dwPlayerClass;
 };
 
 struct NPCRECORD
 {
- 	DWORD		dwClass;
- 	BYTE		field_04;
- 	NPCENTRY	*ptEntries;
- 	int		dwEntries;
- 	int		dwEntry;
- 	BYTE		bEntrySaid;
- 	BYTE		field_12;
- 	BYTE		field_13;
- 	BYTE		bNoIntroduction;
- 	BYTE		bGreetingDue;
+	DWORD		dwClass;
+	BYTE		field_04;
+	NPCENTRY	*ptEntries;
+	int		dwEntries;
+	int		dwEntry;
+	BYTE		bEntrySaid;
+	BYTE		field_12;
+	BYTE		field_13;
+	BYTE		bNoIntroduction;
+	BYTE		bGreetingDue;
 };
 
 struct NPCMENU
 {
- 	DWORD		dwClass;
- 	int		nItems;
- 	WORD		awString[5];
- 	PFNUIWIDGET	apfn[5];
- 	BYTE		bOpenAfterText;
+	DWORD		dwClass;
+	int		nItems;
+	WORD		awString[5];
+	PFNUIWIDGET	apfn[5];
+	BYTE		bOpenAfterText;
 };
 
 struct NPCTEXTSWAP
 {
- 	DWORD		dwClass;
- 	WORD		wFrom;
- 	WORD		wTo;
+	DWORD		dwClass;
+	WORD		wFrom;
+	WORD		wTo;
 };
 
 struct NPCMENUBLOCK
@@ -147,30 +146,30 @@ struct NPCMENUBLOCK
 
 struct NPCMENULINE
 {
- 	DWORD		dwClass;
- 	DWORD		dwQuest;
- 	DWORD		dwQuestFlag;
- 	BOOL		fSet;
- 	PFNUIWIDGET	pfn;
+	DWORD		dwClass;
+	DWORD		dwQuest;
+	DWORD		dwQuestFlag;
+	BOOL		fSet;
+	PFNUIWIDGET	pfn;
 };
 
 struct HIREOFFER
 {
- 	int			nId;
- 	int			nLevel;
- 	int			nLife;
- 	int			nStrength;
- 	int			nDexterity;
- 	int			nCost;
- 	int			nExperience;
- 	int			nDefense;
- 	int			nDamageMin;
- 	int			nDamageMax;
- 	int			nShare;
- 	int			nResist;
- 	int			nDescription;
- 	BOOL		fValid;
- 	WORD		wFlags;
+	int			nId;
+	int			nLevel;
+	int			nLife;
+	int			nStrength;
+	int			nDexterity;
+	int			nCost;
+	int			nExperience;
+	int			nDefense;
+	int			nDamageMin;
+	int			nDamageMax;
+	int			nShare;
+	int			nResist;
+	int			nDescription;
+	BOOL		fValid;
+	WORD		wFlags;
 };
 
 #define HealPlayer			6

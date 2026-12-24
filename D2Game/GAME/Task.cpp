@@ -1,4 +1,3 @@
-/* The statement logic of TaskProcessGame, TaskQueueRequeue and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Task.cpp"
 #define LINKLIST_BODIES_AT_END
 #include "../D2game.h"
@@ -16,10 +15,10 @@
 
 struct TASKQUEUE
 {
- 	DWORD		dwTaskQ;
- 	int			nTasks;
- 	LINK		tTasks;
- 	LINK		tLink;
+	DWORD		dwTaskQ;
+	int			nTasks;
+	LINK		tTasks;
+	LINK		tLink;
 };
 typedef struct TASKQUEUE TASKQUEUE;
 typedef TASKQUEUE *TASKQUEUES[TASKQSLOTS];
@@ -144,7 +143,7 @@ void __cdecl TaskFreeQueues(void)
 	sgtTasksLock.Leave();
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00564940, 00564950) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (00564940, 00564950) */
 void __fastcall TaskNothing(void *pUnused)
 {
 }

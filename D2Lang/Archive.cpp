@@ -1,4 +1,3 @@
-/* The statement logic of ArchiveOpenFile and ArchiveAllocBufferAndRead follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Hell\\SRC\\Archive.cpp"
 #include <windows.h>
 #include "Archive.h"

@@ -1,4 +1,3 @@
-/* The statement logic of RosterPetsGetOwnerRelation follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\RosterPets.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
@@ -140,7 +139,7 @@ void __fastcall RosterPetsRemove(DWORD dwId)
 	}
 }
 
-/* STAND-IN: dead function: 1.14d has it without a caller (00478d10, exact by its compiler); all assert lines round it are 1.10's, 209 to 549 (name ours) */
+/* STAND-IN: dead function: no caller in 1.10 (the only live function with its calls, RosterPetsGetOwnerRelation, tests the type of the pet between them); 1.14d has it without a caller (00478d10, exact by its compiler); all assert lines round it are 1.10's, 209 to 549 (name ours) */
 int __fastcall RosterPetsTestOwner(DWORD dwId)
 {
 	ROSTERPET *ptPet;
@@ -319,7 +318,7 @@ DWORD __fastcall RosterPetsGetLife(DWORD dwId)
 	return 0;
 }
 
-/* STAND-IN: dead functions: in the image until 1.06b, without a caller in 1.14d at the same place (line gap 209 - 549 equal) */
+/* STAND-IN: dead functions: no caller in 1.10 (nothing else reads the two dwords; for RosterPetsGetWord it is not known); in the image until 1.06b, without a caller in 1.14d at the same place (line gap 209 - 549 equal) */
 void __fastcall RosterPetsGetUnsetDwords(DWORD dwId, DWORD *pdwArg2, DWORD *pdwArg3)
 {
 	ROSTERPET *ptPet;

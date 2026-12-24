@@ -1,4 +1,3 @@
-/* The statement logic of A2Q6IsNotStarted, A2Q6IsAtStart, A2Q6IsTombFound and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "..\\D2Game/Quests/a2q6.cpp"
 #include "D2Macros.h"
@@ -71,12 +70,12 @@ void __fastcall A2Q6PartyDone(GAME *ptGame, UNIT *hUnit, void *pArg);
 void __fastcall A2Q6NearPlayer(GAME *ptGame, UNIT *hUnit, void *pArg);
 static void __fastcall A2Q6PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
-UNIT * __fastcall A2Q6EventAll(GAME *ptGame  )
+UNIT * __fastcall A2Q6EventAll(GAME *ptGame)
 {
 	return SUnitIterate(ptGame, UNIT_PLAYER, NULL, A2Q6Event);
 }
 
-BOOL __fastcall A2Q6Event(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q6Event(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	pRecordX = PlayerReadQuestRecord(ptGame, hUnit);
@@ -85,7 +84,7 @@ BOOL __fastcall A2Q6Event(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q6PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A2Q6PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -110,7 +109,7 @@ void __fastcall A2Q6PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 2, ptGame->bDifficultyLevel);
 }
 
-BYTE __fastcall A2Q6StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+BYTE __fastcall A2Q6StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	A2Q6RECORD *pQuestRecord;
 
@@ -154,7 +153,7 @@ BYTE __fastcall A2Q6StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameReco
 	return TRUE;
 }
 
-void __fastcall A2Q6PartyFlag(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A2Q6PartyFlag(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -178,7 +177,7 @@ void __fastcall A2Q6PartyFlag(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestRecordSetBit(pRecord, 14, 5);
 }
 
-BYTE __fastcall A2Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A2Q6Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	A2Q6RECORD *pQuestRecord;
 
@@ -238,7 +237,7 @@ BYTE __fastcall A2Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *
 	return FALSE;
 }
 
-static void __fastcall A2Q6Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q6Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	int nNpcClass;
@@ -349,7 +348,7 @@ static void __fastcall A2Q6PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 	QuestsPlayerDone(pQuest, pqParam);
 }
 
-static void __fastcall A2Q6Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q6Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A2Q6RECORD *pQuestRecord;
 	WORD wNpcClass;
@@ -386,7 +385,7 @@ static void __fastcall A2Q6Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-static BOOL __fastcall A2Q6SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q6SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -397,7 +396,7 @@ static BOOL __fastcall A2Q6SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q6UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q6UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -411,7 +410,7 @@ static BOOL __fastcall A2Q6UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg
 	return FALSE;
 }
 
-static void __fastcall A2Q6NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
+static void __fastcall A2Q6NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -527,7 +526,7 @@ static void __fastcall A2Q6NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	}
 }
 
-static BOOL __fastcall A2Q6CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q6CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -561,7 +560,7 @@ static BOOL __fastcall A2Q6CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pAr
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q6CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q6CreditParty(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -576,7 +575,7 @@ static BOOL __fastcall A2Q6CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q6FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q6FlagPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -592,7 +591,7 @@ static BOOL __fastcall A2Q6FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static void __fastcall A2Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q6UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A2Q6RECORD *pQuestRecord;
 	UNIT *hObject;
@@ -642,7 +641,7 @@ static void __fastcall A2Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuestRecord->dwTyraelDoorMode = 2;
 }
 
-static BYTE __fastcall A2Q6Timer(GAME *ptGame  , QUEST *pQuest )
+static BYTE __fastcall A2Q6Timer(GAME *ptGame, QUEST *pQuest)
 {
 	A2Q6RECORD *pQuestRecord;
 
@@ -656,7 +655,7 @@ static BYTE __fastcall A2Q6Timer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
-static BOOL __fastcall A2Q6KilledInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q6KilledInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -677,7 +676,7 @@ static BOOL __fastcall A2Q6KilledInLevel(GAME *ptGame  , UNIT *hUnit , void *pAr
 	return FALSE;
 }
 
-static void __fastcall A2Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q6ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	int nLevel;
 	A2Q6RECORD *pQuestRecord;
@@ -741,7 +740,7 @@ static void __fastcall A2Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	A2Q6UpdatePlayer(pqParam->ptGame, pqParam->hPlayer, NULL);
 }
 
-static BYTE __fastcall A2Q6Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A2Q6Sequence(QUEST *pQuestInfo)
 {
 	QUEST *pNextQuest;
 
@@ -760,7 +759,7 @@ static BYTE __fastcall A2Q6Sequence(QUEST *pQuestInfo  )
 	return TRUE;
 }
 
-static void __fastcall A2Q6PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q6PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
@@ -772,7 +771,7 @@ static void __fastcall A2Q6PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestRecordClearBit(pRecord, 10, 9);
 }
 
-static void __fastcall A2Q6PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q6PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	GAME *ptGame = pqParam->ptGame;
@@ -808,7 +807,7 @@ static void __fastcall A2Q6PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A2Q6Init(QUEST *pQuest  )
+void __fastcall A2Q6Init(QUEST *pQuest)
 {
 	A2Q6RECORD *pQuestRecord;
 	int i;
@@ -843,7 +842,7 @@ void __fastcall A2Q6Init(QUEST *pQuest  )
 	pQuestRecord->dwDrawnLevelId = 0;
 }
 
-void __fastcall A2Q6SendLevel(GAME *ptGame  , UNIT *hUnit )
+void __fastcall A2Q6SendLevel(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	CLIENT *ptClient;
@@ -866,7 +865,7 @@ void __fastcall A2Q6SendLevel(GAME *ptGame  , UNIT *hUnit )
 	SCmdSendQuestCommand(ptClient, &Cmd);
 }
 
-DWORD __fastcall A2Q6NextClass(QUEST *pQuest  )
+DWORD __fastcall A2Q6NextClass(QUEST *pQuest)
 {
 	DWORD dwLevel;
 	A2Q6RECORD *pQuestRecord;
@@ -920,7 +919,7 @@ BYTE __fastcall A2Q6IsAtStart(GAME *ptGame)
 	return FALSE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0059d800), and the line numbers of the file are 1.10's */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (0059d800), and the line numbers of the file are 1.10's */
 BYTE __fastcall A2Q6IsStarted(GAME *ptGame)
 {
 	QUEST *pQuest;
@@ -931,7 +930,7 @@ BYTE __fastcall A2Q6IsStarted(GAME *ptGame)
 	return TRUE;
 }
 
-DWORD __fastcall A2Q6GetClass(GAME *ptGame  )
+DWORD __fastcall A2Q6GetClass(GAME *ptGame)
 {
 	QUEST *pQuest;
 
@@ -941,7 +940,7 @@ DWORD __fastcall A2Q6GetClass(GAME *ptGame  )
 	return 307;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0059d850) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (0059d850) */
 BYTE __fastcall A2Q6IsPortalFound(QUESTPARAM *pqParam)
 {
 	QUEST *pQuest;
@@ -952,7 +951,7 @@ BYTE __fastcall A2Q6IsPortalFound(QUESTPARAM *pqParam)
 	return TRUE;
 }
 
-void __fastcall A2Q6OperateTiles(OBJOPERATE *pObjectParam  )
+void __fastcall A2Q6OperateTiles(OBJOPERATE *pObjectParam)
 {
 	UNIT *hUnit;
 
@@ -963,7 +962,7 @@ void __fastcall A2Q6OperateTiles(OBJOPERATE *pObjectParam  )
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0059da10) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its text), dropped by the link; 1.14d still has it here (0059da10) */
 int __fastcall A2Q6OperateStairs(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuest;
@@ -1023,7 +1022,7 @@ void __fastcall A2Q6InitTyraelDoor(OBJINIT *ptInit)
 		UnitSetMode(ptInit->hObject, pQuestRecord->dwTyraelDoorMode);
 }
 
-BOOL __fastcall A2Q6TestLevel(GAME *ptGame  , UNIT *hUnit )
+BOOL __fastcall A2Q6TestLevel(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 
@@ -1055,7 +1054,7 @@ void __fastcall A2Q6InitOrifice(OBJINIT *ptInit)
 		UnitSetMode(ptInit->hObject, 2);
 }
 
-BYTE __fastcall A2Q6ObjectTimer(GAME *ptGame  , QUEST *pQuest )
+BYTE __fastcall A2Q6ObjectTimer(GAME *ptGame, QUEST *pQuest)
 {
 	int nCount;
 	A2Q6RECORD *pQuestRecord;
@@ -1125,7 +1124,7 @@ BYTE __fastcall A2Q6ObjectTimer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
-void __fastcall A2Q6PartyDone(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A2Q6PartyDone(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -1147,7 +1146,7 @@ void __fastcall A2Q6PartyDone(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestsRemoveItem(ptGame, hUnit, A2Q2_CODE_SHAFT);
 }
 
-int __fastcall A2Q6OperateObject(OBJOPERATE *pObjectParam  )
+int __fastcall A2Q6OperateObject(OBJOPERATE *pObjectParam)
 {
 	UNIT *hTrade;
 	CLIENT *ptClient;
@@ -1185,7 +1184,7 @@ int __fastcall A2Q6OperateObject(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-void __fastcall A2Q6ObjectUsed(GAME *ptGame  , UNIT *hPlayer, UNIT *hObject)
+void __fastcall A2Q6ObjectUsed(GAME *ptGame, UNIT *hPlayer, UNIT *hObject)
 {
 	WORD wParty;
 	MISSILESTXT *ptMissile;
@@ -1229,7 +1228,7 @@ void __fastcall A2Q6ObjectUsed(GAME *ptGame  , UNIT *hPlayer, UNIT *hObject)
 		DungeonRoomSetHold(hRoomPortal, 0);
 }
 
-BOOL __fastcall A2Q6MonsterTest(GAME *ptGame  , UNIT *hUnit )
+BOOL __fastcall A2Q6MonsterTest(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A2Q6RECORD *pQuestRecord;
@@ -1248,7 +1247,7 @@ BOOL __fastcall A2Q6MonsterTest(GAME *ptGame  , UNIT *hUnit )
 	return FALSE;
 }
 
-void __fastcall A2Q6NearPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A2Q6NearPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	if ((int)UnitGetProximityMetric(hUnit, ((A2Q6RECORD *)pArg)->hTyrael) < 12)
 		((A2Q6RECORD *)pArg)->bPlayerNear = 1;
@@ -1264,7 +1263,7 @@ BYTE __fastcall A2Q6IsTombFound(GAME *ptGame)
 	return TRUE;
 }
 
-BOOL __fastcall A2Q6PortalSpot(GAME *ptGame  , GAMECOORD *ptCoord, GAMEROOM **phRoom)
+BOOL __fastcall A2Q6PortalSpot(GAME *ptGame, GAMECOORD *ptCoord, GAMEROOM **phRoom)
 {
 	QUEST *pQuest;
 	GAMEROOM *hRoom;

@@ -1,4 +1,3 @@
-/* The statement logic of GlideDrawWallLit (its place as an inner function) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Glide\\Src\\glWall.cpp"
 #include "glCore.h"
 #include "glCaches.h"

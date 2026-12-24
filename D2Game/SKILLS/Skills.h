@@ -7,7 +7,6 @@
 
 typedef BOOL(__fastcall *PFNSKILLUNITTEST)(GAME *ptGame, UNIT *hUnit);
 typedef BOOL(__fastcall *PFNSKILLFUNCTION)(GAME *ptGame, UNIT *hUnit, int nSkill, int nLevel);
-
 struct SKILLAREA
 {
 	GAME *ptGame;
@@ -75,7 +74,6 @@ void __fastcall SkillsLeapHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLen
 void __fastcall SkillsSlowAnim(UNIT *hUnit, int nPercent);
 BOOL __fastcall SkillsWhirlAt(GAME *ptGame, UNIT *hPlayer, UNIT *hTarget);
 BOOL __fastcall SkillsCanBeAffected(UNIT *hUnit, int nKind);
-
 void __fastcall SkillsStartSkillDelay(GAME *ptGame, UNIT *hUnit, int nSkillId, int nLevel);
 void __fastcall SkillsMissileArray(GAME *ptGame, int nMissiles, MISSILECREATE *ptCreate);
 void __fastcall SkillsPhysDamage(UNIT *hUnit, DAMAGE *ptDamage, int nSkill, int nLevel);
@@ -83,10 +81,8 @@ UNIT *__fastcall SkillsFindCorpseNear(UNIT *hUnit, UNIT *hTarget, int nSkillId, 
 BOOL __fastcall SkillsTestCorpse(UNIT *hUnit, UNITFINDARGS *ptArgs);
 BOOL __fastcall SkillsTargetSpotIsFree(GAME *ptGame, UNIT *hUnit, int nMissile);
 
-
 extern PFNSKILLFUNCTION sgapfnSkillDo[];
 extern const int gnNumSkillDoFunctions;
-
 
 struct SUNITEVENT;
 BOOL __fastcall SkillsTestTarget(UNIT *hUnit, UNIT *hTarget, DWORD dwFlags);
@@ -117,7 +113,6 @@ WORD __fastcall SkillsRollHit(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, SKILLSTX
 WORD __fastcall SkillsRollHitFlags(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, WORD wResultFlags, int nToHit, DAMAGE *ptDamage, int nReach);
 struct SUNITEVENT *__fastcall SkillsAddEvent(GAME *ptGame, UNIT *hUnit, int nEvent, int nSkill, int nLevel, int nFunction, int nKind, DWORD dwKey);
 
-
 __inline BOOL __fastcall SkillsUseHit(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	UNIT *hTarget;
@@ -131,12 +126,12 @@ __inline BOOL __fastcall SkillsUseHit(GAME *ptGame, UNIT *hUnit, int nLevel)
 	return TRUE;
 }
 
-
 __inline int SkillsReadCurrent(UNIT *hUnit)
 {
 	SKILL *hSkill;
 
 	hSkill = hUnit ? UnitGetSkillThirdCached(hUnit) : 0;
+#line 140
 	return hSkill ? (int)SkillsGetNodeType(hSkill, __FILE__, __LINE__) : 0;
 }
 
@@ -177,7 +172,6 @@ __inline int __fastcall SkillsCountTargets(GAME *ptGame, UNIT *hUnit, int nRange
 {
 	return SkillsCountAt(ptGame, hUnit, 0, 0, nRange, 0);
 }
-
 
 __inline UNIT *__fastcall SkillsFindNext(GAME *ptGame, UNIT *hUnit, DWORD dwUnitId, int nRange, DWORD dwFlags)
 {

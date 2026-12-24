@@ -1,4 +1,3 @@
-/* The statement logic of A2Q3IsObjectOperated and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "..\\D2Game/Quests/a2q3.cpp"
 #include "D2Macros.h"
@@ -70,7 +69,7 @@ static BOOL __fastcall A2Q3CountAmulet(GAME *ptGame, UNIT *hUnit, void *pArg);
 
 void __fastcall A2Q6ForceStatus(QUEST *pQuest, char bClear);
 
-void __fastcall A2Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A2Q2RECORD *pRecord;
 
@@ -93,7 +92,7 @@ void __fastcall A2Q2PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 	A2Q6ForceStatus(pQuest, TRUE);
 }
 
-void __fastcall A2Q2PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q2PlayerDropped(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A2Q2RECORD *pRecord;
 	QUEST *pQuest10;
@@ -147,13 +146,13 @@ void __fastcall A2Q2AddAmulets(QUEST *pQuest, int nCount)
 	((A2Q2RECORD *)pQuest9->pQuestRecord)->nAmuletCount += nCount;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; live until 1.06b (the cube), and 1.14d still has it in act 2, uncalled */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); live until 1.06b (the cube), and 1.14d still has it in act 2, uncalled */
 BOOL __fastcall A2Q3NoStaff(GAME *ptGame, UNIT *hUnit)
 {
 	return !ITEMSFindByType(ptGame, hUnit, A2Q2_CODE_STAFF);
 }
 
-int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam  )
+int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuest;
 	A2Q2RECORD *pRecord;
@@ -181,7 +180,7 @@ int __fastcall A2Q2OperateScroll(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q2CountScroll(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q2CountScroll(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -197,7 +196,7 @@ BOOL __fastcall A2Q2CountScroll(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
+int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuest;
 	A2Q2RECORD *pRecord;
@@ -234,7 +233,7 @@ int __fastcall A2Q2OperateShaft(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q2CountShaft(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q2CountShaft(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -252,7 +251,7 @@ BOOL __fastcall A2Q2CountShaft(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam  )
+int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuest;
 	A2Q2RECORD *pRecord;
@@ -286,7 +285,7 @@ int __fastcall A2Q2OperateBox(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q2CountBox(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 
@@ -298,7 +297,7 @@ BOOL __fastcall A2Q2CountBox(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00599f10) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (00599f10) */
 void __fastcall A2Q2GetCubes(GAME *ptGame, int *pnCubes, BYTE *pbDropped)
 {
 	QUEST *pQuest;
@@ -325,7 +324,7 @@ void __fastcall A2Q2InitScroll(OBJINIT *ptInit)
 {
 }
 
-void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A2Q3PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -348,7 +347,7 @@ void __fastcall A2Q3PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestRecordSetBit(pRecord, 11, 1);
 }
 
-BYTE __fastcall A2Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A2Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (StepTestGridBit(pPlayerRecord, pQuest->eFilter, 0) == 1)
 		return FALSE;
@@ -384,7 +383,7 @@ static __inline BOOL A2Q3StartCycle(QUEST *pQuest)
 	return FALSE;
 }
 
-void __fastcall A2Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit )
+void __fastcall A2Q3ObjInit(QUEST *pQuest, OBJINIT *ptInit)
 {
 	A2Q3RECORD *pRecord;
 
@@ -411,7 +410,7 @@ void __fastcall A2Q3ObjInit(QUEST *pQuest  , OBJINIT *ptInit )
 	UnitSetMode(ptInit->hObject, pRecord->dwObjectMode);
 }
 
-BOOL __fastcall A2Q3SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q3SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -422,7 +421,7 @@ BOOL __fastcall A2Q3SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A2Q3SendAltCycle(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q3SendAltCycle(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	CLIENT *ptClient;
 	BYTE bAct;
@@ -448,7 +447,7 @@ BOOL __fastcall A2Q3SendAltCycle(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
+static void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam)
 {
 	int nMessage;
 	void *pRecord;
@@ -512,7 +511,7 @@ static void __fastcall A2Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 		QuestsSetRecordBit(pQuestInfo->ptGame, 11, 13);
 }
 
-static void __fastcall A2Q3PlayerDone(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q3PlayerDone(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A2Q3RECORD *pRecord;
 
@@ -521,7 +520,7 @@ static void __fastcall A2Q3PlayerDone(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsPlayersRemove(&pRecord->tPlayers, UnitGetId(pqParam->hPlayer));
 }
 
-static void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q3Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -554,7 +553,7 @@ static void __fastcall A2Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		return;
 	QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, nTable);
 }
-static void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q3ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	DWORD dwLevelNew;
 	DWORD dwLevelOld;
@@ -588,7 +587,7 @@ static void __fastcall A2Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-static BYTE __fastcall A2Q3Timer(GAME *ptGame  , QUEST *pQuest )
+static BYTE __fastcall A2Q3Timer(GAME *ptGame, QUEST *pQuest)
 {
 	A2Q3RECORD *pRecord;
 
@@ -607,7 +606,7 @@ static BYTE __fastcall A2Q3Timer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
-static BYTE __fastcall A2Q3Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A2Q3Sequence(QUEST *pQuestInfo)
 {
 	QUEST *pNextQuest;
 
@@ -623,7 +622,7 @@ static BYTE __fastcall A2Q3Sequence(QUEST *pQuestInfo  )
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q3UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -648,7 +647,7 @@ static BOOL __fastcall A2Q3UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg
 	return FALSE;
 }
 
-static void __fastcall A2Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q3PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -694,7 +693,7 @@ static void __fastcall A2Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->bState = 1;
 }
 
-void __fastcall A2Q3Init(QUEST *pQuest  )
+void __fastcall A2Q3Init(QUEST *pQuest)
 {
 	A2Q3RECORD *pRecord;
 	int i;
@@ -723,7 +722,7 @@ void __fastcall A2Q3Init(QUEST *pQuest  )
 	QuestsPlayersClear(&pRecord->tPlayers);
 }
 
-static BOOL __fastcall A2Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q3FlagPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -737,7 +736,7 @@ static BOOL __fastcall A2Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q3CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q3CreditParty(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -752,7 +751,7 @@ static BOOL __fastcall A2Q3CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q3SendUsualCycle(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q3SendUsualCycle(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	CLIENT *ptClient;
 	SCMDENVPACKET tEnv;
@@ -770,7 +769,7 @@ static BOOL __fastcall A2Q3SendUsualCycle(GAME *ptGame  , UNIT *hUnit , void *pA
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -794,7 +793,7 @@ static BOOL __fastcall A2Q3CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pAr
 	return FALSE;
 }
 
-static BYTE __fastcall A2Q3DoneTimer(GAME *ptGame  , QUEST *pQuest )
+static BYTE __fastcall A2Q3DoneTimer(GAME *ptGame, QUEST *pQuest)
 {
 	A2Q3RECORD *pRecord;
 
@@ -808,7 +807,7 @@ static BYTE __fastcall A2Q3DoneTimer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
-static BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	pRecordX = PlayerReadQuestRecord(ptGame, hUnit);
@@ -817,7 +816,7 @@ static BOOL __fastcall A2Q3PlayerEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static BOOL __fastcall A2Q3CountAmulet(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A2Q3CountAmulet(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -835,7 +834,7 @@ static BOOL __fastcall A2Q3CountAmulet(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam  )
+int __fastcall A2Q3OperateObject(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuest;
 	A2Q3RECORD *pQuestRecord;
@@ -964,7 +963,7 @@ BYTE __fastcall A2Q3IsDone(GAME *ptGame)
 	return TRUE;
 }
 
-void __fastcall A2Q3ActLoaded(GAME *ptGame  , BYTE bAct)
+void __fastcall A2Q3ActLoaded(GAME *ptGame, BYTE bAct)
 {
 	QUEST *pQuest;
 	A2Q3RECORD *pRecord;

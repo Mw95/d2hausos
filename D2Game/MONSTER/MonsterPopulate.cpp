@@ -1,4 +1,3 @@
-/* The statement logic of the functions that came from MonsterRegion.cpp follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #include "../GAME/Event.h"
 #include "../GAME/Targets.h"
@@ -12,9 +11,9 @@
 
 struct LEVELWARPS
 {
- 	int			anX[9];
- 	int			anY[9];
- 	int			nCount;
+	int			anX[9];
+	int			anY[9];
+	int			nCount;
 };
 typedef struct LEVELWARPS LEVELWARPS;
 
@@ -24,8 +23,8 @@ static int sgnCritterClass[1] =
 };
 struct CRITTERRUN
 {
- 	BYTE		bFirst;
- 	BYTE		bCount;
+	BYTE		bFirst;
+	BYTE		bCount;
 };
 static struct CRITTERRUN sgatCritterRun[5] =
 {

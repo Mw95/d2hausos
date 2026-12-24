@@ -7,8 +7,8 @@ extern char *const gpszD2WinDll;
 
 struct INIT_PARAMS
 {
- 	BYTE		unobserved_00[524];
- 	BOOL		(*pfnIsExpansion)(void);
+	BYTE		unobserved_00[524];
+	BOOL		(*pfnIsExpansion)(void);
 };
 
 void __fastcall D2WinArchiveCloseDiscs(void);

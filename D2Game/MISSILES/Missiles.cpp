@@ -1,4 +1,3 @@
-/* The statement logic of all functions follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MISSILES\\Missiles.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -345,7 +344,7 @@ void __fastcall MissilesSendToClient(CLIENT *ptClient, GAME *ptGame, UNIT *hMiss
 	SCmdSendMissile(ptClient, &tPacket);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0059fff0) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (0059fff0) */
 WORD __fastcall MissilesGetWord(WORD wValue)
 {
 	return wValue;

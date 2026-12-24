@@ -1,4 +1,3 @@
-/* The statement logic of all functions follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MISSILES\\MissMode.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -508,7 +507,7 @@ void __fastcall MissModeSetElementLength(GAME *ptGame, UNIT *hMissile, UNIT *hTa
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005a8fb0, 005a90e0) */
+/* STAND-IN: dead function: no caller in 1.10 (a call of the first would stay: too large to be expanded; no live function reads a damage by the element of the missile), dropped by the link; 1.14d still has it here (005a8fb0, 005a90e0) */
 void __fastcall MissModeSetElementDamage(GAME *ptGame, UNIT *hMissile, UNIT *hTarget, DAMAGE *ptDamage, int nDamage)
 {
 	if (hMissile == NULL)
@@ -3954,7 +3953,7 @@ void __fastcall MissModeApplyDamage(GAME *ptGame, UNIT *hMissile, UNIT *hTarget,
 	SUnitDmgReact(ptGame, hOwner, hTarget, ptDamage);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005ad9d0) */
+/* STAND-IN: dead function: no caller in 1.10 (the only live function with its table of hits, MissModeCollide, frees no unit), dropped by the link; 1.14d still has it here (005ad9d0) */
 void __fastcall MissModeFree(GAME *ptGame, UNIT *hMissile, BOOL fHit)
 {
 	MISSILESTXT *ptTxt;

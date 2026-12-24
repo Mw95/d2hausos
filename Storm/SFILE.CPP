@@ -1,4 +1,4 @@
-#define _WIN32_WINNT 1024	/* The statement logic of SFileCheckArchive, SFileCheckFile, SFileArchiveRelease, SFileRelease, SFileAudioStreamRelease, SFileChecksumFile and SFileGetFileStamp follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define _WIN32_WINNT 1024
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\3rdParty\\STORM\\SOURCE\\SFILE.CPP"
 #define CINTERFACE
 #define DIRECTSOUND_VERSION 768
@@ -72,7 +72,6 @@ struct ATTRIBHEADER
 #define FILECRC_OFF			1
 #define FILECRC_RUNNING		2
 #define FILECRC_DONE		4
-
 
 #define SFILECRCSEEK(ptFile, dwPos)	\
 	if ((ptFile)->fCrc && (ptFile)->dwCrcState != FILECRC_OFF && (ptFile)->dwCrcPosition != (dwPos))	\
@@ -156,7 +155,6 @@ struct ARCHIVEREC : TSLinkedNode<ARCHIVEREC>
 		SFILEFREEUSED(ptHashTable);
 	}
 };
-
 
 struct EVENTREC : TSLinkedNode<EVENTREC>
 {
@@ -264,8 +262,6 @@ struct CStormCrit : CRITICAL_SECTION
 static TSList<ARCHIVEREC, TSGetLink<ARCHIVEREC> > s_archivelist;
 static TSList<REQUEST, TSGetLink<REQUEST> > s_cdreqlist;
 static CStormCrit s_critsect;
-
-
 
 struct AUDIOSTREAM : TSLinkedNode<AUDIOSTREAM>
 {
@@ -438,7 +434,6 @@ void __fastcall SFileInitCryptTable(void)
 		}
 	}
 }
-
 
 static inline void __fastcall SFileAudioStreamAddRef(AUDIOSTREAM *ptStream)
 {
@@ -1013,8 +1008,6 @@ BOOL __stdcall SFileAuthenticateArchive(HANDLE hArchive, DWORD *pdwResult)
 	return fResult;
 }
 
-
-
 DWORD __stdcall SFileChecksumFile(const char *pszPath)
 {
 	HANDLE hFile;
@@ -1039,6 +1032,7 @@ DWORD __stdcall SFileChecksumFile(const char *pszPath)
 	dwLeft = GetFileSize(hFile, NULL);
 	if (dwLeft != 0xFFFFFFFF)
 	{
+#line 3063
 		pbBuffer = (BYTE *)SMemAlloc(4096, D2_THIS_FILE, __LINE__, 0);
 		SCrc32(NULL, 0, &dwCrc, SCRC_INIT);
 		while (dwLeft > 0)
@@ -2164,8 +2158,6 @@ DWORD __stdcall SFileGetFileSize(HANDLE hFile, DWORD *pdwFileSizeHigh)
 	return dwSize;
 }
 
-
-
 BOOL __stdcall SFileGetFileStamp(HANDLE hFile, FILETIME *pftTime)
 {
 	FILEREC *ptFile;
@@ -2831,7 +2823,6 @@ BOOL __stdcall SFileReadFileEx2(HANDLE hFile, void *pBuffer, DWORD dwBytes, DWOR
 
 	if (ptFile->hFile != INVALID_HANDLE_VALUE && !ptOverlapped)
 	{
-
 		DWORD dwFilePosition = SetFilePointer(ptFile->hFile, 0, NULL, FILE_CURRENT);
 		SFILECRCSTART(ptFile, dwFilePosition);
 		BOOL fResult = SFileReadDirect(ptFile, 0xFFFFFFFF, (BYTE *)pBuffer, dwBytes, pdwRead);

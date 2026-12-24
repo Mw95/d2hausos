@@ -75,7 +75,7 @@ BOOL __fastcall A2Q4CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A2Q4ReturnFalse(GAME *ptGame, UNIT *hUnit, void *pArg);
 static void __fastcall A2Q4PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
-BYTE __fastcall A2Q4Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A2Q4Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	A2Q4RECORD *pQuestRecord;
 
@@ -117,7 +117,7 @@ static void __fastcall A2Q4PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 	QuestsPlayerDone(pQuest, pqParam);
 }
 
-BOOL __fastcall A2Q4SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q4SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -128,7 +128,7 @@ BOOL __fastcall A2Q4SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A2Q4UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q4UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -161,7 +161,7 @@ BOOL __fastcall A2Q4UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A2Q4ObjectOpen(GAME *ptGame  )
+BOOL __fastcall A2Q4ObjectOpen(GAME *ptGame)
 {
 	QUEST *pQuest;
 
@@ -171,7 +171,7 @@ BOOL __fastcall A2Q4ObjectOpen(GAME *ptGame  )
 	return FALSE;
 }
 
-void __fastcall A2Q4PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A2Q4PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -198,7 +198,7 @@ void __fastcall A2Q4PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestRecordSetBit(pRecord, 12, 7);
 }
 
-static void __fastcall A2Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q4Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A2Q4RECORD *pRecord;
 
@@ -214,7 +214,7 @@ static void __fastcall A2Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A2Q4UpdatePlayer);
 }
 
-static void __fastcall A2Q4NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q4NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	WORD wNpcClass;
 	WORD wMessage;
@@ -313,7 +313,7 @@ static void __fastcall A2Q4NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-static void __fastcall A2Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q4Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -367,7 +367,7 @@ static __inline THREATNODE **A2Q4ReadThreats(UNIT *hUnit)
 	return NULL;
 }
 
-static void __fastcall A2Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q4ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	BYTE fState;
 	A2Q4RECORD *pQuestRecord;
@@ -443,7 +443,7 @@ static void __fastcall A2Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A2Q4UpdatePlayer);
 }
 
-static void __fastcall A2Q4SpawnMonster(QUEST *pQuest  , UNIT *hObject , GAMEROOM *hRoom, GAMECOORD *ptCoord)
+static void __fastcall A2Q4SpawnMonster(QUEST *pQuest, UNIT *hObject, GAMEROOM *hRoom, GAMECOORD *ptCoord)
 {
 	A2Q4RECORD *pQuestRecord;
 	UNIT *hMonster;
@@ -502,7 +502,7 @@ static void A2Q4NextSequence(QUEST *pQuestInfo)
 	pNextQuest->pSequence(pNextQuest);
 }
 
-static BYTE __fastcall A2Q4Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A2Q4Sequence(QUEST *pQuestInfo)
 {
 	if (!pQuestInfo->bState && pQuestInfo->bActive == 1)
 	{
@@ -513,7 +513,7 @@ static BYTE __fastcall A2Q4Sequence(QUEST *pQuestInfo  )
 	return TRUE;
 }
 
-static void __fastcall A2Q4PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A2Q4PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -575,7 +575,7 @@ static void __fastcall A2Q4PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A2Q4Init(QUEST *pQuest  )
+void __fastcall A2Q4Init(QUEST *pQuest)
 {
 	A2Q4RECORD *pRecord;
 	int i;
@@ -609,15 +609,15 @@ void __fastcall A2Q4Init(QUEST *pQuest  )
 	pRecord->bStatus2Pending = 0;
 }
 
-void __fastcall A2Q4ObjectSpawned(GAME *ptGame  , GAMEROOM *hRoom, int nX, int nY)
+void __fastcall A2Q4ObjectSpawned(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY)
 {
 }
 
-void __fastcall A2Q4BlockerSpawned(GAME *ptGame  , GAMEROOM *hRoom, int nX, int nY)
+void __fastcall A2Q4BlockerSpawned(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY)
 {
 }
 
-void __fastcall A2Q4ObjInitMonster(QUEST *pQuest  , OBJINIT *ptInit )
+void __fastcall A2Q4ObjInitMonster(QUEST *pQuest, OBJINIT *ptInit)
 {
 	A2Q4RECORD *pQuestRecord;
 	GAMECOORD tCoord;
@@ -644,7 +644,7 @@ void __fastcall A2Q4ObjInitMonster(QUEST *pQuest  , OBJINIT *ptInit )
 	pQuestRecord->dwFirstJerhynId = UnitGetId(hMonster);
 }
 
-void __fastcall A2Q4ObjInitNpc(QUEST *pQuest  , OBJINIT *ptInit )
+void __fastcall A2Q4ObjInitNpc(QUEST *pQuest, OBJINIT *ptInit)
 {
 	A2Q4RECORD *pQuestRecord;
 	GAMECOORD tCoord;
@@ -671,7 +671,7 @@ void __fastcall A2Q4ObjInitNpc(QUEST *pQuest  , OBJINIT *ptInit )
 	A2Q4SpawnMonster(pQuest, ptInit->hObject, ptInit->hRoom, &tCoord);
 }
 
-BOOL __fastcall A2Q4TakeArrived(GAME *ptGame  , UNIT *hUnit)
+BOOL __fastcall A2Q4TakeArrived(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A2Q4RECORD *pQuestRecord;
@@ -686,7 +686,7 @@ BOOL __fastcall A2Q4TakeArrived(GAME *ptGame  , UNIT *hUnit)
 	return TRUE;
 }
 
-void __fastcall A2Q4OperateObject(QUEST *pQuest  , UNIT *hObject )
+void __fastcall A2Q4OperateObject(QUEST *pQuest, UNIT *hObject)
 {
 	A2Q4RECORD *pQuestRecord;
 	GAMECOORD tCoord;
@@ -714,7 +714,7 @@ void __fastcall A2Q4OperateObject(QUEST *pQuest  , UNIT *hObject )
 	pQuestRecord->dwBlockerId = UnitGetId(hCreated);
 }
 
-void __fastcall A2Q4ObjInitCreated(OBJINIT *ptInit  )
+void __fastcall A2Q4ObjInitCreated(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	A2Q4RECORD *pQuestRecord;
@@ -729,7 +729,7 @@ void __fastcall A2Q4ObjInitCreated(OBJINIT *ptInit  )
 		UnitClearCollision(ptInit->hObject);
 }
 
-BOOL __fastcall A2Q4NotWaiting(GAME *ptGame  )
+BOOL __fastcall A2Q4NotWaiting(GAME *ptGame)
 {
 	QUEST *pQuest;
 	BYTE bNotWaiting;
@@ -742,7 +742,7 @@ BOOL __fastcall A2Q4NotWaiting(GAME *ptGame  )
 	return bNotWaiting == TRUE;
 }
 
-BOOL __fastcall A2Q4ObjectIdle(GAME *ptGame  )
+BOOL __fastcall A2Q4ObjectIdle(GAME *ptGame)
 {
 	QUEST *pQuest;
 	A2Q4RECORD *pQuestRecord;
@@ -758,7 +758,7 @@ BOOL __fastcall A2Q4ObjectIdle(GAME *ptGame  )
 	return TRUE;
 }
 
-BOOL __fastcall A2Q4GetSpot(GAME *ptGame  , GAMECOORD *ptCoord)
+BOOL __fastcall A2Q4GetSpot(GAME *ptGame, GAMECOORD *ptCoord)
 {
 	QUEST *pQuest;
 	A2Q4RECORD *pQuestRecord;
@@ -783,7 +783,7 @@ BOOL __fastcall A2Q4GetSpot(GAME *ptGame  , GAMECOORD *ptCoord)
 	return FALSE;
 }
 
-void __fastcall A2Q4MonsterThink(GAME *ptGame  , UNIT *hUnit , DWORD *pdwIdle, DWORD *pdwBusy)
+void __fastcall A2Q4MonsterThink(GAME *ptGame, UNIT *hUnit, DWORD *pdwIdle, DWORD *pdwBusy)
 {
 	QUEST *pQuest;
 	A2Q4RECORD *pQuestRecord;
@@ -881,7 +881,7 @@ void __fastcall A2Q4MonsterThink(GAME *ptGame  , UNIT *hUnit , DWORD *pdwIdle, D
 	*pdwBusy = 0;
 }
 
-BOOL __fastcall A2Q4FindNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q4FindNear(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	A2Q4RECORD *pQuestRecord;
@@ -899,7 +899,7 @@ BOOL __fastcall A2Q4FindNear(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-int __fastcall A2Q4OperateTome(OBJOPERATE *pObjectParam  )
+int __fastcall A2Q4OperateTome(OBJOPERATE *pObjectParam)
 {
 	OBJECTSTXT *ptObjectTxt;
 	QUEST *pQuest;
@@ -930,7 +930,7 @@ int __fastcall A2Q4OperateTome(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A2Q4FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q4FlagSeen(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -940,7 +940,7 @@ BOOL __fastcall A2Q4FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A2Q4CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q4CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -968,7 +968,7 @@ BOOL __fastcall A2Q4CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A2Q4ReturnFalse(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A2Q4ReturnFalse(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	pRecordX = PlayerReadQuestRecord(ptGame, hUnit);
@@ -976,7 +976,7 @@ BOOL __fastcall A2Q4ReturnFalse(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A2Q4ObjInitLevel(OBJINIT *ptInit  )
+void __fastcall A2Q4ObjInitLevel(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	DWORD dwLevel;

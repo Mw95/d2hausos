@@ -1,4 +1,3 @@
-/* The statement logic of MonsterSpawnAround, MonsterFindFloorTile, MonsterSpawnParty, MonsterSpawnAddClassMods, MonsterSpawnAttachQuests and MonsterSpawnEquipBoss follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterSpawn.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -17,12 +16,12 @@
 
 struct DRLGTILE
 {
- 	BYTE		unobserved_00[8];
- 	int			nX;
- 	int			nY;
- 	BYTE		unobserved_10[24 - 16];
- 	D2TILE	*pTile;
- 	BYTE		unobserved_1c[48 - 28];
+	BYTE		unobserved_00[8];
+	int			nX;
+	int			nY;
+	BYTE		unobserved_10[24 - 16];
+	D2TILE	*pTile;
+	BYTE		unobserved_1c[48 - 28];
 };
 typedef struct DRLGTILE DRLGTILE;
 

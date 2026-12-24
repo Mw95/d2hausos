@@ -1,4 +1,3 @@
-/* The statement logic of the list of runes by difficulty follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "..\\D2Game/Quests/a4q3.cpp"
 #include "D2Macros.h"
@@ -37,7 +36,7 @@ static void __fastcall A4Q3PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 static void __fastcall A4Q3UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam);
 static void __fastcall A4Q3PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
-void __fastcall A4Q3InitObjectMode(OBJINIT *ptInit  )
+void __fastcall A4Q3InitObjectMode(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -54,7 +53,7 @@ void __fastcall A4Q3InitObjectMode(OBJINIT *ptInit  )
 	UnitSetMode(ptInit->hObject, 3);
 }
 
-BOOL __fastcall A4Q3SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A4Q3SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -65,7 +64,7 @@ BOOL __fastcall A4Q3SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A4Q3CreditPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A4Q3CreditPartyMember(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -95,7 +94,7 @@ void __fastcall A4Q3CreditPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 		((A4Q3RECORD *)pQuest->pQuestRecord)->nGemsPerDrop++;
 }
 
-int __fastcall A4Q3OperateHellforge(OBJOPERATE *pObjectParam  )
+int __fastcall A4Q3OperateHellforge(OBJOPERATE *pObjectParam)
 {
 	GAME *ptGame;
 	QUEST *pQuest;
@@ -182,7 +181,7 @@ int __fastcall A4Q3OperateHellforge(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A4Q3FlagInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A4Q3FlagInAct(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -196,14 +195,14 @@ BOOL __fastcall A4Q3FlagInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BYTE __fastcall A4Q3Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A4Q3Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == A4Q3_NPC && !StepTestGridBit(pPlayerRecord, 27, 0) && !StepTestGridBit(pPlayerRecord, 27, 1) && pQuest->bActive && pQuest->bState == 1 && !((A4Q3RECORD *)pQuest->pQuestRecord)->bStoneGiven)
 		return TRUE;
 	return FALSE;
 }
 
-static void __fastcall A4Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3ItemAcquired(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	UNIT *hPlayer;
@@ -228,7 +227,7 @@ static void __fastcall A4Q3ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsSetState(pQuest, 1, D2_THIS_FILE, __LINE__);
 }
 
-static BYTE __fastcall A4Q3Sequence(QUEST *pQuestThis  )
+static BYTE __fastcall A4Q3Sequence(QUEST *pQuestThis)
 {
 	QUEST *pQuest;
 
@@ -250,7 +249,7 @@ static BYTE __fastcall A4Q3Sequence(QUEST *pQuestThis  )
 	return FALSE;
 }
 
-static void __fastcall A4Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	GAME *ptGame;
@@ -273,7 +272,7 @@ static void __fastcall A4Q3ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A4Q3FlagPlayer);
 }
 
-static BOOL __fastcall A4Q3FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A4Q3FlagPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -306,7 +305,7 @@ static void __fastcall A4Q3PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 	QuestsPlayersRemove(&pQuest->tPlayers, UnitGetId(pqParam->hPlayer));
 }
 
-static void __fastcall A4Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam)
 {
 	A4Q3RECORD *pQuestRecord;
 	void *pRecord;
@@ -365,7 +364,7 @@ static void __fastcall A4Q3NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	QuestsTextMessage(pqParam->ptGame, pqParam->hPlayer, pqParam->hEventUnit);
 }
 
-static void __fastcall A4Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	DWORD dwBit0;
@@ -421,7 +420,7 @@ static void __fastcall A4Q3Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-static void __fastcall A4Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A4Q3RECORD *pQuestRecord;
 
@@ -440,7 +439,7 @@ static void __fastcall A4Q3Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A4Q3FlagPlayer);
 }
 
-static void __fastcall A4Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3PlayerDropped(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A4Q3RECORD *pQuestRecord;
 
@@ -449,7 +448,7 @@ static void __fastcall A4Q3PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->nHammers--;
 }
 
-static void __fastcall A4Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A4Q3RECORD *pQuestRecord;
 
@@ -458,7 +457,7 @@ static void __fastcall A4Q3PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->nHammers++;
 }
 
-static void __fastcall A4Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A4Q3RECORD *pQuestRecord;
 	void *pRecord;
@@ -495,7 +494,7 @@ static void __fastcall A4Q3PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 		} }
 }
 
-static void __fastcall A4Q3UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A4Q3UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A4Q3RECORD *pQuestRecord;
 	int nLevel;
@@ -508,7 +507,7 @@ static void __fastcall A4Q3UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuestRecord->nHammers++;
 }
 
-void __fastcall A4Q3Init(QUEST *pQuest  )
+void __fastcall A4Q3Init(QUEST *pQuest)
 {
 	A4Q3RECORD *pQuestRecord;
 	int i;
@@ -576,7 +575,7 @@ static QUESTNPCTABLE sgtQuestsFXNpcs[3] =
 	{ { { -1, 0, { 0, 0 }, 2 } }, 0 },
 };
 
-void __fastcall QuestsFXDropGems(QUEST *pQuest  , UNIT *hObject)
+void __fastcall QuestsFXDropGems(QUEST *pQuest, UNIT *hObject)
 {
 	A4Q3RECORD *pQuestRecord;
 	DWORD *pdwRunes;
@@ -642,7 +641,7 @@ void __fastcall A4Q3SoulstonesDropped(GAME *ptGame, int nCount)
 
 BYTE __fastcall QuestsFXStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
-void __fastcall QuestsFXInit(QUEST *pQuest  )
+void __fastcall QuestsFXInit(QUEST *pQuest)
 {
 	int i;
 
@@ -659,7 +658,7 @@ void __fastcall QuestsFXInit(QUEST *pQuest  )
 	pQuest->pActiveFilter = QuestsFXActive;
 }
 
-void __fastcall QuestsFXTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall QuestsFXTalk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	DWORD nClass;
@@ -689,7 +688,7 @@ BYTE __fastcall QuestsFXStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRe
 	return FALSE;
 }
 
-BYTE __fastcall QuestsFXActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall QuestsFXActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;
 	GAME *ptGame;

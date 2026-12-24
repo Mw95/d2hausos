@@ -1,7 +1,6 @@
 #ifndef MACROS_H
 #define MACROS_H
 
-
 #include <stdlib.h>
 #include <string.h>
 #include "Fog.h"
@@ -12,7 +11,6 @@
 	if (!(expr)) { ErrorManagerAssert(#expr, D2_THIS_FILE, __LINE__); exit(-1); }
 #define D2ASSERTMSG(expr, pszMessage) \
 	if (!(expr)) { ErrorManagerAssert(pszMessage, D2_THIS_FILE, __LINE__); exit(-1); }
-
 #define D2ASSERTCODE(pfn) \
 	if (IsBadCodePtr((FARPROC)(pfn))) { ErrorManagerAssert(#pfn, D2_THIS_FILE, __LINE__); exit(-1); }
 #define D2FATAL(pszMessage) \

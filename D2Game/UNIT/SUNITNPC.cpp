@@ -1,4 +1,3 @@
-/* The statement logic of SUnitNpcInteract, SUnitNpcSell, SUnitNpcBuyItem, SUnitNpcShowItem, SUnitNpcRefillHealer, SUnitNpcSendStock, SUnitNpcTakeCharges, SUnitNpcRollStockCode, SUnitNpcRunOrder, SUnitNpcFillGamble, SUnitNpcUpgradeGamble, SUnitNpcFillStock and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\UNIT\\SUNITNPC.CPP"
 #include "../D2game.h"
 #include "MinMax.h"
@@ -55,9 +54,9 @@
 
 struct NPCGAMBLELIST
 {
- 	int			nCount;
- 	DWORD		*pdwRows;
- 	int			anLevelCount[100];
+	int			nCount;
+	DWORD		*pdwRows;
+	int			anLevelCount[100];
 };
 typedef struct NPCGAMBLELIST NPCGAMBLELIST;
 
@@ -105,7 +104,7 @@ int __fastcall SUnitNpcGetHireRange(GAME *ptGame, int nNpcClass, int *pnFirst, i
 	return *pnLast - *pnFirst + 1;
 }
 
-void __fastcall SUnitNpcVisitStock(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC, BOOL fOwn); 
+void __fastcall SUnitNpcVisitStock(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC, BOOL fOwn);
 
 static void * SUnitNpcInventory(UNIT *h)
 {
@@ -129,7 +128,7 @@ BOOL __fastcall SUnitNpcPayGoldI(GAME *ptGame, UNIT *hPlayer, int nPrice)
 	return TRUE;
 }
 
-void __fastcall SUnitNpcInitHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv )
+void __fastcall SUnitNpcInitHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv)
 {
 	MONPETDESC *ptHires;
 	D2SEED *ptSeed;
@@ -391,7 +390,7 @@ __inline void __fastcall SUnitNpcTakeGamble(UNIT *hPlayer, UNIT *hNpc, UNIT *hIt
 	ErrorManagerLog("Error at line %d of file %s", __LINE__, D2_THIS_FILE);
 }
 
-void __fastcall SUnitNpcReleaseItem(UNIT *hNPC  , UNIT *hItem , GAME *ptGame  , BOOL fToNpc)
+void __fastcall SUnitNpcReleaseItem(UNIT *hNPC, UNIT *hItem, GAME *ptGame, BOOL fToNpc)
 {
 	int nResult;
 
@@ -599,7 +598,7 @@ void SUnitNpcSendStock(UNIT *hNPC, void *hInventory)
 	}
 }
 
-void __fastcall SUnitNpcOpenTrade(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC  , BOOL fFirst, BOOL fOwn)
+void __fastcall SUnitNpcOpenTrade(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC, BOOL fFirst, BOOL fOwn)
 {
 	NPCPROXY *pInv;
 	NPCSTATE *ptState;
@@ -639,7 +638,7 @@ void __fastcall SUnitNpcOpenTrade(GAME *ptGame, UNIT *hPlayer, UNIT *hNPC  , BOO
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 BOOL __fastcall SUnitNpcRollStockCode(GAME *ptGame, UNIT *hNpc, D2SEED *ptSeed, int nLevel, DWORD *pdwCode, DWORD *pdwArg)
 {
 	NPCPROXY *pInv;
@@ -728,7 +727,7 @@ void SUnitNpcTakeCharges(UNIT *hPlayer, int nSkill, int nTaken)
 
 UNIT *__fastcall SUnitNpcCopyItem(GAME *ptGame, UNIT *hItem, UNIT *hOwner);
 
-int __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, WORD wItemMode, DWORD dwUnused4)
+int __fastcall SUnitNpcSell(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, WORD wItemMode, DWORD dwUnused4)
 {
 	UNIT *hInteract;
 	UNIT *hNpc;
@@ -912,9 +911,9 @@ int __fastcall SUnitNpcSell(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD 
 	return 0;
 }
 
-extern void __fastcall SUnitNpcRenewHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv );
+extern void __fastcall SUnitNpcRenewHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv);
 
-void __fastcall SUnitNpcReplaceStock(GAME *ptGame, UNIT *hNpc, UNIT *hItem, UNIT *hPlayer, DWORD dwItemMode )
+void __fastcall SUnitNpcReplaceStock(GAME *ptGame, UNIT *hNpc, UNIT *hItem, UNIT *hPlayer, DWORD dwItemMode)
 {
 	NPCPROXY *pInv;
 	NPCPLAYERINV *ptOwn;
@@ -952,7 +951,7 @@ void __fastcall SUnitNpcReplaceStock(GAME *ptGame, UNIT *hNpc, UNIT *hItem, UNIT
 		SUnitNpcReleaseItem(hNpc, hItem, ptGame, TRUE);
 }
 
-void __fastcall SUnitNpcRenewHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv )
+void __fastcall SUnitNpcRenewHires(GAME *ptGame, DWORD dwClassId, NPCPROXY *pInv)
 {
 	MONPETDESC *ptHires;
 	int nFirst;
@@ -1163,7 +1162,7 @@ UNIT *__fastcall SUnitNpcRestoreHire(GAME *ptGame, UNIT *hPlayer, WORD wHire, DW
 	return hHire;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00577670) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function looks for an item of a class in the stock), dropped by the link; 1.14d still has it here (00577670) */
 UNIT *__fastcall SUnitNpcFindStock(UNIT *hNpc, int nClass)
 {
 	void *hNode;
@@ -1235,7 +1234,7 @@ UNIT *__fastcall SUnitNpcFindStackFor(GAME *ptGame, UNIT *hPlayer, UNIT *hItem, 
 	return NULL;
 }
 
-int __fastcall SUnitNpcBuyItem(GAME *ptGame  , UNIT *hPlayer, UNIT *hNpc, DWORD dwItemId, DWORD dwUnused3, DWORD dwItemMode, DWORD dwUnused5, BOOL fFill)
+int __fastcall SUnitNpcBuyItem(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, DWORD dwItemId, DWORD dwUnused3, DWORD dwItemMode, DWORD dwUnused5, BOOL fFill)
 {
 	UNIT *hItem;
 	UNIT *hNew;
@@ -1460,7 +1459,7 @@ int __fastcall SUnitNpcBuyItem(GAME *ptGame  , UNIT *hPlayer, UNIT *hNpc, DWORD 
 	return 1;
 }
 
-int __fastcall SUnitNpcBuy(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, DWORD dwUnused3, DWORD dwItemMode, DWORD dwUnused5, BOOL fFill)
+int __fastcall SUnitNpcBuy(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, DWORD dwUnused3, DWORD dwItemMode, DWORD dwUnused5, BOOL fFill)
 {
 	UNIT *hInteract;
 	UNIT *hNpc;
@@ -1561,7 +1560,7 @@ static __inline BOOL SUnitNpcItemNeedsRepairI(UNIT *hItem, int nMax, int nDurabi
 	return FALSE;
 }
 
-int __fastcall SUnitNpcRepairItem(GAME *ptGame  , UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, WORD wItemMode, DWORD dwFlags)
+int __fastcall SUnitNpcRepairItem(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId, DWORD dwItemId, WORD wItemMode, DWORD dwFlags)
 {
 	UNIT *hInteract;
 	UNIT *hNpc;
@@ -2207,7 +2206,7 @@ static __inline int SUnitNpcGambleQuality(D2SEED *ptSeed, DIFFICULTYLEVELSTXT *p
 	return nQuality;
 }
 
-void __fastcall SUnitNpcFillGamble(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer, NPCPROXY *pInv )
+void __fastcall SUnitNpcFillGamble(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer, NPCPROXY *pInv)
 {
 	NPCGAMBLELIST *ptGamble;
 	NPCPLAYERINV *ptOwn;
@@ -2498,7 +2497,7 @@ void __fastcall SUnitNpcBuyHeal(GAME *ptGame, UNIT *hPlayer, DWORD dwNpcId)
 		NPCSENDRESULT(hPlayer, NPCRESULT_NOGOLD, -1, 0);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (SUnitNpcRollStockCode, which it calls, would have stayed), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 BOOL __fastcall SUnitNpcRunOrder(GAME *ptGame, UNIT *hNpc, int nPlayerLevel, DWORD dwQuality)
 {
 	D2SEED *ptSeed;
@@ -2634,7 +2633,7 @@ void __fastcall SUnitNpcGiveHire(GAME *ptGame, UNIT *hUnit, DWORD dwNpcClass)
 	SUnitNpcRenewHires(ptGame, dwNpcClass, pInv);
 }
 
-BOOL __fastcall SUnitNpcCanTakeItem(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, UNIT *hItem, BOOL fOwn )
+BOOL __fastcall SUnitNpcCanTakeItem(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc, UNIT *hItem, BOOL fOwn)
 {
 	NPCPROXY *pInv;
 	NPCVISIT *ptVisit;

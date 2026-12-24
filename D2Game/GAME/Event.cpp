@@ -1,4 +1,3 @@
-/* The statement logic of all functions follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Event.cpp"
 #include "D2Macros.h"
@@ -570,7 +569,7 @@ void __fastcall EventAddPersistent(GAME *ptGame, UNIT *hUnit, int eEventType, DW
 	EventAddPersistentBody(ptGame, hUnit, eEventType, NULL, dwArg1, dwArg2);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00541680, behind EventAddPersistent); it calls EventHeaderNew, whose copy 1.10 has behind EventAddBody, so it stands behind that one */
+/* STAND-IN: dropped function: not known if 1.10 calls it (EventAddPersistent with a call of it has the same bytes); 1.14d still has it here (00541680, behind EventAddPersistent); it calls EventHeaderNew, whose copy 1.10 has behind EventAddBody, so it stands behind that one */
 void __fastcall EventAddPersistentFunction(GAME *ptGame, UNIT *hUnit, int eEventType, PFNUNITEVENT pfnEvent, DWORD dwArg1, DWORD dwArg2)
 {
 	EventAddPersistentBody(ptGame, hUnit, eEventType, pfnEvent, dwArg1, dwArg2);

@@ -1,4 +1,3 @@
-/* The statement logic of MonsterInitUnit, MonsterSetupStats, MonPropGetRec, MonsterGetScale, MonsterInitComponents, MonsterChangeClass, MonsterAddInitItem and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\Monster.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -309,7 +308,7 @@ void __fastcall MonsterUnitFree(GAME *ptGame, UNIT *hUnit)
 	EventUnitFree(ptGame, hUnit);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00573750): LevelClearRoomTargets is its only user */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names PathSetTarget), dropped by the link; 1.14d still has it here (00573750): LevelClearRoomTargets is its only user */
 void __fastcall MonsterClearTarget(GAME *ptGame, UNIT *hMonster, UNIT *hTarget)
 {
 	if (hTarget != SUnitGetTarget(ptGame, hMonster))
@@ -453,7 +452,7 @@ BOOL __fastcall MonsterHasComponents(UNIT *hUnit)
 	return FALSE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00573c00) */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; 1.14d still has it here (00573c00) */
 void __fastcall MonsterKillAllInLevel(GAME *ptGame, int nClass, int nOtherClass, int nLevelId)
 {
 	GAMEROOM *hRoom;

@@ -1,4 +1,3 @@
-/* The statement logic of UIQuestLogResetActSelections follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\QuestLog.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
@@ -6,111 +5,111 @@
 #pragma pack(push, 1)
 struct QUESTLOGREC
 {
- 	BYTE		bShown;
- 	DWORD		dwQuestRecordIndex;
- 	WORD		wNameId;
- 	Unicode		wszText[300];
- 	WORD		wSpeechId;
- 	BYTE		bSlot;
- 	BYTE		bPicture;
- 	BYTE		bStatusChanged;
- 	BYTE		bHasText;
- 	BYTE		bStatus;
+	BYTE		bShown;
+	DWORD		dwQuestRecordIndex;
+	WORD		wNameId;
+	Unicode		wszText[300];
+	WORD		wSpeechId;
+	BYTE		bSlot;
+	BYTE		bPicture;
+	BYTE		bStatusChanged;
+	BYTE		bHasText;
+	BYTE		bStatus;
         DWORD           dwPictureState;
 };
 
 struct QUESTLOGMSG
 {
- 	BYTE		bCmd;
- 	BYTE		abStatus[41];
+	BYTE		bCmd;
+	BYTE		abStatus[41];
 };
 
 struct QUESTLOGSTATE
 {
- 	int			anActSelectedSlots[5];
- 	BYTE		unobserved_014[4];
- 	DWORD		dwPanelState;
- 	BYTE		unobserved_01c[4];
+	int			anActSelectedSlots[5];
+	BYTE		unobserved_014[4];
+	DWORD		dwPanelState;
+	BYTE		unobserved_01c[4];
         int                     nPageActiveButtonCount;
- 	DWORD		field_01c;
- 	DWORD		field_020;
- 	DWORD		field_02c;
- 	BYTE		bOpenButtonHeld;
- 	BYTE		bSlotButtonHeld;
- 	BYTE		bCloseButtonHeld;
- 	BYTE		bTextActive;
- 	BYTE		bSpeechButtonHeld;
- 	int			nHeldSlot;
- 	int			nSelectedSlot;
- 	int			anActClickedSlots[5];
- 	HCELFILE	hQuestSockets;
- 	HCELFILE	hQuestBackground;
- 	HCELFILE	hQuestTabs;
- 	HCELFILE	hQuestDone;
- 	HCELFILE	ahQuestPictures[27];
- 	HCELFILE	hQuestLast;
- 	HCELFILE	hInvPs;
- 	QUESTLOGMSG	tMsg;
- 	BYTE		unobserved_0ff;
- 	BYTE		abStatusShown[41];
- 	QUESTLOGREC	atRecs[6];
- 	DWORD		adwDoneFrames[6];
- 	DWORD		adwDoneFrameTicks[6];
- 	int			nActShown;
- 	DWORD		dwCloseTick;
- 	BYTE		fClassSetsALoaded;
- 	BYTE		fClassSetsBLoaded;
- 	BYTE		fQuestUnitPending;
- 	BYTE		fQuestUnitSpawned;
- 	DWORD		dwQuestUnitId;
- 	DWORD		dwQuestUnitArg;
- 	BYTE		unobserved_fe9[3];
- 	DWORD		field_fac;
- 	DWORD		field_fb0;
+	DWORD		field_01c;
+	DWORD		field_020;
+	DWORD		field_02c;
+	BYTE		bOpenButtonHeld;
+	BYTE		bSlotButtonHeld;
+	BYTE		bCloseButtonHeld;
+	BYTE		bTextActive;
+	BYTE		bSpeechButtonHeld;
+	int			nHeldSlot;
+	int			nSelectedSlot;
+	int			anActClickedSlots[5];
+	HCELFILE	hQuestSockets;
+	HCELFILE	hQuestBackground;
+	HCELFILE	hQuestTabs;
+	HCELFILE	hQuestDone;
+	HCELFILE	ahQuestPictures[27];
+	HCELFILE	hQuestLast;
+	HCELFILE	hInvPs;
+	QUESTLOGMSG	tMsg;
+	BYTE		unobserved_0ff;
+	BYTE		abStatusShown[41];
+	QUESTLOGREC	atRecs[6];
+	DWORD		adwDoneFrames[6];
+	DWORD		adwDoneFrameTicks[6];
+	int			nActShown;
+	DWORD		dwCloseTick;
+	BYTE		fClassSetsALoaded;
+	BYTE		fClassSetsBLoaded;
+	BYTE		fQuestUnitPending;
+	BYTE		fQuestUnitSpawned;
+	DWORD		dwQuestUnitId;
+	DWORD		dwQuestUnitArg;
+	BYTE		unobserved_fe9[3];
+	DWORD		field_fac;
+	DWORD		field_fb0;
 };
 
 struct QUESTLOGSTATUS
 {
- 	WORD		wShortDescriptionId;
- 	WORD		wSpeechId;
+	WORD		wShortDescriptionId;
+	WORD		wSpeechId;
 };
 
 struct QUESTLOGDESC
 {
         WORD            wNameId;
- 	WORD		wSpeechId;
- 	WORD		field_04;
- 	QUESTLOGSTATUS	QuestStatus[14];
- 	WORD		unobserved_3e;
+	WORD		wSpeechId;
+	WORD		field_04;
+	QUESTLOGSTATUS	QuestStatus[14];
+	WORD		unobserved_3e;
 };
 
 struct QUESTLOGQUEST
 {
- 	BYTE		bInLog;
- 	BYTE		bPicture;
- 	BYTE		bSlot;
- 	BYTE		bAct;
- 	const QUESTLOGDESC *ptDesc;
- 	DWORD		dwQuestId;
- 	DWORD		dwQuestRecordIndex;
+	BYTE		bInLog;
+	BYTE		bPicture;
+	BYTE		bSlot;
+	BYTE		bAct;
+	const QUESTLOGDESC *ptDesc;
+	DWORD		dwQuestId;
+	DWORD		dwQuestRecordIndex;
 };
 #pragma pack(pop)
 
 struct QUESTLOGBUTTONPOSITIONT
 {
- 	int			nPictureX;
- 	int			nPictureY;
- 	int			nButtonX;
- 	int			nButtonY;
+	int			nPictureX;
+	int			nPictureY;
+	int			nButtonX;
+	int			nButtonY;
 };
 
 struct QUESTLOGRECT
 {
- 	int			nLeft;
- 	int			nRight;
- 	int			nTop;
- 	int			nBottom;
- 	int			nTextY;
+	int			nLeft;
+	int			nRight;
+	int			nTop;
+	int			nBottom;
+	int			nTextY;
 };
 
 static QUESTLOGRECT sgatCloseButtonRects[4] =

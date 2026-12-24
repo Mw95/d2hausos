@@ -30,27 +30,27 @@ static const int sgcanAStarHashY[ASTAR_HASH_SIZE] =
 
 struct ASTARNODE
 {
- 	struct TARGETCOORD	tCoord;
- 	short		nEstimate;
- 	short		nDistance;
- 	short		nCost;
- 	BYTE		unobserved_a[2];
- 	struct ASTARNODE	*ptParent;
- 	struct ASTARNODE	*aptChild[8];
- 	struct ASTARNODE	*ptHashNext;
- 	struct ASTARNODE	*ptOpenNext;
+	struct TARGETCOORD	tCoord;
+	short		nEstimate;
+	short		nDistance;
+	short		nCost;
+	BYTE		unobserved_a[2];
+	struct ASTARNODE	*ptParent;
+	struct ASTARNODE	*aptChild[8];
+	struct ASTARNODE	*ptHashNext;
+	struct ASTARNODE	*ptOpenNext;
 };
 typedef struct ASTARNODE ASTARNODE, *PTASTARNODE;
 
 struct ASTARCONTEXT
 {
- 	PTASTARNODE	aptOpen[ASTAR_HASH_SIZE];
- 	PTASTARNODE	aptClosed[ASTAR_HASH_SIZE];
- 	PTASTARNODE	ptOpenList;
- 	ASTARNODE	atNodes[ASTAR_MAX_NODES];
- 	int			nNodes;
- 	PTASTARNODE	aptStack[ASTAR_MAX_NODES];
- 	int			nStack;
+	PTASTARNODE	aptOpen[ASTAR_HASH_SIZE];
+	PTASTARNODE	aptClosed[ASTAR_HASH_SIZE];
+	PTASTARNODE	ptOpenList;
+	ASTARNODE	atNodes[ASTAR_MAX_NODES];
+	int			nNodes;
+	PTASTARNODE	aptStack[ASTAR_MAX_NODES];
+	int			nStack;
 };
 typedef struct ASTARCONTEXT ASTARCONTEXT, *PTASTARCONTEXT;
 

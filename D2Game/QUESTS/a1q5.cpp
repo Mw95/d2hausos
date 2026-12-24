@@ -1,4 +1,3 @@
-/* The statement logic of A1Q5NpcMessage and A1Q5CreditKeptI, A1Q5TowerVisited and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "..\\D2Game/Quests/a1q5.cpp"
 #include "D2Macros.h"
@@ -53,7 +52,7 @@ BOOL __fastcall A1Q5CreditParty(GAME *ptGame, UNIT *hUnit, void *pArg);
 BYTE __fastcall A1Q5Timer(GAME *ptGame, QUEST *pQuest);
 void __fastcall A1Q5PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 
-BOOL __fastcall A1Q4GetObjectSpot(GAME *ptGame  , UNIT *hUnit , GAMECOORD *ptCoord)
+BOOL __fastcall A1Q4GetObjectSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -72,7 +71,7 @@ BOOL __fastcall A1Q4GetObjectSpot(GAME *ptGame  , UNIT *hUnit , GAMECOORD *ptCoo
 	return TRUE;
 }
 
-BOOL __fastcall A1Q4SetSpot(GAME *ptGame  , UNIT *hUnit )
+BOOL __fastcall A1Q4SetSpot(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -112,7 +111,7 @@ static __inline void A1Q4MakeCainPortal(GAME *ptGame, A1Q4RECORD *pQuestRecord)
 	}
 }
 
-void __fastcall A1Q4UnitArrived(GAME *ptGame  , UNIT *hUnit )
+void __fastcall A1Q4UnitArrived(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	A1Q4RECORD *pQuestRecord;
@@ -139,7 +138,7 @@ void __fastcall A1Q4UnitArrived(GAME *ptGame  , UNIT *hUnit )
 	A1Q4MakeCainPortal(ptGame, pQuestRecord);
 }
 
-void __fastcall A1Q4SetCainArrived(GAME *ptGame  , UNIT *hUnit )
+void __fastcall A1Q4SetCainArrived(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 
@@ -148,7 +147,7 @@ void __fastcall A1Q4SetCainArrived(GAME *ptGame  , UNIT *hUnit )
 		((A1Q4RECORD *)pQuest->pQuestRecord)->bTownCainArrived = 1;
 }
 
-BOOL __fastcall A1Q4TestCainActivated(GAME *ptGame  )
+BOOL __fastcall A1Q4TestCainActivated(GAME *ptGame)
 {
 	QUEST *pQuest;
 
@@ -158,7 +157,7 @@ BOOL __fastcall A1Q4TestCainActivated(GAME *ptGame  )
 	return ((A1Q4RECORD *)pQuest->pQuestRecord)->bCainActivated != 0;
 }
 
-void __fastcall A1Q4OperateDrop(QUEST *pQuest  , UNIT *hObject )
+void __fastcall A1Q4OperateDrop(QUEST *pQuest, UNIT *hObject)
 {
 	A1Q4RECORD *pQuestRecord;
 
@@ -182,7 +181,7 @@ void __fastcall A1Q4OperateDrop(QUEST *pQuest  , UNIT *hObject )
 		EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 10, 0, 0);
 }
 
-int __fastcall A1Q5OperateObject(OBJOPERATE *pObjectParam  )
+int __fastcall A1Q5OperateObject(OBJOPERATE *pObjectParam)
 {
 	OBJECTSTXT *ptObjectTxt;
 	QUEST *pQuest;
@@ -208,7 +207,7 @@ int __fastcall A1Q5OperateObject(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-BOOL __fastcall A1Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q5SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -218,7 +217,7 @@ BOOL __fastcall A1Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -256,7 +255,7 @@ BOOL __fastcall A1Q5UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BYTE __fastcall A1Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A1Q5Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	A1Q5RECORD *pQuestRecord;
 	int i;
@@ -276,7 +275,7 @@ BYTE __fastcall A1Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void
 	return FALSE;
 }
 
-void __fastcall A1Q5PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A1Q5PartyCredit(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -297,7 +296,7 @@ void __fastcall A1Q5PartyCredit(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestRecordSetBit(pRecord, 5, 0);
 }
 
-void __fastcall A1Q5ObjectEvent(QUEST *pQuest  , UNIT *hObject )
+void __fastcall A1Q5ObjectEvent(QUEST *pQuest, UNIT *hObject)
 {
 	A1Q5RECORD *pQuestRecord;
 
@@ -307,7 +306,7 @@ void __fastcall A1Q5ObjectEvent(QUEST *pQuest  , UNIT *hObject )
 		EventAdd(pQuest->ptGame, hObject, 7, pQuest->ptGame->nFrame + 10, 0, 0);
 }
 
-static void __fastcall A1Q5SpawnMonster(QUEST *pQuest  , A1Q5RECORD *pQuestRecord )
+static void __fastcall A1Q5SpawnMonster(QUEST *pQuest, A1Q5RECORD *pQuestRecord)
 {
 	UNIT *hMonster;
 	UNIT *hObject;
@@ -356,7 +355,7 @@ static void __fastcall A1Q5SpawnMonster(QUEST *pQuest  , A1Q5RECORD *pQuestRecor
 	}
 }
 
-static void __fastcall A1Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
+static void __fastcall A1Q5NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam)
 {
 	A1Q5RECORD *pQuestRecord;
 	WORD wMessage;
@@ -468,7 +467,7 @@ static BOOL __fastcall A1Q5ListRemove(A1Q5RECORD *pQuestRecord, DWORD dwUnitId, 
 	return FALSE;
 }
 
-static void __fastcall A1Q5PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q5PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q5RECORD *pQuestRecord;
 	DWORD dwUnitId;
@@ -480,7 +479,7 @@ static void __fastcall A1Q5PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
 	A1Q5ListRemove(pQuestRecord, dwUnitId, FALSE);
 }
 
-static void __fastcall A1Q5Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q5Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q5RECORD *pQuestRecord;
 	void *pRecord;
@@ -539,7 +538,7 @@ lbListed:
 		QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, nTable);
 }
 
-static void __fastcall A1Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q5ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q5RECORD *pQuestRecord;
 	int nLevelNew;
@@ -608,7 +607,7 @@ static void __fastcall A1Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 		pQuest->bCallbacksEnabled = 0;
 }
 
-static BYTE __fastcall A1Q5Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A1Q5Sequence(QUEST *pQuestInfo)
 {
 	QUEST *pNextQuest;
 
@@ -638,7 +637,7 @@ static __inline void __fastcall A1Q5CreditTower(QUEST *pQuest)
 		pQuest->pCallback[10] = A1Q5PlayerLeft;
 }
 
-static void __fastcall A1Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q5UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q5RECORD *pQuestRecord;
 
@@ -667,7 +666,7 @@ static void __fastcall A1Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 		EventAdd(pQuest->ptGame, pqParam->hEventUnit, 7, pQuest->ptGame->nFrame + 10, 0, 0);
 }
 
-void __fastcall A1Q5Init(QUEST *pQuest  )
+void __fastcall A1Q5Init(QUEST *pQuest)
 {
 	A1Q5RECORD *pQuestRecord;
 	int i;
@@ -703,7 +702,7 @@ void __fastcall A1Q5ObjectInactive(QUEST *pQuest, OBJINIT *ptInit)
 		UnitSetMode(ptInit->hObject, 3);
 }
 
-BOOL __fastcall A1Q5CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q5CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -733,7 +732,7 @@ BOOL __fastcall A1Q5CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A1Q5CreditFinish(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q5CreditFinish(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -769,7 +768,7 @@ BOOL __fastcall A1Q5CreditFinish(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall A1Q5TowerVisited(GAME *ptGame, UNIT *hPlayer, BOOL fInside)
 {
 	QUEST *pQuest;
@@ -796,7 +795,7 @@ void __fastcall A1Q5TowerVisited(GAME *ptGame, UNIT *hPlayer, BOOL fInside)
 	}
 }
 
-BOOL __fastcall A1Q5FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q5FlagPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -809,7 +808,7 @@ BOOL __fastcall A1Q5FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A1Q5CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A1Q5CreditParty(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -845,7 +844,7 @@ void A1Q5CreditKeptI(GAME *ptGame, QUESTPLAYERS *pPlayers, int eFilter, int nEve
 	}
 }
 
-BYTE __fastcall A1Q5Timer(GAME *ptGame  , QUEST *pQuest )
+BYTE __fastcall A1Q5Timer(GAME *ptGame, QUEST *pQuest)
 {
 	A1Q5RECORD *pQuestRecord;
 
@@ -859,7 +858,7 @@ BYTE __fastcall A1Q5Timer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
-void __fastcall A1Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A1Q5PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	UNIT *hPlayer;
 	void *pRecord;
@@ -901,7 +900,7 @@ void __fastcall A1Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A1Q5ObjInit(OBJINIT *ptInit  )
+void __fastcall A1Q5ObjInit(OBJINIT *ptInit)
 {
 	QUEST *pQuestInfo;
 
@@ -915,7 +914,7 @@ void __fastcall A1Q5ObjInit(OBJINIT *ptInit  )
 	D2ASSERT(pQuestInfo);
 }
 
-void __fastcall A1Q5AddObject(OBJINIT *ptInit  )
+void __fastcall A1Q5AddObject(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	A1Q5RECORD *pQuestRecord;

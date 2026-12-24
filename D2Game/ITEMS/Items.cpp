@@ -1,4 +1,3 @@
-/* The statement logic of the functions that choose, make, drop, find and wear items, the treasure class functions and the functions up to ITEMSRemoveRuneWord, ITEMSApplyQuality, ITEMSDropTreasureClass, ITEMSInitStats, ITEMSTreasurePlayers, ITEMSMakeNormalClassic, ITEMSFindDiminished, ITEMSGetItemTypeRow, ITEMSRollTreasureQuality, ITEMSRemoveExpired and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\ITEMS\\Items.cpp"
 #define SEEDROLL_BODY_LATE
 #include <string.h>
@@ -30,51 +29,51 @@ static int __fastcall ITEMSChooseItem(GAME *ptGame, D2SEED *ptSeed, int nLevelId
 
 struct ITEMCHOOSENODE
 {
- 	int			nIndex;
- 	void		*ptStat;
+	int			nIndex;
+	void		*ptStat;
 };
 typedef struct ITEMCHOOSENODE ITEMCHOOSENODE;
 
 struct ITEMBRIEF
 {
- 	DWORD		dwClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bMode;
- 	BYTE		unobserved_09[20 - 9];
- 	int			nSockets;
+	DWORD		dwClassId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bMode;
+	BYTE		unobserved_09[20 - 9];
+	int			nSockets;
 };
 typedef struct ITEMBRIEF ITEMBRIEF;
 
 struct ITEMSUNIQUETXT
 {
- 	DWORD		code;
- 	WORD		wVersion;
- 	BYTE		unobserved_06[44 - 6];
- 	int			nLevel;
- 	BYTE		unobserved_30[60 - 48];
- 	BYTE		bEnabled;
- 	int			nRarity;
+	DWORD		code;
+	WORD		wVersion;
+	BYTE		unobserved_06[44 - 6];
+	int			nLevel;
+	BYTE		unobserved_30[60 - 48];
+	BYTE		bEnabled;
+	int			nRarity;
 };
 typedef struct ITEMSUNIQUETXT ITEMSUNIQUETXT;
 
 struct ITEMSAUTOTXT
 {
- 	BYTE		unobserved_000[402];
- 	WORD		wAutoPrefix;
+	BYTE		unobserved_000[402];
+	WORD		wAutoPrefix;
 };
 typedef struct ITEMSAUTOTXT ITEMSAUTOTXT;
 
 struct ITEMSUNIQUECHOICE
 {
- 	int			nIndex;
- 	int			nSum;
+	int			nIndex;
+	int			nSum;
 };
 typedef struct ITEMSUNIQUECHOICE ITEMSUNIQUECHOICE;
 
 struct TREASUREQUALITY
 {
- 	WORD		aw[6];
+	WORD		aw[6];
 };
 typedef struct TREASUREQUALITY TREASUREQUALITY;
 
@@ -82,9 +81,9 @@ typedef struct TREASUREQUALITY TREASUREQUALITY;
 #define ABS(n)				((n) >= 0 ? (n) : -(n))
 struct TREASURECLASSSTACK
 {
- 	TREASURECLASSREC	*ptTC;
- 	int			nPicks;
- 	TREASUREQUALITY	tQuality;
+	TREASURECLASSREC	*ptTC;
+	int			nPicks;
+	TREASUREQUALITY	tQuality;
 };
 typedef struct TREASURECLASSSTACK TREASURECLASSSTACK;
 
@@ -1809,7 +1808,7 @@ BOOL __fastcall ITEMSIsInInventory(UNIT *hUnit, UNIT *hItem, void *hOtherInvento
 	return FALSE;
 }
 
-/* FIT: the test of the page is 1.14d's, not decided for 1.10. STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00558070) */
+/* FIT: the test of the page is 1.14d's, not decided for 1.10. STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; 1.14d still has it here (00558070) */
 UNIT *__fastcall ITEMSFindUnique(UNIT *hUnit, int nIndex)
 {
 	void *hInventory;
@@ -2437,7 +2436,7 @@ static inline UNIT *ITEMSTreasureCreate(int nItem, UNIT *hUnit, GAME *ptGame, DW
 	return ITEMSCreateFromRecord(ptGame, &tCreate, FALSE);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00558990) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d still has it here (00558990) */
 void __fastcall ITEMSNothing(GAME *ptGame, UNIT *hUnit)
 {
 }

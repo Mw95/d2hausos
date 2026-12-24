@@ -1,4 +1,3 @@
-/* The statement logic of SCmdRelinkItemStats, SCmdOnStatChanged, SCmdOnMonsterStat, SCmdOnSkillHit, SCmdOnSkillEnd, SCmdOnItemStat, SCmdOnSkillKey, SCmdOnLoadActCofs, the four unit state handlers, sSCmd_HealthUpdate and sSCmd_NewMonsterEx follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\SCmd.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"

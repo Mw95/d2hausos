@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Game.cpp"	/* The statement logic of GameInitSeed, GameInitNewRooms, GamePopulateRoom, GameDescribeMonster, GameDescribeItem, GameEnterAct, GameBroadcastThread and GameStartBroadcast follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Game.cpp"
 
 #include <stdio.h>
 #include "../D2game.h"
@@ -89,8 +89,6 @@ void __fastcall GameDescribeMissile(char *szOut, DWORD dwClassId);
 static void __fastcall GameClientUnitGone(CLIENT *ptClient, UNIT *hUnit);
 void __fastcall GameFindHostClient(CLIENT *ptClient, CLIENT **pptFound);
 void __fastcall GameFindFirstClient(CLIENT *ptClient, CLIENT **pptFound);
-
-
 
 static void __fastcall GameNoCloseGame(DWORD dwGameId, DWORD dwProduct, DWORD nPlayers, DWORD dwSeconds)
 {
@@ -208,7 +206,6 @@ void __cdecl GameLog(int nLevel, const char *pszFormat, ...)
 	va_start(pArgs, pszFormat);
 	vsprintf(szMessage, pszFormat, pArgs);
 	va_end(pArgs);
-
 	if (ptEventCallbackTable && ptEventCallbackTable->fpServerLogMessage)
 	{
 		ptEventCallbackTable->fpServerLogMessage(nLevel, "%s", szMessage);
@@ -262,8 +259,6 @@ DWORD __fastcall GameFindById(WORD wGameId)
 	return dwFound;
 }
 
-
-
 DWORD __fastcall GameFindByName(const char *szName)
 {
 	GAME *ptGame;
@@ -288,7 +283,7 @@ DWORD __fastcall GameFindByName(const char *szName)
 	return 0;
 }
 
-void __stdcall GameSetDataTable(GAMEDATATBL *ptGameDataTbl  , void *phGameList  )
+void __stdcall GameSetDataTable(GAMEDATATBL *ptGameDataTbl, void *phGameList)
 {
 #line 299
 	D2ASSERT(ptGameDataTbl);
@@ -311,7 +306,6 @@ void __stdcall GameSetEventCallbacks(EVENTCALLBACKTABLE *ptTable)
 		sgfEventCallbacks = FALSE;
 	}
 }
-
 
 void GameEnterAct(GAME *ptGame, CLIENT *ptClient)
 {
@@ -444,11 +438,6 @@ BOOL GameNameInUse(const char *szName)
 	return FALSE;
 }
 
-
-
-
-
-
 #line 337
 __inline void GameSetHandle(WORD wGameId, DWORD dwGame)
 {
@@ -467,7 +456,6 @@ __inline void GameInitSeed(GAME *ptGame)
 {
 	LARGE_INTEGER tCounter;
 
-
 	if (sgdwGameSeed == -1)
 	{
 		ptGame->dwSeedFixed = 0;
@@ -484,7 +472,6 @@ __inline void GameInitSeed(GAME *ptGame)
 		SeedSet(&ptGame->tSeed, sgdwGameSeed);
 	}
 }
-
 
 void __stdcall GameSetExportValue(DWORD dwValue)
 {
@@ -591,7 +578,6 @@ static WORD GameNextId(void)
 	LeaveCriticalSection(&sgtGameListLock);
 	return wGameId;
 }
-
 
 DWORD __stdcall GameReceiveData(DWORD dwClientId, BYTE *pbData, WORD wLength, WORD wTotal, DWORD dwResult, DWORD dwUnused6, DWORD *pdwField158, DWORD dwTokenResult)
 {
@@ -718,7 +704,6 @@ void __fastcall GameCreateFromPacket(DWORD dwClientId, char *szGameName, BYTE bG
 	if (ptGame->dwMessageTick <= 1)
 		ptGame->dwMessageTick = 2;
 	TaskQueueGame(&ptGame->tTask, TASK_PROCESSGAME, dwGame);
-
 	if (ptEventCallbackTable && ptEventCallbackTable->fpGetDatabaseCharacter)
 	{
 #line 1203
@@ -952,7 +937,6 @@ void __fastcall GameJoinDone(DWORD dwClientId, WORD wGameId, BYTE bClass, char *
 	ptClient = ClientsNew(ptGame, dwClientId, bClass, szCharName, szName, dwResult, bLocale, dwArg1, dwArg2);
 	if (!ptClient)
 	{
-
 		if (ptEventCallbackTable && ptEventCallbackTable->fpUnlockDatabaseCharacter)
 		{
 			GameLog(6, "[SERVER]  SrvJoinGame:           *** Unable to add client %d '%s' to game %d (unlocking character)", dwClientId, szCharName, wGameId);
@@ -1034,7 +1018,6 @@ BOOL __fastcall GameValidateEndGame(DWORD dwClientId)
 	return TRUE;
 }
 
-
 void __fastcall GameSaveClientAndReport(CLIENT *ptLeaving, GAME *ptGame)
 {
 	CLIENT *ptClient;
@@ -1065,7 +1048,6 @@ void __fastcall GameSaveClientAndReport(CLIENT *ptLeaving, GAME *ptGame)
 		((PFNCALLBACK28)*ppfnReport)(ClientGetName(ptClient), UnitGetClass(hUnit), StatsUnitGetBaseValue(hUnit, STATS_LEVEL, 0), (DWORD)StatsUnitGetBaseValue(hUnit, STATS_EXPERIENCE, 0), ClientGetFlags(ptClient), ptClient->adwField158New);
 	}
 }
-
 
 void GameReportPlayers(GAME *ptGame);
 void GameReportPlayers(GAME *ptGame)
@@ -1129,7 +1111,6 @@ void __fastcall GameOnDisconnect(DWORD dwClientId, DWORD bReason)
 	else
 		GameLog(6, "[SERVER]  SrvDisconnectClientById: *** failed to disconnect client %d ***", dwClientId);
 }
-
 
 BOOL __stdcall GameDisconnectByName(const char *szName, DWORD bReason)
 {
@@ -1453,7 +1434,6 @@ void __fastcall GameWatchdogMessage(WATCHDOGMSG *ptMsg, int nLength)
 	}
 }
 
-
 void __stdcall GameProcessMessages(void)
 {
 	BYTE abMessage[512];
@@ -1482,7 +1462,6 @@ void __stdcall GameProcessMessages(void)
 	}
 }
 
-
 __inline void GamePopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 {
 	SUnitSpawnRoomPresets(ptGame, hRoom);
@@ -1507,9 +1486,6 @@ void __fastcall GameRespawnRoom(GAME *ptGame, GAMEROOM *hRoom)
 		DungeonRoomSetPopulated(hRoom, 1);
 	}
 }
-
-
-
 
 void __fastcall GameUpdateEnvironment(GAME *ptGame)
 {
@@ -1541,7 +1517,6 @@ void __fastcall GameUpdateEnvironment(GAME *ptGame)
 		}
 	}
 }
-
 
 extern void GameInitNewRooms(GAME *ptGame);
 static __inline void GameInitNewRooms(GAME *ptGame)
@@ -1659,7 +1634,6 @@ static void __fastcall GameUpdateClients(GAME *ptGame)
 						((PFNENTERGAME)ptEventCallbackTable->fpEnterGame)(ptGame->wGameId, ptClient->szName, UnitGetClass(hUnit), StatsUnitGetValue(hUnit, STATS_LEVEL, 0), ptClient->wFlags);
 				}
 			}
-
 			memset(&tMsg, 0, sizeof(tMsg));
 			tMsg.bCmd = S2C_ROSTER_EVENT;
 			tMsg.bEvent = 2;
@@ -1772,7 +1746,6 @@ static void __fastcall GameReleaseRoomUnits(GAME *ptGame, GAMEROOM *hRoom)
 	}
 }
 
-
 static __inline void GameCheckHeartbeats(GAME *ptGame, BOOL *pbDropped)
 {
 	CLIENT *ptClient;
@@ -1787,7 +1760,6 @@ static __inline void GameCheckHeartbeats(GAME *ptGame, BOOL *pbDropped)
 	for (ptClient = ptGame->ptClientList; ptClient; ptClient = ptNext)
 	{
 		ptNext = ptClient->ptNextInGame;
-
 		fHardcore = ClientTestFlags(ptClient, 4);
 		if (dwNow <= ptClient->dwTick)
 			continue;
@@ -1869,7 +1841,6 @@ DWORD __stdcall GameUpdateAll(BOOL bLimit)
 		aliTime[1].QuadPart = 0;
 	return aliTime[1].LowPart;
 }
-
 
 static void GameSendClientState(CLIENT *ptClient)
 {
@@ -2188,7 +2159,6 @@ int __cdecl GameGetCount(void)
 	return nGames;
 }
 
-
 int __stdcall GameGetExpansionCount(void)
 {
 	int i;
@@ -2210,12 +2180,10 @@ int __stdcall GameGetExpansionCount(void)
 	return nCount;
 }
 
-
 int __stdcall GameGetExpansionClientCount(void)
 {
 	return ClientsCountExpansion();
 }
-
 
 void __stdcall GameGetClientCounts(WORD *pwCounts, int nMax)
 {
@@ -2238,8 +2206,6 @@ void __stdcall GameGetClientCounts(WORD *pwCounts, int nMax)
 		pwCounts[nClients]++;
 	}
 }
-
-
 
 void __stdcall GameGetAgeCounts(WORD *pwCounts, int nMax)
 {
@@ -2309,7 +2275,6 @@ static __inline int GameCountListUnitsI(UNIT **ppList)
 	return nUnits;
 }
 
-
 BOOL __stdcall GameGetInfo(WORD wGameId, GAMEINFO *ptInfo)
 {
 	GAME *ptGame;
@@ -2362,8 +2327,6 @@ BOOL __stdcall GameGetInfo(WORD wGameId, GAMEINFO *ptInfo)
 	GameUnlock(ptGame);
 	return TRUE;
 }
-
-
 
 void __stdcall GameExportEmpty1(void)
 {
@@ -2547,7 +2510,7 @@ static void GameCountUnitClass(GAMEUNITCLASS *ptHead, DWORD dwClassId)
 	}
 }
 
-void __stdcall GameCountUnitClasses(WORD wGameId, GAMEUNITCLASS *ptHead, int eType  )
+void __stdcall GameCountUnitClasses(WORD wGameId, GAMEUNITCLASS *ptHead, int eType)
 {
 	GAME *ptGame;
 	GAMEUNITCLASS *ptClass;
@@ -2589,7 +2552,7 @@ void __stdcall GameCountUnitClasses(WORD wGameId, GAMEUNITCLASS *ptHead, int eTy
 		sgpfnGetDescription[eType](ptClass->szDesc, ptClass->dwClassId);
 }
 
-int __stdcall GameGetUnitInfo(WORD wGameId, int nCount, GAMEUNITINFO *ptInfo, DWORD *peTOUs  , DWORD *pdwIds)
+int __stdcall GameGetUnitInfo(WORD wGameId, int nCount, GAMEUNITINFO *ptInfo, DWORD *peTOUs, DWORD *pdwIds)
 {
 	GAME *ptGame;
 	UNIT *hUnit;
@@ -2705,7 +2668,7 @@ void __stdcall GameSendText(WORD wGameId, char *szText)
 	GameUnlock(ptGame);
 }
 
-void __fastcall GameForEachClient(GAME *ptsGame  , void (__fastcall *pfn)(CLIENT *, void *)  , void *pArg)
+void __fastcall GameForEachClient(GAME *ptsGame, void (__fastcall *pfn)(CLIENT *, void *), void *pArg)
 {
 	CLIENT *ptClient;
 

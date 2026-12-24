@@ -1,4 +1,3 @@
-/* The statement logic of SRPSERVERLOGON (its layout) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #ifndef D2RE_SRP_H
 #define D2RE_SRP_H
 #include <windows.h>

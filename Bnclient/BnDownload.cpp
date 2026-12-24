@@ -22,25 +22,25 @@ typedef BOOL (__fastcall *PFNEXTRAWORK)(BNEXTRAWORK *ptWork);
 
 struct BNMSG33
 {
- 	DWORD		dwKind;
- 	DWORD		field_04;
- 	char		szFile[260];
+	DWORD		dwKind;
+	DWORD		field_04;
+	char		szFile[260];
 };
 
 struct BNPCXHEADER
 {
- 	BYTE		bSignature;
- 	BYTE		bVersion;
- 	BYTE		bEncoding;
- 	BYTE		bBitsPerPixel;
- 	WORD		wLeft;
- 	WORD		wTop;
- 	WORD		wRight;
- 	WORD		wBottom;
- 	BYTE		unobserved_0c[53];
- 	BYTE		bPlanes;
- 	WORD		wBytesPerLine;
- 	BYTE		unobserved_44[60];
+	BYTE		bSignature;
+	BYTE		bVersion;
+	BYTE		bEncoding;
+	BYTE		bBitsPerPixel;
+	WORD		wLeft;
+	WORD		wTop;
+	WORD		wRight;
+	WORD		wBottom;
+	BYTE		unobserved_0c[53];
+	BYTE		bPlanes;
+	WORD		wBytesPerLine;
+	BYTE		unobserved_44[60];
 };
 
 union BNCOLOR

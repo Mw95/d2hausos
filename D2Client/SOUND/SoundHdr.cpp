@@ -1,4 +1,3 @@
-/* The statement logic of SoundHdrLoadTables, SoundHdrShutdown, SoundHdrMakeRoom, SoundHdrGetNumSounds and SoundHdrGetNumEnvirons follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Sound\\SoundHdr.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
@@ -104,7 +103,7 @@ DWORD __fastcall SoundHdrGetPlayerSoundEnv(void)
 	return (LvlTblsGetLevelData(dwLevel))->SoundEnv;
 }
 
-/* STAND-IN: dead functions: without a caller in 1.14d; the lines 64 - 252 around them are the same in 1.10 */
+/* STAND-IN: dropped functions: not known if 1.10 calls them (an expanded call leaves the same bytes); without a caller in 1.14d; the lines 64 - 252 around them are the same in 1.10 */
 int __fastcall SoundHdrGetNumSounds(void)
 {
 	return sgnSoundHdrSounds;

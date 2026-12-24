@@ -155,31 +155,13 @@ BOOL __cdecl DiscAskPlay(void)
 {
 	sgfPopupOk = FALSE;
 	D2WinPaletteRefresh(0);
-	sghPopupOk = ArchiveLoadCel("Data\\Global\\UI\\Bigmenu\\popupok", 0);
-	sghPopupOkCancel = ArchiveLoadCel("Data\\Global\\UI\\Bigmenu\\popupok", 0);
-	sghPopupButtons = ArchiveLoadCel("Data\\Global\\UI\\Menu\\okcancelbtn", 0);
-	D2WinPaletteSetAct(0);
+	DiscLoadPictures();
 	GameSetDrawMode(1);
 	WndProcRegister(D2GfxWindowGetHandle(), sgatPopupOkHandlers, 4);
 	ClientPump(DiscPlayOnIdle);
 	WndProcUnregister(D2GfxWindowGetHandle(), sgatPopupOkHandlers, 4);
 	GameSetDrawMode(0);
-	if (sghPopupOk)
-	{
-		ArchiveFreeCel(sghPopupOk);
-		sghPopupOk = NULL;
-	}
-	if (sghPopupOkCancel)
-	{
-		ArchiveFreeCel(sghPopupOkCancel);
-		sghPopupOkCancel = NULL;
-	}
-	if (sghPopupButtons)
-	{
-		ArchiveFreeCel(sghPopupButtons);
-		sghPopupButtons = NULL;
-	}
-	UISetLoadingPalette();
+	DiscFreePictures();
 	return TRUE;
 }
 
@@ -187,31 +169,13 @@ BOOL __cdecl DiscAskPlayAgain(void)
 {
 	sgfPopupOk = FALSE;
 	D2WinPaletteRefresh(0);
-	sghPopupOk = ArchiveLoadCel("Data\\Global\\UI\\Bigmenu\\popupok", 0);
-	sghPopupOkCancel = ArchiveLoadCel("Data\\Global\\UI\\Bigmenu\\popupok", 0);
-	sghPopupButtons = ArchiveLoadCel("Data\\Global\\UI\\Menu\\okcancelbtn", 0);
-	D2WinPaletteSetAct(0);
+	DiscLoadPictures();
 	GameSetDrawMode(1);
 	WndProcRegister(D2GfxWindowGetHandle(), sgatPopupOkHandlers, 4);
 	ClientPump(DiscPlayOnIdle);
 	WndProcUnregister(D2GfxWindowGetHandle(), sgatPopupOkHandlers, 4);
 	GameSetDrawMode(0);
-	if (sghPopupOk)
-	{
-		ArchiveFreeCel(sghPopupOk);
-		sghPopupOk = NULL;
-	}
-	if (sghPopupOkCancel)
-	{
-		ArchiveFreeCel(sghPopupOkCancel);
-		sghPopupOkCancel = NULL;
-	}
-	if (sghPopupButtons)
-	{
-		ArchiveFreeCel(sghPopupButtons);
-		sghPopupButtons = NULL;
-	}
-	UISetLoadingPalette();
+	DiscFreePictures();
 	return TRUE;
 }
 
@@ -386,10 +350,7 @@ BOOL __cdecl DiscAskCinematics(void)
 	sgfPopupNo = FALSE;
 	sgfPopupYes = FALSE;
 	D2WinPaletteRefresh(0);
-	sghPopupOk = ArchiveLoadCel("Data\\Global\\UI\\Bigmenu\\popupok", 0);
-	sghPopupOkCancel = ArchiveLoadCel("Data\\Global\\UI\\Bigmenu\\popupok", 0);
-	sghPopupButtons = ArchiveLoadCel("Data\\Global\\UI\\Menu\\okcancelbtn", 0);
-	D2WinPaletteSetAct(0);
+	DiscLoadPictures();
 	GameSetDrawMode(2);
 	WndProcRegister(D2GfxWindowGetHandle(), sgatPopupOkCancelHandlers, 4);
 	ClientPump(DiscCinematicsOnIdle);
@@ -397,22 +358,7 @@ BOOL __cdecl DiscAskCinematics(void)
 		fOk = FALSE;
 	WndProcUnregister(D2GfxWindowGetHandle(), sgatPopupOkCancelHandlers, 4);
 	GameSetDrawMode(0);
-	if (sghPopupOk)
-	{
-		ArchiveFreeCel(sghPopupOk);
-		sghPopupOk = NULL;
-	}
-	if (sghPopupOkCancel)
-	{
-		ArchiveFreeCel(sghPopupOkCancel);
-		sghPopupOkCancel = NULL;
-	}
-	if (sghPopupButtons)
-	{
-		ArchiveFreeCel(sghPopupButtons);
-		sghPopupButtons = NULL;
-	}
-	UISetLoadingPalette();
+	DiscFreePictures();
 	return fOk;
 }
 

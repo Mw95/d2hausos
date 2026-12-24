@@ -6,35 +6,35 @@
 
 struct DDDRAWCTX
 {
- 	BYTE		unobserved_000[20];
- 	DWORD		dwBlendShadow;
+	BYTE		unobserved_000[20];
+	DWORD		dwBlendShadow;
 };
 
 struct DDBLITTABLE
 {
- 	void		(__fastcall *pfnSetSurface)(BYTE *pbSurface, int nWidth, int nHeight, DWORD dwZero);
- 	DWORD		(__fastcall *pfnDrawBlock)(void *pData, int nX, int nY);
- 	void		*unobserved_008;
- 	DWORD		(__fastcall *pfnDrawTile)(void *ptTile, int nX, DWORD dwY, DWORD dwVertices);
- 	DWORD		(__fastcall *pfnDrawBlockShaded)(void *pData, int nX, int nY, const void *pShade);
- 	DWORD		(__fastcall *pfnDrawBlockFlags)(void *pData, int nX, int nY, DWORD dwFlags);
- 	DWORD		(__fastcall *pfnDrawBlockShadedArg)(void *pData, int nX, int nY, const void *pShade, DWORD dwArg);
+	void		(__fastcall *pfnSetSurface)(BYTE *pbSurface, int nWidth, int nHeight, DWORD dwZero);
+	DWORD		(__fastcall *pfnDrawBlock)(void *pData, int nX, int nY);
+	void		*unobserved_008;
+	DWORD		(__fastcall *pfnDrawTile)(void *ptTile, int nX, DWORD dwY, DWORD dwVertices);
+	DWORD		(__fastcall *pfnDrawBlockShaded)(void *pData, int nX, int nY, const void *pShade);
+	DWORD		(__fastcall *pfnDrawBlockFlags)(void *pData, int nX, int nY, DWORD dwFlags);
+	DWORD		(__fastcall *pfnDrawBlockShadedArg)(void *pData, int nX, int nY, const void *pShade, DWORD dwArg);
 };
 
 struct DDENVINFO
 {
- 	BYTE		*pbBlendMode2;
- 	BYTE		*pbBlendMode1;
- 	BYTE		*pbBlendMode0;
- 	BYTE		*apbColorMaps[32];
- 	BYTE		unobserved_08c[208 - 140];
- 	BYTE		*apbPreMaps[13];
- 	BYTE		*pbBlendMode3;
- 	BYTE		*pbBlendMode4;
- 	BYTE		*pbBlendMode6;
- 	BYTE		unobserved_110[280 - 272];
- 	BYTE		*pbBrightColorMap;
- 	BYTE		unobserved_11c[288 - 284];
+	BYTE		*pbBlendMode2;
+	BYTE		*pbBlendMode1;
+	BYTE		*pbBlendMode0;
+	BYTE		*apbColorMaps[32];
+	BYTE		unobserved_08c[208 - 140];
+	BYTE		*apbPreMaps[13];
+	BYTE		*pbBlendMode3;
+	BYTE		*pbBlendMode4;
+	BYTE		*pbBlendMode6;
+	BYTE		unobserved_110[280 - 272];
+	BYTE		*pbBrightColorMap;
+	BYTE		unobserved_11c[288 - 284];
 };
 
 struct D2CLIPRECT
@@ -49,22 +49,22 @@ typedef struct D2CEL D2CEL;
 
 struct D2CELCONTEXT
 {
- 	D2CEL		*hCel;
+	D2CEL		*hCel;
 };
 
 struct D2TILECOMP
 {
- 	short		sOffsetX;
- 	short		sOffsetY;
- 	BYTE		unobserved_04[12];
- 	void		*ptData;
+	short		sOffsetX;
+	short		sOffsetY;
+	BYTE		unobserved_04[12];
+	void		*ptData;
 };
 
 struct D2TILE
 {
- 	BYTE		unobserved_00[80];
- 	int			nCompCount;
- 	D2TILECOMP *ptCompArray;
+	BYTE		unobserved_00[80];
+	int			nCompCount;
+	D2TILECOMP *ptCompArray;
 };
 
 #include <ddraw.h>

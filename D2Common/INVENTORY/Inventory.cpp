@@ -1,4 +1,3 @@
-/* The statement logic of all functions but the graphics code table and the save header follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\INVENTORY\\Inventory.cpp"
 #include "../D2Common.h"
 #include "../GameNumbers.h"
@@ -68,7 +67,7 @@ static __inline PTINVITEMNODE INVENTORYItemGetNode(HUNIT hItem)
 	}
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 0063a800 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d has it without a caller: 0063a800 */
 void __fastcall INVENTORYNothingFirst(void)
 {
 }
@@ -221,7 +220,7 @@ static __inline void INVENTORYGridRemoveItem(PTINVENTORYGRID ptGrid, HUNIT hItem
 	ptNode->nGrid = 0;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 0063aad0 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller: 0063aad0 */
 BOOL __fastcall INVENTORYIsItem(HUNIT hUnit)
 {
 	return hUnit != NULL && hUnit->eType == UNIT_ITEM;
@@ -824,7 +823,7 @@ BOOL __stdcall INVENTORYPlaceItem(PTINVENTORY ptInventory, HUNIT hItem, int nRec
 	return FALSE;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 0063b9c0 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d has it without a caller: 0063b9c0 */
 void __fastcall INVENTORYNothingSecond(void)
 {
 }
@@ -941,7 +940,7 @@ BOOL __stdcall INVENTORYTestSwapAt(PTINVENTORY ptInventory, HUNIT hItem, int nX,
 	return TRUE;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 0063bcb0 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller: 0063bcb0 */
 BOOL __stdcall INVENTORYTestAlways(DWORD dwUnused1, DWORD dwUnused2, DWORD dwUnused3, DWORD dwUnused4)
 {
 	return TRUE;

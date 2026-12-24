@@ -1,4 +1,3 @@
-/* The statement logic of UnitListRemove, UnitCreateMonster, UnitTestSelectForSkill, UnitTestSelectForSkills, UnitTestSequenceForClick, UnitTestPlayerModeForClick and UnitSetAlive follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\CUnit.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -1730,7 +1729,7 @@ void __fastcall UnitSetDrawColorCount(UNIT *ptUnit)
 	ptUnit->dwDrawColorCount = 3;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place (line gap 2610 - 2632 equal, its own assert 2621 between them) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 2621); in the image until 1.06b, without a caller in 1.14d at the same place (line gap 2610 - 2632 equal, its own assert 2621 between them) */
 DWORD __fastcall UnitGetLightRadius(UNIT *ptUnit)
 {
 #line 2621

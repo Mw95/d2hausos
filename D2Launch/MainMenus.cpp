@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Launch\\Src\\MainMenus.cpp"	/* The statement logic of MainMenusAskBox, MainMenusKeepAccount, MainMenusNewChar, MainMenusCreateChild and parts of MainMenusOpenClassSelect, MainMenusOnHero, MainMenusCreateOnRealm and MainMenusOpenTerms follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Launch\\Src\\MainMenus.cpp"
 #include "D2Launch.h"
 #include "D2gfx.h"
 #include "D2Net.h"
@@ -24,13 +24,10 @@ typedef void *D2LAUNCHHEROES[7];
 typedef char D2LAUNCHREALM[256];
 
 static void *sgptTcpIpAddress = 0;
-
-
 static void *sgptExpansionLabel = 0;
 static D2LAUNCHHEROES sgaptHero = { 0 };
 static void *sgptNewCharOk = 0;
 static void *PLACEHOLDER_UnreferencedData_1002dac8 = 0;	/* STAND-IN: unread data of the original */
-
 static void *sgptLoginNewPassword = 0;
 static void *sgptTcpIpTimer = 0;
 static void *sgptNameLabel = 0;
@@ -48,7 +45,6 @@ static BOOL __stdcall MainMenusOnAccountSettings(_PARAMS *ptMsg);
 static D2LAUNCHCHILDREN sgaptSubChildren = { 0 };
 static BOOL sgfConnected = 0;
 static void *sgptHardcoreLabel = 0;
-
 static void *sgptNameBox = 0;
 static void *sgptTcpIpHost = 0;
 static void *sgptLadderLabel = 0;
@@ -56,14 +52,12 @@ static void *sgptLoginPassword = 0;
 static void *sgptGatewayButton = 0;
 static void *sgptLadderBox = 0;
 static void *sgptNameEdit = 0;
-
 char gszNewPassword[24] = { 0 };
 static void *sgptLoginPasswordAgain = 0;
 static void *sgptLoginAccount = 0;
 static void *sgptGatewayList = 0;
 static void *sgptTcpIpLabel = 0;
 static void *sgptTcpIpJoin = 0;
-
 static void *sgptClassNote = 0;
 INIT_PARAMS * gptParams = 0;
 static void *sgptClassName = 0;
@@ -652,7 +646,6 @@ BOOL __stdcall MainMenusMcpLoopUpgradeCharacter(DWORD dwPass)
 	return TRUE;
 }
 
-
 static __inline void __fastcall MainMenusStartMusic(void)
 {
 	if (D2SoundGetOptionsMusic())
@@ -902,7 +895,6 @@ void __fastcall MainMenusOkBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfte
 	gpfnPending = pfnAfter;
 }
 
-
 void __fastcall MainMenusAskBox(const Unicode *pwszTitle, const Unicode *pwszText, int okButtonString, int nCancelText, PFNLAUNCHBUTTON pfnOk, PFNLAUNCHBUTTON pfnCancel, BOOL fEnter, BOOL fEscape)
 {
 	D2WINCONTROL *ptChild;
@@ -972,12 +964,10 @@ BOOL __fastcall MainMenusWaitCancelled(void)
 	return sgfWaitCancelled;
 }
 
-
 static void __fastcall MainMenusFailBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfter)
 {
 	MainMenusCancelBox(pwszText, pfnAfter, TRUE);
 }
-
 
 static void __fastcall MainMenusNoticeBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfter)
 {
@@ -1029,7 +1019,6 @@ void __fastcall MainMenusWaitBox(void)
 	D2WinTextBoxAddLineUnicode(ptText, StrGetStringByIndex(5243));
 	gpfnPending = MainMenusCancelWait;
 }
-
 
 BOOL __stdcall MainMenusOnConnectTimer(_PARAMS *ptMsg)
 {
@@ -1163,7 +1152,6 @@ void __fastcall MainMenusOpen(void)
 	else
 	{
 		ptBattleNet = MainMenusCreateChild(10);
-
 		sgptGatewayButton = MainMenusCreateChild(11);
 		MainMenusShowGateway();
 		MainMenusCreateChild(9);
@@ -1329,7 +1317,6 @@ static BOOL __stdcall MainMenusPasswordFilter(void *hEditBox, int nPos, char *pc
 {
 	return TRUE;
 }
-
 
 void __fastcall MainMenusSetAccountHelp(BOOL fShow)
 {
@@ -1730,7 +1717,6 @@ void __fastcall MainMenusOpenHardcore(void)
 {
 	D2WINCONTROL *ptChild;
 
-
 	ptChild = MainMenusCreateBoxChild(205);
 	D2WinSetInputChild(ptChild, TRUE);
 	D2WinChildSetOnTop(ptChild, TRUE);
@@ -1745,7 +1731,6 @@ void __fastcall MainMenusOpenHardcore(void)
 
 BOOL __stdcall MainMenusOnHardcoreOk(_PARAMS *ptMsg)
 {
-
 	if (gptParams->bClass == 6 || gptParams->bClass == 5)
 		gptParams->wCharFlags |= 32;
 	if (geMode == LAUNCHMODE_OPENBATTLENET)
@@ -2010,8 +1995,6 @@ static BOOL __stdcall MainMenusOnLoginChange(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-
-
 static void __fastcall MainMenusLoginCheck(void)
 {
 	const Unicode *pwszAccount;
@@ -2039,7 +2022,6 @@ BOOL __stdcall MainMenusOnHardcoreBox(_PARAMS *ptMsg)
 	gptParams->wCharFlags ^= 4;
 	return TRUE;
 }
-
 
 static BOOL __stdcall MainMenusOnLadderBox(_PARAMS *ptMsg)
 {
@@ -2202,7 +2184,6 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 			D2WinChildSetVisible(sgptExpansionBoxGrey, FALSE);
 		}
 		D2WinSetKeyFocus(0);
-
 		if (geMode == LAUNCHMODE_BATTLENET)
 			D2WinChildSetVisible(sgptClassNote, TRUE);
 	}
@@ -2226,7 +2207,6 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 		if (geMode == LAUNCHMODE_BATTLENET)
 			D2WinChildSetVisible(sgptClassNote, FALSE);
 	}
-
 	if (FogIsExpansion())
 	{
 		if (sgnClass == LAUNCHCLASS_ASSASSIN || sgnClass == LAUNCHCLASS_DRUID)
@@ -2245,7 +2225,6 @@ BOOL __stdcall MainMenusOnHero(_PARAMS *ptMsg)
 			gptParams->wCharFlags |= 32;
 		}
 	}
-
 	if (geMode == LAUNCHMODE_BATTLENET)
 	{
 		D2WinButtonSetPressed(sgptLadderBox, TRUE);
@@ -2792,7 +2771,6 @@ static void __fastcall MainMenusFreeCels(void)
 void __fastcall MainMenusFlushInput(void);
 static void __fastcall MainMenusPlayIntro(void);
 
-
 static BOOL __fastcall MainMenusFirstStart(void)
 {
 	char szValue[100];
@@ -2803,7 +2781,6 @@ static BOOL __fastcall MainMenusFirstStart(void)
 	SRegSaveString("Diablo II", "Aux Battle.net", 0, szValue);
 	return TRUE;
 }
-
 
 static BOOL __fastcall MainMenusExpansionIntroDue(void)
 {
@@ -2914,7 +2891,6 @@ static void __fastcall MainMenusTitle(void)
 	MainMenusStartMusic();
 }
 
-
 static BOOL __fastcall MainMenusFileExists(DWORD dwUnused, const char *pszPath)
 {
 	HANDLE hFile;
@@ -2924,7 +2900,6 @@ static BOOL __fastcall MainMenusFileExists(DWORD dwUnused, const char *pszPath)
 	SFileCloseFile(hFile);
 	return TRUE;
 }
-
 
 static void __fastcall MainMenusFilmPath(char *pszPath, const char *pszFormat, const char *pszSize)
 {
@@ -3246,15 +3221,11 @@ BOOL __fastcall MainMenusCreditsLoad(DWORD dwUnused)
 			MainMenusCreditsPad();
 		} while (nCount != 0);
 	}
-	for (i = 50; i != 0; i--)
-		D2WinTextBoxAddLineUTF(sgptCreditsCentre, "");
-	D2WinTextBoxAddLineUTF(sgptCreditsCentre, "The End");
-	sgnCreditsEnd = D2WinTextBoxGetTop(sgptCreditsCentre);
+	MainMenusCreditsEnd();
 #line 5185
 	D2FREE2(pwszFile);
 	return TRUE;
 }
-
 
 void __fastcall MainMenusSwapText(Unicode *pwszText, DWORD dwCount)
 {
@@ -3310,18 +3281,7 @@ BOOL __stdcall MainMenusOnCreditsTimer(_PARAMS *ptMsg)
 
 BOOL __cdecl MainMenusAskPlayDisc(void)
 {
-	D2WINCONTROL *ptChild;
-
-	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(222);
-	D2WinSetInputChild(ptChild, TRUE);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(60);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(217);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(5168), 0, 0, 0);
-	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(5169), 0, 0, 0);
+	MainMenusPlayDiscBox();
 	sgfDiscCancel = FALSE;
 	sgfDiscOk = FALSE;
 	sgpfnDiscOpen = (DWORD)D2WinArchiveOpenPlayDisc;
@@ -3353,7 +3313,6 @@ BOOL __cdecl MainMenusAskExpansionDisc(void)
 	MainMenusDestroyBoxChildren();
 	return sgfDiscOk;
 }
-
 
 static void __fastcall MainMenusCinematicsExpansion(BYTE bProgress)
 {
@@ -3405,7 +3364,6 @@ static void __fastcall MainMenusCinematicsExpansion(BYTE bProgress)
 		break;
 	}
 }
-
 
 static BYTE __fastcall MainMenusDecodeProgress(const char *pszValue)
 {
@@ -3690,20 +3648,7 @@ void __fastcall MainMenusPlayDiscBox(void)
 
 BOOL __cdecl MainMenusAskCinematicsDisc(void)
 {
-	D2WINCONTROL *ptChild;
-
-	MainMenusDestroyBoxChildren();
-	ptChild = MainMenusCreateBoxChild(214);
-	D2WinSetInputChild(ptChild, TRUE);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(58);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(59);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	ptChild = MainMenusCreateBoxChild(217);
-	D2WinChildSetOnTop(ptChild, TRUE);
-	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(5168), 0, 0, 0);
-	D2WinTextBoxAddColorLineUnicode(ptChild, StrGetStringByIndex(5170), 0, 0, 0);
+	MainMenusCinematicsDiscBox();
 	sgfDiscCancel = FALSE;
 	sgfDiscOk = FALSE;
 	sgpfnCinematicsDiscOpen = (DWORD)D2WinArchiveOpenCinematicsDisc;
@@ -3833,7 +3778,6 @@ static void __fastcall MainMenusShowGateway(void)
 	BNGatewayAccess *ptGateways;
 	int nCurrent;
 	int i;
-
 
 	ptGateways = gptComInt->pfnGetGateways();
 	nCurrent = ptGateways->nCurrent;
@@ -3980,7 +3924,6 @@ static BOOL __fastcall MainMenusJoinAddress(char *pszAddress)
 	Unicode::toUtf(pszAddress, pwszAddress, 256);
 	if (!pszAddress[0])
 		return FALSE;
-
 	strncpy(sgszJoinAddress, pszAddress, 255);
 	sgszJoinAddress[255] = 0;
 	SRegSaveString("Diablo II", "LastTcpIp", 0, sgszJoinAddress);
@@ -3997,8 +3940,6 @@ static BOOL __fastcall MainMenusJoinAddress(char *pszAddress)
 	}
 	return TRUE;
 }
-
-
 
 static BOOL __fastcall MainMenusJoinConnect(const char *pszAddress)
 {
@@ -4064,7 +4005,6 @@ BOOL __fastcall MainMenusEnterRealm(const char *pszName, const char *pszRealm)
 	return TRUE;
 }
 
-
 BOOL __fastcall MainMenusUpgradeCharacter(const char *pszName, const char *pszRealm)
 {
 	int nState;
@@ -4085,7 +4025,6 @@ BOOL __fastcall MainMenusUpgradeCharacter(const char *pszName, const char *pszRe
 }
 
 static void __fastcall MainMenusErrorBox(int nString, PFNLAUNCHPENDING pfnAfter);
-
 
 static void __fastcall MainMenusOkBoxSmallFont(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfter)
 {
@@ -4192,7 +4131,6 @@ BOOL __fastcall MainMenusStart(const char *pszName, WORD wFlags, BYTE bClass, co
 			MainMenusOkBoxSmallFont(awszText, MainMenusToCharSel);
 			return FALSE;
 		}
-
 		if (MainMenusWaitCancelled() != FALSE)
 		{
 			MainMenusDestroyBoxChildren();
@@ -4255,7 +4193,6 @@ BOOL __stdcall MainMenusOnBackToMain(_PARAMS *ptMsg)
 	MainMenusOpen();
 	return TRUE;
 }
-
 
 BOOL __stdcall MainMenusToCharSelSecond(_PARAMS *ptMsg)
 {
@@ -4324,14 +4261,12 @@ static void __fastcall MainMenusNewChar(void)
 		MainMenusMessageBox(StrGetStringByIndex(5165), MainMenusDestroyBoxChildren);
 		return;
 	}
-
 	if (gptParams->bClass == 6 || gptParams->bClass == 5)
 		gptParams->wCharFlags |= 32;
 	pwszEdit = D2WinEditBoxGetString(sgptNameEdit);
 	Unicode::toUtf(szName, pwszEdit, 256);
 	sprintf(gptParams->szName, "%s", szName);
 	gptParams->szCharRealm[0] = 0;
-
 	if ((gptParams->wCharFlags & 32) != 0)
 		sgfNewExpansionChar = TRUE;
 	if (gptParams->wCharFlags & 4)
@@ -4378,7 +4313,6 @@ static void __fastcall MainMenusNewChar(void)
 		SaveLoadSetExtraFlag(FALSE);
 		SaveLoadNew(gptParams->szName, gptParams->bClass, gptParams->abSummary, gptParams->wCharFlags);
 		SaveLoadWrite(gptParams->szName);
-
 		gptParams->bCharLevel = 1;
 		SMemCopy(gptParams->abCharGfx, NEWCHAR_GFX, sizeof(gptParams->abCharGfx));
 		SMemZero(gptParams->abCharColors, sizeof(gptParams->abCharColors));
@@ -4429,8 +4363,6 @@ BOOL __stdcall MainMenusOnCreateLocal(_PARAMS *ptMsg)
 	D2WinQuitLoop();
 	return TRUE;
 }
-
-
 
 void __fastcall MainMenusCreateOnRealm(void)
 {
@@ -4504,7 +4436,6 @@ void __fastcall MainMenusCreateOnRealm(void)
 			return;
 			}
 		default:
-
 			Unicode awszName[100];
 			ErrorManagerLog("Error from MCP trying to create '%s' (err=%d)", gptParams->szName, D2MCPGetStatus());
 			D2MCPClose();
@@ -4522,7 +4453,6 @@ void __fastcall MainMenusCreateOnRealm(void)
 	}
 	D2WinQuitLoop();
 }
-
 
 static __inline void __fastcall MainMenusKeepAccount(void *hAccount, void *hPassword)
 {
@@ -4583,7 +4513,6 @@ BOOL __stdcall MainMenusOnNewAccount(_PARAMS *ptMsg)
 	return MainMenusOpenTerms();
 }
 
-
 void __fastcall MainMenusOpenChangePassword(void)
 {
 	void *ptChild;
@@ -4629,8 +4558,6 @@ void __fastcall MainMenusOpenChangePassword(void)
 	MainMenusCreateChild(94);
 }
 
-
-
 static void __fastcall MainMenusErrorBox(int nString, PFNLAUNCHPENDING pfnAfter)
 {
 	MainMenusOkBox(StrGetStringByIndex(nString), pfnAfter);
@@ -4640,9 +4567,6 @@ BOOL __stdcall MainMenusOnNothing(_PARAMS *ptMsg)
 {
 	return TRUE;
 }
-
-
-
 
 static BOOL __stdcall MainMenusOnAccountSettings(_PARAMS *ptMsg)
 {
@@ -4677,7 +4601,6 @@ BOOL __stdcall MainMenusOnLogin(_PARAMS *ptMsg)
 	if (!BNetLogin(gptParams, FALSE, FALSE))
 		return TRUE;
 	SRegSaveString("Diablo II", "Last BNet", 0, BNET_ACCOUNT(gptParams));
-
 	if (geMode == LAUNCHMODE_BATTLENET)
 	{
 		D2SoundFastFadeAll();
@@ -4810,7 +4733,6 @@ int __fastcall MainMenusRealmState(void)
 	if (!D2MCPGetThread())
 		return 2;
 	dwResult = WaitForSingleObject(D2MCPGetThread(), 0);
-
 	switch (dwResult)
 	{
 	case WAIT_OBJECT_0:
@@ -4822,8 +4744,6 @@ int __fastcall MainMenusRealmState(void)
 	}
 	return 2;
 }
-
-
 
 int __fastcall MainMenusConnectRealm(const char *pszRealm, BOOL fAsync)
 {
@@ -4862,7 +4782,6 @@ int __fastcall MainMenusConnectRealm(const char *pszRealm, BOOL fAsync)
 	SStrCopy(gptParams->szRealm, pszRealm, 256);
 	SStrCopy(gptParams->szCharRealm, pszRealm, 256);
 	D2MCPConnect(&ptReply->tConnect);
-
 	nState = 3;
 	if (!fAsync)
 	{
@@ -4872,7 +4791,6 @@ int __fastcall MainMenusConnectRealm(const char *pszRealm, BOOL fAsync)
 	}
 	return nState;
 }
-
 
 BOOL __stdcall MainMenusRealmLoop(DWORD dwPass)
 {
@@ -4901,7 +4819,6 @@ BOOL __stdcall MainMenusOnAccountCreate(_PARAMS *ptMsg)
 		return TRUE;
 	}
 	SRegSaveString("Diablo II", "Last BNet", 0, BNET_ACCOUNT(gptParams));
-
 	SafesockGetSavePath(szSave, 1024);
 	sprintf(szPattern, "%s*.d2s", szSave);
 	{
@@ -4960,6 +4877,7 @@ static void __fastcall MainMenusAccountConfirm(void)
    uses the byte of its picture for the ladder mark, so the field is called bLadder now. */
 void __fastcall MainMenusShowFigure(D2CHARSELENTRY *ptNode)
 {
+#line 6870
 	D2ASSERT(ptNode->hUnit);
 	if (ptNode->bLadder)
 		D2CompSetEmblem(ptNode->hUnit, ptNode->bLadder, ptNode->bEmblemColor1, ptNode->bEmblemColor2);
@@ -5086,7 +5004,6 @@ BOOL __stdcall MainMenusOnDifficultyCancel(_PARAMS *ptMsg)
 	return TRUE;
 }
 
-
 void __fastcall MainMenusTextBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAfter, BOOL fOk)
 {
 	D2WINCONTROL *ptBox;
@@ -5104,7 +5021,6 @@ void __fastcall MainMenusTextBox(const Unicode *pwszText, PFNLAUNCHPENDING pfnAf
 	MainMenusSetBoxText(ptText, pwszText, 0, 0);
 	gpfnPending = pfnAfter;
 }
-
 
 void __fastcall MainMenusAdjustLayout(void)
 {

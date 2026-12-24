@@ -16,10 +16,10 @@ static void __fastcall sPlaceCanyonDefs(DRLGLEVEL *ptLevel);
 
 struct OUTDESRSTAMP
 {
- 	int			nDef;
- 	int			nFile;
- 	int			nX;
- 	int			nY;
+	int			nDef;
+	int			nFile;
+	int			nX;
+	int			nY;
 };
 static const struct OUTDESRSTAMP sgctDesertLayouts[8][5] =
 {

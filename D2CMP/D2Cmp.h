@@ -18,88 +18,88 @@ typedef struct D2CELSLOT D2CELSLOT;
 
 struct D2CEL
 {
- 	DWORD		dwFlags;
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	int			nOffsetX;
- 	int			nOffsetY;
- 	DWORD		dwExtraSize;
- 	D2CELSLOT	*ptSlot;
- 	DWORD		dwDataSize;
- 	BYTE		abData[1];
+	DWORD		dwFlags;
+	DWORD		dwWidth;
+	DWORD		dwHeight;
+	int			nOffsetX;
+	int			nOffsetY;
+	DWORD		dwExtraSize;
+	D2CELSLOT	*ptSlot;
+	DWORD		dwDataSize;
+	BYTE		abData[1];
 };
 
 #define CELSIZE(dwDataSize)	((dwDataSize) + offsetof(D2CEL, abData) + 3)
 
 struct D2CELSLOT
 {
- 	DWORD		unobserved_00[10];
- 	BYTE		*pbExtraData;
+	DWORD		unobserved_00[10];
+	BYTE		*pbExtraData;
 };
 
 struct D2CELFILE
 {
- 	DWORD		dwVersion;
- 	DWORD		dwFlags;
- 	DWORD		format;
- 	DWORD		dwKeyColor;
- 	DWORD		dwNumDirections;
- 	DWORD		dwCelsPerDirection;
- 	D2CEL		*aptCels[1];
+	DWORD		dwVersion;
+	DWORD		dwFlags;
+	DWORD		format;
+	DWORD		dwKeyColor;
+	DWORD		dwNumDirections;
+	DWORD		dwCelsPerDirection;
+	D2CEL		*aptCels[1];
 };
 
 struct D2CEL5
 {
- 	DWORD		unobserved_00;
- 	DWORD		dwFlags;
- 	DWORD		unobserved_08;
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		dwOffsetX;
- 	DWORD		dwOffsetY;
- 	DWORD		dwExtraSize;
- 	BYTE		*pbExtraData;
- 	DWORD		dwDataSize;
- 	BYTE		abData[1];
+	DWORD		unobserved_00;
+	DWORD		dwFlags;
+	DWORD		unobserved_08;
+	DWORD		dwWidth;
+	DWORD		dwHeight;
+	DWORD		dwOffsetX;
+	DWORD		dwOffsetY;
+	DWORD		dwExtraSize;
+	BYTE		*pbExtraData;
+	DWORD		dwDataSize;
+	BYTE		abData[1];
 };
 
 struct D2CELFILE5
 {
- 	DWORD		dwVersion;
- 	DWORD		dwFlags;
- 	DWORD		unobserved_08[2];
- 	DWORD		dwNumDirections;
- 	DWORD		dwCelsPerDirection;
- 	DWORD		unobserved_18[7];
- 	D2CEL5		*aptCels[1];
+	DWORD		dwVersion;
+	DWORD		dwFlags;
+	DWORD		unobserved_08[2];
+	DWORD		dwNumDirections;
+	DWORD		dwCelsPerDirection;
+	DWORD		unobserved_18[7];
+	D2CEL5		*aptCels[1];
 };
 
 struct D2UNITINFO
 {
- 	union { DWORD dwUnitToken; char achUnitToken[4]; };
- 	union { DWORD dwComponentToken; char achComponentToken[4]; };
- 	union { DWORD dwVariantToken; char achVariantToken[4]; };
- 	union { DWORD dwModeToken; char achModeToken[4]; };
- 	union { DWORD dwWClassToken; char achWClassToken[4]; };
- 	char		*pszFileName;
+	union { DWORD dwUnitToken; char achUnitToken[4]; };
+	union { DWORD dwComponentToken; char achComponentToken[4]; };
+	union { DWORD dwVariantToken; char achVariantToken[4]; };
+	union { DWORD dwModeToken; char achModeToken[4]; };
+	union { DWORD dwWClassToken; char achWClassToken[4]; };
+	char		*pszFileName;
 };
 
 struct D2CELCONTEXT
 {
- 	D2CEL		*hCel;
- 	D2CELFILE	*hCelFile;
- 	DWORD		dwFrame;
- 	DWORD		dwDirection;
- 	DWORD		unobserved_10;
- 	DWORD		dwCelsPerDirection;
- 	DWORD		dwFlags;
- 	BYTE		bUnitFlags;
- 	BYTE		unobserved_1d[3];
- 	DWORD		dwUnitType;
- 	int			nClassId;
- 	DWORD		dwMode;
- 	DWORD		dwOverlayClass;
- 	D2UNITINFO	tUnitInfo;
+	D2CEL		*hCel;
+	D2CELFILE	*hCelFile;
+	DWORD		dwFrame;
+	DWORD		dwDirection;
+	DWORD		unobserved_10;
+	DWORD		dwCelsPerDirection;
+	DWORD		dwFlags;
+	BYTE		bUnitFlags;
+	BYTE		unobserved_1d[3];
+	DWORD		dwUnitType;
+	int			nClassId;
+	DWORD		dwMode;
+	DWORD		dwOverlayClass;
+	D2UNITINFO	tUnitInfo;
 };
 
 #define CELCONTEXT_DCC			1
@@ -134,21 +134,21 @@ typedef struct D2CELDATAELEMENT D2CELDATAELEMENT;
 
 struct D2CELHEADER
 {
- 	DWORD		dwVersion;
- 	DWORD		field_04;
- 	DWORD		field_08;
- 	DWORD		field_0C;
- 	DWORD		dwNumDirections;
- 	DWORD		dwNumFrames;
+	DWORD		dwVersion;
+	DWORD		field_04;
+	DWORD		field_08;
+	DWORD		field_0C;
+	DWORD		dwNumDirections;
+	DWORD		dwNumFrames;
 };
 
 struct D2CELDATA
 {
- 	BYTE		bFlags;
- 	BYTE		unobserved_01[3];
- 	D2CELHEADER	tHeader;
- 	DWORD		adwDirOffsets[MAX_DIROFFSETS];
- 	char		szFileName[32];
+	BYTE		bFlags;
+	BYTE		unobserved_01[3];
+	D2CELHEADER	tHeader;
+	DWORD		adwDirOffsets[MAX_DIROFFSETS];
+	char		szFileName[32];
 };
 
 #define GFXBLOCK_NOFILE		1
@@ -157,25 +157,25 @@ struct D2CELDATA
 
 struct D2GFXBLOCK
 {
- 	BYTE		bFlags;
- 	BYTE		bNumDirections;
- 	BYTE		bFirstDirection;
- 	BYTE		field_03;
- 	BYTE		bCelsPerDirection;
- 	BYTE		unobserved_05[3];
- 	BOOL		fHardwareCelData;
- 	int			nOffsets[MAX_DIROFFSETS];
- 	ASYNCDATA	*lpAsyncData;
- 	D2SPRITEBLOCK	*ptCacheBlock;
+	BYTE		bFlags;
+	BYTE		bNumDirections;
+	BYTE		bFirstDirection;
+	BYTE		field_03;
+	BYTE		bCelsPerDirection;
+	BYTE		unobserved_05[3];
+	BOOL		fHardwareCelData;
+	int			nOffsets[MAX_DIROFFSETS];
+	ASYNCDATA	*lpAsyncData;
+	D2SPRITEBLOCK	*ptCacheBlock;
 };
 
 struct D2GFXNODE
 {
- 	DWORD		dwUnitType;
- 	DWORD		dwMode;
- 	int			nClassId;
- 	DWORD		adwTokens[5];
- 	D2GFXBLOCK	tGfxBlock;
+	DWORD		dwUnitType;
+	DWORD		dwMode;
+	int			nClassId;
+	DWORD		adwTokens[5];
+	D2GFXBLOCK	tGfxBlock;
 };
 
 enum
@@ -186,65 +186,65 @@ enum
 
 struct D2SPRITEBLOCK
 {
- 	void		*lpData;
- 	DWORD		dwSize;
- 	D2GFXELEMENT	*ptOwner;
- 	DWORD		fSpriteFlags;
- 	DWORD		dwUseTick;
- 	D2SPRITEBLOCK	*ptNext;
- 	D2SPRITEBLOCK	*ptPrev;
+	void		*lpData;
+	DWORD		dwSize;
+	D2GFXELEMENT	*ptOwner;
+	DWORD		fSpriteFlags;
+	DWORD		dwUseTick;
+	D2SPRITEBLOCK	*ptNext;
+	D2SPRITEBLOCK	*ptPrev;
 };
 
 struct D2SPRITECACHE
 {
- 	D2POOLSYSTEM	*pMemPool;
- 	DWORD		dwMaxAllocated;
- 	DWORD		dwAllocated;
- 	DWORD		dwNumUsed;
- 	D2SPRITEBLOCK	*ptBlocks;
- 	D2SPRITEBLOCK	*ptUsedHead;
- 	D2SPRITEBLOCK	*ptUsedTail;
- 	D2SPRITEBLOCK	*ptLoadHead;
- 	D2SPRITEBLOCK	*ptLoadTail;
- 	D2SPRITEBLOCK	*ptFreeHead;
- 	D2SPRITEBLOCK	*ptFreeTail;
- 	void		(__fastcall *field_2c)(D2GFXELEMENT *ptElement);
- 	CRITICAL_SECTION	*pcs;
- 	DWORD		dwNumAllocs;
- 	DWORD		dwNumUses;
+	D2POOLSYSTEM	*pMemPool;
+	DWORD		dwMaxAllocated;
+	DWORD		dwAllocated;
+	DWORD		dwNumUsed;
+	D2SPRITEBLOCK	*ptBlocks;
+	D2SPRITEBLOCK	*ptUsedHead;
+	D2SPRITEBLOCK	*ptUsedTail;
+	D2SPRITEBLOCK	*ptLoadHead;
+	D2SPRITEBLOCK	*ptLoadTail;
+	D2SPRITEBLOCK	*ptFreeHead;
+	D2SPRITEBLOCK	*ptFreeTail;
+	void		(__fastcall *field_2c)(D2GFXELEMENT *ptElement);
+	CRITICAL_SECTION	*pcs;
+	DWORD		dwNumAllocs;
+	DWORD		dwNumUses;
 };
 
 struct D2CELDATAELEMENT
 {
- 	DWORD		dwKey;
- 	char		szFileName[32];
- 	D2LRUBLOCK	*lpBlock;
- 	D2CELDATAELEMENT	*ptPrev;
- 	D2CELDATAELEMENT	*ptNext;
+	DWORD		dwKey;
+	char		szFileName[32];
+	D2LRUBLOCK	*lpBlock;
+	D2CELDATAELEMENT	*ptPrev;
+	D2CELDATAELEMENT	*ptNext;
 };
 
 struct D2CELDATAHASH
 {
- 	DWORD		nElements[512];
- 	D2CELDATAELEMENT	*ptBuckets[512];
+	DWORD		nElements[512];
+	D2CELDATAELEMENT	*ptBuckets[512];
 };
 
 struct D2GFXELEMENT
 {
- 	DWORD		dwKey;
- 	DWORD		dwClass;
- 	DWORD		adwTokens[5];
- 	DWORD		dwDirBlock;
- 	D2GFXNODE	*ptGfxNode;
- 	D2SPRITEBLOCK	*ptCacheBlock;
- 	D2GFXELEMENT	*ptPrev;
- 	D2GFXELEMENT	*ptNext;
+	DWORD		dwKey;
+	DWORD		dwClass;
+	DWORD		adwTokens[5];
+	DWORD		dwDirBlock;
+	D2GFXNODE	*ptGfxNode;
+	D2SPRITEBLOCK	*ptCacheBlock;
+	D2GFXELEMENT	*ptPrev;
+	D2GFXELEMENT	*ptNext;
 };
 
 struct D2GFXHASH
 {
- 	DWORD		unobserved_0000[8192];
- 	D2GFXELEMENT	*ptBuckets[8192];
+	DWORD		unobserved_0000[8192];
+	D2GFXELEMENT	*ptBuckets[8192];
 };
 
 typedef struct D2TILECOMP D2TILECOMP;
@@ -252,66 +252,66 @@ typedef struct D2LRUCACHE D2LRUCACHE;
 
 struct D2LRUBLOCK
 {
- 	void		*lpData;
- 	DWORD		dwSize;
- 	void		*pOwner;
- 	D2LRUBLOCK	*ptNext;
- 	D2LRUBLOCK	*ptPrev;
+	void		*lpData;
+	DWORD		dwSize;
+	void		*pOwner;
+	D2LRUBLOCK	*ptNext;
+	D2LRUBLOCK	*ptPrev;
 };
 
 struct D2LRUCACHE
 {
- 	D2POOLSYSTEM	*pMemPool;
- 	DWORD		dwMaxAllocated;
- 	DWORD		dwAllocated;
- 	DWORD		dwNumUsedBlocks;
- 	D2LRUBLOCK	*ptBlocks;
- 	DWORD		dwMaxBlocks;
- 	D2LRUBLOCK	*ptUsedHead;
- 	D2LRUBLOCK	*ptUsedTail;
- 	D2LRUBLOCK	*ptFreeHead;
- 	D2LRUBLOCK	*ptFreeTail;
- 	void		(__fastcall *field_28)(D2LRUBLOCK *ptBlock);
- 	DWORD		dwNumAllocs;
- 	DWORD		dwNumUses;
+	D2POOLSYSTEM	*pMemPool;
+	DWORD		dwMaxAllocated;
+	DWORD		dwAllocated;
+	DWORD		dwNumUsedBlocks;
+	D2LRUBLOCK	*ptBlocks;
+	DWORD		dwMaxBlocks;
+	D2LRUBLOCK	*ptUsedHead;
+	D2LRUBLOCK	*ptUsedTail;
+	D2LRUBLOCK	*ptFreeHead;
+	D2LRUBLOCK	*ptFreeTail;
+	void		(__fastcall *field_28)(D2LRUBLOCK *ptBlock);
+	DWORD		dwNumAllocs;
+	DWORD		dwNumUses;
 };
 
 struct D2TILECOMP
 {
- 	WORD		wOffsetX;
- 	WORD		wOffsetY;
- 	WORD		unobserved_04;
- 	BYTE		bColumn;
- 	BYTE		bRow;
- 	WORD		wFlags;
- 	WORD		wCompLength;
- 	DWORD		unobserved_0c;
- 	BYTE		*ptData;
+	WORD		wOffsetX;
+	WORD		wOffsetY;
+	WORD		unobserved_04;
+	BYTE		bColumn;
+	BYTE		bRow;
+	WORD		wFlags;
+	WORD		wCompLength;
+	DWORD		unobserved_0c;
+	BYTE		*ptData;
 };
 
 struct D2TILE
 {
- 	DWORD		field_00;
- 	WORD		wYOffset;
- 	WORD		wFlags;
- 	DWORD		dwHeight;
- 	DWORD		dwWidth;
- 	DWORD		field_10;
- 	DWORD		dwOrientation;
- 	DWORD		dwStyle;
- 	DWORD		dwSequence;
- 	DWORD		dwRarity;
- 	DWORD		dwKeyColor;
- 	BYTE		abCollisionMask[25];
- 	BYTE		unobserved_41[5];
- 	BYTE		bTypeFlag;
- 	BYTE		unobserved_47;
- 	DWORD		dwCompOffset;
- 	DWORD		dwCompSize;
- 	int			nCompCount;
- 	D2TILECOMP	*ptCompArray;
- 	char		*pszProjectName;
- 	D2LRUBLOCK	*ptLRUCache;
+	DWORD		field_00;
+	WORD		wYOffset;
+	WORD		wFlags;
+	DWORD		dwHeight;
+	DWORD		dwWidth;
+	DWORD		field_10;
+	DWORD		dwOrientation;
+	DWORD		dwStyle;
+	DWORD		dwSequence;
+	DWORD		dwRarity;
+	DWORD		dwKeyColor;
+	BYTE		abCollisionMask[25];
+	BYTE		unobserved_41[5];
+	BYTE		bTypeFlag;
+	BYTE		unobserved_47;
+	DWORD		dwCompOffset;
+	DWORD		dwCompSize;
+	int			nCompCount;
+	D2TILECOMP	*ptCompArray;
+	char		*pszProjectName;
+	D2LRUBLOCK	*ptLRUCache;
 };
 
 #define TILETYPEFLAG_GAMESQAURE24	8
@@ -328,11 +328,11 @@ struct D2TILE
 
 struct D2TILEPROJECT
 {
- 	DWORD		dwVersion;
- 	DWORD		dwFlags;
- 	char		szName[MAX_PATH];
- 	int			nNumTiles;
- 	D2TILE		*ptTileArray;
+	DWORD		dwVersion;
+	DWORD		dwFlags;
+	char		szName[MAX_PATH];
+	int			nNumTiles;
+	D2TILE		*ptTileArray;
 };
 
 #define BITCOUNT(x) \
@@ -352,8 +352,8 @@ void __fastcall SubTileCompress(D2TILECOMP *ptComp);
 
 struct D2DRAWCONTEXT
 {
- 	DWORD		unobserved_00;
- 	DWORD		field_04[7];
+	DWORD		unobserved_00;
+	DWORD		field_04[7];
 };
 
 void __fastcall FastCmpCelRemapColors(D2CEL *pCel, const BYTE *pbMap);

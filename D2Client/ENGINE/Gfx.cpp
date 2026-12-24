@@ -1,4 +1,3 @@
-/* The statement logic of the functions that load the COFs and picture sets, the overlay functions and the functions that draw units, their shadows, colours, overlays and sets and GfxUnitLoadSetAhead follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\ENGINE\\Gfx.cpp"
 #define UnitTestFlags_IN_FILE
 #define DataTblsGetMonStats2_IN_FILE

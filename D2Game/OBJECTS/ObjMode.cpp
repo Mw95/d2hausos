@@ -1,4 +1,3 @@
-/* The statement logic of PlrModeEventChat, the functions of shrines, chests, barrels, portals, waypoints and traps, ObjectModeOperate and ObjectModeOperateInRange, ObjectModeObeliskUse, ObjectModeRollPowerup and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\OBJECTS\\ObjMode.cpp"
 
 #include <string.h>
@@ -170,9 +169,9 @@ static PFNOBJECTOPERATE sgOperateFunctionTable[NUM_OPERATE_FUNCTIONS] =
 
 struct SHRINECHART
 {
- 	PFNSHRINE	pfnHandler;
- 	int			nStat;
- 	int			nState;
+	PFNSHRINE	pfnHandler;
+	int			nStat;
+	int			nState;
 };
 typedef struct SHRINECHART SHRINECHART;
 
@@ -208,8 +207,8 @@ static int sgnShrineChartSize = arrsize(sgcptShrineChart);
 
 struct OBJACTLEVELS
 {
- 	int			nStart;
- 	int			nEnd;
+	int			nStart;
+	int			nEnd;
 };
 typedef struct OBJACTLEVELS OBJACTLEVELS;
 static const OBJACTLEVELS sgatActLevels[5] =
@@ -1160,7 +1159,7 @@ int __fastcall ObjectModeOperateChest(OBJOPERATE *pObjectParam)
 				if (nKept >= 3 || ++i >= 10)
 					break;
 			}
-			if (!nMade) ; else
+			if (!nMade); else
 				goto done;
 		}
 		else if (nRoll < 6200)
@@ -1975,7 +1974,7 @@ void __fastcall ObjectModeShrineSkill(OBJOPERATE *pObjectParam, SHRINESTXT *ptSh
 	SkillsRefreshUnit(pObjectParam->hPlayer);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00583bc0) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (00583bc0) */
 void __fastcall ObjectModeRefreshUnit(UNIT *hUnit)
 {
 	SkillsRefreshUnit(hUnit);
@@ -2879,9 +2878,9 @@ typedef struct OBJPOWERUP OBJPOWERUP;
 typedef BOOL (__fastcall *PFNOBJPOWERUP)(GAME *ptGame, UNIT *hPlayer, int nValue);
 struct OBJPOWERUP
 {
- 	PFNOBJPOWERUP	pPowerup;
- 	DWORD		dwChance;
- 	int			nValue;
+	PFNOBJPOWERUP	pPowerup;
+	DWORD		dwChance;
+	int			nValue;
 };
 
 static OBJPOWERUP sgObeliskPowerup[] =
@@ -3063,7 +3062,7 @@ void __fastcall ObjectModeReset(GAME *ptGame, UNIT *hObject)
 		UnitSetMode(hObject, 0);
 }
 
-void __fastcall ObjectModeTownPortalLink(GAME *ptGame, UNIT *hPlayer, DWORD dwPortalId, DWORD dwParam2  )
+void __fastcall ObjectModeTownPortalLink(GAME *ptGame, UNIT *hPlayer, DWORD dwPortalId, DWORD dwParam2)
 {
 	UNIT *hSrcPortal;
 	UNIT *hDstPortal;
@@ -3269,7 +3268,7 @@ UNIT * __fastcall SkillsDropItem(GAME *ptGame, UNIT *hUnit, DWORD dwCode, DWORD 
 	return NULL;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00585a80) */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; 1.14d still has it here (00585a80) */
 UNIT * __fastcall ObjectModeDropClass(GAME *ptGame, UNIT *hUnit, int nClass, DWORD dwQuality)
 {
 	ITEMCREATE tCreate;

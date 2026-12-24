@@ -1,4 +1,4 @@
-#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\Monster.cpp"	/* The statement logic of the functions that create, change, update and destroy a monster, those of its missiles, MonsterApplyPetRecord and the functions of its ai word, MonsterSpawnBleedMissiles, MonsterUpdateModeEnd, MonsterModeTestMove and MonsterOnMode follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\Monster.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "../TblInlines.h"
@@ -7,16 +7,13 @@
 
 static UNIT *sghMonster96;
 
-
 static void __fastcall MonsterCreateByClass(UNIT *ptUnit, DWORD dwClass);
 static DWORD __fastcall MonsterFindNeighbourFacing(UNIT *ptUnit, UNIT *ptOther, DWORD dwUnused3, DWORD dwUnused4);
 static void __fastcall MonsterSpawnExtraMissiles(UNIT *ptUnit, DWORD dwMissile, int nX, int nY);
 static void __fastcall MonsterUpdateModeEnd(UNIT *ptUnit);
 
-
 #define NUM_SKILLS		319
 #define NUM_MONSTERMODES	16
-
 
 struct HIREOFFER
 {
@@ -37,11 +34,9 @@ struct HIREOFFER
 	WORD wFlags;
 };
 
-
 UNIT * __fastcall ClientKillMissile(UNIT *ptMissile, UNIT *ptTarget, BOOL fExplode);
 static void __fastcall MonsterSpawnCatapultMissile(UNIT *ptUnit);
 static void __fastcall MonsterOnFlyMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams);
-
 
 static const DWORD sgadwCatapultMissiles[5] = { 406, 410, 415, 418, 421 };
 extern const int scnCatapultMissiles = arrsize(sgadwCatapultMissiles);
@@ -69,7 +64,6 @@ static const int sganDirY[8] =
 	0,
 	1,
 };
-
 
 static const MONMODECMD sgatModeCmd[30] =
 {
@@ -147,8 +141,6 @@ MONMODEINFO sgatModeInfo[32] =
 
 #define MONSTER_CLEAR(t) \
 	memset(&(t), 0, sizeof(t))
-
-
 
 int __fastcall MonsterGetSkillSound(UNIT *ptUnit, int nSkill)
 {
@@ -265,7 +257,6 @@ DWORD * __fastcall MonsterGetAiDoneFlag(UNIT *ptUnit)
 	return &ptMonData->dwBusy;
 }
 
-
 void __fastcall MonsterSetAiWord(UNIT *ptUnit, DWORD dwValue)
 {
 	if (UnitGetType(ptUnit) == UNIT_MONSTER && MonsterData(ptUnit) != 0)
@@ -318,7 +309,6 @@ BOOL __fastcall MonsterIsChampion(UNIT *ptUnit)
 	return FALSE;
 }
 
-
 BOOL __fastcall MonsterTestDataFlag4(UNIT *ptUnit)
 {
 	if (UnitGetType(ptUnit) == UNIT_MONSTER)
@@ -346,7 +336,6 @@ BOOL __fastcall MonsterIsSuperUnique(UNIT *ptUnit)
 		return MonsterTestTypeFlag(ptUnit, MONTYPE_SUPERUNIQUE);
 	return FALSE;
 }
-
 
 static __inline int MonsterGetSkillBonus(int nLevel)
 {
@@ -719,7 +708,6 @@ DWORD __fastcall MonsterUpdateFrameCounter(UNIT *hUnit, const MONMODEINFO *ptInf
 	return dwResult;
 }
 
-
 static const MONMODEINFO *MonsterGetModeInfo(UNIT *ptUnit)
 {
 	PTMONSTATS2TXT ptMonStats2;
@@ -751,7 +739,6 @@ static const MONMODEINFO *MonsterGetModeInfo(UNIT *ptUnit)
 		return &sgatModeInfo[MONMODEINFO_MOVING];
 	return &sgatModeInfo[ptUnit->dwMode];
 }
-
 
 static void MonsterFireMissile(UNIT *ptUnit)
 {
@@ -1207,7 +1194,6 @@ void __fastcall MonsterSpawnBleedMissiles(UNIT *ptUnit, int nDefault, BOOL fChan
 		MissileSpawnTowardsPosition(ptUnit, ClientSeedRand(&ptUnit->tSeed, ptMonStats2->bleed * 2) + 18, nX, nY, 0, 1);
 	}
 }
-
 
 static __inline void MonsterStand(UNIT *ptUnit)
 {
@@ -1782,8 +1768,6 @@ void __fastcall MonsterOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptParams
 	}
 }
 
-
-
 UNIT * __fastcall MonsterGetLastKashya(void)
 {
 	return sghMonster96;
@@ -1921,7 +1905,6 @@ BOOL __fastcall MonsterTestNotUniqueNorSuper(UNIT *ptUnit)
 	return TRUE;
 }
 
-
 #pragma pack(push, 1)
 struct SCMD107_MONAI
 {
@@ -1944,7 +1927,6 @@ void __fastcall MonsterOnAiWord(SCMD107_MONAI *ptCmd)
 			MonsterData(ptUnit)->dwAiWord = dwValue;
 	}
 }
-
 
 BOOL __fastcall UnitTestFlag0(UNIT *ptUnit, DWORD dwMask)
 {

@@ -8,94 +8,94 @@ typedef UNIT * (__fastcall *PFNAIFIND)(GAME *ptGame, UNIT *hUnit, UNIT *hCandida
 
 struct AIFINDKIND
 {
- 	int			nSearch;
- 	PFNAIFIND	pfnFind;
+	int			nSearch;
+	PFNAIFIND	pfnFind;
 };
 typedef struct AIFINDKIND AIFINDKIND;
 
 struct AIFINDPAIR
 {
- 	UNIT		*hUnit;
- 	int			nDist;
- 	UNIT		*hUnit2;
- 	int			nDist2;
+	UNIT		*hUnit;
+	int			nDist;
+	UNIT		*hUnit2;
+	int			nDist2;
 };
 typedef struct AIFINDPAIR AIFINDPAIR;
 
 struct AIFINDEXCL
 {
- 	UNIT		*hUnit;
- 	int			nDist;
- 	UNIT		*hExclude;
+	UNIT		*hUnit;
+	int			nDist;
+	UNIT		*hExclude;
 };
 typedef struct AIFINDEXCL AIFINDEXCL;
 
 struct AIFINDNEAR
 {
- 	UNIT		*hUnit;
- 	int			nDist;
- 	BOOL		bCheck;
- 	int			nMax;
- 	DWORD		nLogic;
- 	UNIT		*hUnit2;
- 	int			nDist2;
+	UNIT		*hUnit;
+	int			nDist;
+	BOOL		bCheck;
+	int			nMax;
+	DWORD		nLogic;
+	UNIT		*hUnit2;
+	int			nDist2;
 };
 typedef struct AIFINDNEAR AIFINDNEAR;
 
 struct AIFINDDEAD
 {
- 	UNIT		*hUnit;
- 	int			nCount;
- 	int			nDist;
- 	int			nMax;
+	UNIT		*hUnit;
+	int			nCount;
+	int			nDist;
+	int			nMax;
 };
 typedef struct AIFINDDEAD AIFINDDEAD;
 
 struct AIFINDCLASS
 {
- 	DWORD		dwClassId;
- 	int			nMax;
- 	int			nCount;
+	DWORD		dwClassId;
+	int			nMax;
+	int			nCount;
 };
 typedef struct AIFINDCLASS AIFINDCLASS;
 
 struct AIFINDNEAREST
 {
- 	UNIT		*hUnit;
- 	int			nDist;
- 	int			nCount;
- 	int			nMax;
+	UNIT		*hUnit;
+	int			nDist;
+	int			nCount;
+	int			nMax;
 };
 typedef struct AIFINDNEAREST AIFINDNEAREST;
 
 struct AIFINDKIN
 {
- 	UNIT		*hFound;
- 	UNIT		*hWeak;
+	UNIT		*hFound;
+	UNIT		*hWeak;
 };
 typedef struct AIFINDKIN AIFINDKIN;
 
 struct AIFINDHURT
 {
- 	UNIT		*hFound;
- 	int			nFound;
+	UNIT		*hFound;
+	int			nFound;
 };
 typedef struct AIFINDHURT AIFINDHURT;
 
 struct AIFINDWEAK
 {
- 	UNIT		*hFound;
- 	int			nLife;
+	UNIT		*hFound;
+	int			nLife;
 };
 typedef struct AIFINDWEAK AIFINDWEAK;
 
 struct AIFINDRAISE
 {
- 	UNIT		*hDead;
- 	int			nDead;
- 	UNIT		*hHurt;
- 	int			nHurt;
- 	int			nFound;
+	UNIT		*hDead;
+	int			nDead;
+	UNIT		*hHurt;
+	int			nHurt;
+	int			nFound;
 };
 typedef struct AIFINDRAISE AIFINDRAISE;
 

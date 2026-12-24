@@ -1,4 +1,3 @@
-/* The statement logic of PathWFBuildLine (its loop) follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\Path\\PathWF.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -28,16 +27,16 @@ static const int sgcanWFTurnB2[16] = { 6, 0, 0, 2, 2, 4, 4, 6, 6, 0, 0, 2, 2, 4,
 
 struct WFPATH
 {
- 	int			nDir;
- 	int			nLoopLen;
- 	struct TARGETCOORD	tCur;
- 	struct TARGETCOORD	tNext;
- 	BOOL		fLastTry;
- 	const int	*pnTurnFree;
- 	const int	*pnTurnBlocked;
- 	int			nMeet;
- 	BOOL		fDone;
- 	struct TARGETCOORD	atSteps[WF_MAX_STEPS];
+	int			nDir;
+	int			nLoopLen;
+	struct TARGETCOORD	tCur;
+	struct TARGETCOORD	tNext;
+	BOOL		fLastTry;
+	const int	*pnTurnFree;
+	const int	*pnTurnBlocked;
+	int			nMeet;
+	BOOL		fDone;
+	struct TARGETCOORD	atSteps[WF_MAX_STEPS];
 };
 typedef struct WFPATH WFPATH, *PTWFPATH;
 

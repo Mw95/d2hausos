@@ -1,4 +1,3 @@
-/* The statement logic of the four room searches follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\Maze.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -8,10 +7,10 @@
 
 struct MAZEWARPDEF
 {
- 	int			nDef;
- 	int			nNewDef;
- 	int			nFile;
- 	int			nDirection;
+	int			nDef;
+	int			nNewDef;
+	int			nFile;
+	int			nDirection;
 };
 typedef struct MAZEWARPDEF MAZEWARPDEF, *PTMAZEWARPDEF;
 

@@ -1,4 +1,3 @@
-/* The statement logic of PlrSave2WriteStats, the reader of the stat bits, the functions that write and load a character, that of the golem's item and PlrSave2SetSkill follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include <stdio.h>
 #include <time.h>
 #include <limits.h>
@@ -41,30 +40,30 @@
 #pragma pack(push, 1)
 struct SAVE2QUESTS
 {
- 	DWORD		dwTag;
- 	DWORD		dwField04;
- 	WORD		wSize;
- 	BYTE		abQuests[3][96];
+	DWORD		dwTag;
+	DWORD		dwField04;
+	WORD		wSize;
+	BYTE		abQuests[3][96];
 };
 struct SAVE2WAYPOINTS
 {
- 	WORD		wTag;
- 	DWORD		dwField02;
- 	WORD		wSize;
- 	WORD		awWaypoints[3][12];
+	WORD		wTag;
+	DWORD		dwField02;
+	WORD		wSize;
+	WORD		awWaypoints[3][12];
 };
 struct SAVE2INTRO
 {
- 	WORD		wTag;
- 	WORD		wSize;
- 	DWORD		adwMet[3][2];
- 	DWORD		adwIntroduced[3][2];
+	WORD		wTag;
+	WORD		wSize;
+	DWORD		adwMet[3][2];
+	DWORD		adwIntroduced[3][2];
 };
 struct SAVE2CORPSE
 {
- 	DWORD		dwField00;
- 	int			nX;
- 	int			nY;
+	DWORD		dwField00;
+	int			nX;
+	int			nY;
 };
 #pragma pack(pop)
 typedef struct SAVE2QUESTS SAVE2QUESTS;
@@ -74,12 +73,12 @@ typedef struct SAVE2CORPSE SAVE2CORPSE;
 
 struct ITEMBRIEF
 {
- 	DWORD		dwClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bMode;
- 	BYTE		unobserved_09[20 - 9];
- 	int			nSockets;
+	DWORD		dwClassId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bMode;
+	BYTE		unobserved_09[20 - 9];
+	int			nSockets;
 };
 typedef struct ITEMBRIEF ITEMBRIEF;
 

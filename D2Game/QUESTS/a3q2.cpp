@@ -1,4 +1,3 @@
-/* The statement logic of A3Q2StatusFilter and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a3q2.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -46,7 +45,7 @@ void __fastcall A3Q2ItemAcquired(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q2PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 static void __fastcall A3Q2PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
-static void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q2Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	int nNpcClass;
@@ -145,7 +144,7 @@ static void __fastcall A3Q2Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 6);
 }
 
-static void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q2ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	if (pqParam->dwLevelNew != 77)
 		return;
@@ -157,7 +156,7 @@ static void __fastcall A3Q2ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsSetState(pQuest, 1, D2_THIS_FILE, __LINE__);
 }
 
-static BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+static BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	DWORD dwBit2;
 	int nHeld;
@@ -239,7 +238,7 @@ static BYTE __fastcall A3Q2StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pG
 	return TRUE;
 }
 
-static void __fastcall A3Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q2NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	WORD wNpcClass;
@@ -281,7 +280,7 @@ static void __fastcall A3Q2NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-static void __fastcall A3Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q2Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	if ((WORD)UnitGetClass(pqParam->hEventUnit) != MONSTER_DECKARDCAIN_245)
 		return;
@@ -292,7 +291,7 @@ static void __fastcall A3Q2Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[2] = NULL;
 }
 
-static BOOL __fastcall A3Q2SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A3Q2SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -302,7 +301,7 @@ static BOOL __fastcall A3Q2SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static BYTE __fastcall A3Q2Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A3Q2Sequence(QUEST *pQuestInfo)
 {
 	QUEST *pNextQuest;
 
@@ -322,7 +321,7 @@ static BYTE __fastcall A3Q2Sequence(QUEST *pQuestInfo  )
 	return FALSE;
 }
 
-void __fastcall A3Q2Init(QUEST *pQuest  )
+void __fastcall A3Q2Init(QUEST *pQuest)
 {
 	A3Q2RECORD *pQuestRecord;
 	int i;
@@ -366,7 +365,7 @@ static __inline void A3Q2SendPart(QUEST *pQuest, QUESTPARAM *pqParam, BYTE bStat
 	SCmdSendQuestStatus(SUnitGetClient(pqParam->hPlayer, D2_THIS_FILE, __LINE__), &tCmd);
 }
 
-void __fastcall A3Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A3Q2ItemAcquired(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	DWORD dwCode;
@@ -502,7 +501,7 @@ void __fastcall A3Q2ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A3Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A3Q2PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	UNIT *hPlayer;
 	A3Q2RECORD *pQuestRecord;
@@ -531,14 +530,14 @@ void __fastcall A3Q2PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-int __fastcall A3Q2OperateTiles(OBJOPERATE *pObjectParam  )
+int __fastcall A3Q2OperateTiles(OBJOPERATE *pObjectParam)
 {
 	if (UnitGetMode(pObjectParam->hObject) == OBJMODE_OPENED)
 		A2Q6OperateTiles(pObjectParam);
 	return 0;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005b8500), and the line numbers of the file are 1.10's */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d still has it here (005b8500), and the line numbers of the file are 1.10's */
 BOOL __fastcall A3Q2StairsClosed(GAME *ptGame)
 {
 	QUEST *pQuest;
@@ -549,7 +548,7 @@ BOOL __fastcall A3Q2StairsClosed(GAME *ptGame)
 	return FALSE;
 }
 
-int __fastcall A3Q2OperateObject(OBJOPERATE *pObjectParam  )
+int __fastcall A3Q2OperateObject(OBJOPERATE *pObjectParam)
 {
 	QUEST *pQuest;
 	A3Q2RECORD *pQuestRecord;

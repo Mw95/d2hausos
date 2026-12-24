@@ -1,4 +1,3 @@
-/* The statement logic of the interrupt and distance tests and UnitModeRunKeptCommand with its helpers follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\UnitMode.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"

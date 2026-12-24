@@ -1,4 +1,3 @@
-/* The statement logic of the functions that build file names and tokens, the readers of COFs and overlays, sGetCelContextInfo, the draw mode, component and colour getters and GfxUtilPadCodeShort follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\Engine\\GfxUtil.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -24,10 +23,10 @@ extern const DWORD scdwGfxTokenLit = GFXTOKEN_LIT;
 typedef struct GFXUTILNODE GFXUTILNODE;
 struct GFXUTILNODE
 {
- 	DWORD		field_00;
- 	DWORD		field_04;
- 	DWORD		field_08;
- 	GFXUTILNODE	*ptNext;
+	DWORD		field_00;
+	DWORD		field_04;
+	DWORD		field_08;
+	GFXUTILNODE	*ptNext;
 };
 
 static BOOL __fastcall sGetCelContextInfo(UNIT *ptUnit, D2CELCONTEXT *ptCelContext, DWORD *pdwArg3, DWORD dwMode);

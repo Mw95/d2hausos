@@ -1,4 +1,3 @@
-/* The statement logic of UICharCalcWeaponBlock, UICharDrawBeHitHint, UICharCalcChanceToBeHit, UICharCalcChanceToHit, UICharDraw and UICharOnLButtonUp follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\char.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -15,12 +14,12 @@
 
 struct CHARHITHINT
 {
- 	int			nBoxX;
- 	int			nBoxY;
- 	int			nTitleX;
- 	int			nTitleY;
- 	int			nTextX;
- 	int			nTextY;
+	int			nBoxX;
+	int			nBoxY;
+	int			nTitleX;
+	int			nTitleY;
+	int			nTextX;
+	int			nTextY;
 };
 
 #pragma pack(pop)

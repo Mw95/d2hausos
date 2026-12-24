@@ -30,7 +30,7 @@ void __fastcall A2Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A2Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 BYTE __fastcall A2Q0IntroStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
-void __fastcall A1Q6IntroInit(QUEST *pQuest  )
+void __fastcall A1Q6IntroInit(QUEST *pQuest)
 {
 	int i;
 
@@ -48,7 +48,7 @@ void __fastcall A1Q6IntroInit(QUEST *pQuest  )
 	pQuest->pActiveFilter = A2Q0IntroActive;
 }
 
-void __fastcall A2Q0IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q0IntroMet(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	int nNpcClass;
 	WORD wMessage;
@@ -92,7 +92,7 @@ void __fastcall A2Q0IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A2Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q0IntroTalk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	UNIT *hPlayer;
 	int nNpcClass;
@@ -148,7 +148,7 @@ BYTE __fastcall A2Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, voi
 
 BYTE __fastcall A2Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
-void __fastcall A2Q0Init(QUEST *pQuest  )
+void __fastcall A2Q0Init(QUEST *pQuest)
 {
 	QUESTPLAYERS *pPlayers;
 	int i;
@@ -173,7 +173,7 @@ void __fastcall A2Q0Init(QUEST *pQuest  )
 	QuestsPlayersClear(pPlayers);
 }
 
-void __fastcall A2Q0Met(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q0Met(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	void *pRecord;
@@ -200,7 +200,7 @@ void __fastcall A2Q0Met(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A2Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	int nNpcClass;
 	void *pRecord;
@@ -230,7 +230,7 @@ BYTE __fastcall A2Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord
 	return FALSE;
 }
 
-BYTE __fastcall A2Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer  , void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A2Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == MONSTER_JERHYN && !StepTestGridBit(pPlayerRecord, 8, 0))
 		return TRUE;

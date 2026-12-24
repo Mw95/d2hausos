@@ -1,4 +1,3 @@
-/* The statement logic of GateLoadLevelRestriction and GateLoadMaxPlayers follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Multi\\Src\\Gate.cpp"
 #include "D2Multi.h"
 #include "D2MCPGame.h"
@@ -18,21 +17,21 @@ struct D2MCPGAMEQUERY
 #pragma pack(push, 1)
 struct GATEGAME
 {
- 	BYTE		unobserved_00;
- 	char		szName[16];
- 	char		szDesc[32];
- 	WORD		wNumPlayers;
- 	WORD		wId;
- 	WORD		unobserved_35;
- 	DWORD		dwAddress;
+	BYTE		unobserved_00;
+	char		szName[16];
+	char		szDesc[32];
+	WORD		wNumPlayers;
+	WORD		wId;
+	WORD		unobserved_35;
+	DWORD		dwAddress;
 };
 #pragma pack(pop)
 
 struct GATEPROFILE
 {
- 	char		szSex[12];
- 	char		szLocation[44];
- 	char		szDescription[204];
+	char		szSex[12];
+	char		szLocation[44];
+	char		szDescription[204];
 };
 
 typedef GATEGAME GATEGAMES[NUM_GAMES];

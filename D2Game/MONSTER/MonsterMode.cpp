@@ -1,4 +1,3 @@
-/* The statement logic of the functions that start, update and end the modes, MonsterModeGetBaseClass, MonsterModeFireQuills and MonsterModeTestActionFrame, MonsterModeStartDeath, MonsterModeUpdateAttack, MonsterModeMoves and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterMode.cpp"
 #include <stddef.h>
 #include "../D2game.h"
@@ -59,18 +58,18 @@ typedef int (__fastcall *PFNMONMODEDO)(GAME *ptGame, UNIT *hUnit);
 typedef void (__fastcall *PFNMONMODEEND)(GAME *ptGame, UNIT *hUnit);
 struct MONMODEENTRY
 {
- 	PFNMONMODESTART	pfnStart;
- 	PFNMONMODEDO	pfnDo;
- 	PFNMONMODEEND	pfnEnd;
- 	BOOL		fFrameEvents;
+	PFNMONMODESTART	pfnStart;
+	PFNMONMODEDO	pfnDo;
+	PFNMONMODEEND	pfnEnd;
+	BOOL		fFrameEvents;
 };
 typedef struct MONMODEENTRY MONMODEENTRY;
 
 struct MONMODECHART
 {
- 	BOOL		bAlways;
- 	BOOL		bNever;
- 	BOOL		bColumn;
+	BOOL		bAlways;
+	BOOL		bNever;
+	BOOL		bColumn;
 };
 typedef struct MONMODECHART MONMODECHART;
 
@@ -153,12 +152,12 @@ static __inline BOOL MonsterModeTestActionFrame(UNIT *hUnit)
 
 struct MONBOSSDROP
 {
- 	int			nClass;
- 	int			nTreasureClass;
- 	int			nQuality;
- 	int			nQuest;
- 	int			nQuestFlag;
- 	int			nQualityQuest;
+	int			nClass;
+	int			nTreasureClass;
+	int			nQuality;
+	int			nQuest;
+	int			nQuestFlag;
+	int			nQualityQuest;
 };
 typedef struct MONBOSSDROP MONBOSSDROP;
 
@@ -201,7 +200,7 @@ void __fastcall MonsterModeClearOverride(UNIT *hUnit)
 	ptModeData->bDistMaxNext = 0;
 }
 
-/* STAND-IN: dead functions: no caller in 1.10, dropped by the link; 1.14d still has them here (005a6220, 005a6230, 005a6250) */
+/* STAND-IN: dropped functions: not known if 1.10 calls them (an expanded call leaves the same bytes); 1.14d still has them here (005a6220, 005a6230, 005a6250) */
 DWORD __fastcall MonsterModeDataGetVelocity(MONMODEDATA *ptModeData)
 {
 	return ptModeData->nVelocity;
@@ -1498,7 +1497,7 @@ int __fastcall MonsterModeSetPath(UNIT *hUnit, int nPathType, MONMODEDATA *ptMod
 	return nPathType;
 }
 
-void __stdcall MonsterModeInit(UNIT *hUnit, int eMode  , MONMODECHANGE *ptReq)
+void __stdcall MonsterModeInit(UNIT *hUnit, int eMode, MONMODECHANGE *ptReq)
 {
 	DWORD bPathType;
 

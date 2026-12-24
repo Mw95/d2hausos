@@ -1,4 +1,3 @@
-/* The statement logic of LogManagerHeadLine and LogManagerStartLine follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\Fog\\Src\\LogManager.cpp"
 #include "FogLocal.h"
 #include <stdio.h>

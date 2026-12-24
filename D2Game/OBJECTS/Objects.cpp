@@ -1,4 +1,3 @@
-/* The statement logic of the functions that set up shrines and chests, ObjectInitUnit, ObjectSpawnFiltered, ObjectRunTheme, ObjectCountRoom, ObjectInitSpawnGroup, ObjectFreeLinks and the placing steps of the populate functions and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\OBJECTS\\Objects.cpp"
 #include "D2Macros.h"
@@ -39,13 +38,13 @@ typedef struct OBJTHEME OBJTHEME;
 
 struct OBJPOINT
 {
- 	int			nX;
- 	int			nY;
+	int			nX;
+	int			nY;
 };
 struct OBJCLUSTER
 {
- 	const OBJPOINT	*ptPoints;
- 	int			nPoints;
+	const OBJPOINT	*ptPoints;
+	int			nPoints;
 };
 
 typedef void (__fastcall *PTOBJECTINIT)(OBJINIT *ptInit);
@@ -55,8 +54,8 @@ typedef BOOL (__fastcall *PFNOBJTHEME)(GAME *ptGame, GAMEROOM *hRoom, GAMERECT *
 typedef BYTE (__fastcall *PFNOBJFILTER)(GAME *ptGame, int nLevelId, int nX, int nY);
 struct OBJTHEME
 {
- 	BOOL		fEnabled;
- 	PFNOBJTHEME	pfnTheme;
+	BOOL		fEnabled;
+	PFNOBJTHEME	pfnTheme;
 };
 
 static int sganDirX[8] = { -1, 0, 1, -1, 1, -1, 0, 1 };
@@ -1830,7 +1829,7 @@ void __fastcall ObjectPopulateRoom(GAME *ptGame, GAMEROOM *hRoom)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00552830, 00552840, 005528e0): the only users of sgbDensity; lines 3197 - 3244 behind ObjectPopulateRoom's 3139 - 3143, which are 1.10's */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else names sgbDensity, and a call of ObjectPopulateGroup would stay), dropped by the link; 1.14d still has it here (00552830, 00552840, 005528e0): the only users of sgbDensity; lines 3197 - 3244 behind ObjectPopulateRoom's 3139 - 3143, which are 1.10's */
 void __fastcall ObjectSetDensity(BYTE bDensity)
 {
 	sgbDensity = bDensity;

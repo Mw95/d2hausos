@@ -1,4 +1,3 @@
-/* The statement logic of SUnitInactiveRemoveMonster, SUnitInactiveRestoreRoom, SUnitInactiveSave, SUnitInactiveSaveMonster and SUnitInactiveSaveItem follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\UNIT\\SUnitInactive.cpp"
 #include "../D2game.h"
 #include "../MONSTER/Monster.h"
@@ -62,53 +61,53 @@ static void __fastcall SUnitInactiveRestoreAi(GAME *ptGame, UNIT *hUnit, INACTIV
 
 struct INACTIVEITEM
 {
- 	struct INACTIVEITEM	*ptNext;
- 	int			nFrame;
- 	DWORD		dwOwnerId;
- 	WORD		wSize;
- 	BYTE		abData[1024];
+	struct INACTIVEITEM	*ptNext;
+	int			nFrame;
+	DWORD		dwOwnerId;
+	WORD		wSize;
+	BYTE		abData[1024];
 };
 typedef struct INACTIVEITEM INACTIVEITEM;
 
 struct INACTIVEMONSTER
 {
- 	int			nX;
- 	int			nY;
- 	DWORD		dwClassId;
- 	DWORD		dwUnitId;
- 	DWORD		dwUnitFlags0;
- 	DWORD		dwUnitFlags;
- 	DWORD		dwFlags;
- 	DWORD		dwOwnerId;
- 	AIMINION	*pAiList;
- 	PRESETFILELIST	*pAiCell;
- 	int			nAiKind;
+	int			nX;
+	int			nY;
+	DWORD		dwClassId;
+	DWORD		dwUnitId;
+	DWORD		dwUnitFlags0;
+	DWORD		dwUnitFlags;
+	DWORD		dwFlags;
+	DWORD		dwOwnerId;
+	AIMINION	*pAiList;
+	PRESETFILELIST	*pAiCell;
+	int			nAiKind;
 
- 	DWORD		dwRegionLevel;
- 	WORD		wUniqueId;
- 	BYTE		abMods[10];
- 	WORD		wSuperUnique;
- 	BYTE		unobserved_3e[2];
- 	int			nExperience;
- 	int			nMaxLife;
- 	int			nLife;
- 	DWORD		dwAiArg1;
- 	DWORD		dwAiArg2;
- 	int			nFrame;
- 	struct INACTIVEMONSTER	*ptNext;
+	DWORD		dwRegionLevel;
+	WORD		wUniqueId;
+	BYTE		abMods[10];
+	WORD		wSuperUnique;
+	BYTE		unobserved_3e[2];
+	int			nExperience;
+	int			nMaxLife;
+	int			nLife;
+	DWORD		dwAiArg1;
+	DWORD		dwAiArg2;
+	int			nFrame;
+	struct INACTIVEMONSTER	*ptNext;
 };
 typedef struct INACTIVEMONSTER INACTIVEMONSTER;
 
 struct INACTIVEUNIT
 {
- 	int			nX;
- 	int			nY;
- 	DWORD		eType;
- 	DWORD		dwClassId;
- 	DWORD		nMode;
- 	int			nFrame;
- 	DWORD		dwUnitFlags0;
- 	DWORD		dwUnitFlags;
+	int			nX;
+	int			nY;
+	DWORD		eType;
+	DWORD		dwClassId;
+	DWORD		nMode;
+	int			nFrame;
+	DWORD		dwUnitFlags0;
+	DWORD		dwUnitFlags;
 	union
 	{
 		DWORD	dwUnitId;
@@ -119,32 +118,32 @@ struct INACTIVEUNIT
 		DWORD	dwObjectFlags;
 		DWORD	dwFrameLow;
 	};
- 	BYTE		bObjectKind;
- 	BYTE		unobserved_29[3];
- 	DWORD		dwDropItemCode;
- 	struct INACTIVEUNIT	*ptNext;
+	BYTE		bObjectKind;
+	BYTE		unobserved_29[3];
+	DWORD		dwDropItemCode;
+	struct INACTIVEUNIT	*ptNext;
 };
 typedef struct INACTIVEUNIT INACTIVEUNIT;
 
 struct INACTIVENODE
 {
- 	int			nX;
- 	int			nY;
- 	INACTIVEITEM	*ptItems;
- 	INACTIVEMONSTER	*ptMonsters;
- 	INACTIVEUNIT	*ptUnits;
- 	struct INACTIVENODE	*ptNext;
+	int			nX;
+	int			nY;
+	INACTIVEITEM	*ptItems;
+	INACTIVEMONSTER	*ptMonsters;
+	INACTIVEUNIT	*ptUnits;
+	struct INACTIVENODE	*ptNext;
 };
 typedef struct INACTIVENODE INACTIVENODE;
 
 struct ITEMBRIEF
 {
- 	DWORD		dwClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bMode;
- 	BYTE		unobserved_09[20 - 9];
- 	int			nSockets;
+	DWORD		dwClassId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bMode;
+	BYTE		unobserved_09[20 - 9];
+	int			nSockets;
 };
 typedef struct ITEMBRIEF ITEMBRIEF;
 

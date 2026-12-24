@@ -30,7 +30,7 @@ BYTE __fastcall A3Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pP
 void __fastcall A3Q0PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A3Q0IntroStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
-void __fastcall A2Q8IntroInit(QUEST *pQuest  )
+void __fastcall A2Q8IntroInit(QUEST *pQuest)
 {
 	int i;
 
@@ -48,7 +48,7 @@ void __fastcall A2Q8IntroInit(QUEST *pQuest  )
 	pQuest->pActiveFilter = A3Q0IntroActive;
 }
 
-void __fastcall A2Q8IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A2Q8IntroMet(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	int nNpcClass;
 	WORD wMessage;
@@ -84,7 +84,7 @@ void __fastcall A2Q8IntroMet(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-void __fastcall A3Q0IntroTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A3Q0IntroTalk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	UNIT *hPlayer;
 	int nNpcClass;
@@ -129,7 +129,7 @@ BYTE __fastcall A3Q0IntroStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameR
 	return FALSE;
 }
 
-BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A3Q0IntroActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == MONSTER_DECKARDCAIN_245 && !PlrIntroTestMet(hPlayer, pQuest->ptGame, nNpcClass))
 		return TRUE;
@@ -138,7 +138,7 @@ BYTE __fastcall A3Q0IntroActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, v
 
 BYTE __fastcall A3Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
-void __fastcall A3Q0Init(QUEST *pQuest  )
+void __fastcall A3Q0Init(QUEST *pQuest)
 {
 	A3Q0RECORD *pRecord;
 	int i;
@@ -161,7 +161,7 @@ void __fastcall A3Q0Init(QUEST *pQuest  )
 	pQuest->pActiveFilter = A3Q0Active;
 }
 
-void __fastcall A3Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A3Q0NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	WORD wMessage;
 	void *pRecord;
@@ -179,7 +179,7 @@ void __fastcall A3Q0NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsSetRecordBit(pQuest->ptGame, 16, 13);
 }
 
-void __fastcall A3Q0Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A3Q0Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	GAME *ptGame;
 	UNIT *hPlayer;
@@ -202,14 +202,14 @@ BYTE __fastcall A3Q0StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord
 	return FALSE;
 }
 
-BYTE __fastcall A3Q0Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A3Q0Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (nNpcClass == MONSTER_HRATLI && !StepTestGridBit(pPlayerRecord, 16, 0))
 		return TRUE;
 	return FALSE;
 }
 
-void __fastcall A3Q0PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A3Q0PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	UNIT *hPlayer;
 
@@ -218,7 +218,7 @@ void __fastcall A3Q0PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsSetRecordBit(pQuest->ptGame, 16, 13);
 }
 
-void __fastcall A3Q0ObjInit(OBJINIT *ptInit  )
+void __fastcall A3Q0ObjInit(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	A3Q0RECORD *pRecord;

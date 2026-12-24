@@ -1,4 +1,3 @@
-/* The statement logic of UnitGfxTestInSight follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\UnitGfx.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -195,7 +194,7 @@ void __fastcall UnitGfxDraw(UNIT *ptUnit, DWORD dwLight, DWORD fForce)
 		D2GfxScaleResetPerspectiveDepth();
 }
 
-BOOL __fastcall UnitGfxDrawShadow(UNIT *ptUnit) /* STAND-IN: dead function: external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
+BOOL __fastcall UnitGfxDrawShadow(UNIT *ptUnit) /* STAND-IN: dead function: no caller in 1.10 (no live function of the file names GfxUnitDrawShadowCel); external in 1.03; 1.10 has no line that speaks for or against it, no witness in 1.14d */
 {
 	return GfxUnitDrawShadowCel(ptUnit);
 }

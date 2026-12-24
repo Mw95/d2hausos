@@ -1,4 +1,3 @@
-/* The statement logic of PathClearCollisionByType, PathMayEnterTarget, PathGetCollisionPatternOfClass, PathMonsterTestMask, PathCreate and two empty functions follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\PATH\\Path.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -179,7 +178,7 @@ BOOL __stdcall PathClearCollisionByType(HUNIT hUnit, BOOL fFlag)
 	return FALSE;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 00648370 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d has it without a caller: 00648370 */
 void __fastcall PathNothingSecond(void)
 {
 }
@@ -554,7 +553,7 @@ DWORD __stdcall PathCompute(PTPATH ptPath, HUNIT hUnit, BOOL fMayEnterTown)
 	return 0;
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller): 00648430 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); 1.14d has it without a caller: 00648430 */
 void __fastcall PathNothingFifth(void)
 {
 }

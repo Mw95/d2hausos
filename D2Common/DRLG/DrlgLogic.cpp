@@ -1,4 +1,3 @@
-/* The statement logic of DrlgRoomSetTileNode follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\DrlgLogic.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -65,14 +64,14 @@ static const int sganLogicWallClass[19] =
 
 struct DRLGLOGICFILL
 {
- 	ROOM		*ptRoom;
- 	DRLGGRID	*ptIdGrid;
- 	DRLGGRID	*ptOrientGrid;
- 	DRLGGRID	*ptWallGrid;
- 	DRLGGRID	*ptFloorGrid;
- 	DRLGGRID	*ptMarkGrid;
- 	int			nLastId;
- 	DWORD		dwFillId;
+	ROOM		*ptRoom;
+	DRLGGRID	*ptIdGrid;
+	DRLGGRID	*ptOrientGrid;
+	DRLGGRID	*ptWallGrid;
+	DRLGGRID	*ptFloorGrid;
+	DRLGGRID	*ptMarkGrid;
+	int			nLastId;
+	DWORD		dwFillId;
 };
 typedef struct DRLGLOGICFILL DRLGLOGICFILL, *PTDRLGLOGICFILL;
 

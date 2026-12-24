@@ -1,4 +1,3 @@
-/* The statement logic of the functions that start, test, update and end the modes, those of the corpse and those that regenerate life, stamina and mana, PlrModeGetKeptPending and PlrModeUpdateMove follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include <windows.h>
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\PLAYER\\PlrModes.cpp"
@@ -98,15 +97,15 @@ static PFNPLRMODEDO sgpfnDoMode[40] =
 	PlrModeUpdateSkill,    PlrModeUpdateSkill,     PlrModeUpdateSkill,     PlrModeUpdateSkill,
 	PlrModeUpdateSkill,    PlrModeUpdateDead,      PlrModeUpdateSkill,     PlrModeUpdateMove,
 	NULL,                               NULL,
-	(PFNPLRMODEDO)PlrModeStartMoveToUnit,  (PFNPLRMODEDO)PlrModeStartMoveToUnit,
+	(PFNPLRMODEDO)PlrModeStartMoveToUnit, (PFNPLRMODEDO)PlrModeStartMoveToUnit,
 	NULL,                               NULL,
-	(PFNPLRMODEDO)PlrModeStartMoveToUnit,  (PFNPLRMODEDO)PlrModeStartSkillID,
-	(PFNPLRMODEDO)PlrModeStartSkillID,     NULL,
-	(PFNPLRMODEDO)PlrModeStartSkillID,     (PFNPLRMODEDO)PlrModeStartSkillID,
-	(PFNPLRMODEDO)PlrModeStartSkillID,     (PFNPLRMODEDO)PlrModeStartSkillID,
-	(PFNPLRMODEDO)PlrModeStartSkillID,     (PFNPLRMODEDO)PlrModeStartSkillID,
-	(PFNPLRMODEDO)PlrModeStartSkillID,     NULL,
-	(PFNPLRMODEDO)PlrModeStartSkillID,     (PFNPLRMODEDO)PlrModeStartMoveToUnit,
+	(PFNPLRMODEDO)PlrModeStartMoveToUnit, (PFNPLRMODEDO)PlrModeStartSkillID,
+	(PFNPLRMODEDO)PlrModeStartSkillID, NULL,
+	(PFNPLRMODEDO)PlrModeStartSkillID, (PFNPLRMODEDO)PlrModeStartSkillID,
+	(PFNPLRMODEDO)PlrModeStartSkillID, (PFNPLRMODEDO)PlrModeStartSkillID,
+	(PFNPLRMODEDO)PlrModeStartSkillID, (PFNPLRMODEDO)PlrModeStartSkillID,
+	(PFNPLRMODEDO)PlrModeStartSkillID, NULL,
+	(PFNPLRMODEDO)PlrModeStartSkillID, (PFNPLRMODEDO)PlrModeStartMoveToUnit,
 };
 
 BOOL PlrModeTestEndEvent(GAME *ptGame, UNIT *hUnit)

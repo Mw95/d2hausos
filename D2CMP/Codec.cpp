@@ -27,100 +27,100 @@ static __inline DWORD CodecTestBit(const DWORD *pdwBits, int n)
 #pragma pack(push, 1)
 struct D2DCCHEADER
 {
- 	BYTE		bSignature;
- 	BYTE		bVersion;
- 	BYTE		spriteDirections;
- 	DWORD		dwFramesPerDir;
- 	DWORD		field_07;
- 	DWORD		dwCelBytes;
+	BYTE		bSignature;
+	BYTE		bVersion;
+	BYTE		spriteDirections;
+	DWORD		dwFramesPerDir;
+	DWORD		field_07;
+	DWORD		dwCelBytes;
 };
 #pragma pack(pop)
 
 struct D2BITBUFFER
 {
- 	DWORD		*pdwData;
- 	DWORD		*pdwCurr;
- 	int			nLength;
- 	int			nCurBit;
+	DWORD		*pdwData;
+	DWORD		*pdwCurr;
+	int			nLength;
+	int			nCurBit;
 };
 
 struct D2DCCSPRITE
 {
- 	DWORD		dwVersion;
- 	DWORD		field_04;
- 	int			directions;
- 	int			nFramesPerDir;
- 	DWORD		dwCelBytes;
+	DWORD		dwVersion;
+	DWORD		field_04;
+	int			directions;
+	int			nFramesPerDir;
+	DWORD		dwCelBytes;
 };
 
 struct D2DCCCELL
 {
- 	DWORD		field_00;
- 	int			nWidth;
- 	int			nHeight;
- 	int			nOffsetX;
- 	int			nOffsetY;
- 	int			nExtraSize;
- 	BYTE		*pbExtra;
- 	DWORD		dwControlSize;
- 	BYTE		*image;
- 	int			nStride;
- 	DWORD		dwTopDown;
+	DWORD		field_00;
+	int			nWidth;
+	int			nHeight;
+	int			nOffsetX;
+	int			nOffsetY;
+	int			nExtraSize;
+	BYTE		*pbExtra;
+	DWORD		dwControlSize;
+	BYTE		*image;
+	int			nStride;
+	DWORD		dwTopDown;
 };
 
 struct D2DCCDIR
 {
- 	D2DCCSPRITE	*ptSprite;
- 	D2DCCCELL	*ptCells;
- 	int			nLeft;
- 	int			nTop;
- 	int			nWidth;
- 	int			nHeight;
- 	int			nDirection;
- 	int			nNumCells;
- 	int			nNumCellBlocks;
- 	int			nNumBlocks;
- 	int			nBlocksPerRow;
+	D2DCCSPRITE	*ptSprite;
+	D2DCCCELL	*ptCells;
+	int			nLeft;
+	int			nTop;
+	int			nWidth;
+	int			nHeight;
+	int			nDirection;
+	int			nNumCells;
+	int			nNumCellBlocks;
+	int			nNumBlocks;
+	int			nBlocksPerRow;
 };
 
 struct D2DCCWALK
 {
- 	int			nCell;
- 	int			nWidth;
- 	int			nHeight;
- 	int			nLeft;
- 	int			nTop;
- 	BYTE		*pbPixels;
- 	int			nStride;
- 	int			nRowBlock;
- 	int			nBlock;
- 	int			nX;
- 	int			nY;
- 	int			nRowOffset;
- 	int			nBlockOffset;
- 	int			nBlockWidth;
- 	int			nBlockHeight;
+	int			nCell;
+	int			nWidth;
+	int			nHeight;
+	int			nLeft;
+	int			nTop;
+	BYTE		*pbPixels;
+	int			nStride;
+	int			nRowBlock;
+	int			nBlock;
+	int			nX;
+	int			nY;
+	int			nRowOffset;
+	int			nBlockOffset;
+	int			nBlockWidth;
+	int			nBlockHeight;
 };
 
 struct D2DCCBLOCK
 {
- 	BYTE		*pbValues;
- 	BYTE		*pbPixels;
- 	int			nStride;
- 	int			nWidth;
- 	int			nHeight;
+	BYTE		*pbValues;
+	BYTE		*pbPixels;
+	int			nStride;
+	int			nWidth;
+	int			nHeight;
 };
 
 struct D2DCCVALUES
 {
- 	BYTE		*pbValues;
- 	int			nNumValues;
+	BYTE		*pbValues;
+	int			nNumValues;
 };
 
 struct D2DCCMAP
 {
- 	BYTE		abEntries[256];
- 	int			nNumEntries;
+	BYTE		abEntries[256];
+	int			nNumEntries;
 };
 
 static const int sgcnBitWidths[16] =

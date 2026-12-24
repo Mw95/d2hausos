@@ -1,4 +1,3 @@
-/* The statement logic of FieldTblsAllocPair follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\FieldTbls.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -7,10 +6,10 @@
 #pragma pack(push, 1)
 struct EXPFIELDFILE
 {
- 	BYTE		unobserved_0[2];
- 	int			nHeight;
- 	int			nWidth;
- 	BYTE		abField[1];
+	BYTE		unobserved_0[2];
+	int			nHeight;
+	int			nWidth;
+	BYTE		abField[1];
 };
 #pragma pack(pop)
 typedef struct EXPFIELDFILE EXPFIELDFILE;

@@ -23,49 +23,49 @@
 
 struct BNCACHEHEADER
 {
- 	DWORD		dwSignature;
- 	DWORD		dwHeaderSize;
- 	DWORD		dwFileSize;
- 	DWORD		field_0C;
- 	DWORD		dwHashTablePos;
- 	DWORD		dwBlockTablePos;
- 	DWORD		dwHashTableSize;
- 	DWORD		dwBlockTableSize;
- 	DWORD		dwHeaderCrc;
- 	DWORD		dwHashTableCrc;
- 	DWORD		dwBlockTableCrc;
+	DWORD		dwSignature;
+	DWORD		dwHeaderSize;
+	DWORD		dwFileSize;
+	DWORD		field_0C;
+	DWORD		dwHashTablePos;
+	DWORD		dwBlockTablePos;
+	DWORD		dwHashTableSize;
+	DWORD		dwBlockTableSize;
+	DWORD		dwHeaderCrc;
+	DWORD		dwHashTableCrc;
+	DWORD		dwBlockTableCrc;
 };
 
 struct BNCACHEHASH
 {
- 	DWORD		dwName1;
- 	DWORD		dwName2;
- 	DWORD		dwLocale;
- 	DWORD		dwBlockIndex;
+	DWORD		dwName1;
+	DWORD		dwName2;
+	DWORD		dwLocale;
+	DWORD		dwBlockIndex;
 };
 
 struct BNCACHEBLOCK
 {
- 	DWORD		dwFilePos;
- 	DWORD		dwBlockSize;
- 	DWORD		dwDataSize;
- 	DWORD		dwFlags;
+	DWORD		dwFilePos;
+	DWORD		dwBlockSize;
+	DWORD		dwDataSize;
+	DWORD		dwFlags;
 };
 
 struct BNCACHEENTRY
 {
- 	DWORD		dwSize;
- 	DWORD		field_04;
- 	DWORD		field_08;
- 	DWORD		dwHeaderCrc;
- 	DWORD		dwDataCrc;
- 	DWORD		field_14;
- 	FILETIME	tAccess;
- 	FILETIME	tFile;
- 	FILETIME	tStored;
- 	FILETIME	tKeep;
- 	FILETIME	tExpire;
- 	char		szName[MAX_PATH];
+	DWORD		dwSize;
+	DWORD		field_04;
+	DWORD		field_08;
+	DWORD		dwHeaderCrc;
+	DWORD		dwDataCrc;
+	DWORD		field_14;
+	FILETIME	tAccess;
+	FILETIME	tFile;
+	FILETIME	tStored;
+	FILETIME	tKeep;
+	FILETIME	tExpire;
+	char		szName[MAX_PATH];
 };
 
 static HANDLE sghCacheFile = INVALID_HANDLE_VALUE;

@@ -28,13 +28,13 @@ typedef struct _PARAMS _PARAMS;
 
 struct _PARAMS
 {
- 	D2WINCONTROL	*window;
- 	DWORD		dwMessage;
- 	DWORD		dwWParam;
- 	DWORD		dwLParam;
- 	DWORD		unobserved_10[2];
- 	DWORD		dwHandled;
- 	DWORD		dwResult;
+	D2WINCONTROL	*window;
+	DWORD		dwMessage;
+	DWORD		dwWParam;
+	DWORD		dwLParam;
+	DWORD		unobserved_10[2];
+	DWORD		dwHandled;
+	DWORD		dwResult;
 };
 
 typedef BOOL (__stdcall *PFNWINMSG)(_PARAMS *ptMsg);
@@ -42,30 +42,30 @@ typedef BOOL (__fastcall *PFNWINCONTROL)(D2WINCONTROL *ptControl);
 
 struct D2WINCONTROL
 {
- 	int			eType;
- 	HCELFILE	hCelFile;
- 	DWORD		dwFlags;
- 	int			nX;
- 	int			nY;
- 	int			nWidth;
- 	int			nHeight;
- 	PFNWINCONTROL	pfnDraw;
- 	PFNWINCONTROL	pfnUpdate;
- 	PFNWINMSG	pfnMouseDown;
- 	PFNWINMSG	pfnMouseUp;
- 	PFNWINMSG	pfnChar;
- 	PFNWINMSG	pfnKey;
- 	PFNWINMSG	pfnCallback;
- 	PFNWINCONTROL	pfnHitTest;
- 	D2WINCONTROL	*ptNextChild;
+	int			eType;
+	HCELFILE	hCelFile;
+	DWORD		dwFlags;
+	int			nX;
+	int			nY;
+	int			nWidth;
+	int			nHeight;
+	PFNWINCONTROL	pfnDraw;
+	PFNWINCONTROL	pfnUpdate;
+	PFNWINMSG	pfnMouseDown;
+	PFNWINMSG	pfnMouseUp;
+	PFNWINMSG	pfnChar;
+	PFNWINMSG	pfnKey;
+	PFNWINMSG	pfnCallback;
+	PFNWINCONTROL	pfnHitTest;
+	D2WINCONTROL	*ptNextChild;
 };
 
 struct D2WINANIMSTATE
 {
- 	HCELFILE	*phCelFile;
- 	HCELFILE	*phCelFile2;
- 	DWORD		dwDrawMode2;
- 	int			nFrameDelay;
+	HCELFILE	*phCelFile;
+	HCELFILE	*phCelFile2;
+	DWORD		dwDrawMode2;
+	int			nFrameDelay;
 };
 
 enum
@@ -79,24 +79,24 @@ enum
 
 struct D2WINFONTDESC
 {
- 	DWORD		dwFont;
- 	DWORD		dwColor;
+	DWORD		dwFont;
+	DWORD		dwColor;
 };
 
 struct D2WIN_STRUCT
 {
- 	int			eType;
- 	int			nX;
- 	int			nY;
- 	DWORD		dwWidth;
- 	DWORD		dwHeight;
- 	DWORD		field_14;
- 	DWORD		field_18;
- 	HCELFILE	*phCelFile;
- 	PFNWINMSG	pfnCallback;
- 	DWORD		field_24;
- 	DWORD		field_28;
- 	DWORD		dwFlags;
+	int			eType;
+	int			nX;
+	int			nY;
+	DWORD		dwWidth;
+	DWORD		dwHeight;
+	DWORD		field_14;
+	DWORD		field_18;
+	HCELFILE	*phCelFile;
+	PFNWINMSG	pfnCallback;
+	DWORD		field_24;
+	DWORD		field_28;
+	DWORD		dwFlags;
 };
 
 enum
@@ -113,34 +113,34 @@ struct TGFXINFO;
 
 struct D2COMPOSITEUNIT
 {
- 	DWORD		dwFlags;
- 	BYTE		bDirection;
- 	BYTE		bNumDirections;
- 	BYTE		unobserved_06[2];
- 	int			nAnimPos;
- 	int			nFrames;
- 	int			nAnimRate;
- 	int			nX;
- 	int			nY;
- 	DWORD		dwClassId;
- 	DWORD		dwMode;
- 	DWORD		dwWeaponClass;
- 	BYTE		abColors[NUM_COMPONENTS];
- 	DWORD		adwGearTokens[NUM_COMPONENTS];
- 	DWORD		field_78[NUM_COMPONENTS];
- 	TGFXINFO	*ptGfxInfo;
- 	HCELFILE	hEmblemCelFile;
- 	BYTE		bEmblemColorA;
- 	BYTE		bEmblemColorB;
- 	BYTE		unobserved_c2[2];
- 	D2COMPOSITEUNIT	*ptNext;
- 	D2COMPOSITEUNIT	*ptPrev;
- 	Unicode		wszAccountName[64];
- 	Unicode		wszCharacterName[64];
- 	Unicode		wszBracedText[16];
- 	Unicode		wszRealmName[32];
- 	int			nLevel;
- 	DWORD		dwProduct;
+	DWORD		dwFlags;
+	BYTE		bDirection;
+	BYTE		bNumDirections;
+	BYTE		unobserved_06[2];
+	int			nAnimPos;
+	int			nFrames;
+	int			nAnimRate;
+	int			nX;
+	int			nY;
+	DWORD		dwClassId;
+	DWORD		dwMode;
+	DWORD		dwWeaponClass;
+	BYTE		abColors[NUM_COMPONENTS];
+	DWORD		adwGearTokens[NUM_COMPONENTS];
+	DWORD		field_78[NUM_COMPONENTS];
+	TGFXINFO	*ptGfxInfo;
+	HCELFILE	hEmblemCelFile;
+	BYTE		bEmblemColorA;
+	BYTE		bEmblemColorB;
+	BYTE		unobserved_c2[2];
+	D2COMPOSITEUNIT	*ptNext;
+	D2COMPOSITEUNIT	*ptPrev;
+	Unicode		wszAccountName[64];
+	Unicode		wszCharacterName[64];
+	Unicode		wszBracedText[16];
+	Unicode		wszRealmName[32];
+	int			nLevel;
+	DWORD		dwProduct;
 };
 
 enum
@@ -157,11 +157,11 @@ enum
 
 struct D2WINLISTENTRY
 {
- 	DWORD		dwStringId;
- 	BYTE		bChar;
- 	BYTE		unobserved_05[3];
- 	DWORD		dwKey;
- 	PFNWINMSG	pfnCallback;
+	DWORD		dwStringId;
+	BYTE		bChar;
+	BYTE		unobserved_05[3];
+	DWORD		dwKey;
+	PFNWINMSG	pfnCallback;
 };
 
 #define NUM_POPUP_ENTRIES		8
@@ -182,9 +182,9 @@ enum
 
 struct D2WINTEXTBOXBAR
 {
- 	int			nX;
- 	int			nY;
- 	int			nHeight;
+	int			nX;
+	int			nY;
+	int			nHeight;
 };
 
 #endif

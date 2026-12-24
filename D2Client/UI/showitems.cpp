@@ -1,4 +1,3 @@
-/* The statement logic of the loop that places the texts follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\showitems.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -12,15 +11,15 @@
 
 struct SHOWITEM
 {
- 	int			nLeft;
- 	int			nTop;
- 	int			nRight;
- 	int			nBottom;
- 	UNIT		*ptItem;
- 	Unicode		wszName[128];
- 	DWORD		dwRectColor;
- 	DWORD		dwRectMode;
- 	DWORD		dwColor;
+	int			nLeft;
+	int			nTop;
+	int			nRight;
+	int			nBottom;
+	UNIT		*ptItem;
+	Unicode		wszName[128];
+	DWORD		dwRectColor;
+	DWORD		dwRectMode;
+	DWORD		dwColor;
 };
 
 #pragma pack(pop)

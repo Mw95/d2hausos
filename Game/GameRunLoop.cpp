@@ -1,4 +1,3 @@
-/* The statement logic of GameModeRun follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "Game.h"
 #include <string.h>
 #include <stdio.h>

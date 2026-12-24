@@ -166,12 +166,12 @@ BOOL __fastcall D2SoundFastIsActive(void)
 
 struct D2SOUNDOPTIONS
 {
- 	DWORD	dwSoundMixer;
- 	DWORD	dwMasterVolume;
- 	DWORD	dwMusicVolume;
- 	DWORD	dwPositionalBias;
- 	DWORD	dwNpcSpeech;
- 	DWORD	dwOptionsMusic;
+	DWORD	dwSoundMixer;
+	DWORD	dwMasterVolume;
+	DWORD	dwMusicVolume;
+	DWORD	dwPositionalBias;
+	DWORD	dwNpcSpeech;
+	DWORD	dwOptionsMusic;
 };
 
 static D2SOUNDOPTIONS sgtOptions = { 0 };

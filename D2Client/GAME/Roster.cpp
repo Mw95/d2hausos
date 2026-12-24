@@ -255,7 +255,7 @@ static ROSTERINFO * __fastcall RosterSortListByName(ROSTERINFO *ptList)
 	return ptSorted;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place (line gap 369 - 505 equal) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function sorts sgptRoster itself); in the image until 1.06b, without a caller in 1.14d at the same place (line gap 369 - 505 equal) */
 void __fastcall RosterSortByName(void)
 {
 	sgptRoster = RosterSortListByName(sgptRoster);
@@ -292,7 +292,7 @@ static ROSTERINFO * __fastcall RosterSortListByKey(ROSTERINFO *ptList)
 	return ptSorted;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place (line gap 369 - 505 equal) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function sorts sgptRoster itself); in the image until 1.06b, without a caller in 1.14d at the same place (line gap 369 - 505 equal) */
 void __fastcall RosterSortByKey(void)
 {
 	sgptRoster = RosterSortListByKey(sgptRoster);
@@ -546,7 +546,7 @@ void __fastcall RosterSetSortKey(DWORD dwId, WORD wSortKey)
 	UIPartyRebuildRows();
 }
 
-/* STAND-IN: dead functions: in the image until 1.06b, without a caller in 1.14d at the same place */
+/* STAND-IN: dead functions: no caller in 1.10 (no live function of the file reads the three fields); in the image until 1.06b, without a caller in 1.14d at the same place */
 WORD __fastcall RosterGetTrailingWord(ROSTERINFO *ptRoster)
 {
 	if (!ptRoster)
@@ -824,7 +824,7 @@ void __fastcall RosterSetPosition(DWORD dwId, DWORD dwX, DWORD dwY)
 	ptRoster->dwY = dwY;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place (line gap 1251 - 1489 equal) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file has its comparison); in the image until 1.06b, without a caller in 1.14d at the same place (line gap 1251 - 1489 equal) */
 BOOL __fastcall RosterTestOwnParty(ROSTERINFO *ptRoster)
 {
 	if (ptRoster && ptRoster->wParty != 65535 && FriendlyGetUnitParty(UnitGetPlayer()) == ptRoster->wParty)

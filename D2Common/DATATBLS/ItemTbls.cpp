@@ -1,4 +1,3 @@
-/* The statement logic of the loaders and free functions of item stat costs, unique items, set items and gems, the items' formula callbacks and the item type test follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\ItemTbls.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -26,23 +25,23 @@
 
 struct ITEMSTATSDATATBLDESC
 {
- 	int			nSize;
- 	PTITEMSTXT	ptItemStats;
- 	PTITEMSTXT	ptWeaponsStart;
- 	int			nWeapons;
- 	PTITEMSTXT	ptArmorStart;
- 	int			nArmor;
- 	PTITEMSTXT	ptMiscStart;
- 	int			nMisc;
- 	WORD		*pwIndexOldToCurrent;
+	int			nSize;
+	PTITEMSTXT	ptItemStats;
+	PTITEMSTXT	ptWeaponsStart;
+	int			nWeapons;
+	PTITEMSTXT	ptArmorStart;
+	int			nArmor;
+	PTITEMSTXT	ptMiscStart;
+	int			nMisc;
+	WORD		*pwIndexOldToCurrent;
 };
 typedef struct ITEMSTATSDATATBLDESC ITEMSTATSDATATBLDESC;
 
 struct GAMBLEDATATBLDESC
 {
- 	int			nSize;
- 	int			*pnItems;
- 	int			anLevelStart[100];
+	int			nSize;
+	int			*pnItems;
+	int			anLevelStart[100];
 };
 typedef struct GAMBLEDATATBLDESC GAMBLEDATATBLDESC;
 static ITEMSTATSDATATBLDESC sgtItemStatsDataTblDesc = { 0 };

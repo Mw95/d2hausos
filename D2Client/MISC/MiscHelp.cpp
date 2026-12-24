@@ -1,4 +1,3 @@
-/* The statement logic of HelpCalcCenteredX follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "D2Client.h"
 
 static HCELFILE sghHelpBorder = {0};

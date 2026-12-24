@@ -1,4 +1,3 @@
-/* The statement logic of A5Q3Active, A5Q3StatusFilter, A5Q3Talk, A5Q3GetPortalSpot and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a5q3.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -29,64 +28,64 @@ void __fastcall A5Q4AddPortalEvent(GAME *ptGame, UNIT *hObject);	/* FIT: a5q4.cp
 
 struct A5Q3RECORD
 {
- 	QUESTPLAYERS	tPlayers;
- 	int			nNpcState;
- 	int			nNpcBState;
- 	int			nThawStep;
- 	BYTE		bFreedNpcSpawned;
- 	BYTE		bTownNpcSpawned;
- 	BYTE		bMonsterSpawned;
- 	BYTE		bNpcBSpawned;
- 	DWORD		dwTownNpcId;
- 	DWORD		dwFreedNpcId;
- 	DWORD		dwNpcBId;
- 	DWORD		dwMonsterId;
- 	BYTE		bEntranceMade;
- 	BYTE		unobserved_a5[168 - 165];
- 	DWORD		dwEntranceId;
- 	BYTE		bNpcMessageDone;
- 	BYTE		bPortalClosing;
- 	BYTE		bTownPortalClosing;
- 	BYTE		bNpcInTown;
- 	BYTE		unobserved_b0;
- 	BYTE		bPortalMade;
- 	BYTE		bTownPortalMade;
- 	BYTE		unobserved_b3;
- 	DWORD		dwTownPortalId;
- 	GAMECOORD	tTownPortalSpot;
- 	DWORD		dwPortalId;
- 	GAMECOORD	tPortalSpot;
- 	BYTE		unobserved_cc[216 - 204];
- 	int			nIceItems;
- 	int			nTownPortalTicks;
- 	BYTE		bPortalSpotSet;
- 	BYTE		bTownSpotSet;
- 	BYTE		bPartyHasItem;
- 	BYTE		bFreedNpcFound;
- 	DWORD		dwTownSpotId;
- 	int			nTownSpotX;
- 	int			nTownSpotY;
- 	int			nThawX;
- 	int			nThawY;
- 	DWORD		dwEntranceSpotId;
- 	DWORD		dwFrozenNpcId;
- 	BYTE		bTimerPending;
- 	BYTE		bItemMessageDone;
- 	BYTE		bScrollReplaced;
- 	BYTE		unobserved_103;
- 	PRESETFILELIST	*pTownPathInfo;
- 	PRESETFILELIST	*pNpcBPathInfo;
- 	BYTE		bTownPathGiven;
- 	BYTE		bNpcBPathGiven;
- 	BYTE		unobserved_10e[2];
+	QUESTPLAYERS	tPlayers;
+	int			nNpcState;
+	int			nNpcBState;
+	int			nThawStep;
+	BYTE		bFreedNpcSpawned;
+	BYTE		bTownNpcSpawned;
+	BYTE		bMonsterSpawned;
+	BYTE		bNpcBSpawned;
+	DWORD		dwTownNpcId;
+	DWORD		dwFreedNpcId;
+	DWORD		dwNpcBId;
+	DWORD		dwMonsterId;
+	BYTE		bEntranceMade;
+	BYTE		unobserved_a5[168 - 165];
+	DWORD		dwEntranceId;
+	BYTE		bNpcMessageDone;
+	BYTE		bPortalClosing;
+	BYTE		bTownPortalClosing;
+	BYTE		bNpcInTown;
+	BYTE		unobserved_b0;
+	BYTE		bPortalMade;
+	BYTE		bTownPortalMade;
+	BYTE		unobserved_b3;
+	DWORD		dwTownPortalId;
+	GAMECOORD	tTownPortalSpot;
+	DWORD		dwPortalId;
+	GAMECOORD	tPortalSpot;
+	BYTE		unobserved_cc[216 - 204];
+	int			nIceItems;
+	int			nTownPortalTicks;
+	BYTE		bPortalSpotSet;
+	BYTE		bTownSpotSet;
+	BYTE		bPartyHasItem;
+	BYTE		bFreedNpcFound;
+	DWORD		dwTownSpotId;
+	int			nTownSpotX;
+	int			nTownSpotY;
+	int			nThawX;
+	int			nThawY;
+	DWORD		dwEntranceSpotId;
+	DWORD		dwFrozenNpcId;
+	BYTE		bTimerPending;
+	BYTE		bItemMessageDone;
+	BYTE		bScrollReplaced;
+	BYTE		unobserved_103;
+	PRESETFILELIST	*pTownPathInfo;
+	PRESETFILELIST	*pNpcBPathInfo;
+	BYTE		bTownPathGiven;
+	BYTE		bNpcBPathGiven;
+	BYTE		unobserved_10e[2];
 	DWORD		dwNpcBObjectId;
 };
 typedef struct A5Q3RECORD A5Q3RECORD;
 
 struct A5Q3REWARDS
 {
- 	DWORD		*pdwCodes;
- 	int			nCodes;
+	DWORD		*pdwCodes;
+	int			nCodes;
 };
 typedef struct A5Q3REWARDS A5Q3REWARDS;
 
@@ -1172,7 +1171,7 @@ void __fastcall A5Q3PortalStep(QUEST *pQuest, UNIT *hPortal)
 	EventAdd(pQuest->ptGame, hPortal, 7, pQuest->ptGame->nFrame + 25, 0, 0);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0058a7d0), and the line numbers of the file are 1.10's */
+/* STAND-IN: dead function: no caller in 1.10 (no live function reads the spot of the portal), dropped by the link; 1.14d still has it here (0058a7d0), and the line numbers of the file are 1.10's */
 BOOL __fastcall A5Q3GetPortalSpot(GAME *ptGame, UNIT *hUnit, GAMECOORD *ptCoord)
 {
 	QUEST *pQuest;
@@ -1275,7 +1274,7 @@ void __fastcall A5Q3UnitArrived(GAME *ptGame, UNIT *hUnit)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0058a9b0), and the line numbers of the file are 1.10's */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else sets bTownPortalClosing by itself), dropped by the link; 1.14d still has it here (0058a9b0), and the line numbers of the file are 1.10's */
 void __fastcall A5Q3CloseTownPortal(GAME *ptGame)
 {
 	QUEST *pQuest;
@@ -1286,7 +1285,7 @@ void __fastcall A5Q3CloseTownPortal(GAME *ptGame)
 	((A5Q3RECORD *)pQuest->pQuestRecord)->bTownPortalClosing = 1;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0058a9d0) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function reads bNpcInTown), dropped by the link; 1.14d still has it here (0058a9d0) */
 BOOL __fastcall A5Q3IsNpcInTown(GAME *ptGame)
 {
 	QUEST *pQuest;

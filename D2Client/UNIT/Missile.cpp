@@ -1,4 +1,3 @@
-/* The statement logic of all functions but the six old forms at the end follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\Missile.cpp"
 #include "D2Client.h"
 #include "ClientInlines.h"
@@ -1186,7 +1185,7 @@ static void __fastcall MissileUpdateFirewallMaker(UNIT *ptMissile)
 				}
 			}
 		}
-		if (!ptRec->CltParam[0] || (nPart = ClientSeedRand(&ptMissile->tSeed, ptRec->CltParam[0]) , nPart != 0))
+		if (!ptRec->CltParam[0] || (nPart = ClientSeedRand(&ptMissile->tSeed, ptRec->CltParam[0]), nPart != 0))
 		{
 			tArgs.dwFlags |= 16384;
 		}
@@ -3877,7 +3876,7 @@ static BOOL __fastcall MissileOnHitBoneSpirit(UNIT *ptMissile, UNIT *ptTarget)
 	}
 	if (dwState & 1)
 	{
-		if (ptTarget && (ptOwner = PathGetTarget(hPath) , ptTarget != ptOwner))
+		if (ptTarget && (ptOwner = PathGetTarget(hPath), ptTarget != ptOwner))
 		{
 			return 0;
 		}

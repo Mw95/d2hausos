@@ -10,32 +10,32 @@ static const signed char sgacKeyDigits[256] =
 
 struct BNMSG42
 {
- 	DWORD		dwToken;
- 	DWORD		dwKeys;
- 	DWORD		dwCDKeyLoadState;
- 	union
- 	{
- 		struct
- 		{
- 			BNKEYRECORD	tKey;
- 			char		szName[128];
- 		} tClassic;
- 		struct
- 		{
- 			BNKEYRECORD	atKeys[2];
- 			char		szName[128];
- 		} tExpansion;
- 	};
+	DWORD		dwToken;
+	DWORD		dwKeys;
+	DWORD		dwCDKeyLoadState;
+	union
+	{
+		struct
+		{
+			BNKEYRECORD	tKey;
+			char		szName[128];
+		} tClassic;
+		struct
+		{
+			BNKEYRECORD	atKeys[2];
+			char		szName[128];
+		} tExpansion;
+	};
 };
 
 struct BNHASH42
 {
- 	DWORD		dwToken;
- 	DWORD		dwNonce;
- 	DWORD		dwProduct;
- 	DWORD		dwValue1;
- 	DWORD		dwZero;
- 	DWORD		dwValue2;
+	DWORD		dwToken;
+	DWORD		dwNonce;
+	DWORD		dwProduct;
+	DWORD		dwValue1;
+	DWORD		dwZero;
+	DWORD		dwValue2;
 };
 
 static BOOL __fastcall BnCDKeyDecode(const char *pszKey, DWORD *pdwProduct, DWORD *pdwValue1, DWORD *pdwValue2);

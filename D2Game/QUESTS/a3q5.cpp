@@ -1,4 +1,3 @@
-/* The statement logic of A3Q5IsFlailFree follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a3q5.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -65,7 +64,7 @@ BOOL __fastcall A3Q5UnitEvent(GAME *ptGame, UNIT *hUnit, void *pArg);
 BOOL __fastcall A3Q5CountItems(GAME *ptGame, UNIT *hUnit, void *pArg);
 static void __fastcall A3Q5PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
-BYTE __fastcall A3Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A3Q5Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (StepTestGridBit(pPlayerRecord, 21, 0))
 		return FALSE;
@@ -80,7 +79,7 @@ BYTE __fastcall A3Q5Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *
 	return FALSE;
 }
 
-void __fastcall A3Q5AddMonster(GAME *ptGame  , UNIT *hMonster)
+void __fastcall A3Q5AddMonster(GAME *ptGame, UNIT *hMonster)
 {
 	QUEST *pQuest;
 	A3Q5RECORD *pQuestRecord;
@@ -129,7 +128,7 @@ void __fastcall A3Q5AddMonster(GAME *ptGame  , UNIT *hMonster)
 	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A3Q5FlagPlayer);
 }
 
-BOOL __fastcall A3Q5FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A3Q5FlagPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -147,7 +146,7 @@ BOOL __fastcall A3Q5FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A3Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A3Q5SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -158,7 +157,7 @@ BOOL __fastcall A3Q5SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A3Q5FlagPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A3Q5FlagPartyMember(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -184,7 +183,7 @@ void __fastcall A3Q5FlagPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestRecordSetBit(pRecord, 21, 13);
 }
 
-void __fastcall A3Q5FinishPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A3Q5FinishPartyMember(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -218,7 +217,7 @@ void __fastcall A3Q5FinishPartyMember(GAME *ptGame  , UNIT *hUnit , void *pArg)
 		QuestRecordSetBit(pRecord, 21, 0);
 }
 
-int __fastcall A3Q5OperateObject(OBJOPERATE *pObjectParam  )
+int __fastcall A3Q5OperateObject(OBJOPERATE *pObjectParam)
 {
 	void *pRecordX;
 	GAME *ptGame;
@@ -290,7 +289,7 @@ int __fastcall A3Q5OperateObject(OBJOPERATE *pObjectParam  )
 	return 0;
 }
 
-void __fastcall A3Q5InitStairs(OBJINIT *ptInit  )
+void __fastcall A3Q5InitStairs(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 
@@ -299,7 +298,7 @@ void __fastcall A3Q5InitStairs(OBJINIT *ptInit  )
 		UnitSetMode(ptInit->hObject, 2);
 }
 
-void __fastcall A3Q5InitCompellingOrb(OBJINIT *ptInit  )
+void __fastcall A3Q5InitCompellingOrb(OBJINIT *ptInit)
 {
 	QUEST *pQuest;
 	A3Q5RECORD *pQuestRecord;
@@ -319,7 +318,7 @@ void __fastcall A3Q5InitCompellingOrb(OBJINIT *ptInit  )
 	pQuestRecord->bOrbSpawned = 1;
 }
 
-static void __fastcall A3Q5Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q5Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	DWORD dwBit0;
@@ -356,7 +355,7 @@ static void __fastcall A3Q5Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, nTable);
 }
 
-static void __fastcall A3Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q5ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	GAME *ptGame;
@@ -401,7 +400,7 @@ static void __fastcall A3Q5ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A3Q5FlagPlayer);
 }
 
-static void __fastcall A3Q5Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q5Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A3Q5RECORD *pQuestRecord;
 
@@ -417,7 +416,7 @@ static void __fastcall A3Q5Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitIterate(pQuest->ptGame, UNIT_PLAYER, NULL, A3Q5FlagPlayer);
 }
 
-static void __fastcall A3Q5NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
+static void __fastcall A3Q5NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	WORD wNpcClass;
@@ -486,7 +485,7 @@ static void __fastcall A3Q5PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 	QuestsPlayerDone(pQuest, pqParam);
 }
 
-static BYTE __fastcall A3Q5Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A3Q5Sequence(QUEST *pQuestInfo)
 {
 	QUEST *pNextQuest;
 
@@ -502,7 +501,7 @@ static BYTE __fastcall A3Q5Sequence(QUEST *pQuestInfo  )
 	return FALSE;
 }
 
-static void __fastcall A3Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q5PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	UNIT *hPlayer;
 	A3Q5RECORD *pQuestRecord;
@@ -560,7 +559,7 @@ static void __fastcall A3Q5PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 	}
 }
 
-static void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q5UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A3Q5RECORD *pQuestRecord;
 	int nDropped;
@@ -630,7 +629,7 @@ static void __fastcall A3Q5UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsSetRecordBit(pQuest->ptGame, 21, 13);
 }
 
-static BOOL __fastcall A3Q5CreditInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A3Q5CreditInAct(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -691,7 +690,7 @@ static BOOL __fastcall A3Q5CreditInAct(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-void __fastcall A3Q5Init(QUEST *pQuest  )
+void __fastcall A3Q5Init(QUEST *pQuest)
 {
 	A3Q5RECORD *pQuestRecord;
 	int i;
@@ -720,7 +719,7 @@ void __fastcall A3Q5Init(QUEST *pQuest  )
 	memset(pQuest->pQuestRecord, 0, sizeof(A3Q5RECORD));
 }
 
-BOOL __fastcall A3Q5FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A3Q5FlagParty(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -734,7 +733,7 @@ BOOL __fastcall A3Q5FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A3Q5FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A3Q5FlagSeen(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -748,7 +747,7 @@ BOOL __fastcall A3Q5FlagSeen(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A3Q5UnitEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A3Q5UnitEvent(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	pRecordX = PlayerReadQuestRecord(ptGame, hUnit);
@@ -757,7 +756,7 @@ BOOL __fastcall A3Q5UnitEvent(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-BOOL __fastcall A3Q5CountItems(GAME *ptGame  , UNIT *hUnit , void *pArg)
+BOOL __fastcall A3Q5CountItems(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 	A3Q5RECORD *pQuestRecord;
@@ -787,7 +786,7 @@ BYTE __fastcall A3Q5IsFlailFree(GAME *ptGame)
 	return TRUE;
 }
 
-BOOL __fastcall A3Q5TestLevel(GAME *ptGame  , UNIT *hUnit )
+BOOL __fastcall A3Q5TestLevel(GAME *ptGame, UNIT *hUnit)
 {
 	QUEST *pQuest;
 	GAMEROOM *hRoom;
@@ -801,7 +800,7 @@ BOOL __fastcall A3Q5TestLevel(GAME *ptGame  , UNIT *hUnit )
 	return FALSE;
 }
 
-BYTE __fastcall A3Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A3Q6Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	if (!StepTestGridBit(pPlayerRecord, 22, 0) && nNpcClass == MONSTER_ORMUS && pQuest->bState == 1)
 		return TRUE;

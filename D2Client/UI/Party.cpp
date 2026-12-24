@@ -1,4 +1,3 @@
-/* The statement logic of UIPartyTestLevelForHostile and UIPartyDrawHint follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\Party.cpp"
 #include "../D2Client.h"
 #include "D2Macros.h"
@@ -6,26 +5,26 @@
 #pragma pack(push, 1)
 struct PARTYBUTTON
 {
- 	DWORD		dwKind;
- 	int			nX;
- 	int			nY;
- 	HCELFILE	hCelFile;
- 	DWORD		dwFrame;
- 	DWORD		dwButtonIndex;
- 	DWORD		dwButtonState;
- 	DWORD		dwPressed;
+	DWORD		dwKind;
+	int			nX;
+	int			nY;
+	HCELFILE	hCelFile;
+	DWORD		dwFrame;
+	DWORD		dwButtonIndex;
+	DWORD		dwButtonState;
+	DWORD		dwPressed;
 };
 
 struct PARTYREC
 {
- 	PARTYBUTTON	atButtons[5];
- 	char		szDisplayName[25];
- 	DWORD		dwClassId;
- 	int			nLevel;
- 	DWORD		dwLevelId;
- 	DWORD		dwUnitId;
- 	int			nTextY;
- 	PARTYREC	*ptNext;
+	PARTYBUTTON	atButtons[5];
+	char		szDisplayName[25];
+	DWORD		dwClassId;
+	int			nLevel;
+	DWORD		dwLevelId;
+	DWORD		dwUnitId;
+	int			nTextY;
+	PARTYREC	*ptNext;
 };
 #pragma pack(pop)
 
@@ -150,7 +149,7 @@ void __fastcall UIPartyRebuildRows(void)
 	return;
 }
 
-/* STAND-IN: dead function: without a caller in 1.14d; the lines 333 - 529 around it are the same in 1.10 */
+/* STAND-IN: dropped function: not known if 1.10 calls it (the same test stands in four live functions); without a caller in 1.14d; the lines 333 - 529 around it are the same in 1.10 */
 BOOL __fastcall UIPartyTestLevelForHostile(void)
 {
 	return (int)RosterGetLevel(RosterGetNext(NULL)) >= 9;
@@ -1165,7 +1164,7 @@ void __fastcall UIPartyUnloadCels(void)
 	}
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 0049c160; in the image until 1.06b) */
+/* STAND-IN: dead function: no caller in 1.10 (only the functions that load and free the picture name it); 1.14d has it without a caller (0049c160; in the image until 1.06b) */
 HCELFILE __fastcall UIPartyGetGoldButtonCel(void)
 {
 	return sghGoldButton;

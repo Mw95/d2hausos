@@ -1,4 +1,3 @@
-/* The statement logic of the functions that write an item's name, requirements, damage, defense and spell line, UIInvCalcDamage, UIInvFindOwnedSetItem, UIInvDrawHirelingStats, UIInvSetNPCTradeTabs, UIInvClickGridBox and the left click on the hireling's items follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define DataTblsGetSetItems_IN_FILE
 #define UIInvCalcPercent_IN_FILE
 #include <stdarg.h>

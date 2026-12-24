@@ -1,4 +1,3 @@
-/* The statement logic of RoomFindAt follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #ifndef MATCH_FINDROOMLOCAL_H
 #define MATCH_FINDROOMLOCAL_H
 

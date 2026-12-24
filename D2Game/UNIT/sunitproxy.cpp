@@ -1,4 +1,3 @@
-/* The statement logic of SUnitProxyRunOrders, SUnitProxyAddOrder and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\UNIT\\sunitproxy.cpp"
 #include "D2Macros.h"
@@ -78,7 +77,7 @@ static void SUnitProxyFreeItems(GAME *ptGame, void *hInventory)
 	}
 }
 
-NPCPROXY *__fastcall SUnitProxyFindNpc(GAME *ptGame, DWORD mc  , int *pnIndex )
+NPCPROXY *__fastcall SUnitProxyFindNpc(GAME *ptGame, DWORD mc, int *pnIndex)
 {
 	NPCPROXY *ptNpcs;
 
@@ -93,12 +92,12 @@ NPCPROXY *__fastcall SUnitProxyFindNpc(GAME *ptGame, DWORD mc  , int *pnIndex )
 	return NULL;
 }
 
-NPCPROXY *__fastcall SUnitProxyFindNpcOf(GAME *ptGame, UNIT *hNpc, int *pnIndex )
+NPCPROXY *__fastcall SUnitProxyFindNpcOf(GAME *ptGame, UNIT *hNpc, int *pnIndex)
 {
 	return SUnitProxyFindNpc(ptGame, UnitGetClass(hNpc), pnIndex);
 }
 
-void __fastcall SUnitProxyGiveItem(UNIT *hNpc, GAME *ptGame  , UNIT *hItem, DWORD dwNew)
+void __fastcall SUnitProxyGiveItem(UNIT *hNpc, GAME *ptGame, UNIT *hItem, DWORD dwNew)
 {
 	NPCORDER *ptOrder;
 	NPCPROXY *pInv;
@@ -145,7 +144,7 @@ static void __fastcall SUnitProxyCopyItemList(GAME *ptGame, NPCITEMLIST *ptList,
 	memcpy(ptList->pnPermItems, sgatVendorLists[Offset].pnPermItems, sgatVendorLists[Offset].nPermItems * sizeof(int));
 }
 
-void __fastcall SUnitProxyAlloc(GAME *ptGame  )
+void __fastcall SUnitProxyAlloc(GAME *ptGame)
 {
 	SUNITPROXY *ptProxy;
 	NPCPROXY *ptNpcs;
@@ -301,7 +300,7 @@ void __fastcall SUnitProxyAlloc(GAME *ptGame  )
 	ptGame->ptProxy = ptProxy;
 }
 
-static void __fastcall SUnitProxyFreeNpc(GAME *ptGame  , NPCPROXY *pInv )
+static void __fastcall SUnitProxyFreeNpc(GAME *ptGame, NPCPROXY *pInv)
 {
 	NPCPLAYERINV *ptPlayerInv;
 	NPCPLAYERINV *ptPlayerNext;
@@ -339,7 +338,7 @@ static void __fastcall SUnitProxyFreeNpc(GAME *ptGame  , NPCPROXY *pInv )
 	pInv->ptOrders = NULL;
 }
 
-void __fastcall SUnitProxyFree(GAME *ptGame  )
+void __fastcall SUnitProxyFree(GAME *ptGame)
 {
 	SUNITPROXY *ptProxy;
 	NPCPROXY *pInv;
@@ -403,7 +402,7 @@ static __inline void SUnitProxyQueueOrder(GAME *ptGame, NPCPROXY *pInv, int nLev
 	pInv->ptOrders = ptOrder;
 }
 
-void __fastcall SUnitProxyChangeLevel(GAME *ptGame  , UNIT *hUnit, DWORD dwLevelOld, DWORD dwLevelNew)
+void __fastcall SUnitProxyChangeLevel(GAME *ptGame, UNIT *hUnit, DWORD dwLevelOld, DWORD dwLevelNew)
 {
 	NPCLEVELCOUNT tCount;
 
@@ -467,7 +466,7 @@ static __inline THREATNODE **SUnitProxyReadThreats(UNIT *hUnit)
 	return ptMonster != NULL ? ptMonster->pptThreats : NULL;
 }
 
-void __fastcall SUnitProxyRenew(GAME *ptGame  , UNIT *hUnit, BYTE bAct, BOOL bEmpty)
+void __fastcall SUnitProxyRenew(GAME *ptGame, UNIT *hUnit, BYTE bAct, BOOL bEmpty)
 {
 	SUNITPROXY *ptProxy;
 	NPCPROXY *pInv;
@@ -521,7 +520,7 @@ void __fastcall SUnitProxyCountInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 		((NPCLEVELCOUNT *)pArg)->nCount++;
 }
 
-void __fastcall SUnitProxyPlayerLeft(GAME *ptGame  , UNIT *hUnit)
+void __fastcall SUnitProxyPlayerLeft(GAME *ptGame, UNIT *hUnit)
 {
 	NPCLEVELCOUNT tCount;
 	void *hRoom;
@@ -555,7 +554,7 @@ void __fastcall SUnitProxyPlayerLeft(GAME *ptGame  , UNIT *hUnit)
 	SUnitProxyRenew(ptGame, hUnit, bAct, --tCount.nCount == 0);
 }
 
-void __fastcall SUnitProxyLevelUp(GAME *ptGame  , UNIT *hUnit, int nLevel)
+void __fastcall SUnitProxyLevelUp(GAME *ptGame, UNIT *hUnit, int nLevel)
 {
 	SUNITPROXY *ptProxy;
 	NPCPROXY *pInv;
@@ -576,7 +575,7 @@ void __fastcall SUnitProxyLevelUp(GAME *ptGame  , UNIT *hUnit, int nLevel)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it; it is the only reader of the orders that SUnitProxyGiveItem and SUnitProxyLevelUp still queue */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it; it is the only reader of the orders that SUnitProxyGiveItem and SUnitProxyLevelUp still queue */
 void __fastcall SUnitProxyRunOrders(GAME *ptGame, UNIT *hNpc)
 {
 	BOOL __fastcall SUnitNpcRunOrder(GAME *ptGame, UNIT *hNpc, int nPlayerLevel, DWORD dwQuality);
@@ -692,19 +691,19 @@ void __fastcall SUnitProxyRunOrders(GAME *ptGame, UNIT *hNpc)
 	}
 }
 
-void *__fastcall SUnitProxyGetInventory(GAME *ptGame  , DWORD dwClassId )
+void *__fastcall SUnitProxyGetInventory(GAME *ptGame, DWORD dwClassId)
 {
 	int nIndex;
 
 	return SUnitProxyFindNpc(ptGame, dwClassId, &nIndex)->ptInventory;
 }
 
-D2SEED *__fastcall SUnitProxyGetSeed(GAME *ptGame  )
+D2SEED *__fastcall SUnitProxyGetSeed(GAME *ptGame)
 {
 	return &ptGame->ptProxy->tSeed;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its line 611), dropped by the link; the line gap of 1.10 between its neighbours is the one of 1.14d, which still has it */
 void __fastcall SUnitProxyAddOrder(UNIT *hNpc, GAME *ptGame, int nLevel, DWORD dwNew, DWORD dwQuality)
 {
 	NPCPROXY *pInv;
@@ -724,7 +723,7 @@ void __fastcall SUnitProxyAddOrder(UNIT *hNpc, GAME *ptGame, int nLevel, DWORD d
 	}
 }
 
-void __fastcall SUnitProxyRemovePlayer(GAME *ptGame  , UNIT *hPlayer , UNIT *hNpc)
+void __fastcall SUnitProxyRemovePlayer(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc)
 {
 	NPCPROXY *pInv;
 	NPCPLAYERINV *ptPlayerInv;
@@ -779,7 +778,7 @@ void __fastcall SUnitProxyRemovePlayer(GAME *ptGame  , UNIT *hPlayer , UNIT *hNp
 	}
 }
 
-void __fastcall SUnitProxySendItems(GAME *ptGame  , UNIT *hNpc, UNIT *hPlayer, CLIENT *ptClient)
+void __fastcall SUnitProxySendItems(GAME *ptGame, UNIT *hNpc, UNIT *hPlayer, CLIENT *ptClient)
 {
 	NPCPROXY *pInv;
 	NPCPLAYERINV *ptPlayerInv;
@@ -803,7 +802,7 @@ void __fastcall SUnitProxySendItems(GAME *ptGame  , UNIT *hNpc, UNIT *hPlayer, C
 	}
 }
 
-void *__fastcall SUnitProxyGetPlayerInventory(GAME *ptGame  , UNIT *hPlayer , UNIT *hNpc)
+void *__fastcall SUnitProxyGetPlayerInventory(GAME *ptGame, UNIT *hPlayer, UNIT *hNpc)
 {
 	NPCPROXY *pInv;
 	NPCPLAYERINV *ptPlayerInv;
@@ -823,7 +822,7 @@ void *__fastcall SUnitProxyGetPlayerInventory(GAME *ptGame  , UNIT *hPlayer , UN
 	return NULL;
 }
 
-NPCVISIT *__fastcall SUnitProxyAddVisit(GAME *ptGame  , NPCPROXY *pInv , UNIT *hPlayer)
+NPCVISIT *__fastcall SUnitProxyAddVisit(GAME *ptGame, NPCPROXY *pInv, UNIT *hPlayer)
 {
 	NPCVISIT *ptVisit;
 	DWORD dwUnitId;
@@ -842,7 +841,7 @@ NPCVISIT *__fastcall SUnitProxyAddVisit(GAME *ptGame  , NPCPROXY *pInv , UNIT *h
 	return ptVisit;
 }
 
-void __fastcall SUnitProxyResetNpc(GAME *ptGame  , NPCPROXY *pInv , UNIT *hNpc)
+void __fastcall SUnitProxyResetNpc(GAME *ptGame, NPCPROXY *pInv, UNIT *hNpc)
 {
 	SUnitProxyFreeNpc(ptGame, pInv);
 	pInv->ItemList.bStockFilled = 0;

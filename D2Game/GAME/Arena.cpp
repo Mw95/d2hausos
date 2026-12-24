@@ -1,4 +1,3 @@
-/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\Arena.cpp"
 #include "../D2game.h"
 #include "../StormNew.h"
@@ -273,7 +272,7 @@ DWORD __fastcall ArenaHasGuild(GAME *ptGame)
 	ARENA *ptArena;
 
 	ptArena = ArenaGetChecked(ptGame);
-	if (ptArena->dwFlags & 0x10000)
+	if (ptArena->dwFlags & 65536)
 		return TRUE;
 	return FALSE;
 }
@@ -288,7 +287,7 @@ DWORD __fastcall ArenaGetFlags(GAME *ptGame)
 	return ptArena->dwFlags;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053fd70, 0053fda0): lines 323 and 333 behind ArenaGetFlags' 313, which is 1.10's */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its lines 323 and 333), dropped by the link; 1.14d still has it here (0053fd70, 0053fda0): lines 323 and 333 behind ArenaGetFlags' 313, which is 1.10's */
 DWORD __fastcall ArenaTestFlags(GAME *ptGame, DWORD dwFlags)
 {
 	ARENA *ptArena;
@@ -317,7 +316,7 @@ BOOL __fastcall ArenaUnitAlwaysFalse(GAME *ptGame, UNIT *hUnit)
 	return FALSE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053fe00, 0053fe40), in the row of the other readers */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file tests these two bits), dropped by the link; 1.14d still has it here (0053fe00, 0053fe40), in the row of the other readers */
 DWORD __fastcall ArenaTestFlag40(GAME *ptGame)
 {
 	ARENA *ptArena;
@@ -352,7 +351,7 @@ DWORD __fastcall ArenaGetType(GAME *ptGame)
 	return ptArena->bType;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0053fed0), in the row of the other readers */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file tests this bit), dropped by the link; 1.14d still has it here (0053fed0), in the row of the other readers */
 DWORD __fastcall ArenaTestFlag200(GAME *ptGame)
 {
 	ARENA *ptArena;

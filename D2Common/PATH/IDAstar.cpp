@@ -11,11 +11,11 @@
 
 struct ROOMCOORDS
 {
- 	int			nMinX;
- 	int			nMinY;
- 	int			nSizeGameX;
- 	int			nSizeGameY;
- 	int			anRect2[4];
+	int			nMinX;
+	int			nMinY;
+	int			nSizeGameX;
+	int			nSizeGameY;
+	int			anRect2[4];
 };
 typedef struct ROOMCOORDS ROOMCOORDS;
 
@@ -42,35 +42,35 @@ int ganIDAstarUnread[9] = { 5, 1, 6, 2, 0, 3, 8, 4, 7 };
 
 struct IDASTARNODE
 {
- 	short		nEstimate;
- 	short		nDistance;
- 	short		nCost;
- 	short		nTries;
- 	struct TARGETCOORD	tCoord;
- 	const int	*pnTurn;
- 	int			nDir;
- 	struct IDASTARNODE	*ptParent;
- 	struct IDASTARNODE	*ptChild;
+	short		nEstimate;
+	short		nDistance;
+	short		nCost;
+	short		nTries;
+	struct TARGETCOORD	tCoord;
+	const int	*pnTurn;
+	int			nDir;
+	struct IDASTARNODE	*ptParent;
+	struct IDASTARNODE	*ptChild;
 };
 typedef struct IDASTARNODE IDASTARNODE, *PTIDASTARNODE;
 
 struct IDASTARCONTEXT
 {
- 	PTIDASTARNODE	ptRoot;
- 	IDASTARNODE	atNodes[IDASTAR_MAX_NODES];
- 	int			nNodes;
- 	WORD		wMinX;
- 	WORD		wMinY;
- 	WORD		wMaxX;
- 	WORD		wMaxY;
- 	WORD		wSizeX;
- 	WORD		wSizeY;
- 	int			nStride;
- 	int			nOffsetX;
- 	int			nOffsetY;
- 	int			anCost[MAXPROOM];
- 	BOOL		fRandom;
- 	D2SEED		*ptSeed;
+	PTIDASTARNODE	ptRoot;
+	IDASTARNODE	atNodes[IDASTAR_MAX_NODES];
+	int			nNodes;
+	WORD		wMinX;
+	WORD		wMinY;
+	WORD		wMaxX;
+	WORD		wMaxY;
+	WORD		wSizeX;
+	WORD		wSizeY;
+	int			nStride;
+	int			nOffsetX;
+	int			nOffsetY;
+	int			anCost[MAXPROOM];
+	BOOL		fRandom;
+	D2SEED		*ptSeed;
 };
 typedef struct IDASTARCONTEXT IDASTARCONTEXT, *PTIDASTARCONTEXT;
 

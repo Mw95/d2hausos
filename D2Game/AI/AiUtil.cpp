@@ -1,4 +1,3 @@
-/* The statement logic of the search callbacks, AiUtilThreat, AiFind with its walks, AiFindCommandTarget, AiPreferTarget, AiIsHostileTarget, AiFindTarget (the distance part), AiSetMonTeleportFlag, AiThinkSees and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\Ai\\AiUtil.cpp"
 #include "../D2game.h"
 #include "../MONSTER/Monster.h"
@@ -31,10 +30,10 @@
 
 struct AIFINDMINION
 {
- 	PFNAIFIND	pfnFind;
- 	GAME		*ptGame;
- 	UNIT		*hUnit;
- 	AIFINDRECORD	*pArg;
+	PFNAIFIND	pfnFind;
+	GAME		*ptGame;
+	UNIT		*hUnit;
+	AIFINDRECORD	*pArg;
 };
 typedef struct AIFINDMINION AIFINDMINION;
 
@@ -1076,7 +1075,7 @@ void __fastcall AiSetUnitRef(UNIT *hUnit, UNIT *hRef)
 	ptAi->dwRefUnitType = UNIT_MONSTER;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005dd370): its lines 1954 and 1956 are 12 more than 1.10's, as the ones in front */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: this file expands inline functions only), dropped by the link; 1.14d still has it here (005dd370): its lines 1954 and 1956 are 12 more than 1.10's, as the ones in front */
 UNIT *__fastcall AiFindMonsterAt(GAME *ptGame, GAMEROOM *hRoom, int nX, int nY, int nBaseClass)
 {
 	UNIT *hUnit;

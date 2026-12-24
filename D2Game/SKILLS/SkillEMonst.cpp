@@ -1,4 +1,3 @@
-/* The statement logic of all functions but SkillsFollowOwnerStep and SkillsEMonstFindCorpse follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\SKILLS\\SkillEMonst.cpp"
 
 #include "../D2game.h"

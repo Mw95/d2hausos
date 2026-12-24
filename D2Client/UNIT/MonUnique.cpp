@@ -1,4 +1,3 @@
-/* The statement logic of the functions that roll the name, make the light, apply the mods, update a dying boss and send its missiles, and the text of the mods follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UNIT\\MonUnique.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"

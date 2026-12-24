@@ -1,4 +1,3 @@
-/* The statement logic of MonsterChooseComponents follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\MONSTER\\MonsterChoose.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -23,16 +22,16 @@ static const FORMATIONPOINT *sgaptFormations[1] =
 	sgatFormation0,
 };
 
-static DWORD sgadwLooksHead[7] = { 0x2074696c, 0x2074696c, 0x20736564, 0x20736564, 0x20797668, 0x20797668, 0x20797668 };
-static DWORD sgadwLooksArmor[3] = { 0x2074696c, 0x20736564, 0x20797668 };
-static DWORD sgadwLooksWeapon[10] = { 0x20657861, 0x20657861, 0x20616c66, 0x20616c66, 0x20786168, 0x20786168, 0x2063616d, 0x2063616d, 0x206d6373, 0x206d6373 };
-static DWORD sgadwLooksShield[5] = { 0, 0x20637562, 0x2067726c, 0x2074696b, 0x206c6d73 };
-static DWORD sgadwLooksSpecial[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x2074696c, 0x20736564, 0x20797668 };
-static DWORD sgadwLooksTorso[3] = { 0x2074696c, 0x2064656d, 0x20797668 };
+static DWORD sgadwLooksHead[7] = { 544500076, 544500076, 544433508, 544433508, 544831080, 544831080, 544831080 };
+static DWORD sgadwLooksArmor[3] = { 544500076, 544433508, 544831080 };
+static DWORD sgadwLooksWeapon[10] = { 543520865, 543520865, 543255654, 543255654, 544760168, 544760168, 543383917, 543383917, 544039795, 544039795 };
+static DWORD sgadwLooksShield[5] = { 0, 543389026, 543650412, 544500075, 543976819 };
+static DWORD sgadwLooksSpecial[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 544500076, 544433508, 544831080 };
+static DWORD sgadwLooksTorso[3] = { 544500076, 543450477, 544831080 };
 static DWORD *sgapdwFighterLooks[NUM_COMPONENTS] = { sgadwLooksHead, sgadwLooksTorso, sgadwLooksArmor, sgadwLooksArmor, sgadwLooksArmor, sgadwLooksWeapon, NULL, sgadwLooksShield, sgadwLooksSpecial, sgadwLooksSpecial };
-static DWORD sgadwArcherArmor[3] = { 0x2074696c, 0x20736564, 0x20797668 };
-static DWORD sgadwArcherSpecial[11] = { 0, 0, 0, 0, 0, 0, 0, 0, 0x2074696c, 0x20736564, 0x20797668 };
-static DWORD sgadwArcherBow[2] = { 0x20776273, 0 };
+static DWORD sgadwArcherArmor[3] = { 544500076, 544433508, 544831080 };
+static DWORD sgadwArcherSpecial[11] = { 0, 0, 0, 0, 0, 0, 0, 0, 544500076, 544433508, 544831080 };
+static DWORD sgadwArcherBow[2] = { 544694899, 0 };
 static DWORD *sgapdwArcherLooks[NUM_COMPONENTS] = { sgadwArcherArmor, sgadwLooksTorso, sgadwArcherArmor, sgadwArcherArmor, sgadwArcherArmor, NULL, sgadwArcherBow, NULL, sgadwArcherSpecial, sgadwArcherSpecial };
 
 void __stdcall MonsterChooseComponents(D2SEED *hRand, MONPOPSLOT *ptMonsterNode, int nSets)
@@ -192,7 +191,7 @@ FORMATIONPOINT * __fastcall MonsterPickFormation(GAMEROOM *hRoom)
 	return (FORMATIONPOINT *)sgaptFormations[SeedRoll(ptSeed, 1)];
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link. Evidence: the tables above are those of D2Common's MonsterRandGetComponentCode (11069), and 1.10 imports two D2Common functions that no live
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link. Evidence: the tables above are those of D2Common's MonsterRandGetComponentCode (11069), and 1.10 imports two D2Common functions that no live
    function names; 11255 (the code of a row of compcode.txt), which this function needs, is exported for no other module. The body is D2Common's, the place in the file and the name are ours */
 
 DWORD __stdcall MonsterChooseGetLook(UNIT *hUnit, DWORD nComponent, DWORD nVariation)

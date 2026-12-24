@@ -22,16 +22,16 @@
 #pragma pack(push, 1)
 struct CMDKEYFILE
 {
- 	WORD		wVersion;
- 	CMDMAPPING	atMappings[NUM_CMD_MAPPINGS];
+	WORD		wVersion;
+	CMDMAPPING	atMappings[NUM_CMD_MAPPINGS];
 };
 
 struct CMDDEFAULTSFILE
 {
- 	WORD		wMagic;
- 	WORD		wVersion;
- 	WORD		wSize;
- 	CMDMAPPING	atMappings[NUM_CMD_MAPPINGS];
+	WORD		wMagic;
+	WORD		wVersion;
+	WORD		wSize;
+	CMDMAPPING	atMappings[NUM_CMD_MAPPINGS];
 };
 #pragma pack(pop)
 
@@ -914,7 +914,7 @@ BOOL UICmdTblTestMouseKey(DWORD dwCommand, WORD wKey)	/* FIT: external and not i
 	return TRUE;
 }
 
-/* STAND-IN: dead function: 1.14d has it without a caller (00469450, exact by its compiler). In 1.10 the count 114 behind the default keys is left of such a sort */
+/* STAND-IN: dead function: no caller in 1.10 (as the callback of a sort it would have stayed); 1.14d has it without a caller (00469450, exact by its compiler). In 1.10 the count 114 behind the default keys is left of such a sort */
 int __cdecl UICmdTblCompareMappings(const void *pFirst, const void *pSecond)
 {
 	const CMDMAPPING *ptFirst = (const CMDMAPPING *)pFirst;

@@ -7,12 +7,12 @@ typedef struct UTFTABLE UTFTABLE, *PTUTFTABLE;
 
 struct UTFTABLE
 {
- 	short		sLeadMask;
- 	short		sLeadBits;
- 	short		sShift;
- 	BYTE		unobserved_1[2];
- 	long		lMaxChar;
- 	long		lMinChar;
+	short		sLeadMask;
+	short		sLeadBits;
+	short		sShift;
+	BYTE		unobserved_1[2];
+	long		lMaxChar;
+	long		lMinChar;
 };
 
 static UTFTABLE sgtUtfTable[] =

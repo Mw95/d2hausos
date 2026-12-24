@@ -56,8 +56,8 @@ does not say which ones they were. These are our choice. Many other sets give th
   `SFileGetFileCrc`, dropped by the linker as well, stands on firmer ground: 1.08, 1.09d and 1.10 all ask for a function of its size at its place,
   and it takes just the addresses that 1.10 lacked without it. Its name is from 1.14d, its text is ours.
 
-D2Client and D2Game also have many functions that nothing in 1.10 calls and that the linker drops, but which 1.06b or 1.14d still have in the file at the same place
-(marked `STAND-IN: dead function`). That 1.10 had them is likely from the line numbers and the imports; their texts cannot be checked against 1.10.
+D2Client, D2Common and D2Game also have many functions that the linker drops, but which 1.06b or 1.14d still have in the file at the same place.
+Those marked `STAND-IN: dead function` have no caller in 1.10; for those marked `STAND-IN: dropped function` that is not known, because a call that was expanded would leave the same bytes. That 1.10 had them is likely from the line numbers and the imports; their texts cannot be checked against 1.10.
 
 Smaller choices of this kind are in most modules. The source marks each of them where it stands: `FIT` is a spelling, a name or a place that was chosen because
 the bytes come out right with it, `STAND-IN` is something put in for a part of the original that is not known (unread data, a dead function, an empty file).
@@ -116,7 +116,7 @@ Item pages: <https://archive.org/details/X04-62912>,
 | `setup.sh` | makes `toolchain/` from the downloads |
 | `build.sh` | compiles and links every module |
 | `LICENSE` | MIT License |
-| `LICENSE-redivivus` | the MIT License of redivivus, whose statement logic functions in 237 files follow, with the list of these files |
+| `LICENSE-third-party` | MIT License of the parts that are based on the work of others |
 | `tools/msvc.sh` | runs `cl`/`lib`/`cvtres` (and `lib20`, VC 2.0's lib) under wibo and `link`/`rc`/`mc` under Wine, with the linker on a fixed clock so it writes the original timestamps; `D2_TOOLSET=sp5pp` selects VC6 SP5's compiler front end, linker and C runtime with the Processor Pack's back end (all modules but Diablo II.exe); `D2_TOOLSET=sp3c2` VC6 SP3's back end, linker and cvtres with the RTM C runtime (Diablo II.exe); without it VC6 RTM (one file of D2sound) |
 | `tools/bin2inc.py`, `tools/fetch-assets.sh`, `tools/restype.py` | write a downloaded table as a C initializer list; download the assets; join D2VidTst's resource files and give its compiled dialogs their resource type |
 | `tools/sdk-include.py` | rebuilds the SDK's header directory from its cabinet files |
@@ -126,9 +126,8 @@ Item pages: <https://archive.org/details/X04-62912>,
 ## License and disclaimer
 
 The source code and scripts in this folder are released under the MIT License; see [`LICENSE`](LICENSE). The
-license covers only this project's own files. The statement logic of functions in 237 files
-follows [redivivus](https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; the files and its license text are in
-[`LICENSE-redivivus`](LICENSE-redivivus). The license does not cover the Microsoft tools and SDK, Intel's `ijl11.lib` and PKWARE's `IMPLODE.LIB` that
+license covers only this project's own files. Parts are based on the work
+of others, also under the MIT License; see [`LICENSE-third-party`](LICENSE-third-party). The license does not cover the Microsoft tools and SDK, Intel's `ijl11.lib` and PKWARE's `IMPLODE.LIB` that
 `setup.sh` downloads, nor any Diablo II game files, which remain the property of their respective owners.
 
 Diablo II Hausos is an unofficial, fan-made project. It is not affiliated with, endorsed, sponsored or approved by

@@ -3,12 +3,12 @@
 
 struct D3DTILEPOINT
 {
- 	BYTE		bLightRow;
- 	BYTE		bRed;
- 	BYTE		bGreen;
- 	BYTE		bBlue;
- 	int			nX;
- 	int			nY;
+	BYTE		bLightRow;
+	BYTE		bRed;
+	BYTE		bGreen;
+	BYTE		bBlue;
+	int			nX;
+	int			nY;
 };
 
 static WORD sgawTileStrips[65] = { 0 };

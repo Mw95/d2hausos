@@ -1,4 +1,3 @@
-/* The statement logic of DrlgSeedRand follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #ifndef DRLGSEED_H
 #define DRLGSEED_H
 template <class T> __inline DWORD __fastcall DrlgSeedNext(T *ptSeed)

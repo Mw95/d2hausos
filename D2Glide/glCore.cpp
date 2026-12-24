@@ -7,19 +7,19 @@
 
 struct GLMEMBUDGET
 {
- 	DWORD		dwFloorBytes;
- 	DWORD		field_04;
- 	DWORD		dwFloorMisses;
- 	DWORD		dwSubtileBytes;
- 	DWORD		field_10;
- 	DWORD		dwSubtileMisses;
- 	DWORD		adwSpriteBytes[3];
- 	DWORD		field_24[3];
- 	DWORD		adwSpriteMisses[3];
- 	DWORD		unobserved_3c[3];
- 	DWORD		adwSpriteAccesses[3];
- 	DWORD		unobserved_54[3];
- 	DWORD		field_60[3];
+	DWORD		dwFloorBytes;
+	DWORD		field_04;
+	DWORD		dwFloorMisses;
+	DWORD		dwSubtileBytes;
+	DWORD		field_10;
+	DWORD		dwSubtileMisses;
+	DWORD		adwSpriteBytes[3];
+	DWORD		field_24[3];
+	DWORD		adwSpriteMisses[3];
+	DWORD		unobserved_3c[3];
+	DWORD		adwSpriteAccesses[3];
+	DWORD		unobserved_54[3];
+	DWORD		field_60[3];
 };
 
 static DWORD sgadwPalette[256] = { 0 };

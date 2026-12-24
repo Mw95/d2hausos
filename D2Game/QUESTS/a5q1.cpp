@@ -1,4 +1,3 @@
-/* The statement logic of the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a5q1.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -17,15 +16,15 @@ void __fastcall A5Q1Start(QUEST *pQuest);
 
 struct A5Q1RECORD
 {
- 	PRESETFILELIST	*pPathInfo;
- 	GAMEROOM	*hDeathRoom;
- 	BYTE		bNpcMessageDone;
- 	BYTE		unobserved_09[16 - 9];
- 	DWORD		dwNpcId;
- 	BYTE		unobserved_14;
- 	BYTE		bNpcSpawned;
- 	BYTE		bRewardMessageDone;
- 	BYTE		bPathGiven;
+	PRESETFILELIST	*pPathInfo;
+	GAMEROOM	*hDeathRoom;
+	BYTE		bNpcMessageDone;
+	BYTE		unobserved_09[16 - 9];
+	DWORD		dwNpcId;
+	BYTE		unobserved_14;
+	BYTE		bNpcSpawned;
+	BYTE		bRewardMessageDone;
+	BYTE		bPathGiven;
 };
 typedef struct A5Q1RECORD A5Q1RECORD;
 

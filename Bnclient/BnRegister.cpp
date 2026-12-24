@@ -6,26 +6,26 @@ DWORD gdwLogonType = 0;
 
 struct BNMSG1E
 {
- 	DWORD		dwOne;
- 	DWORD		dwVersion;
- 	DWORD		dwAuthority;
- 	DWORD		dwClientId;
- 	DWORD		dwClientToken;
- 	char		szTexts[1024];
+	DWORD		dwOne;
+	DWORD		dwVersion;
+	DWORD		dwAuthority;
+	DWORD		dwClientId;
+	DWORD		dwClientToken;
+	char		szTexts[1024];
 };
 
 struct BNMSG29
 {
- 	DWORD		dwTick;
- 	DWORD		dwNonce;
- 	BYTE		abHash[20];
- 	char		szAccount[128];
+	DWORD		dwTick;
+	DWORD		dwNonce;
+	BYTE		abHash[20];
+	char		szAccount[128];
 };
 struct BNHASH29
 {
- 	DWORD		dwTick;
- 	DWORD		dwNonce;
- 	BYTE		abPasswordHash[20];
+	DWORD		dwTick;
+	DWORD		dwNonce;
+	BYTE		abPasswordHash[20];
 };
 
 BOOL __fastcall BnMessQueueSendRegistration(void)

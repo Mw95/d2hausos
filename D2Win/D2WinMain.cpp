@@ -1,4 +1,3 @@
-/* The statement logic of D2WinLoop and D2WinMainOnActivateApp follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Win\\Src\\D2WinMain.cpp"
 #include "D2Win.h"
 #include "Macros.h"
@@ -41,21 +40,21 @@ typedef BOOL (__stdcall *PFNWINLOOP)(DWORD dwPass);
 
 struct D2WINJPEG
 {
- 	DWORD		unobserved_00;
- 	BYTE		*pbImage;
- 	int			nImageWidth;
- 	int			nImageHeight;
- 	int			nRowPadding;
- 	DWORD		unobserved_14;
- 	DWORD		field_18;
- 	DWORD		unobserved_1c;
- 	const char	*pszFileName;
- 	DWORD		unobserved_24[2];
- 	int			field_2c;
- 	int			field_30;
- 	DWORD		unobserved_34[7];
- 	int			field_50;
- 	BYTE		unobserved_54[19948];
+	DWORD		unobserved_00;
+	BYTE		*pbImage;
+	int			nImageWidth;
+	int			nImageHeight;
+	int			nRowPadding;
+	DWORD		unobserved_14;
+	DWORD		field_18;
+	DWORD		unobserved_1c;
+	const char	*pszFileName;
+	DWORD		unobserved_24[2];
+	int			field_2c;
+	int			field_30;
+	DWORD		unobserved_34[7];
+	int			field_50;
+	BYTE		unobserved_54[19948];
 };
 
 static HCELFILE sghCursor = { 0 };

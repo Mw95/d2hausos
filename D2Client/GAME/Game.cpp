@@ -1,4 +1,3 @@
-/* The statement logic of GameFrame follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\Game.cpp"
 #include "D2Client.h"
 #include "D2Macros.h"
@@ -336,7 +335,7 @@ DWORD __fastcall GameGetRightButtonState(void)
 	return sgdwRightButtonState;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); in the image until 1.06b, without a caller in 1.14d at the same place */
 BOOL __fastcall GameGetRightButtonDown(void)
 {
 	return sgfRightButtonDown;
@@ -2231,7 +2230,7 @@ DWORD __fastcall GameGetTickNow(void)
 	return sgtGame.dwTickNow;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); in the image until 1.06b, without a caller in 1.14d at the same place */
 DWORD __fastcall GameGetDrawCount(void)
 {
 	return sgtGame.dwDrawCount;

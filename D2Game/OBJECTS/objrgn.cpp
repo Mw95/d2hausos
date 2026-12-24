@@ -1,4 +1,3 @@
-/* The statement logic of ObjectRgnCreate and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\OBJECTS\\objrgn.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -9,7 +8,7 @@
 
 #define OBJRGN_MONCLASS_DEFAULT	234
 
-DWORD __fastcall ObjectRgnCreate(GAME *ptGame  )
+DWORD __fastcall ObjectRgnCreate(GAME *ptGame)
 {
 	OBJREGION *ptRegion;
 	OBJRGNLEVEL *ptLevel;
@@ -82,7 +81,7 @@ DWORD __fastcall ObjectRgnCreate(GAME *ptGame  )
 	return dwSeed;
 }
 
-void __fastcall ObjectRgnFree(GAME *ptGame  )
+void __fastcall ObjectRgnFree(GAME *ptGame)
 {
 	OBJREGION *ptRegion;
 	OBJRGNNODE *ptNode;
@@ -135,14 +134,14 @@ SHRINEPOP * __fastcall ObjectRgnGetShrinePop(GAME *ptGame)
 	return &ptGame->ptObjRegion->tShrinePop;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00546fc0): the only user of awTypes */
+/* STAND-IN: dead function: no caller in 1.10 (no live function counts in awTypes), dropped by the link; 1.14d still has it here (00546fc0): the only user of awTypes */
 void __fastcall ObjectRgnCountType(GAME *ptGame, DWORD dwType)
 {
 	if (dwType < 100)
 		ptGame->ptObjRegion->awTypes[dwType]++;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00546fe0, 00546ff0, 00547080): the assert lines of the file are the same in both */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names SCmdSendChat), dropped by the link; 1.14d still has it here (00546fe0, 00546ff0, 00547080): the assert lines of the file are the same in both */
 void __fastcall ObjectRgnSendChatEach(CLIENT *ptClient, void *pArg)
 {
 	SCmdSendChat(ptClient, *(SCMDCHATDATA **)pArg);

@@ -1,4 +1,3 @@
-/* The statement logic of A3Q4StatusFilter follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a3q4.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -45,7 +44,7 @@ static void __fastcall A3Q4PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam);
 void __fastcall A3Q4UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam);
 static void __fastcall A3Q4PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam);
 
-BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
+BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus)
 {
 	UNIT *hBird;
 	UNIT *hFigurine;
@@ -101,7 +100,7 @@ BYTE __fastcall A3Q4StatusFilter(QUEST *pQuest  , UNIT *hPlayer, void *pGameReco
 	return TRUE;
 }
 
-void __fastcall A3Q4FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A3Q4FlagParty(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	QUEST *pQuest;
 	void *pRecord;
@@ -117,7 +116,7 @@ void __fastcall A3Q4FlagParty(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	QuestRecordSetBit(pRecord, 20, ((A3Q4RECORD *)pQuest->pQuestRecord)->dwRecordBit);
 }
 
-static void __fastcall A3Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	int nNpcClass;
@@ -176,13 +175,13 @@ static void __fastcall A3Q4Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, 1);
 }
 
-static void __fastcall A3Q4ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	if (pqParam->dwLevelOld == 75)
 		QuestsPlayerLeft(pQuest, pqParam);
 }
 
-static void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo, QUESTPARAM *pqParam)
 {
 	A3Q4RECORD *pQuestRecord;
 	void *pRecord;
@@ -308,7 +307,7 @@ static void __fastcall A3Q4NpcMessage(QUEST *pQuestInfo  , QUESTPARAM *pqParam )
 	pQuestInfo->pCallback[2] = A3Q4Activate;
 }
 
-static void __fastcall A3Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4Activate(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A3Q4RECORD *pQuestRecord;
 	WORD wNpcClass;
@@ -349,7 +348,7 @@ static void __fastcall A3Q4Activate(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuestRecord->bStatus3Pending = 0;
 }
 
-static BOOL __fastcall A3Q4SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
+static BOOL __fastcall A3Q4SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -360,7 +359,7 @@ static BOOL __fastcall A3Q4SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	return FALSE;
 }
 
-static void __fastcall A3Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4ItemAcquired(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	DWORD dwCode;
@@ -391,7 +390,7 @@ static void __fastcall A3Q4ItemAcquired(QUEST *pQuest  , QUESTPARAM *pqParam )
 	SUnitSetEvent(pqParam->hPlayer, 72, pqParam->hPlayer);
 }
 
-static BYTE __fastcall A3Q4Sequence(QUEST *pQuestInfo  )
+static BYTE __fastcall A3Q4Sequence(QUEST *pQuestInfo)
 {
 	QUEST *pNextQuest;
 	BYTE bNext;
@@ -416,7 +415,7 @@ static BYTE __fastcall A3Q4Sequence(QUEST *pQuestInfo  )
 	return bNext;
 }
 
-static void __fastcall A3Q4PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A3Q4RECORD *pQuestRecord;
 	void *pRecord;
@@ -478,7 +477,7 @@ static void __fastcall A3Q4PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 	QuestsPlayerDone(pQuest, pqParam);
 }
 
-static void __fastcall A3Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4PlayerDropped(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A3Q4RECORD *pQuestRecord;
 
@@ -496,7 +495,7 @@ static void __fastcall A3Q4PlayerDropped(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsSetStatus(pQuest, 6, NULL, A3Q4SendStatus, TRUE);
 }
 
-static void __fastcall A3Q4PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A3Q4PlayerJoined(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A3Q4RECORD *pQuestRecord;
 	BYTE fBird;
@@ -525,7 +524,7 @@ static void __fastcall A3Q4PlayerJoined(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsSetStatus(pQuest, nStatus, NULL, A3Q4SendStatus, TRUE);
 }
 
-void __fastcall A3Q4Init(QUEST *pQuest  )
+void __fastcall A3Q4Init(QUEST *pQuest)
 {
 	A3Q4RECORD *pQuestRecord;
 	int i;
@@ -558,7 +557,7 @@ void __fastcall A3Q4Init(QUEST *pQuest  )
 	pQuestRecord->bPickAllowed = 1;
 }
 
-BOOL __fastcall A3Q4MonsterAct(QUEST *pQuest  , UNIT *hMonster)
+BOOL __fastcall A3Q4MonsterAct(QUEST *pQuest, UNIT *hMonster)
 {
 	A3Q4RECORD *pQuestRecord;
 
@@ -575,7 +574,7 @@ BOOL __fastcall A3Q4MonsterAct(QUEST *pQuest  , UNIT *hMonster)
 	return TRUE;
 }
 
-void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A3Q4UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A3Q4RECORD *pQuestRecord;
 	int nLevel;
@@ -614,7 +613,7 @@ void __fastcall A3Q4UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuestRecord->bMonsterPicked = 0;
 }
 
-void __fastcall A3Q4UnitAct(QUEST *pQuest  , UNIT *hUnit )
+void __fastcall A3Q4UnitAct(QUEST *pQuest, UNIT *hUnit)
 {
 	A3Q4RECORD *pQuestRecord;
 
@@ -627,7 +626,7 @@ void __fastcall A3Q4UnitAct(QUEST *pQuest  , UNIT *hUnit )
 	pQuestRecord->bPickAllowed = 1;
 }
 
-BOOL __fastcall A3Q4TestFlag(GAME *ptGame  )
+BOOL __fastcall A3Q4TestFlag(GAME *ptGame)
 {
 	QUEST *pQuest;
 
@@ -637,7 +636,7 @@ BOOL __fastcall A3Q4TestFlag(GAME *ptGame  )
 	return FALSE;
 }
 
-void __fastcall A3Q4ClearFlag(GAME *ptGame  )
+void __fastcall A3Q4ClearFlag(GAME *ptGame)
 {
 	QUEST *pQuest;
 

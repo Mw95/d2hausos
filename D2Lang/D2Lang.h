@@ -28,7 +28,7 @@ enum ELANGUAGE
 
 struct __declspec(dllexport) Unicode
 {
- 	unsigned short	wUnit;
+	unsigned short	wUnit;
 
 	Unicode(unsigned short wChar = 0) { wUnit = wChar; }
 

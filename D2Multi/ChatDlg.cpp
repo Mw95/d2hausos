@@ -1,4 +1,3 @@
-/* The statement logic of the news list (ChatDlgNews.. functions, ChatDlgAddTextLines), ChatDlgOnEnterChat, ChatDlgEnterLobby, ChatDlgCreateNewsPanel, ChatDlgCreateNewsUnit, ChatDlgGetClassName, ChatDlgHasPassword, ChatDlgHasKey, ChatDlgSendText and parts of ChatDlgMain follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Multi\\Src\\ChatDlg.cpp"
 #include "D2Multi.h"
 #include "D2MCPGame.h"
@@ -11,19 +10,19 @@
 
 struct D2CHATNAME
 {
- 	char		szText[512];
- 	DWORD		dwKind;
- 	D2CHATNAME	*ptNext;
+	char		szText[512];
+	DWORD		dwKind;
+	D2CHATNAME	*ptNext;
 };
 
 struct D2CHATLADDERROW
 {
- 	unsigned __int64	qwExperience;
- 	union {
+	unsigned __int64	qwExperience;
+	union {
 				DWORD	dwPacked;
 				WORD	wClassTitle;
 			};
- 	char		szName[1];
+	char		szName[1];
 };
 
 typedef void *CHATSUBCHILDREN[MAX_CHILDREN];

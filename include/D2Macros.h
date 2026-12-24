@@ -29,20 +29,16 @@
 
 #define D2ASSERTMSG(expr, pszMessage) \
 	if (!(expr)) { FogAssert(pszMessage, D2_THIS_FILE, __LINE__); exit(-1); }
-
 #define D2ASSERTCODE(pfn) \
 	if (IsBadCodePtr((FARPROC)(pfn))) { FogAssert(#pfn, D2_THIS_FILE, __LINE__); exit(-1); }
 #define D2WARN(expr) \
 	if (!(expr)) FogErrorManagerWarnRaw(#expr, D2_THIS_FILE, __LINE__)
-
-
 #define D2WARNRETURN(expr, result) \
 	if (!(expr)) { D2WARN(expr); return result; }
 #define D2WARNMSG(pszMessage)	FogErrorManagerWarnRaw((pszMessage), D2_THIS_FILE, __LINE__)
 #define D2ALLOCPOOL(pPool, nSize)	((void *)FogErrorManagerPoolAllocRaw((DWORD)(pPool), (DWORD)(nSize), (DWORD)D2_THIS_FILE, \
 	__LINE__, 0))
 #define D2FREEPOOL(pPool, p)	FogErrorManagerPoolFreeRaw((DWORD)(pPool), (DWORD)(p), (DWORD)D2_THIS_FILE, __LINE__, 0)
-
 #define D2ASYNCLOAD(pPool, pszFile, fAsync, dwOffset, nSize, pbBuffer, pCallback, nPriority) \
 	((void *)(INT_PTR)FogAsyncDataLoadRaw((DWORD)(pPool), (DWORD)(pszFile), (DWORD)(fAsync), (DWORD)(dwOffset), \
 	(DWORD)(nSize), (DWORD)(pbBuffer), (DWORD)(pCallback), (DWORD)(nPriority), (DWORD)D2_THIS_FILE, __LINE__))

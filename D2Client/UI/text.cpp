@@ -1,4 +1,3 @@
-/* The statement logic of UITextDraw follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\text.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -14,94 +13,94 @@
 
 struct TEXTBOX
 {
- 	TEXTLINE	*ptLines;
- 	DWORD		dwLines;
- 	DWORD		dwScroll;
- 	DWORD		dwRate;
- 	WORD		wWidth;
- 	WORD		wHeight;
- 	WORD		wRate;
- 	DWORD		dwState;
- 	DWORD		dwLastTime;
- 	DWORD		dwStartTime;
- 	DWORD		dwFrameTime;
- 	DWORD		dwFrameSum;
- 	WORD		wFrames;
+	TEXTLINE	*ptLines;
+	DWORD		dwLines;
+	DWORD		dwScroll;
+	DWORD		dwRate;
+	WORD		wWidth;
+	WORD		wHeight;
+	WORD		wRate;
+	DWORD		dwState;
+	DWORD		dwLastTime;
+	DWORD		dwStartTime;
+	DWORD		dwFrameTime;
+	DWORD		dwFrameSum;
+	WORD		wFrames;
 };
 
 struct TEXTMSG
 {
- 	Unicode		*apwszTexts[6];
- 	WORD		wTexts;
- 	DWORD		dwColor;
- 	DWORD		dwEndTick;
- 	TEXTMSG		*ptNext;
+	Unicode		*apwszTexts[6];
+	WORD		wTexts;
+	DWORD		dwColor;
+	DWORD		dwEndTick;
+	TEXTMSG		*ptNext;
 };
 
 struct GLOBALMESSAGELIST
 {
- 	TEXTMSG		*ptHead;
- 	WORD		wCount;
+	TEXTMSG		*ptHead;
+	WORD		wCount;
 };
 
 struct TEXTSTATE
 {
- 	DIALOG		*pDialog;
- 	ListBoxWrapper	*ptWidget;
- 	BYTE		unobserved_08[4];
- 	BOOL		fScrollEnded;
- 	BOOL		fScrolling;
- 	BOOL		fPopup;
- 	BOOL		bDisplayingStaticInfo;
- 	BYTE		unobserved_1c[4];
- 	int			nPopupX;
- 	int			nPopupY;
- 	BYTE		unobserved_28[8];
- 	DWORD		field_30;
- 	GLOBALMESSAGELIST	GlobalMessageDisplayList;
- 	GLOBALMESSAGELIST	QuickMessageDisplayList;
- 	GLOBALMESSAGELIST	tList3;
- 	DWORD		dwDisplayBeta;
- 	DWORD		dwScrollShown;
- 	BYTE		unobserved_4e[4];
- 	DWORD		dwUnitId;
- 	DWORD		dwObjectId;
- 	BOOL		fHasUnit;
- 	DWORD		dwFrame;
- 	WORD		wString;
- 	RECT		rcView;
- 	int			nRects;
- 	ITEMSTXT	*ptScrollItem;
- 	DWORD		dwTick;
- 	DWORD		dwSendQuestEvent;
- 	WORD		wObjectClassId;
- 	DWORD		dwAtBottom;
- 	BYTE		bHasKeptUnit;
- 	DWORD		dwKeptUnitId;
- 	DWORD		dwButtonDown;
- 	DWORD		dwRuneTick;
- 	DWORD		dwRuneStep;
- 	DWORD		dwSoundInst;
+	DIALOG		*pDialog;
+	ListBoxWrapper	*ptWidget;
+	BYTE		unobserved_08[4];
+	BOOL		fScrollEnded;
+	BOOL		fScrolling;
+	BOOL		fPopup;
+	BOOL		bDisplayingStaticInfo;
+	BYTE		unobserved_1c[4];
+	int			nPopupX;
+	int			nPopupY;
+	BYTE		unobserved_28[8];
+	DWORD		field_30;
+	GLOBALMESSAGELIST	GlobalMessageDisplayList;
+	GLOBALMESSAGELIST	QuickMessageDisplayList;
+	GLOBALMESSAGELIST	tList3;
+	DWORD		dwDisplayBeta;
+	DWORD		dwScrollShown;
+	BYTE		unobserved_4e[4];
+	DWORD		dwUnitId;
+	DWORD		dwObjectId;
+	BOOL		fHasUnit;
+	DWORD		dwFrame;
+	WORD		wString;
+	RECT		rcView;
+	int			nRects;
+	ITEMSTXT	*ptScrollItem;
+	DWORD		dwTick;
+	DWORD		dwSendQuestEvent;
+	WORD		wObjectClassId;
+	DWORD		dwAtBottom;
+	BYTE		bHasKeptUnit;
+	DWORD		dwKeptUnitId;
+	DWORD		dwButtonDown;
+	DWORD		dwRuneTick;
+	DWORD		dwRuneStep;
+	DWORD		dwSoundInst;
 };
 
 #pragma pack(pop)
 
 struct TEXTPOPUP
 {
- 	TEXTBOX	*pParsedText;
- 	DWORD		dwEndTick;
+	TEXTBOX	*pParsedText;
+	DWORD		dwEndTick;
 };
 
 struct TEXTKEY
 {
- 	WORD		wKey;
- 	WORD		wString;
+	WORD		wKey;
+	WORD		wString;
 };
 
 struct TEXTSPEECH
 {
- 	WORD		wSound;
- 	WORD		wNumber;
+	WORD		wSound;
+	WORD		wNumber;
 };
 DWORD sgadwTextUnused[4];   /* STAND-IN: dead data (1.07 has 16 unreferenced bytes in front of the rectangles); all 16 bytes here, external (an unreferenced uninitialised static is not emitted), name chosen for the .bss hash order (was static sgadwTextUnused6fbfce28[2] = { 0 }) */
 static RECT sgatTextRects[16];
@@ -3004,7 +3003,7 @@ static void __fastcall UITextEndScroll(void)
 	}
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place */
+/* STAND-IN: dead function: no caller in 1.10 (in a table of handlers it would have stayed; no live function has its calls in this order); in the image until 1.06b, without a caller in 1.14d at the same place */
 void __stdcall UITextAnswerCloseScroll(_PARAMS *ptMsg)
 {
 	ptMsg->dwHandled = 1;

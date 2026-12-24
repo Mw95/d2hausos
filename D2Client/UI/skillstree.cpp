@@ -1,4 +1,3 @@
-/* The statement logic of UISkillstreeDrawWithPoints, UISkillstreeDrawNoPoints and UISkillstreeDrawSkill follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\skillstree.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
@@ -10,8 +9,8 @@
 
 struct SKILLTREECHART
 {
- 	HCELFILE	hCel;
- 	char		pszFileName[30];
+	HCELFILE	hCel;
+	char		pszFileName[30];
 };
 
 #pragma pack(pop)

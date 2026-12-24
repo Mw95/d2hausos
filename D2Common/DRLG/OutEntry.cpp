@@ -1,4 +1,3 @@
-/* The statement logic of OutdoorsStepOpen follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DRLG\\OutEntry.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -6,17 +5,17 @@
 
 struct OUTDOORSTEP
 {
- 	int			nTotal;
- 	int			nEstimate;
- 	int			nCost;
- 	int			nX;
- 	int			nY;
- 	int			nTurnsTried;
- 	const BYTE	*pbTurn;
- 	BYTE		bDirection;
- 	BYTE		unobserved_1d[3];
- 	struct OUTDOORSTEP	*ptPrev;
- 	struct OUTDOORSTEP	*ptNext;
+	int			nTotal;
+	int			nEstimate;
+	int			nCost;
+	int			nX;
+	int			nY;
+	int			nTurnsTried;
+	const BYTE	*pbTurn;
+	BYTE		bDirection;
+	BYTE		unobserved_1d[3];
+	struct OUTDOORSTEP	*ptPrev;
+	struct OUTDOORSTEP	*ptNext;
 };
 typedef struct OUTDOORSTEP OUTDOORSTEP;
 

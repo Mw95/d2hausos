@@ -1,4 +1,3 @@
-/* The statement logic of the functions that add skill stats and choose affixes, ITEMSMakeRareClassic and the two set functions and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\ITEMS\\ItemsMagic.cpp"
 #include <string.h>
 #include "../D2game.h"
@@ -13,15 +12,15 @@
 
 struct ITEMCHOOSENODE
 {
- 	int			nIndex;
- 	void		*ptStat;
+	int			nIndex;
+	void		*ptStat;
 };
 typedef struct ITEMCHOOSENODE ITEMCHOOSENODE;
 
 struct SETCHOICE
 {
- 	int			nIndex;
- 	int			nRarity;
+	int			nIndex;
+	int			nRarity;
 };
 typedef struct SETCHOICE SETCHOICE;
 
@@ -1361,7 +1360,7 @@ BOOL __fastcall ITEMSMakeLowQuality(UNIT *hItem, ITEMCREATE *ptCreate)
 	return ITEMSMakeLowQualityClassic(hItem, ptCreate);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005c2fe0) */
+/* STAND-IN: dead function: no caller in 1.10 (43 stands in no live function of the file), dropped by the link; 1.14d still has it here (005c2fe0) */
 int __fastcall ITEMSGet43(void)
 {
 	return 43;

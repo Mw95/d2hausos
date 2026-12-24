@@ -6,12 +6,12 @@ struct D2TILE;
 
 struct GLTILEPOINT
 {
- 	BYTE		bLightRow;
- 	BYTE		bRed;
- 	BYTE		bGreen;
- 	BYTE		bBlue;
- 	int			nX;
- 	int			nY;
+	BYTE		bLightRow;
+	BYTE		bRed;
+	BYTE		bGreen;
+	BYTE		bBlue;
+	int			nX;
+	int			nY;
 };
 
 #define GL_GRID_SCALE_T	128.0f

@@ -1,4 +1,3 @@
-/* The statement logic of all functions but those of the held damage follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\UNIT\\SUnitDmg.cpp"
 #include "D2Macros.h"
@@ -1953,7 +1952,7 @@ DAMAGE *__fastcall SUnitDmgFindHeld(UNIT *hUnit, UNIT *hTarget)
 	return NULL;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0057d700) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has this search with the flags as its result), dropped by the link; 1.14d still has it here (0057d700) */
 WORD __fastcall SUnitDmgGetHeldFlags(UNIT *hUnit, UNIT *hTarget)
 {
 	DAMAGEHOLD *ptHold;
@@ -2450,7 +2449,6 @@ void __fastcall SUnitDmgSkillDamage(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, in
 	SkillsElemDamage(hUnit, ptDamage, nSkill, nLevel);
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (0057e350) */
 int __fastcall SUnitDmgScaleShifted(int nValue, int nRatio, int nShift)
 {
 	if (nShift > 0 && nShift < 32)
@@ -2596,14 +2594,7 @@ static int SUnitDmgScaleExpByRatio(int nLevel, int nExp)
 		return nExp;
 	nRatio = DataTblsGetExpRatio(nLevel);
 	nShift = DataTblsGetExpRatio(0);
-	if (nShift > 0 && nShift < 32)
-	{
-		if (nExp > (2147483647 >> (nShift + (nRatio >> nShift))))
-			nExp = nRatio * (nExp >> nShift);
-		else
-			nExp = nExp * nRatio >> nShift;
-	}
-	return nExp;
+	return SUnitDmgScaleShifted(nExp, nRatio, nShift);
 }
 
 static DWORD SUnitDmgCapHirelingExp(GAME *ptGame, UNIT *hUnit, int nLevel, DWORD nExp)

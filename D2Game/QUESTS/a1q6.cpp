@@ -1,4 +1,3 @@
-/* The statement logic of A1Q6IsBossKilled follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "..\\D2Game/Quests/a1q6.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -68,7 +67,7 @@ void __fastcall A1Q6NaviTalk(QUEST *pQuest, QUESTPARAM *pqParam);
 static void __fastcall A1Q6NaviUnitKilled(QUEST *pQuest, QUESTPARAM *pqParam);
 BYTE __fastcall A1Q6NaviActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused);
 
-void __fastcall A1Q6PartyJoined(GAME *ptGame  , UNIT *hUnit , void *pArg)
+void __fastcall A1Q6PartyJoined(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -100,7 +99,7 @@ void __fastcall A1Q6PartyJoined(GAME *ptGame  , UNIT *hUnit , void *pArg)
 	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 1, ptGame->bDifficultyLevel);
 }
 
-BYTE __fastcall A1Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A1Q6Active(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	DWORD dwUnitId;
 	A1Q6RECORD *pQuestRecord;
@@ -131,7 +130,7 @@ BYTE __fastcall A1Q6Active(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *
 	return FALSE;
 }
 
-static void __fastcall A1Q6NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q6NpcActivated(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q6RECORD *pQuestRecord;
 
@@ -146,7 +145,7 @@ static void __fastcall A1Q6NpcActivated(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[2] = NULL;
 }
 
-static BOOL __fastcall A1Q6SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg  )
+static BOOL __fastcall A1Q6SendStatus(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -160,7 +159,7 @@ static BOOL __fastcall A1Q6SendStatus(GAME *ptGame  , UNIT *hUnit , void *pArg  
 	return FALSE;
 }
 
-static void __fastcall A1Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q6NpcMessage(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	WORD wNpcClass;
 	WORD wMessage;
@@ -222,7 +221,7 @@ static void __fastcall A1Q6NpcMessage(QUEST *pQuest  , QUESTPARAM *pqParam )
 		QuestsPlayersRemove(&pQuestRecord->tPlayers3, dwUnitId);
 }
 
-static BOOL __fastcall A1Q6UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg  )
+static BOOL __fastcall A1Q6UpdatePlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	QUEST *pQuest;
@@ -252,7 +251,7 @@ static BOOL __fastcall A1Q6UpdatePlayer(GAME *ptGame  , UNIT *hUnit , void *pArg
 	return FALSE;
 }
 
-static void __fastcall A1Q6Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q6Talk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	void *pRecord;
 	DWORD fFinished;
@@ -332,7 +331,7 @@ static void __fastcall A1Q6Talk(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsNpcTable(pQuest, pqParam->pTextList, nNpcClass, dwTable);
 }
 
-static void __fastcall A1Q6ChangedLevel(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q6ChangedLevel(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	int nLevelId;
 	DWORD fLeft;
@@ -404,7 +403,7 @@ static __inline void A1Q6CreditKillerI(GAME *ptGame, UNIT *hUnit, void *pRecord)
 	ClientSetStep(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 1, ptGame->bDifficultyLevel);
 }
 
-static void __fastcall A1Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q6UnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q6RECORD *pQuestRecord;
 	int nLevel;
@@ -447,7 +446,7 @@ static void __fastcall A1Q6UnitKilled(QUEST *pQuest  , QUESTPARAM *pqParam )
 	pQuest->pCallback[8] = NULL;
 }
 
-static BOOL __fastcall A1Q6SetEvent(GAME *ptGame  , UNIT *hUnit , void *pArg  )
+static BOOL __fastcall A1Q6SetEvent(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -457,7 +456,7 @@ static BOOL __fastcall A1Q6SetEvent(GAME *ptGame  , UNIT *hUnit , void *pArg  )
 	return FALSE;
 }
 
-static void __fastcall A1Q6PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
+static void __fastcall A1Q6PlayerLeft(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	A1Q6RECORD *pQuestRecord;
 	DWORD dwUnitId;
@@ -470,7 +469,7 @@ static void __fastcall A1Q6PlayerLeft(QUEST *pQuest  , QUESTPARAM *pqParam )
 	QuestsPlayersRemove(&pQuestRecord->tPlayers3, dwUnitId);
 }
 
-static BOOL __fastcall A1Q6CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pArg  )
+static BOOL __fastcall A1Q6CreditInLevel(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 	GAMEROOM *hRoom;
@@ -501,7 +500,7 @@ static BOOL __fastcall A1Q6CreditInLevel(GAME *ptGame  , UNIT *hUnit , void *pAr
 	return FALSE;
 }
 
-void __fastcall A1Q6Init(QUEST *pQuest  )
+void __fastcall A1Q6Init(QUEST *pQuest)
 {
 	A1Q6RECORD *pQuestRecord;
 	int i;
@@ -537,7 +536,7 @@ void __fastcall A1Q6Init(QUEST *pQuest  )
 	QuestsPlayersClear(&pQuestRecord->tPlayers3);
 }
 
-BOOL __fastcall A1Q6FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg  )
+BOOL __fastcall A1Q6FlagPlayer(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecord;
 
@@ -551,7 +550,7 @@ BOOL __fastcall A1Q6FlagPlayer(GAME *ptGame  , UNIT *hUnit , void *pArg  )
 	return FALSE;
 }
 
-BOOL __fastcall A1Q6CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg  )
+BOOL __fastcall A1Q6CreditParty(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	void *pRecordX;
 	WORD wParty;
@@ -565,7 +564,7 @@ BOOL __fastcall A1Q6CreditParty(GAME *ptGame  , UNIT *hUnit , void *pArg  )
 	return FALSE;
 }
 
-BYTE __fastcall A1Q6Timer(GAME *ptGame  , QUEST *pQuest )
+BYTE __fastcall A1Q6Timer(GAME *ptGame, QUEST *pQuest)
 {
 	A1Q6RECORD *pQuestRecord;
 
@@ -588,7 +587,7 @@ BYTE __fastcall A1Q6Timer(GAME *ptGame  , QUEST *pQuest )
 	return FALSE;
 }
 
-BOOL __fastcall A1Q6OpenPortal(GAME *ptGame  , UNIT *hUnit , void *pArg  )
+BOOL __fastcall A1Q6OpenPortal(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	GAMEROOM *hRoom;
 	GAMECOORD tCoord;
@@ -606,7 +605,7 @@ BOOL __fastcall A1Q6OpenPortal(GAME *ptGame  , UNIT *hUnit , void *pArg  )
 	return FALSE;
 }
 
-static BYTE __fastcall A1Q6StartTimer(GAME *ptGame  , QUEST *pQuest )
+static BYTE __fastcall A1Q6StartTimer(GAME *ptGame, QUEST *pQuest)
 {
 	if (!pQuest->bState)
 	{
@@ -616,14 +615,14 @@ static BYTE __fastcall A1Q6StartTimer(GAME *ptGame  , QUEST *pQuest )
 	return TRUE;
 }
 
-BYTE __fastcall A1Q6Sequence(QUEST *pQuest  )
+BYTE __fastcall A1Q6Sequence(QUEST *pQuest)
 {
 	if (!pQuest->bState && pQuest->bActive == 1)
 		QuestsAddTimer(pQuest, A1Q6StartTimer, 20);
 	return TRUE;
 }
 
-void __fastcall A1Q6PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A1Q6PlayerStarted(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	UNIT *hPlayer;
 	void *pRecord;
@@ -655,7 +654,7 @@ void __fastcall A1Q6PlayerStarted(QUEST *pQuest  , QUESTPARAM *pqParam )
 
 BYTE __fastcall A1Q6NaviStatusFilter(QUEST *pQuest, UNIT *hPlayer, void *pGameRecord, void *pPlayerRecord, BYTE *pbStatus);
 
-void __fastcall A1Q6NaviInit(QUEST *pQuest  )
+void __fastcall A1Q6NaviInit(QUEST *pQuest)
 {
 	int i;
 
@@ -672,7 +671,7 @@ void __fastcall A1Q6NaviInit(QUEST *pQuest  )
 	pQuest->pActiveFilter = A1Q6NaviActive;
 }
 
-void __fastcall A1Q6NaviTalk(QUEST *pQuest  , QUESTPARAM *pqParam )
+void __fastcall A1Q6NaviTalk(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 	QUEST *pQuest1;
 	void *pRecord;
@@ -711,7 +710,7 @@ static void __fastcall A1Q6NaviUnitKilled(QUEST *pQuest, QUESTPARAM *pqParam)
 {
 }
 
-BYTE __fastcall A1Q6NaviActive(QUEST *pQuest  , int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
+BYTE __fastcall A1Q6NaviActive(QUEST *pQuest, int nNpcClass, UNIT *hPlayer, void *pPlayerRecord, DWORD dwUnused)
 {
 	void *pRecord;
 	GAME *ptGame;

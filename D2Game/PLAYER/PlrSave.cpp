@@ -1,4 +1,4 @@
-#include <stdio.h>	/* The statement logic of PlrSavePackItem, PlrSaveToDatabase, PlrSaveReadItems, PlrSaveReadHeader, PlrSaveReadQuests, PlrSaveReadItemBuffers and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
+#include <stdio.h>
 #include "../D2game.h"
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\PLAYER\\PlrSave.cpp"
 #include "D2Macros.h"
@@ -29,7 +29,6 @@
 #define SAVE_MAGIC			0xAA55AA55
 #define SAVE_VERSION		89
 #define SAVE_TAG_ITEMS		19786
-
 #define ITEMSAVE_PACKED		25
 #define ITEMSAVE_BUFFER		64
 #define ITEMSAVE_FLAG_NEW	1048576
@@ -40,74 +39,71 @@
 #pragma pack(push, 1)
 struct SAVEQUESTS
 {
- 	DWORD		dwTag;
- 	DWORD		dwField04;
- 	WORD		wSize;
- 	BYTE		abQuests[3][96];
+	DWORD		dwTag;
+	DWORD		dwField04;
+	WORD		wSize;
+	BYTE		abQuests[3][96];
 };
 struct SAVEWAYPOINTS
 {
- 	WORD		wTag;
- 	DWORD		dwField02;
- 	WORD		wSize;
- 	WORD		awWaypoints[3][12];
+	WORD		wTag;
+	DWORD		dwField02;
+	WORD		wSize;
+	WORD		awWaypoints[3][12];
 };
 struct SAVEINTRO
 {
- 	WORD		wTag;
- 	WORD		wSize;
- 	DWORD		adwBits0[3][2];
- 	DWORD		adwBits1[3][2];
+	WORD		wTag;
+	WORD		wSize;
+	DWORD		adwBits0[3][2];
+	DWORD		adwBits1[3][2];
 };
 struct SAVECORPSE
 {
- 	DWORD		field_00;
- 	int			nX;
- 	int			nY;
+	DWORD		field_00;
+	int			nX;
+	int			nY;
 };
 struct SAVEPET
 {
- 	WORD		wTag;
- 	DWORD		dwSeed;
- 	WORD		wHireId;
+	WORD		wTag;
+	DWORD		dwSeed;
+	WORD		wHireId;
 };
-
 struct THIREABLESAVEEX
 {
- 	WORD		wTag;
- 	DWORD		dwFlags;
- 	DWORD		dwSeed;
- 	WORD		wName;
- 	WORD		wHireId;
- 	DWORD		dwExperience;
+	WORD		wTag;
+	DWORD		dwFlags;
+	DWORD		dwSeed;
+	WORD		wName;
+	WORD		wHireId;
+	DWORD		dwExperience;
 };
-
 struct SAVEHOTKEY
 {
- 	BYTE		bSkill;
- 	BYTE		bHand;
- 	DWORD		dwUnused;
+	BYTE		bSkill;
+	BYTE		bHand;
+	DWORD		dwUnused;
 };
 struct SAVEHOTKEYS
 {
- 	SAVEHOTKEY	atKeys[8];
- 	DWORD		dwSwapLeft;
- 	DWORD		dwSwapRight;
+	SAVEHOTKEY	atKeys[8];
+	DWORD		dwSwapLeft;
+	DWORD		dwSwapRight;
 };
 #pragma pack(pop)
 
 void __fastcall PlrEvalInit(GAME *ptGame, UNIT *hPlayer, BYTE bAct);
 static UNIT * __fastcall PlrSaveRecreateItem(GAME *ptGame, ITEMSAVE *ptItemSave);
 
-
 struct ITEMBRIEF
 {
- 	DWORD		dwClassId;
- 	WORD		wX;
- 	WORD		wY;
- 	BYTE		bMode;
- 	BYTE		unobserved_09[20 - 9];
- 	int			nSockets;
+	DWORD		dwClassId;
+	WORD		wX;
+	WORD		wY;
+	BYTE		bMode;
+	BYTE		unobserved_09[20 - 9];
+	int			nSockets;
 };
 typedef struct ITEMBRIEF ITEMBRIEF;
 
@@ -227,7 +223,6 @@ static UNIT * __fastcall PlrSaveRecreateItem(GAME *ptGame, ITEMSAVE *ptItemSave)
 	return hItem;
 }
 
-
 int __fastcall PlrSaveLoadItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT *hParent)
 {
 	int nResult;
@@ -274,10 +269,6 @@ void __stdcall PlrSaveCharacterStd(GAME *ptGame, UNIT *hUnit, const char *pszNam
 	PlrSaveCharacter(ptGame, hUnit, pszName, FALSE);
 }
 
-
-
-
-
 extern int __fastcall PlrSavePackItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem, BYTE *pbBuffer, int nSize, BOOL fTrade, BOOL fLeaving);
 __inline int __fastcall PlrSavePackItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem, BYTE *pbBuffer, int nSize, BOOL fTrade, BOOL fLeaving)
 {
@@ -308,7 +299,6 @@ static __inline int PlrSaveCountItems(void *hInventory)
 	nCount = 0;
 	if (hInventory == NULL)
 		return 0;
-
 	if (INVENTORYGetCursorItem(hInventory))
 		nCount = 1;
 	for (ptNode = INVENTORYGetCategoryListHead(hInventory); ptNode != NULL; )
@@ -466,7 +456,7 @@ int __fastcall PlrSaveWriteItems(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, int 
 	return PlrSavePackItems(ptGame, hUnit, pInventory, pbBuffer, nSize, fTrade, fLeaving);
 }
 
-/* STAND-IN: dead function: the corpse section of the old save format (live until 1.08), no caller in 1.10, dropped by the link; 1.10's .data still has its "nLength > 0" in front of PlrSaveToDatabase's texts */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: this file expands inline functions only); the corpse section of the old save format (live until 1.08), dropped by the link; 1.10's .data still has its "nLength > 0" in front of PlrSaveToDatabase's texts */
 int __fastcall PlrSaveWriteCorpses(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, int nSize, BOOL fLeaving)
 {
 	void *pInventory;
@@ -498,6 +488,7 @@ int __fastcall PlrSaveWriteCorpses(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, in
 	nX = UnitReadX(hCorpse);
 	nY = UnitReadY(hCorpse);
 	if (nSize < sizeof(tCorpse))
+#line 519
 		D2FATAL("Out of memory in save buffer.\n");
 	tCorpse.nX = nX;
 	tCorpse.nY = nY;
@@ -509,13 +500,7 @@ int __fastcall PlrSaveWriteCorpses(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, in
 	return nLength + 4 + sizeof(tCorpse);
 }
 
-
-
-
-
 static int sgnPlrSaveUnchanged = 0;
-
-
 
 static __inline int PlrSaveWriteBuffer(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, BOOL fTrade, BOOL fLeaving);
 static __inline int PlrSaveWriteBuffer(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer, BOOL fTrade, BOOL fLeaving)
@@ -527,7 +512,7 @@ static __inline int PlrSaveWriteBuffer(GAME *ptGame, UNIT *hUnit, BYTE *pbBuffer
 	return nLength;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00531d60, 00531de0) */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: this file expands inline functions only), dropped by the link; 1.14d still has it here (00531d60, 00531de0) */
 void __fastcall PlrSaveByteToHex(char *pszHex, BYTE bValue)
 {
 	char acDigits[16] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
@@ -553,7 +538,6 @@ char *__fastcall PlrSaveBytesToHex(char *pszHex, const BYTE *pbData, int nLength
 	*pszHex = 0;
 	return pszHex;
 }
-
 
 DWORD __fastcall PlrSaveComputeChecksum(SAVE2HEADER *ptHeader, DWORD dwSize)
 {
@@ -590,7 +574,6 @@ DWORD __fastcall PlrSaveComputeChecksum(SAVE2HEADER *ptHeader, DWORD dwSize)
 	}
 	return dwResult;
 }
-
 
 BOOL __fastcall PlrSaveToDatabase(GAME *ptGame, UNIT *hUnit, const char *pszName, const char *pszAccount, BOOL fTrade, DWORD dwTokenResult, BOOL fLeaving, DWORD dwDatabase)
 {
@@ -642,7 +625,6 @@ BOOL __fastcall PlrSaveToDatabase(GAME *ptGame, UNIT *hUnit, const char *pszName
 			fSame = FALSE;
 		else
 		{
-
 			ptOld = (SAVE2HEADER *)pbData;
 			ptNew = (SAVE2HEADER *)(abBuffer + 2);
 			dwVersionBefore = ptOld->dwVersion;
@@ -750,8 +732,6 @@ static __inline void __fastcall PlrSaveToFile(GAME *ptGame, UNIT *hUnit, const c
 	ErrorManagerLog("Unable to open player save file %s", szFile);
 }
 
-
-
 static __inline void __fastcall PlrSaveToClient(GAME *ptGame, UNIT *hUnit, CLIENT *ptClient, BYTE *pbBuffer, BOOL fTrade)
 {
 	int nLength;
@@ -818,11 +798,6 @@ static __inline void PlrSaveAttachUnit(GAME *ptGame, UNIT *hUnit, CLIENT *ptClie
 	ptPlrInfo->dwTradeEndTick = 0;
 	ptPlrInfo->dwTradeMsgTick = 0;
 }
-
-
-
-
-
 
 static __inline BOOL PlrSaveIsExpansion(WORD wExpansion)
 {
@@ -1027,9 +1002,6 @@ __inline int __fastcall PlrSaveReadQuests(UNIT *hUnit, BYTE *pbData, DWORD dwVer
 	return 0;
 }
 
-
-
-
 int __fastcall PlrSaveReadWaypoints(UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int *pnRead)
 {
 	SAVEWAYPOINTS tWaypoints;
@@ -1137,8 +1109,6 @@ int __fastcall PlrSaveReadSkills(GAME *ptGame, CLIENT *ptClient, UNIT *hUnit, co
 	*pnRead = nRead;
 	return 0;
 }
-
-
 
 int __fastcall PlrSaveUnpackItem(ITEMSAVE *ptItemSave, BYTE *pbBuffer)
 {
@@ -1251,17 +1221,14 @@ int __fastcall PlrSaveUnpackItem(ITEMSAVE *ptItemSave, BYTE *pbBuffer)
 static int __fastcall PlrSaveReadItem(GAME *ptGame, UNIT *hUnit, ITEMSAVE *ptItemSave, UNIT **phParent, int *pnAttached);
 static int __fastcall PlrSaveNewCharacter(GAME *ptGame, CLIENT *ptClient, UNIT **phUnit, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
 
-
 struct SAVEDITEM
 {
- 	DWORD		dwItemCode;
- 	int			nModClass;
- 	int			nLevelId;
- 	DWORD		dwInitSeed;
- 	DWORD		dwItemSeed;
+	DWORD		dwItemCode;
+	int			nModClass;
+	int			nLevelId;
+	DWORD		dwInitSeed;
+	DWORD		dwItemSeed;
 };
-
-
 
 int __fastcall PlrSaveReadItemRecords(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, BOOL fCorpse, int *pnRead)
 {
@@ -1357,7 +1324,6 @@ seen:
 	return 0;
 }
 
-
 static __inline BOOL PlrSaveEquipCorpseItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem)
 {
 	void *ptInventory;
@@ -1433,7 +1399,6 @@ static int __fastcall PlrSaveReadItem(GAME *ptGame, UNIT *hUnit, ITEMSAVE *ptIte
 
 static int __fastcall PlrSaveLoadCorpseItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT *hParent);
 
-
 int __fastcall PlrSaveReadItemBuffers(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, BOOL fCorpse, int *pnRead)
 {
 	ITEMBRIEF tBrief;
@@ -1496,7 +1461,6 @@ int __fastcall PlrSaveReadItemBuffers(GAME *ptGame, UNIT *hUnit, BYTE *pbData, D
 					PlrSaveLoadItem(ptGame, hUnit, hSocketed, hParent);
 			}
 		}
-
 		if (hParent != NULL && (ITEMSDataGetFlags(hParent) & 67108864) && !ITEMSGetRuneWord(hParent))
 			ITEMSModeDeleteItem(ptGame, hUnit, hParent);
 	}
@@ -1504,7 +1468,6 @@ int __fastcall PlrSaveReadItemBuffers(GAME *ptGame, UNIT *hUnit, BYTE *pbData, D
 		*pnRead = pbData - pbStart;
 	return 0;
 }
-
 
 static int __fastcall PlrSaveLoadCorpseItem(GAME *ptGame, UNIT *hUnit, UNIT *hItem, UNIT *hParent)
 {
@@ -1535,7 +1498,6 @@ static int __fastcall PlrSaveLoadCorpseItem(GAME *ptGame, UNIT *hUnit, UNIT *hIt
 	return 0;
 }
 
-
 extern int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, BOOL fCorpse, int *pnRead);
 __inline int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, BOOL fCorpse, int *pnRead)
 {
@@ -1545,7 +1507,6 @@ __inline int __fastcall PlrSaveReadItems(GAME *ptGame, UNIT *hUnit, BYTE *pbData
 		return 1;
 	return PlrSaveReadItemBuffers(ptGame, hUnit, pbData, dwVersion, nSize, fCorpse, pnRead);
 }
-
 
 static __inline int PlrSaveReadCorpse(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nSize, int *pnRead)
 {
@@ -1608,13 +1569,10 @@ int __fastcall PlrSaveReadCorpses(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD
 	return 0;
 }
 
-
 __inline int __fastcall PlrSaveCalcOldMercExp(int nLevel, int nFactor)
 {
 	return (nLevel + 1) * nLevel * nFactor * 3;
 }
-
-
 
 int __fastcall PlrSaveGetOldMercExpFactor(WORD wHireId, int nLevel)
 {
@@ -1674,7 +1632,6 @@ int __fastcall PlrSaveGetOldMercExpFactor(WORD wHireId, int nLevel)
 		return 960;
 	}
 }
-
 DWORD __fastcall PlrSaveConvertMercExperience(GAME *ptGame, WORD wHireId, DWORD dwExperience)
 {
 	HIRELINGTXT *ptMercStats;
@@ -1699,8 +1656,6 @@ DWORD __fastcall PlrSaveConvertMercExperience(GAME *ptGame, WORD wHireId, DWORD 
 	return dwExperience;
 }
 extern int PlrSaveReadIntro(UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int *pnRead);
-
-
 
 static __inline int PlrSaveReadHireling(GAME *ptGame, UNIT *hUnit, BYTE *pbData, DWORD dwVersion, int nMaxLength, int *pnRead)
 {
@@ -1944,7 +1899,6 @@ lbDone:
 	return 0;
 }
 
-
 static int __fastcall PlrSaveNewCharacter(GAME *ptGame, CLIENT *ptClient, UNIT **phUnit, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4)
 {
 	PLRINFO *ptPlrInfo;
@@ -1963,7 +1917,6 @@ static int __fastcall PlrSaveNewCharacter(GAME *ptGame, CLIENT *ptClient, UNIT *
 	ptPlrInfo = UnitGetPlrInfo(hUnit);
 	ptPlrInfo->dwLeftSkillId = 0;
 	ptPlrInfo->dwRightSkillId = 0;
-
 	if (!bAct)
 	{
 		ptRec = CharStatsGetRec(UnitGetClass(hUnit));
@@ -1977,9 +1930,6 @@ static int __fastcall PlrSaveNewCharacter(GAME *ptGame, CLIENT *ptClient, UNIT *
 	*phUnit = hUnit;
 	return 0;
 }
-
-
-
 
 struct SAVEVERSIONHEAD
 {
@@ -2079,7 +2029,6 @@ static __inline int PlrSaveReadFromDisk(GAME *ptGame, CLIENT *ptClient, char *sz
 	*phUnit = hUnit;
 	return nResult;
 }
-
 
 int __fastcall PlrSaveLoadCharacter(GAME *ptGame, CLIENT *ptClient, char *szName, DWORD dwArg, UNIT **phUnit, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4)
 {

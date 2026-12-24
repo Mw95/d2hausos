@@ -22,8 +22,8 @@ static const struct PATHDIROFFSET sgcanPathMiscDirOffsets[8] =
 
 struct STEPVELOCITY
 {
- 	int			nXV;
- 	int			nYV;
+	int			nXV;
+	int			nYV;
 };
 
 static __inline int MAX(int nA, int nB)	{ return nA > nB ? nA : nB; }

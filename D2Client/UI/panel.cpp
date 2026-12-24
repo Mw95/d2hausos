@@ -11,27 +11,27 @@ typedef long double PANELX87;
 
 struct PANELGLOBES
 {
- 	DWORD		field_000;
- 	BYTE		unobserved_004[904];
- 	int			field_38c;
- 	int			field_390;
- 	BYTE		unobserved_394[904];
- 	int			field_71c;
- 	int			field_720;
- 	D2SEED		tSeed;
- 	HCELFILE	ahCelFiles[5];
- 	int			anLeft[80];
- 	int			anRight[80];
- 	int			anSteps[16];
+	DWORD		field_000;
+	BYTE		unobserved_004[904];
+	int			field_38c;
+	int			field_390;
+	BYTE		unobserved_394[904];
+	int			field_71c;
+	int			field_720;
+	D2SEED		tSeed;
+	HCELFILE	ahCelFiles[5];
+	int			anLeft[80];
+	int			anRight[80];
+	int			anSteps[16];
 };
 
 struct PANELSTACKWARN
 {
- 	DWORD		dwKind;
- 	DWORD		dwFrame;
- 	DWORD		dwLow3;
- 	DWORD		dwLow2;
- 	DWORD		dwLow1;
+	DWORD		dwKind;
+	DWORD		dwFrame;
+	DWORD		dwLow3;
+	DWORD		dwLow2;
+	DWORD		dwLow1;
 };
 
 static int sgnPanelBelt = 2;
@@ -125,7 +125,7 @@ void __fastcall UIPanelSetBeltRow(int nFrame);
 #define PanelMsgX(ptMsg)	((int)(WORD)(ptMsg)->dwLParam)
 #define PanelMsgY(ptMsg)	((int)((ptMsg)->dwLParam >> 16))
 
-void __fastcall UIPanelInitGlobeShapes(void)	/* STAND-IN: dead function without a proven body: 1.06b has the function here, 1.14d an empty one without a caller at the same place */
+void __fastcall UIPanelInitGlobeShapes(void)	/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); its body is not known: 1.06b has the function here, 1.14d an empty one without a caller at the same place */
 {
 }
 
@@ -176,7 +176,7 @@ void __fastcall UIPanelInit(void)
 		hCelFile = NULL; \
 	}
 
-void __fastcall UIPanelFreeGlobeShapes(void)	/* STAND-IN: dead function without a proven body: 1.06b has the function here, 1.14d an empty one without a caller at the same place */
+void __fastcall UIPanelFreeGlobeShapes(void)	/* STAND-IN: dropped function: not known if 1.10 calls it (a call leaves nothing); its body is not known: 1.06b has the function here, 1.14d an empty one without a caller at the same place */
 {
 }
 
@@ -1076,7 +1076,7 @@ static void __fastcall UIPanelDrawStamina(void)
 	Unicode wszText[100];
 	if (nX >= gnScreenWidth / 2 - 127 && nX <= gnScreenWidth / 2 - 25 && nY >= gnScreenHeight - 27 && nY <= gnScreenHeight - 9)
 	{
-		Unicode::sprintf(100, wszText, StrGetStringByIndex(4164) , nStamina, nMax);
+		Unicode::sprintf(100, wszText, StrGetStringByIndex(4164), nStamina, nMax);
 		D2WinFontSetHoverText(wszText, gnScreenWidth / 2 - 76, gnScreenHeight - 52, dwTextColor, 1);
 	}
 }

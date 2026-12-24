@@ -13,25 +13,25 @@ typedef BOOL (__fastcall *D2QSDISPATCH)(BYTE *pbPacket, DWORD dwBytes, void *pCo
 
 struct D2QSSOCKET
 {
- 	HANDLE		hConnectThread;
- 	DWORD		dwConnectThreadId;
- 	char		szIpAddr[260];
- 	DWORD		dwPort;
- 	SAFESOCK	*ptConnection;
- 	HANDLE		hMsgEvent;
- 	int			nHeaderSize;
- 	int			nSizeFieldOffset;
- 	int			nProtocol;
- 	BOOL		fStop;
- 	char		szName[64];
- 	D2QSDISPATCH	fpDispatcher;
- 	void		*pContext;
- 	D2QSQUEUE	tQueue;
+	HANDLE		hConnectThread;
+	DWORD		dwConnectThreadId;
+	char		szIpAddr[260];
+	DWORD		dwPort;
+	SAFESOCK	*ptConnection;
+	HANDLE		hMsgEvent;
+	int			nHeaderSize;
+	int			nSizeFieldOffset;
+	int			nProtocol;
+	BOOL		fStop;
+	char		szName[64];
+	D2QSDISPATCH	fpDispatcher;
+	void		*pContext;
+	D2QSQUEUE	tQueue;
 };
 
 struct D2QSMSGHEADER
 {
- 	WORD		wBytes;
+	WORD		wBytes;
 };
 
 void __stdcall D2QSSocketSetDispatcher(D2QSSOCKET *pSocket, D2QSDISPATCH fpDispatcher, void *pContext)

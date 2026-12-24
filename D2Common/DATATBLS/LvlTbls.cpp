@@ -1,4 +1,3 @@
-/* The statement logic of the loaders of levels and level presets, the portal list, the range tests of the getters, the monster level and LvlTblsGetNumLvlPrests follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Common\\DATATBLS\\LvlTbls.cpp"
 #include "../D2Common.h"
 #include "Macros.h"
@@ -11,8 +10,8 @@ extern LPCRITICAL_SECTION gptSubsFilesCS;
 
 struct AUTOMAPRANGE
 {
- 	int			nStart;
- 	int			nEnd;
+	int			nStart;
+	int			nEnd;
 };
 typedef struct AUTOMAPRANGE AUTOMAPRANGE;
 #define MAX_LEVEL_ID		1024

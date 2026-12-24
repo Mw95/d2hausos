@@ -1,4 +1,3 @@
-/* The statement logic of the two senders of each of the messages 0x67 and 0x68, SCmdSendUnitStatValue, SCmdSendUnitStatDelta, SCmdSendUnitLife, SCmdSendSkill, SCmdSendItemStat, SCmdSendUnitAt, SCmdSendStateOn, SCmdSendStateOff, SCmdSendNewMonster and SCmdTrackLife follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\GAME\\SCmd.cpp"
 #include <limits.h>
 #include <string.h>

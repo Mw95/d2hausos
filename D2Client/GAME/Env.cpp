@@ -1,4 +1,3 @@
-/* The statement logic of EnvSetSnow, EnvSetBlizzard, EnvGetSnowColor, EnvDrawFlash, EnvDrawParticles, EnvAddDrop, EnvToggleNoRain and EnvUpdateSplashes follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\Env.cpp"
 #include "D2Client.h"
 #include "DataArrays.h"
@@ -136,7 +135,7 @@ void __fastcall EnvShutdown(void)
 	DataArraysFree(sgptEnvBubbles);
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 004723f0, in front of the equal line 298) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller (004723f0, in front of the equal line 298) */
 int __fastcall EnvGetRainState(void)
 {
 	return sgnEnvPhase;
@@ -226,7 +225,7 @@ void __fastcall EnvResetParticles(void)	/* FIT: the word (external): inline fits
 	D2ASSERT(spParticleData->nTotalCount == 0);
 }
 
-/* STAND-IN: dead function (1.14d has it without a caller, 00473dc0; the lines 762 - 1393 are 1.10's plus 2): the only writer of the switch that EnvSetRainState reads */
+/* STAND-IN: dead function: no caller in 1.10 (nothing else sets sgfEnvNoRain); 1.14d has it without a caller (00473dc0; the lines 762 - 1393 are 1.10's plus 2): the only writer of the switch that EnvSetRainState reads */
 void __fastcall EnvToggleNoRain(void)
 {
 	sgfEnvNoRain = !sgfEnvNoRain;

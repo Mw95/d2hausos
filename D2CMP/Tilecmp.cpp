@@ -1,4 +1,3 @@
-/* The statement logic of TileListSquareUsed follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2CMP\\SRC\\Tilecmp.cpp"
 #include "D2Cmp.h"
 #include "Macros.h"
@@ -7,46 +6,46 @@ typedef struct D2TILELISTCOMP D2TILELISTCOMP;
 
 struct D2TILELIST
 {
- 	DWORD		field_00;
- 	DWORD		dwFillColor;
- 	DWORD		dwNumTiles;
- 	D2TILELISTTILE	*ptTileHead;
+	DWORD		field_00;
+	DWORD		dwFillColor;
+	DWORD		dwNumTiles;
+	D2TILELISTTILE	*ptTileHead;
 };
 
 struct D2TILELISTCOMP
 {
- 	WORD		wOffsetX;
- 	WORD		wOffsetY;
- 	BYTE		bColumn;
- 	BYTE		bRow;
- 	WORD		wFlags;
- 	WORD		wCompLength;
- 	WORD		unobserved_0a;
- 	BYTE		*ptData;
- 	D2TILELISTCOMP	*ptNext;
+	WORD		wOffsetX;
+	WORD		wOffsetY;
+	BYTE		bColumn;
+	BYTE		bRow;
+	WORD		wFlags;
+	WORD		wCompLength;
+	WORD		unobserved_0a;
+	BYTE		*ptData;
+	D2TILELISTCOMP	*ptNext;
 };
 
 struct D2TILELISTTILE
 {
- 	int			nMinX;
- 	int			nMaxY;
- 	int			nMaxX;
- 	int			nMinY;
- 	DWORD		field_10;
- 	WORD		field_14;
- 	WORD		wFlags;
- 	DWORD		unobserved_18[3];
- 	DWORD		dwOrientation;
- 	DWORD		dwMainIndex;
- 	DWORD		dwSubIndex;
- 	DWORD		dwWeight;
- 	DWORD		dwFillColor;
- 	BYTE		abCollisionMask[25];
- 	BYTE		bFormatFlags;
- 	WORD		unobserved_52;
- 	DWORD		dwCompCount;
- 	D2TILELISTCOMP	*ptComps;
- 	D2TILELISTTILE	*ptNext;
+	int			nMinX;
+	int			nMaxY;
+	int			nMaxX;
+	int			nMinY;
+	DWORD		field_10;
+	WORD		field_14;
+	WORD		wFlags;
+	DWORD		unobserved_18[3];
+	DWORD		dwOrientation;
+	DWORD		dwMainIndex;
+	DWORD		dwSubIndex;
+	DWORD		dwWeight;
+	DWORD		dwFillColor;
+	BYTE		abCollisionMask[25];
+	BYTE		bFormatFlags;
+	WORD		unobserved_52;
+	DWORD		dwCompCount;
+	D2TILELISTCOMP	*ptComps;
+	D2TILELISTTILE	*ptNext;
 };
 
 struct D2SQUAREPOS

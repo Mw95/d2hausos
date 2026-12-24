@@ -1,4 +1,3 @@
-/* The statement logic of AiUseSkillInMode, AiThinkSay, AiMove (its end), AiUseSkillNearby and AiWalkFrom follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\Ai\\AiTatics.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -221,7 +220,7 @@ void __fastcall AiThinkWithin(GAME *ptGame, UNIT *hUnit, int nDelay)
 	EventAdd(ptGame, hUnit, EVENT_RUN_AI, ptGame->nFrame + nDelay, 0, 0);
 }
 
-__inline void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel  , BYTE bArg)
+__inline void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel, BYTE bArg)
 {
 	MONMODEDATA *ptModeData;
 
@@ -233,12 +232,12 @@ __inline void __fastcall AiSetVelocity(UNIT *hUnit, int nMode, int nVel  , BYTE 
 	MonsterModeSetOverride(ptModeData, nMode, nVel, bArg);
 }
 
-BOOL __fastcall AiWalkToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags  )
+BOOL __fastcall AiWalkToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags)
 {
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_WALK, 0, 0, 1, fFlags);
 }
 
-BOOL __fastcall AiMove(GAME *ptGame  , UNIT *hUnit, UNIT *hTarget, int eMode, int nX, int nY, BYTE bDwStep, WORD fFlags  )
+BOOL __fastcall AiMove(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int eMode, int nX, int nY, BYTE bDwStep, WORD fFlags)
 {
 	MONMODECHANGE tReq;
 	AIGENERAL *ptAi;
@@ -296,7 +295,7 @@ BOOL __fastcall AiRunToTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget)
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_RUN, 0, 0, 1, 0);
 }
 
-BOOL __fastcall AiChargeTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags  )
+BOOL __fastcall AiChargeTarget(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, DWORD fFlags)
 {
 	AiSetVelocity(hUnit, 13, 0, 0);
 	return AiMove(ptGame, hUnit, hTarget, MONMODE_WALK, 0, 0, 1, fFlags);
@@ -410,7 +409,7 @@ BOOL __fastcall AiRunAway(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE dwDist,
 	return AiMove(ptGame, hUnit, NULL, MONMODE_RUN, nX, nY, 1, AiMoveFlags(bDelete));
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it (it reads the facing of the target and does not use it, as here); 1.10's import order needs D2Common's PathGetTargetFacing in this file */
+/* STAND-IN: dead function: no caller in 1.10 (a call would stay: too large to be expanded), dropped by the link; 1.14d still has it (it reads the facing of the target and does not use it, as here); 1.10's import order needs D2Common's PathGetTargetFacing in this file */
 void __fastcall AiWalkFrom(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, BYTE bDist)
 {
 	int nX;

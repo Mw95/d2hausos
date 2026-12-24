@@ -1,4 +1,3 @@
-/* The statement logic of the four functions that count the skills, UISpellselDrawList, UISpellselAddToList, UISpellselDraw with its parts, UISpellselDrawScrollHint, UISpellselTestKey, UISpellselDrawCharges, UISpellselBindFreeKeys, UISpellselBindKey and UISpellselGetClassIconCel follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\UI\\spellsel.cpp"
 #include "D2Client.h"
 #include "DataTbls.h"
@@ -12,18 +11,18 @@
 #pragma pack(push, 1)
 struct SPELLSELICONS
 {
- 	HCELFILE	hCel;
- 	char		szName[30];
+	HCELFILE	hCel;
+	char		szName[30];
 };
 
 struct SPELLSELLIST
 {
- 	int			anX[SPELLSEL_SLOTS];
- 	int			anY[SPELLSEL_SLOTS];
- 	int			anSkill[SPELLSEL_SLOTS];
- 	int			anOwner[SPELLSEL_SLOTS];
- 	BYTE		bCount;
- 	DWORD		dwMode;
+	int			anX[SPELLSEL_SLOTS];
+	int			anY[SPELLSEL_SLOTS];
+	int			anSkill[SPELLSEL_SLOTS];
+	int			anOwner[SPELLSEL_SLOTS];
+	BYTE		bCount;
+	DWORD		dwMode;
 };
 
 #pragma pack(pop)
@@ -57,7 +56,7 @@ static void __fastcall UISpellselDrawLeftKeyNames(const SKILLSTXT *ptSkillTxt, i
 static void __fastcall UISpellselDrawRightKeyNames(const SKILLSTXT *ptSkillTxt, int nOwner, int nX, int nY);
 static BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeight);
 
-/* STAND-IN: dead function: 1.14d has it without a caller (004a8a20), first of this file; line 573 behind it is 1.10's */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); 1.14d has it without a caller (004a8a20), first of this file; line 573 behind it is 1.10's */
 DWORD __fastcall UISpellselGetSeven(void)
 {
 	return 7;
@@ -930,7 +929,7 @@ void __fastcall UISpellselSetKeyBinding(DWORD dwKey, int nSkill, DWORD dwHand, i
 	sganSpellSelKeyOwner[dwKey] = nOwner;
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place; 1.10's slots, owner and message from UISpellselBindKeyAtPointer */
+/* STAND-IN: dead function: no caller in 1.10 (its only caller, UISpellselBindFreeKeys, is dropped as well); in the image until 1.06b, without a caller in 1.14d at the same place; 1.10's slots, owner and message from UISpellselBindKeyAtPointer */
 static void __fastcall UISpellselBindKey(int nKey, int nSlot)
 {
 	if (nKey < SPELLSEL_KEYS && sganKeySkill[nKey] == -1)

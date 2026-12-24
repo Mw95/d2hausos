@@ -1,4 +1,3 @@
-/* The statement logic of SelectSetUnit, SelectFindSkillTarget with its helpers and SelectFindUnitAhead follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Client\\GAME\\Select.cpp"
 #include "../D2Client.h"
 #include "../DataTbls.h"
@@ -477,7 +476,7 @@ void __fastcall SelectUpdateUnderCursor(void)
 	SelectSetUnit(ptBest);
 }
 
-/* STAND-IN: dead function: in the image until 1.06b, without a caller in 1.14d at the same place (line gap 79 - 769 equal) */
+/* STAND-IN: dropped function: not known if 1.10 calls it (an expanded call leaves the same bytes); in the image until 1.06b, without a caller in 1.14d at the same place (line gap 79 - 769 equal) */
 BOOL __fastcall SelectTestSelected(void)
 {
 	return sgfSelected;
@@ -525,7 +524,7 @@ static __inline UNIT *SelectFindUnitNear(SKILL *hSkill, UNIT *ptSelected, DWORD 
 		*pdwX = ClientUnitGetX(ptSelected);
 		*pdwY = ClientUnitGetY(ptSelected);
 	}
-	dwFlags = MONSTATS_TESTFLAG(ptSkill, SKILLSTXT_FLAG_TargetCorpse) ? 0x3002 : 0x2003;
+	dwFlags = MONSTATS_TESTFLAG(ptSkill, SKILLSTXT_FLAG_TargetCorpse) ? 12290 : 8195;
 	pfnFind = NULL;
 #line 769
 	if (SkillsGetNodeType(hSkill, D2_THIS_FILE, __LINE__) == 90)

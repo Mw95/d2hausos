@@ -1,4 +1,3 @@
-/* The statement logic of the start item functions, those of the corpses, PlayerIsBusy, PlayerNewIntros and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\PLAYER\\Player.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -46,7 +45,7 @@ void __fastcall PlayerNewIntros(GAME *ptGame, UNIT *hPlayer)
 	}
 }
 
-void __fastcall PlayerInitUnit(GAME *ptGame, UNIT *hUnit  , DWORD dwUnitId)
+void __fastcall PlayerInitUnit(GAME *ptGame, UNIT *hUnit, DWORD dwUnitId)
 {
 #line 71
 	D2ASSERT(hUnit);
@@ -149,7 +148,7 @@ void __fastcall PlayerFreeAll(GAME *ptGame)
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00534ab0): LevelClearRoomTargets is its only user */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names SUnitGetTarget), dropped by the link; 1.14d still has it here (00534ab0): LevelClearRoomTargets is its only user */
 void __fastcall PlayerClearTarget(GAME *ptGame, UNIT *hPlayer, UNIT *hTarget)
 {
 	if (hTarget == SUnitGetTarget(ptGame, hPlayer))
@@ -189,7 +188,7 @@ static __inline BOOL __fastcall PlayerEquipNewItem(UNIT *hItem, UNIT *hPlayer, G
 	return ITEMSModeEquipCursorItem(ptGame, hPlayer, dwItemId, ITEMSGetCategory(hItem), TRUE, &nResult) != 0;
 }
 
-static BOOL PlayerItemToBelt(GAME *ptGame, UNIT *hPlayer  , UNIT *hItem  )
+static BOOL PlayerItemToBelt(GAME *ptGame, UNIT *hPlayer, UNIT *hItem)
 {
 	int nResult;
 
@@ -406,7 +405,7 @@ void __fastcall PlayerInteractStart(GAME *ptGame, UNIT *hUnit)
 	SCmdSendInteractionStop(SUnitGetClient(hUnit, D2_THIS_FILE, __LINE__), 98, 6, 0, 0);
 }
 
-void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom  , DWORD dwUnitId, COLPOINT *ptCoord)
+void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom, DWORD dwUnitId, COLPOINT *ptCoord)
 {
 	UNIT *hDeadBody;
 	int nItem;
@@ -431,7 +430,7 @@ void __fastcall PlayerPlaceDeadBody(GAME *ptGame, GAMEROOM *hRoom  , DWORD dwUni
 		SCmdSendAllCorpse(ptGame, nItem, dwUnitId, 1);
 }
 
-void __fastcall PlayerSetPortalId(UNIT *hPlayer  , DWORD dwPortalId)
+void __fastcall PlayerSetPortalId(UNIT *hPlayer, DWORD dwPortalId)
 {
 	PLRINFO *ptPlayerInfo;
 
@@ -443,7 +442,7 @@ void __fastcall PlayerSetPortalId(UNIT *hPlayer  , DWORD dwPortalId)
 	ptPlayerInfo->dwPortalId = dwPortalId;
 }
 
-DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer  )
+DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer)
 {
 	PLRINFO *ptPlayerInfo;
 
@@ -455,7 +454,7 @@ DWORD __fastcall PlayerGetPortalId(UNIT *hPlayer  )
 	return ptPlayerInfo->dwPortalId;
 }
 
-void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer  )
+void __fastcall PlayerRemovePortal(GAME *ptGame, UNIT *hPlayer)
 {
 	PLRINFO *ptPlayerInfo;
 	UNIT *hPortal;
@@ -560,7 +559,7 @@ BOOL __fastcall PlayerSetClientPair(GAME *ptGame, UNIT *hPlayer, int nIndex, DWO
 
 static int sgnPlayersOverride;
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (005356f0, 00535730) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function of the file names DungeonRoomGetLevelId), dropped by the link; 1.14d still has it here (005356f0, 00535730) */
 struct PLAYERLEVELARG
 {
 	int			nCount;
@@ -759,7 +758,7 @@ void __fastcall PlayerPetsTestAnyPlayerEach(GAME *ptGame, UNIT *hUnit, void *pAr
 		ptArg->bFound = TRUE;
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00535b50, 00535b80): the counterpart of PlayerPetsTestAnyPlayer */
+/* STAND-IN: dead function: no caller in 1.10 (the first is a callback and would have stayed), dropped by the link; 1.14d still has it here (00535b50, 00535b80): the counterpart of PlayerPetsTestAnyPlayer */
 void __fastcall PlayerTestHostileEach(GAME *ptGame, UNIT *hUnit, void *pArg)
 {
 	PETTESTARG *ptArg = (PETTESTARG *)pArg;

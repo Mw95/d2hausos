@@ -1,4 +1,3 @@
-/* The statement logic of the functions of the cube, PlrTradeRestoreInventory, PlrTradeCanAddItem, PlrTradeCopyName, PlrTradeMoveItems, PlrTradeCommand, PlrTradeCubeCheckInput and the functions without a caller follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #define D2_THIS_FILE "C:\\projects\\D2\\head\\Diablo2\\Source\\D2Game\\Player\\PlrTrade.cpp"
 #include "../D2game.h"
 #include "D2Macros.h"
@@ -25,11 +24,11 @@ static void __fastcall PlrTradeReset(GAME *ptGame, UNIT *hUnit, UNIT *hOther, PL
 
 static BYTE __fastcall PlrTradeMoveItems(GAME *ptGame, UNIT *hFrom, UNIT *hTo);
 
-#define CUBEOUT_ITEM		0xFC
-#define CUBEOUT_TYPE		0xFD
-#define CUBEOUT_USEITEM		0xFE
-#define CUBEOUT_USETYPE		0xFF
-#define CODE_NONE		0x20202020
+#define CUBEOUT_ITEM		252
+#define CUBEOUT_TYPE		253
+#define CUBEOUT_USEITEM		254
+#define CUBEOUT_USETYPE		255
+#define CODE_NONE		538976288
 #define INVPAGE_TRADE		2
 #define INVPAGE_CUBE		3
 #define TRADE_DATA_SIZE		8192
@@ -41,18 +40,18 @@ WORD __fastcall ITEMSChooseRareAffix(UNIT *hItem, BOOL fPrefix);
 
 struct CUBESETUP
 {
- 	UNIT		*hItem;
- 	DWORD		dwClassId;
- 	int			nLevel;
+	UNIT		*hItem;
+	DWORD		dwClassId;
+	int			nLevel;
 };
 typedef struct CUBESETUP CUBESETUP;
 
 struct CUBEPROPERTY
 {
- 	int			nMod;
- 	int			nParam;
- 	int			nMin;
- 	int			nMax;
+	int			nMod;
+	int			nParam;
+	int			nMin;
+	int			nMax;
 };
 typedef struct CUBEPROPERTY CUBEPROPERTY;
 
@@ -126,7 +125,7 @@ BOOL __fastcall PlrTradeCubeCheckInput(GAME *ptGame, void *hInventory, CUBEMAINT
 	if (nNumber <= 0)
 		nNumber = 1;
 	ptInputStats = NULL;
-	if ((ptIn->wFlags & 1) && ptIn->wClass != 0xFFFF)
+	if ((ptIn->wFlags & 1) && ptIn->wClass != 65535)
 		ptInputStats = ItemTblsGetItemStats(ptIn->wClass);
 	nItems = 0;
 	for (ptNode = INVENTORYGetCategoryListHead(hInventory); ptNode; )
@@ -142,7 +141,7 @@ BOOL __fastcall PlrTradeCubeCheckInput(GAME *ptGame, void *hInventory, CUBEMAINT
 		dwCode = ITEMSGetTypeCode(hItem);
 		if (ptIn->wFlags & 1)
 		{
-			if (ptIn->wClass != 0xFFFF)
+			if (ptIn->wClass != 65535)
 			{
 				if (ptIn->wFlags & 128)
 				{
@@ -201,22 +200,22 @@ BOOL __fastcall PlrTradeCubeCheckInput(GAME *ptGame, void *hInventory, CUBEMAINT
 			if (!ITEMSTestEthereal(hItem))
 				continue;
 		}
-		if (ptIn->wFlags & 0x100)
+		if (ptIn->wFlags & 256)
 		{
 			if (dwCode != ptItemStats->normcode)
 				continue;
 		}
-		else if (ptIn->wFlags & 0x200)
+		else if (ptIn->wFlags & 512)
 		{
 			if (dwCode != ptItemStats->ubercode)
 				continue;
 		}
-		else if (ptIn->wFlags & 0x400)
+		else if (ptIn->wFlags & 1024)
 		{
 			if (dwCode != ptItemStats->ultracode)
 				continue;
 		}
-		if ((ptIn->wFlags & 0x800) && (ITEMSDataGetFlags(hItem) & 0x4000000))
+		if ((ptIn->wFlags & 2048) && (ITEMSDataGetFlags(hItem) & 67108864))
 			continue;
 		if (ptRecipe->op == 28 && ptItemStats->quest && ptItemStats->questdiffcheck && StatsUnitGetValue(hItem, STATS_QUESTITEMDIFFICULTY, 0) < ptGame->bDifficultyLevel)
 			continue;
@@ -282,7 +281,7 @@ BOOL __fastcall PlrTradeCubeCheckInput(GAME *ptGame, void *hInventory, CUBEMAINT
 							}
 						}
 					}
-					else if (ptRecipe->tOutput[0].tItem.wFlags & 0x100)
+					else if (ptRecipe->tOutput[0].tItem.wFlags & 256)
 					{
 						if (ptItemStats->ultracode != CODE_NONE)
 						{
@@ -313,7 +312,7 @@ BOOL __fastcall PlrTradeCubeCheckInput(GAME *ptGame, void *hInventory, CUBEMAINT
 							}
 						}
 					}
-					else if (ptRecipe->tOutput[0].tItem.wFlags & 0x100)
+					else if (ptRecipe->tOutput[0].tItem.wFlags & 256)
 					{
 						if (ptItemStats->ultracode != CODE_NONE)
 						{
@@ -620,7 +619,7 @@ lbMade:
 					ITEMSModsApplyAffixProperty(hItem, &tProperty, ptGame->fExpansion);
 				}
 			}
-			if (ptOutput->tItem.wFlags & 0x200)
+			if (ptOutput->tItem.wFlags & 512)
 			{
 				if (ITEMSGetTypeStackable(hItem) && ptOutput->tItem.bQuantity > 0)
 				{
@@ -638,7 +637,7 @@ lbMade:
 						StatsUnitSetValue(hItem, STATS_DURABILITY, nMaxDurability, 0);
 				}
 			}
-			if (ptOutput->tItem.wFlags & 0x400)
+			if (ptOutput->tItem.wFlags & 1024)
 				ITEMSModeRestoreCharges(ptGame, hUnit, hItem);
 			if (ptOutput->tItem.wFlags & 2)
 			{
@@ -1998,7 +1997,7 @@ void __fastcall PlrTradeUpdate(GAME *ptGame, UNIT *hUnit, DWORD dwArg1, DWORD dw
 	}
 }
 
-/* STAND-IN: dead function: no caller in 1.10, dropped by the link; 1.14d still has it here (00568d10) */
+/* STAND-IN: dead function: no caller in 1.10 (no live function has its calls together), dropped by the link; 1.14d still has it here (00568d10) */
 void __fastcall PlrTradeRestore(GAME *ptGame, UNIT *hUnit)
 {
 	PlrTradeCreate(ptGame, hUnit);

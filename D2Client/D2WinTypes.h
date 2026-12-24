@@ -9,31 +9,31 @@ typedef struct D2CEL D2CEL;
 
 struct D2UNITINFO
 {
- 	DWORD		dwUnitToken;
- 	DWORD		dwComponentToken;
- 	DWORD		dwVariantToken;
- 	DWORD		dwModeToken;
- 	DWORD		dwWClassToken;
- 	const char	*pszFileName;
+	DWORD		dwUnitToken;
+	DWORD		dwComponentToken;
+	DWORD		dwVariantToken;
+	DWORD		dwModeToken;
+	DWORD		dwWClassToken;
+	const char	*pszFileName;
 };
 
 struct D2CELCONTEXT
 {
- 	D2CEL		*hCel;
- 	HCELFILE	hCelFile;
- 	DWORD		dwFrame;
- 	DWORD		dwDirection;
- 	DWORD		field_10;
- 	DWORD		dwCelsPerDirection;
- 	DWORD		dwFlags;
- 	BYTE		bUnitFlags;
- 	BYTE		bComponent;
- 	BYTE		unobserved_1e[2];
- 	DWORD		dwUnitType;
- 	DWORD		dwClassId;
- 	DWORD		dwMode;
- 	DWORD		dwOverlayClass;
- 	D2UNITINFO	tUnitInfo;
+	D2CEL		*hCel;
+	HCELFILE	hCelFile;
+	DWORD		dwFrame;
+	DWORD		dwDirection;
+	DWORD		field_10;
+	DWORD		dwCelsPerDirection;
+	DWORD		dwFlags;
+	BYTE		bUnitFlags;
+	BYTE		bComponent;
+	BYTE		unobserved_1e[2];
+	DWORD		dwUnitType;
+	DWORD		dwClassId;
+	DWORD		dwMode;
+	DWORD		dwOverlayClass;
+	D2UNITINFO	tUnitInfo;
 };
 
 enum
@@ -57,13 +57,13 @@ typedef struct _PARAMS _PARAMS;
 
 struct _PARAMS
 {
- 	D2WINCONTROL	*window;
- 	DWORD		dwMessage;
- 	DWORD		dwWParam;
- 	DWORD		dwLParam;
- 	DWORD		unobserved_10[2];
- 	DWORD		dwHandled;
- 	DWORD		dwResult;
+	D2WINCONTROL	*window;
+	DWORD		dwMessage;
+	DWORD		dwWParam;
+	DWORD		dwLParam;
+	DWORD		unobserved_10[2];
+	DWORD		dwHandled;
+	DWORD		dwResult;
 };
 
 typedef BOOL (__stdcall *PFNWINMSG)(_PARAMS *ptMsg);
@@ -71,22 +71,22 @@ typedef BOOL (__fastcall *PFNWINCONTROL)(D2WINCONTROL *ptControl);
 
 struct D2WINCONTROL
 {
- 	int			eType;
- 	HCELFILE	hCelFile;
- 	DWORD		dwFlags;
- 	int			nX;
- 	int			nY;
- 	int			nWidth;
- 	int			nHeight;
- 	PFNWINCONTROL	pfnDraw;
- 	PFNWINCONTROL	pfnUpdate;
- 	PFNWINMSG	pfnMouseDown;
- 	PFNWINMSG	pfnMouseUp;
- 	PFNWINMSG	pfnChar;
- 	PFNWINMSG	pfnKey;
- 	PFNWINMSG	pfnCallback;
- 	PFNWINCONTROL	pfnHitTest;
- 	D2WINCONTROL	*ptNextChild;
+	int			eType;
+	HCELFILE	hCelFile;
+	DWORD		dwFlags;
+	int			nX;
+	int			nY;
+	int			nWidth;
+	int			nHeight;
+	PFNWINCONTROL	pfnDraw;
+	PFNWINCONTROL	pfnUpdate;
+	PFNWINMSG	pfnMouseDown;
+	PFNWINMSG	pfnMouseUp;
+	PFNWINMSG	pfnChar;
+	PFNWINMSG	pfnKey;
+	PFNWINMSG	pfnCallback;
+	PFNWINCONTROL	pfnHitTest;
+	D2WINCONTROL	*ptNextChild;
 };
 
 enum
@@ -100,8 +100,8 @@ enum
 
 struct D2WINFONTDESC
 {
- 	DWORD		dwFont;
- 	DWORD		dwColor;
+	DWORD		dwFont;
+	DWORD		dwColor;
 };
 
 enum
@@ -135,23 +135,23 @@ enum
 
 struct D2WINEDITBOX : D2WINCONTROL
 {
- 	int			nTextMarginX;
- 	int			nTextMarginY;
- 	int			nMaxTextLength;
- 	int			nFirstShown;
- 	int			nLastShown;
- 	int			nSelectionStart;
- 	int			nSelectionEnd;
- 	Unicode		wszText[256];
- 	int			nCaretPos;
- 	DWORD		dwEditBoxFlags;
- 	PFNEDITRETURN	pfnEditReturn;
- 	PFNEDITKEY	pfnEditKey;
- 	PFNEDITPOST	pfnEditPost;
- 	D2WINFONTDESC	tFont;
- 	D2WINEDITBOX	*ptNextBox;
- 	D2WINEDITBOX	*ptPrevBox;
- 	BOOL		fMouseDown;
+	int			nTextMarginX;
+	int			nTextMarginY;
+	int			nMaxTextLength;
+	int			nFirstShown;
+	int			nLastShown;
+	int			nSelectionStart;
+	int			nSelectionEnd;
+	Unicode		wszText[256];
+	int			nCaretPos;
+	DWORD		dwEditBoxFlags;
+	PFNEDITRETURN	pfnEditReturn;
+	PFNEDITKEY	pfnEditKey;
+	PFNEDITPOST	pfnEditPost;
+	D2WINFONTDESC	tFont;
+	D2WINEDITBOX	*ptNextBox;
+	D2WINEDITBOX	*ptPrevBox;
+	BOOL		fMouseDown;
 };
 
 #pragma pack(push, 1)
@@ -181,8 +181,8 @@ enum
 struct Unicode;
 struct D2WINFONTLINE
 {
- 	Unicode		*pwszText;
- 	D2WINFONTLINE	*ptNext;
+	Unicode		*pwszText;
+	D2WINFONTLINE	*ptNext;
 };
 
 #endif

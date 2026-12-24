@@ -1,4 +1,3 @@
-/* The statement logic of CritterSpawnNear, CritterSpawnInRoom, CritterSpawnRoom and the parts of CritterUpdate follows redivivus (https://github.com/jaenster/redivivus), MIT License, Copyright (c) 2026 the Redivivus contributors; licence text: LICENSE-redivivus. */
 #include "D2Client.h"
 #include "DataTbls.h"
 #include "TblInlines.h"

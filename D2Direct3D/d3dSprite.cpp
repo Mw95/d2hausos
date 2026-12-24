@@ -11,29 +11,29 @@
 
 struct D2CELCONTEXT
 {
- 	D2CEL		*hCel;
- 	BYTE		unobserved_04[28];
- 	DWORD		dwUnitType;
- 	int			nClassId;
- 	DWORD		dwMode;
- 	BYTE		unobserved_2c[24];
- 	const char	*pszFileName;
+	D2CEL		*hCel;
+	BYTE		unobserved_04[28];
+	DWORD		dwUnitType;
+	int			nClassId;
+	DWORD		dwMode;
+	BYTE		unobserved_2c[24];
+	const char	*pszFileName;
 };
 
 struct D3DSPRITEINFO
 {
- 	D2CELCONTEXT *ptCelContext;
- 	int			nWidth;
- 	int			nHeight;
- 	int			nXOffset;
- 	int			nYOffset;
- 	int			nTexWidth;
- 	int			nTexHeight;
- 	int			nTexSize;
- 	float		flLeftU;
- 	float		flRightU;
- 	float		flTopV;
- 	float		flBottomV;
+	D2CELCONTEXT *ptCelContext;
+	int			nWidth;
+	int			nHeight;
+	int			nXOffset;
+	int			nYOffset;
+	int			nTexWidth;
+	int			nTexHeight;
+	int			nTexSize;
+	float		flLeftU;
+	float		flRightU;
+	float		flTopV;
+	float		flBottomV;
 };
 
 D3DCACHE gatTextureCache[3] = { 0 };
