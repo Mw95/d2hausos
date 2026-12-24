@@ -160,10 +160,8 @@ void __fastcall UIGuildStoneDrawPanel(void)
 	int nTop, nLast;
 	int nWidth;
 	int nLength;
-	int i;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	if (!sghGuildStoneBckg)
 		return;
@@ -197,8 +195,7 @@ void __fastcall UIGuildStoneDrawPanel(void)
 			GuildEmblemDrawChosen();
 		else
 		{
-			for (i = 0; i < 18; i++)
-				((DWORD *)&tIconContext)[i] = 0;
+			memset(&tIconContext, 0, sizeof(tIconContext));
 			abColors[1] = 10;
 			abColors[2] = 5;
 			tIconContext.hCelFile = sghGuildStoneIcon;
@@ -344,8 +341,7 @@ void __fastcall UIGuildStoneDrawPanel(void)
 		if (sgnGuildStoneMembers > 11)
 		{
 			sgnGuildStoneThumbStart = 0;
-			for (i = 0; i < 18; i++)
-				((DWORD *)&tIconContext)[i] = 0;
+			memset(&tIconContext, 0, sizeof(tIconContext));
 			tIconContext.dwDirection = 0;
 			tIconContext.hCelFile = sghGuildStoneScrollBar;
 			nStep = 1408 / sgnGuildStoneMembers;
@@ -479,7 +475,6 @@ static void __fastcall UIGuildStoneDrawMember(DWORD dwMember, int nRow, BOOL fSe
 	DWORD dwColor;
 	__int64 nValue;
 	int nX, nY;
-	int i;
 
 	D2CommonGuildsMemberSnapshot(dwMember, &tCopy);
 	fLeader = FALSE;
@@ -527,8 +522,7 @@ static void __fastcall UIGuildStoneDrawMember(DWORD dwMember, int nRow, BOOL fSe
 		_i64toa(nValue, szNumber, 10);
 		D2LangUnicodetoUnicode(wszNumber, szNumber, 1024);
 		UIGuildStoneDrawText(wszNumber, nX, nY, dwColor, fLeader);
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghGuildStoneClickBox;
 		tCelContext.dwFrame = fRank1 != 0;
 		nY = sgnGuildStoneRowH * nRow + sgnGuildStoneListY + sgnGuildStoneRowY;
@@ -1097,12 +1091,10 @@ DWORD __fastcall UIGuildStoneDrawEmblem(BYTE nIcon, BYTE bColor1, BYTE bColor2)
 	D2CELCONTEXT tCelContext;
 	BYTE abColors[256];
 	HCELFILE hCelFile;
-	int i;
 
 	hCelFile = GuildEmblemGetPicture(nIcon);
 	abColors[2] = bColor2;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCelFile;
 	abColors[1] = bColor1;
 	tCelContext.dwDirection = 0;

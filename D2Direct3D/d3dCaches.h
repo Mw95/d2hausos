@@ -41,7 +41,7 @@ struct D3DTEXCACHEITEM
 	D3DTEXCACHEITEM *ptPrev;
 };
 
-struct D3DTILECOMP
+struct D2TILECOMP
 {
 	short sOffsetX;
 	short sOffsetY;
@@ -52,14 +52,14 @@ struct D3DTILECOMP
 	BYTE *ptData;
 };
 
-struct D3DTILE
+struct D2TILE
 {
 	int nType;
 	BYTE unobserved_04[66 - 4];
 	short sCacheIndex;
 	BYTE unobserved_44[80 - 68];
 	int nCompCount;
-	D3DTILECOMP *ptCompArray;
+	D2TILECOMP *ptCompArray;
 };
 
 extern D3DCACHE gtFloorCache;
@@ -88,9 +88,9 @@ extern BYTE gbVertexBlue;
 
 void WINAPI D3DBlocksOpen(void);
 void WINAPI D3DBlocksClose(void);
-void __fastcall D3DTileFreed(D3DTILE *pTile);
-BOOL __fastcall D3DBindTile(D3DTILE *pTile);
-void __fastcall D3DBindTileComp(D3DTILECOMP *ptTileComp);
+void __fastcall D3DTileFreed(D2TILE *pTile);
+BOOL __fastcall D3DBindTile(D2TILE *pTile);
+void __fastcall D3DBindTileComp(D2TILECOMP *ptTileComp);
 DWORD __fastcall D3DCreateDebugFont(DWORD dwBase);
 void WINAPI D3DFreeDebugFont(void);
 DWORD WINAPI D3DGetDrawCtxFlag(void);

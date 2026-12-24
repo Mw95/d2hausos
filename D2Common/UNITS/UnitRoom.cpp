@@ -1,10 +1,9 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\UNITS\\UnitRoom.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
-void __stdcall UnitRoomRemoveFromChangedList(PTUNIT hUnit);
-void __stdcall UnitRoomRemoveUnit(PTUNIT hUnit);
 
 #define DungeonTestRoomGame(hRoom, nX, nY) \
 	((nX) >= (hRoom)->tRect.nX && (nX) < (hRoom)->tRect.nX + (hRoom)->tRect.nWidth && \
@@ -42,9 +41,9 @@ void __stdcall AddUnitToRoom(PTUNIT ptUnit, PTDUNGEONROOM hRoom)
 #line 41
 	D2ASSERT(hRoom);
 
-	D2CommonDungeonRoomCopyRects(hRoom, atCopy);
-	nX = (int)D2CommonUnitGetX(ptUnit);
-	nY = (int)D2CommonUnitGetY(ptUnit);
+	DungeonRoomCopyRects((PTGAMEROOM)hRoom, atCopy);
+	nX = (int)UnitGetX(ptUnit);
+	nY = (int)UnitGetY(ptUnit);
 	UnitRoomAssertInRoom(hRoom, nX, nY);
 
 	for (ptWalk = hRoom->ptUnitFirst; ptWalk != NULL; ptWalk = ptWalk->ptRoomNext)
@@ -58,8 +57,8 @@ void __stdcall AddUnitToRoom(PTUNIT ptUnit, PTDUNGEONROOM hRoom)
 	ptUnit->ptRoomNext = *pptUnitFirst;
 	*pptUnitFirst = ptUnit;
 
-	hPathRoom = (PTDUNGEONROOM)D2CommonUnitGetPathRoom(ptUnit);
-	if (hPathRoom != NULL && !D2CommonDungeonRoomTestSkipsChangedList(hPathRoom))
+	hPathRoom = (PTDUNGEONROOM)UnitGetPathRoom(ptUnit);
+	if (hPathRoom != NULL && !DungeonRoomTestSkipsChangedList(hPathRoom))
 	{
 		dwFlags = ptUnit->dwFlags0;
 		if (!(dwFlags & 8192))
@@ -76,11 +75,11 @@ void __stdcall AddUnitToRoom(PTUNIT ptUnit, PTDUNGEONROOM hRoom)
 	switch (ptUnit->eType)
 	{
 	case UNIT_PLAYER:
-		D2CommonDungeonRoomIncPlayerUnits(hRoom);
+		DungeonRoomIncPlayerUnits(hRoom);
 		break;
 	case UNIT_MONSTER:
-		if (D2CommonStatsUnitGetAlignment(ptUnit) == 0)
-			D2CommonDungeonRoomIncPlayerUnits(hRoom);
+		if (StatsUnitGetAlignment(ptUnit) == 0)
+			DungeonRoomIncPlayerUnits(hRoom);
 		break;
 	}
 }
@@ -93,10 +92,10 @@ void __stdcall UnitRoomAddToChangedList(PTUNIT hUnit)
 	DWORD dwResult;
 
 	UnitRoomAssertChangedListUnit(hUnit);
-	hRoom = (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit);
+	hRoom = (PTDUNGEONROOM)UnitGetPathRoom(hUnit);
 	if (hRoom == NULL)
 		return;
-	dwResult = D2CommonDungeonRoomTestSkipsChangedList(hRoom);
+	dwResult = DungeonRoomTestSkipsChangedList(hRoom);
 	if (dwResult)
 		return;
 	dwFlags = hUnit->dwFlags0;
@@ -109,7 +108,6 @@ void __stdcall UnitRoomAddToChangedList(PTUNIT hUnit)
 	hUnit->ptChangedNext = *pptUnitFirst;
 	*pptUnitFirst = hUnit;
 }
-#line 98
 
 void __stdcall UnitRoomSortByTileY(PTDUNGEONROOM ptRoom)
 {
@@ -129,8 +127,8 @@ void __stdcall UnitRoomSortByTileY(PTDUNGEONROOM ptRoom)
 		fMoved = FALSE;
 		while (ptNext != NULL)
 		{
-			nY = D2CommonUnitGetScreenY(ptCur);
-			if (nY > (int)D2CommonUnitGetScreenY(ptNext))
+			nY = UnitGetScreenY(ptCur);
+			if (nY > (int)UnitGetScreenY(ptNext))
 			{
 				if (ptPrev != NULL)
 					ptPrev->ptRoomNext = ptNext;
@@ -161,9 +159,9 @@ void __stdcall UnitRoomLeave(PTUNIT ptUnit)
 	if (ptUnit->eType == UNIT_OBJECT || ((int)ptUnit->eType > UNIT_MISSILE && (int)ptUnit->eType <= UNIT_ROOMTILE))
 	{
 		ptPath = ptUnit->ptPath;
-		if (ptPath->dwRoom != 0)
+		if (ptPath->hRoom != 0)
 			UnitRoomRemoveUnit(ptUnit);
-		ptPath->dwRoom = 0;
+		ptPath->hRoom = 0;
 		return;
 	}
 	StepLeaveRoom(ptUnit->ptPath);
@@ -196,7 +194,7 @@ void __stdcall UnitRoomRemoveUnit(PTUNIT hUnit)
 
 #line 196
 	D2ASSERT(hUnit);
-	hRoom = (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit);
+	hRoom = (PTDUNGEONROOM)UnitGetPathRoom(hUnit);
 	if (hRoom == NULL)
 	{
 #line 204
@@ -223,17 +221,17 @@ void __stdcall UnitRoomRemoveUnit(PTUNIT hUnit)
 
 		switch (hUnit->eType) {
 		case UNIT_MONSTER:
-			if (D2CommonStatsUnitGetAlignment(hUnit) != 0)
+			if (StatsUnitGetAlignment(hUnit) != 0)
 				break;
 		case UNIT_PLAYER:
-			D2CommonDungeonRoomDecPlayerUnits(hRoom);
+			DungeonRoomDecPlayerUnits(hRoom);
 		}
 	}
 
 	UnitRoomRemoveFromChangedList(hUnit);
 	hUnit->dwFlags0 &= ~8192;
 	if (fFound)
-		D2CommonUnitClearPathRoom(hUnit);
+		UnitClearPathRoom(hUnit);
 }
 
 void __stdcall UnitRoomRemoveFromChangedList(PTUNIT hUnit)
@@ -245,7 +243,7 @@ void __stdcall UnitRoomRemoveFromChangedList(PTUNIT hUnit)
 
 #line 252
 	D2ASSERT(hUnit);
-	hRoom = (PTDUNGEONROOM)D2CommonUnitGetPathRoom(hUnit);
+	hRoom = (PTDUNGEONROOM)UnitGetPathRoom(hUnit);
 	if (hRoom == NULL)
 	{
 #line 263

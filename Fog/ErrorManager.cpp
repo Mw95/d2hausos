@@ -506,7 +506,7 @@ static void __cdecl ErrorManagerShutdown(void)
 	AsyncDataTimeShutdown();
 }
 
-static LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
+LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException)
 {
 	char szName[256];
 	char szTitle[256];
@@ -820,7 +820,7 @@ DWORD WINAPI ErrorManagerWatchdog(void *pParam)
 	return 0;
 }
 
-static BOOL __fastcall ErrorManagerStartWatchdog(void)
+BOOL __fastcall ErrorManagerStartWatchdog(void)
 {
 	DWORD dwThreadId;
 

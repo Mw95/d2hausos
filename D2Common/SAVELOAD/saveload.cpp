@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\SaveLoad\\saveload.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "FogImports.h"
 
@@ -57,46 +58,46 @@ PTITEMSAVE __stdcall ItemSaveGet(PTITEMSAVE ptItemSave, HUNIT hItem)
 	pdwClear = (DWORD *)&tItemSave;
 	for (i = 0; i < (int)(sizeof(ITEMSAVE) / sizeof(DWORD)); i++)
 		pdwClear[i] = 0;
-	tItemSave.bLocation = D2CommonITEMSGetCategory(hItem);
-	if (D2CommonITEMSGetTypeHasInv(hItem))
+	tItemSave.bLocation = ITEMSGetCategory(hItem);
+	if (ITEMSGetTypeHasInv(hItem))
 	{
 		dwInventory = hItem->ptInventory;
-		dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory);
+		dwNode = (DWORD)INVENTORYGetCategoryListHead((PTINVENTORY)dwInventory);
 		if (dwNode)
 		{
 			do
 			{
 				tItemSave.bNumItemsAttached++;
-				dwNode = D2CommonINVENTORYNodeGetNext(dwNode);
+				dwNode = (DWORD)INVENTORYNodeGetNext((PTINVLISTNODE)dwNode);
 			} while (dwNode);
 		}
 	}
-	tItemSave.nLevelId = (int)D2CommonITEMSGetLevelId(hItem);
+	tItemSave.nLevelId = (int)ITEMSGetLevelId(hItem);
 	tItemSave.nId = hItem->dwClassId;
 	tItemSave.bMode = (BYTE)hItem->dwMode;
-	tItemSave.bSpecMods = (BYTE)D2CommonITEMSDataGetModType(hItem);
-	if (D2CommonITEMSGetType(hItem) == 4)
-		tItemSave.nValue = D2CommonStatsUnitGetValue(hItem, 14);
+	tItemSave.bSpecMods = (BYTE)ITEMSDataGetModType(hItem);
+	if (ITEMSGetType(hItem) == 4)
+		tItemSave.nValue = StatsUnitGetValue(hItem, 14);
 	else
 	{
-		nQuantity = D2CommonStatsUnitGetValue(hItem, 70);
+		nQuantity = StatsUnitGetValue(hItem, 70);
 #line 133
 		D2ASSERT(nQuantity >= 0);
 		tItemSave.nValue = nQuantity;
 	}
-	tItemSave.dwDurability = D2CommonStatsUnitGetValue(hItem, 72);
-	tItemSave.dwMaxDurability = D2CommonStatsUnitGetBaseValue(hItem, 73);
-	tItemSave.dwX = D2CommonUnitGetX(hItem);
-	tItemSave.dwY = D2CommonUnitGetY(hItem);
-	tItemSave.nModClass = (int)D2CommonITEMSDataGetUniqueOrSetRow(hItem);
+	tItemSave.dwDurability = StatsUnitGetValue(hItem, 72);
+	tItemSave.dwMaxDurability = StatsUnitGetBaseValue(hItem, 73);
+	tItemSave.dwX = UnitGetX(hItem);
+	tItemSave.dwY = UnitGetY(hItem);
+	tItemSave.nModClass = (int)ITEMSDataGetUniqueOrSetRow(hItem);
 	tItemSave.dwInitSeed = hItem->dwInitSeed;
-	tItemSave.dwItemSeed = D2CommonITEMSGetItemSeedValue(hItem);
-	tItemSave.dwFlags = D2CommonITEMSDataGetFlags(hItem);
-	tItemSave.bPage = D2CommonITEMSDataGetPage(hItem);
-	if (D2CommonITEMSGetType(hItem) == 7)
+	tItemSave.dwItemSeed = ITEMSGetItemSeedValue(hItem);
+	tItemSave.dwFlags = ITEMSDataGetFlags(hItem);
+	tItemSave.bPage = ITEMSDataGetPage(hItem);
+	if (ITEMSGetType(hItem) == 7)
 	{
-		strcpy(tItemSave.szPlayerName, D2CommonITEMSGetNameBuffer(hItem));
-		tItemSave.bEarLevel = D2CommonITEMSDataGetEarLevel(hItem);
+		strcpy(tItemSave.szPlayerName, ITEMSGetNameBuffer(hItem));
+		tItemSave.bEarLevel = ITEMSDataGetEarLevel(hItem);
 	}
 	*ptItemSave = tItemSave;
 	return ptItemSave;
@@ -111,12 +112,12 @@ static int ItemSaveCountItems(PTINVENTORY hInventory)
 	nCount = 0;
 	if (hInventory == NULL)
 		return 0;
-	hItem = (HUNIT)D2CommonINVENTORYGetCursorItem(hInventory);
+	hItem = (HUNIT)INVENTORYGetCursorItem(hInventory);
 	if (hItem != NULL && !(hItem->dwFlags & 32768))
 		nCount = 1;
-	for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+	for (dwNode = (DWORD)INVENTORYGetCategoryListHead(hInventory); dwNode; dwNode = (DWORD)INVENTORYNodeGetNext((PTINVLISTNODE)dwNode))
 	{
-		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
+		hItem = INVENTORYNodeGetKeyA((PTINVLISTNODE)dwNode);
 #line 264
 		D2ASSERT(hItem);
 		if (!(hItem->dwFlags & 32768))
@@ -150,26 +151,26 @@ int __stdcall ItemSavePackList(PTINVENTORY hInventory, BYTE *pbBuffer, DWORD nSi
 	if (hInventory == NULL)
 		return nTotal;
 
-	dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(hInventory);
+	dwNode = (DWORD)INVENTORYGetCategoryListHead(hInventory);
 	while (dwNode)
 	{
-		hItem = (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode);
-		bLocation = D2CommonITEMSGetCategory(hItem);
-		if (D2CommonINVENTORYNodeGetCategory(dwNode) == 3 && (bLocation == 4 || bLocation == 5))
+		hItem = INVENTORYNodeGetKeyA((PTINVLISTNODE)dwNode);
+		bLocation = ITEMSGetCategory(hItem);
+		if (INVENTORYNodeGetCategory((PTINVLISTNODE)dwNode) == 3 && (bLocation == 4 || bLocation == 5))
 		{
-			dwNode = D2CommonINVENTORYNodeGetNext(dwNode);
+			dwNode = (DWORD)INVENTORYNodeGetNext((PTINVLISTNODE)dwNode);
 			continue;
 		}
 		nWritten = ItemSavePackItem(hItem, pbBuffer, nSize);
 		pbBuffer += nWritten;
 		nTotal += nWritten;
 		nSize -= nWritten;
-		dwNode = D2CommonINVENTORYNodeGetNext(dwNode);
+		dwNode = (DWORD)INVENTORYNodeGetNext((PTINVLISTNODE)dwNode);
 	}
 
-	hFirst = (HUNIT)D2CommonINVENTORYFindEquippedMatch(hInventory);
-	hLeft = (HUNIT)D2CommonINVENTORYGetLocSlot(hInventory, 4);
-	hRight = (HUNIT)D2CommonINVENTORYGetLocSlot(hInventory, 5);
+	hFirst = INVENTORYFindEquippedMatch(hInventory);
+	hLeft = INVENTORYGetLocSlot(hInventory, 4);
+	hRight = INVENTORYGetLocSlot(hInventory, 5);
 	if (hFirst != NULL)
 	{
 		if (hLeft == hFirst)
@@ -219,7 +220,7 @@ int __stdcall ItemSavePackList(PTINVENTORY hInventory, BYTE *pbBuffer, DWORD nSi
 		}
 	}
 
-	hItem = (HUNIT)D2CommonINVENTORYGetCursorItem(hInventory);
+	hItem = (HUNIT)INVENTORYGetCursorItem(hInventory);
 	if (hItem != NULL)
 		nTotal += ItemSavePackItem(hItem, pbBuffer, nSize);
 	return nTotal;
@@ -254,14 +255,14 @@ static int __fastcall ItemSavePackItem(HUNIT hItem, BYTE *pbBuffer, DWORD nSize)
 	if (tPacked.bNumItemsAttached > 0)
 	{
 		dwInventory = hItem->ptInventory;
-		for (dwNode = (DWORD)D2CommonINVENTORYGetCategoryListHead(dwInventory); dwNode; dwNode = D2CommonINVENTORYNodeGetNext(dwNode))
+		for (dwNode = (DWORD)INVENTORYGetCategoryListHead((PTINVENTORY)dwInventory); dwNode; dwNode = (DWORD)INVENTORYNodeGetNext((PTINVLISTNODE)dwNode))
 		{
 			if (nSize < sizeof(ITEMSAVE))
 			{
 #line 211
 				D2FATAL("Out of memory in save buffer.\n");
 			}
-			tNodeSave = *ItemSaveGet(&tNodeResult, (HUNIT)D2CommonINVENTORYNodeGetKeyA(dwNode));
+			tNodeSave = *ItemSaveGet(&tNodeResult, INVENTORYNodeGetKeyA((PTINVLISTNODE)dwNode));
 			*(WORD *)pbBuffer = ITEMSAVE_TAG;
 			pbBuffer += sizeof(WORD);
 			tResult = tNodeSave;
@@ -281,7 +282,7 @@ static BOOL __fastcall ItemSavePack(BYTE *pbBuffer, PTITEMSAVE ptItemSave, int n
 
 	FogBitManipInitBuffer(&tBuffer, pbBuffer, ITEMSAVE_PACKED);
 	FogBitManipWrite(&tBuffer, ptItemSave->dwFlags, 32);
-	if (D2CommonITEMSMaskFlags(ptItemSave->dwFlags, 65536))
+	if (ITEMSMaskFlags(ptItemSave->dwFlags, 65536))
 	{
 		FogBitManipWrite(&tBuffer, ptItemSave->bLocation, 5);
 #line 46
@@ -361,7 +362,7 @@ BOOL __stdcall ItemSaveUnpack(PTITEMSAVE ptItemSave, BYTE *pbBuffer)
 		((DWORD *)ptItemSave)[i] = 0;
 	FogBitManipInitBuffer(&tBuffer, pbBuffer, ITEMSAVE_PACKED);
 	ptItemSave->dwFlags = FogBitManipReadUnsigned(&tBuffer, 32);
-	if (D2CommonITEMSMaskFlags(ptItemSave->dwFlags, 65536))
+	if (ITEMSMaskFlags(ptItemSave->dwFlags, 65536))
 	{
 		ptItemSave->bLocation = (BYTE)FogBitManipReadUnsigned(&tBuffer, 5);
 		ptItemSave->nLevelId = 1;

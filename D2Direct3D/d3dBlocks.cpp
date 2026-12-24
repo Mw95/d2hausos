@@ -49,11 +49,11 @@ void WINAPI D3DBlocksClose(void)
 	}
 }
 
-BOOL __fastcall D3DBindTile(D3DTILE *pTile)
+BOOL __fastcall D3DBindTile(D2TILE *pTile)
 {
 	D3DSURFDESC ddsd;
 	D3DCACHEITEM *ptItem;
-	D3DTILECOMP *ptTileComp;
+	D2TILECOMP *ptTileComp;
 	HRESULT hResult;
 	const BYTE *pbData;
 	const BYTE *pbSrc;
@@ -71,7 +71,7 @@ BOOL __fastcall D3DBindTile(D3DTILE *pTile)
 	BOOL fResult;
 
 	fResult = FALSE;
-	if (!(!D2CMPTileCacheLoadTile(pTile, 1)))
+	if (!(!TileCacheLoadTile(pTile, 1)))
 	{
 #line 397
 		D2ASSERT(pTile->sCacheIndex >= INVALID_HARDWARE_ADDRESS);
@@ -167,7 +167,7 @@ BOOL __fastcall D3DBindTile(D3DTILE *pTile)
 	return fResult;
 }
 
-void __fastcall D3DBindTileComp(D3DTILECOMP *ptTileComp)
+void __fastcall D3DBindTileComp(D2TILECOMP *ptTileComp)
 {
 	D3DCACHEITEM *ptItem;
 	HRESULT hResult;
@@ -235,7 +235,7 @@ void __fastcall D3DBindTileComp(D3DTILECOMP *ptTileComp)
 
 }
 
-void __fastcall D3DTileFreed(D3DTILE *pTile)
+void __fastcall D3DTileFreed(D2TILE *pTile)
 {
 	int i;
 

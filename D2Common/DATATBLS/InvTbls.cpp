@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DATATBLS\\InvTbls.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -16,8 +17,8 @@ PTINVENTORYTXT __fastcall InvTblsLoad(void *pBuffer, int nBufferSize)
 			{"invRight", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, inv.Right)},
 			{"invTop", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, inv.Top)},
 			{"invBottom", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, inv.Bottom)},
-			{"gridRows", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.Rows)},
-			{"gridCols", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.Cols)},
+			{"gridRows", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.gridX)},
+			{"gridCols", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.gridY)},
 			{"gridLeft", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, grid.Left)},
 			{"gridRight", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, grid.Right)},
 			{"gridTop", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, grid.Top)},

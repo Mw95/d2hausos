@@ -137,7 +137,7 @@ static DWORD CacheCrc(const void *buffer, DWORD len)
 	D2ASSERT(buffer || !len);
 	if (!nValid)
 	{
-		StormSErrSetLastError(ERROR_INVALID_PARAMETER);
+		SErrSetLastError(ERROR_INVALID_PARAMETER);
 		return 0;
 	}
 

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DATATBLS\\MonsterTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -87,7 +88,7 @@ static __inline void MonsterTblsInitSpeeds(int nSize)
 	dwVelocity = 0;
 	for (i = 0; i < NUM_MONSTERCLASS; i++)
 	{
-		dwToken = ((PTTOKENTXT)D2CommonTokTblsGetMonsterToken(i, 0))->token;
+		dwToken = (TokTblsGetMonsterToken(i, 0))->token;
 		if (dwToken != dwLastToken)
 		{
 			dwLastToken = dwToken;
@@ -508,7 +509,7 @@ WORD *__fastcall MonsterTblsGetRandomUniqueTitle(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniqueTitle)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniqueTitle);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueTitle);
 	else
 		dwIndex = 0;
 	return gptUniqueTitleTxt[dwIndex].wszName;
@@ -519,7 +520,7 @@ WORD *__fastcall MonsterTblsGetRandomUniquePrefix(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniquePrefix)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniquePrefix);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniquePrefix);
 	else
 		dwIndex = 0;
 	return gptUniquePrefixTxt[dwIndex].wszName;
@@ -530,7 +531,7 @@ WORD *__fastcall MonsterTblsRollUniqueSuffix(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniqueSuffix)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniqueSuffix);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueSuffix);
 	else
 		dwIndex = 0;
 	return gptUniqueSuffixTxt[dwIndex].wszName;
@@ -541,7 +542,7 @@ WORD *__fastcall MonsterTblsRollUniqueAppellation(PTUNIT hUnit)
 	DWORD dwIndex;
 
 	if (gnUniqueAppellation)
-		dwIndex = D2CommonSeedRand(&hUnit->tSeed, gnUniqueAppellation);
+		dwIndex = SeedRand((struct D2SEED *)&hUnit->tSeed, gnUniqueAppellation);
 	else
 		dwIndex = 0;
 	return gptUniqueAppellationTxt[dwIndex].wszName;

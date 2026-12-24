@@ -1258,7 +1258,6 @@ static void __fastcall SCmdOnEnvCycle(BYTE *pbCmd)
 	D2ASSERT(ghAct);
 	D2CommonEnvSetCycle(ghAct, UnitGetControlRoom(), dwCycle, dwAngle, ptCmd->bAlt);
 }
-#line 2786
 
 static void __fastcall SCmdOnQuestMessage(BYTE *pbCmd)
 {
@@ -1484,8 +1483,7 @@ static void __fastcall SCmdOnMissileSpawn(BYTE *pbCmd)
 	DWORD dwLinkedUnitId = ptCmd->dwLinkedUnitId;
 
 	ptOwner = UnitGetControlUnit();
-	for (i = 0; i < (int)(sizeof(tArgs) / sizeof(DWORD)); i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.hSource = ptOwner;
 	tArgs.dwFlags = 1073741825;
 	tArgs.nX = nX;

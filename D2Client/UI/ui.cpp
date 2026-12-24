@@ -3375,11 +3375,11 @@ void __fastcall UIRegisterAutoMapHandlers(BOOL fRegister)
 	if (fRegister)
 	{
 		if (sganUiState[10])
-			WndProcRegister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+			WndProcRegister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 		return;
 	}
 	if (sganUiState[10])
-		WndProcUnregister(D2gfxWindowGetHandle(), sgatUiHandlers1010bcb0, 5);
+		WndProcUnregister(D2gfxWindowGetHandle(), (CLIENTMSGHANDLER *)sgatUiHandlers1010bcb0, 5);
 }
 
 HCELFILE __fastcall UILoadBuySellFile(void)

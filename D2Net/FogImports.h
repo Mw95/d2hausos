@@ -12,17 +12,17 @@ extern "C" DWORD __stdcall FogOrdinal10115(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10117(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10119(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10120(DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10122(DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10123(DWORD, DWORD, DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10125(DWORD, DWORD);
+extern "C" void __stdcall FogOrdinal10122(DWORD, DWORD, DWORD);
+extern "C" void __stdcall FogOrdinal10123(DWORD, DWORD, DWORD, DWORD);
+extern "C" void __stdcall FogOrdinal10125(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10126(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10127(DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10128(DWORD, DWORD, DWORD);
+extern "C" void __stdcall FogOrdinal10128(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10129(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10131(DWORD, DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10133(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10151(DWORD, DWORD);
-extern "C" DWORD __stdcall FogOrdinal10155(DWORD, DWORD);
+extern "C" void __stdcall FogOrdinal10155(DWORD, DWORD);
 extern "C" DWORD __stdcall FogOrdinal10157(DWORD);
 
 #define FogSafesockResolve(pszHost) \

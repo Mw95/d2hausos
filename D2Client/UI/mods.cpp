@@ -290,7 +290,7 @@ void __fastcall UIModsWriteSkillLines(UNIT *ptItem, WORD *pwszText, int nMax)
 WORD * __fastcall UIModsWriteUndeadDamageLine(UNIT *ptItem, WORD *pwszText, int nMax)
 {
 	Unicode wszLine[128];
-	char szNumber[12];
+	char szNumber[11];
 	const WORD *pwszEnd, *pwszSpace, *pwszPercent;
 
 	pwszEnd = (const WORD *)D2LangStrGetStringByIndex(3998);

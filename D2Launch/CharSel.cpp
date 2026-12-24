@@ -290,7 +290,6 @@ static BOOL __fastcall CharSelAdd(char *pszName, const BYTE *pbSummary)
 		gfHardcoreAvailable = TRUE;
 	return TRUE;
 }
-#line 557
 
 static __inline void CharSelClassName(Unicode *pwszDest, BYTE bClass)
 {

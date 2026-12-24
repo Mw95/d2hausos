@@ -1205,7 +1205,7 @@ static BOOL __fastcall UnitFindComponentBox(UNIT *ptUnit, DWORD dwMode, DWORD dw
 	int nOffsetY;
 	int nSize;
 
-	if (!(!GfxUtil100d2e70(ptUnit, dwComponent)))
+	if (!(!GFXUTILDoesUnitUseComponent(ptUnit, dwComponent)))
 	{
 		memset(&tCelContext, 0, sizeof(tCelContext));
 		if (!GFXUTILUnitGetCelContext(&tCelContext, ptUnit, 0, D2CommonUnitGetPathFlagByte(ptUnit), nAnimFrame, &dwOut, (BYTE)dwComponent, 0xFFFFFFFF))
@@ -1636,7 +1636,6 @@ const WORD * __fastcall UnitGetName(UNIT *ptUnit)
 		}
 		return NULL; }
 }
-#line 2274
 
 BOOL __fastcall UnitUpdateDrawColorCount(UNIT *ptUnit)
 {

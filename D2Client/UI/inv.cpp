@@ -5,7 +5,6 @@
 #include "D2Macros.h"
 #include "D2Lang.imports.h"
 
-static void __fastcall UIInvUnused01(void);
 static void __fastcall UIInvUnused02(void);
 static void __fastcall UIInvUnused03(void);
 static void __fastcall UIInvUnused04(void);
@@ -25,7 +24,6 @@ static void __fastcall UIInvUnused17(void);
 static void __fastcall UIInvUnused18(void);
 static void __fastcall UIInvUnused19(void);
 static void __fastcall UIInvUnused20(void);
-#line 8
 static DWORD sgdwInv100fabe0 = 1;
 static DWORD sgdwInv100fabe4 = 1;
 static int sgnInvTextX = -1;
@@ -512,7 +510,7 @@ void __stdcall UIInvTrophyCaseOnLButtonUp(_PARAMS *ptMsg);
 
 void __fastcall UIInvCutTextAfterTag(WORD *pwszText, const WORD *pwszTag)
 {
-	WORD wszOpen[4];
+	WORD wszOpen[3];
 	const WORD *pwszFrom;
 	int nLength;
 

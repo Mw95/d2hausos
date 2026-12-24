@@ -367,7 +367,7 @@ static BOOL __fastcall GlidePartitionTexMem(void)
 		}
 	}
 	GlideSpriteOpen();
-	D2CMPTileLibrarySetHardwareFree(GlideTileFreed);
+	TileLibrarySetHardwareFree(GlideTileFreed);
 	return TRUE;
 }
 

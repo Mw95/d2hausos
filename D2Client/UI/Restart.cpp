@@ -188,45 +188,45 @@ static BOOL __cdecl UIRestartCanNPCSpeech(void);
 static BOOL __cdecl UIRestartCanPerspective(void);
 static BOOL __cdecl UIRestartCanGamma(void);
 static BOOL __cdecl UIRestartCanAutoMapPartyNames(void);
-static void __fastcall UIRestartOnOptions(void);
+static void __fastcall UIRestartOnOptions(RESTARTMENUITEM *ptItem, DWORD dwArg);
 static void __fastcall UIRestartOnExit(DWORD dwMenuItem, HWND *phWnd);
-static void __fastcall UIRestartOnReturnToGame(void);
-static void __fastcall UIRestartOnSoundOptions(void);
-static void __fastcall UIRestartOnVideoOptions(void);
-static void __fastcall UIRestartOnAutoMapOptions(void);
-static void __fastcall UIRestartOnCfgOptions(void);
-static void __fastcall UIRestartOnPrevious(void);
-static void __fastcall UIRestartOnSound(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartSetSoundStep(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnMusic(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartSetMusicStep(RESTARTMENUITEM *ptItem);
+static void __fastcall UIRestartOnReturnToGame(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnSoundOptions(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnVideoOptions(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnAutoMapOptions(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnCfgOptions(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnPrevious(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnSound(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartSetSoundStep(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnMusic(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartSetMusicStep(RESTARTMENUITEM *ptItem, DWORD dwArg);
 BOOL __fastcall SoundChanIs3D(void);
 BOOL __fastcall SoundChanToggle3D(void);
-static void __fastcall UIRestartSet3DSound(RESTARTMENUITEM *ptItem);
+static void __fastcall UIRestartSet3DSound(RESTARTMENUITEM *ptItem, DWORD dwArg);
 BOOL __fastcall SoundChanIsEaxWanted(void);
 BOOL __fastcall SoundChanToggleEax(void);
-static void __fastcall UIRestartSetEAX(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnPositionalBias(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartSetPositionalBiasStep(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnNPCSpeech(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartLoadNPCSpeech(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnSPrevious(void);
-static void __fastcall UIRestartOnLightQuality(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartLoadLightQuality(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnBlendShadow(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartLoadBlendShadow(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnPerspective(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartLoadPerspective(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnGamma(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartLoadGamma(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnAutoMapFade(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartSetAutoMapFade(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnAutoMapCenter(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartSetAutoMapCenter(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnAutoMapParty(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartSetAutoMapParty(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartOnAutoMapPartyNames(RESTARTMENUITEM *ptItem);
-static void __fastcall UIRestartSetAutoMapPartyNames(RESTARTMENUITEM *ptItem);
+static void __fastcall UIRestartSetEAX(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnPositionalBias(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartSetPositionalBiasStep(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnNPCSpeech(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartLoadNPCSpeech(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnSPrevious(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnLightQuality(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartLoadLightQuality(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnBlendShadow(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartLoadBlendShadow(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnPerspective(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartLoadPerspective(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnGamma(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartLoadGamma(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnAutoMapFade(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartSetAutoMapFade(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnAutoMapCenter(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartSetAutoMapCenter(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnAutoMapParty(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartSetAutoMapParty(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartOnAutoMapPartyNames(RESTARTMENUITEM *ptItem, DWORD dwArg);
+static void __fastcall UIRestartSetAutoMapPartyNames(RESTARTMENUITEM *ptItem, DWORD dwArg);
 
 static struct
 {
@@ -250,7 +250,7 @@ static struct
 			0,
 			"Options",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnOptions,
+			UIRestartOnOptions,
 			NULL,
 			NULL,
 			0,
@@ -278,7 +278,7 @@ static struct
 			0,
 			"ReturnToGame",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnReturnToGame,
+			UIRestartOnReturnToGame,
 			NULL,
 			NULL,
 			0,
@@ -297,7 +297,7 @@ static struct
 			0,
 			"SoundOptions",
 			UIRestartCanSoundOptions,
-			(PFNRESTARTITEM)UIRestartOnSoundOptions,
+			UIRestartOnSoundOptions,
 			NULL,
 			NULL,
 			0,
@@ -311,7 +311,7 @@ static struct
 			0,
 			"VideoOptions",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnVideoOptions,
+			UIRestartOnVideoOptions,
 			NULL,
 			NULL,
 			0,
@@ -325,7 +325,7 @@ static struct
 			0,
 			"AutoMapOptions",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnAutoMapOptions,
+			UIRestartOnAutoMapOptions,
 			NULL,
 			NULL,
 			0,
@@ -339,7 +339,7 @@ static struct
 			0,
 			"CfgOptions",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnCfgOptions,
+			UIRestartOnCfgOptions,
 			NULL,
 			NULL,
 			0,
@@ -353,7 +353,7 @@ static struct
 			0,
 			"Previous",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnPrevious,
+			UIRestartOnPrevious,
 			NULL,
 			NULL,
 			0,
@@ -386,8 +386,8 @@ static struct
 			2,
 			"Sound",
 			UIRestartCanSound,
-			(PFNRESTARTITEM)UIRestartOnSound,
-			(PFNRESTARTITEM)UIRestartSetSoundStep,
+			UIRestartOnSound,
+			UIRestartSetSoundStep,
 			NULL,
 			21,
 			0,
@@ -400,8 +400,8 @@ static struct
 			2,
 			"Music",
 			UIRestartCanMusic,
-			(PFNRESTARTITEM)UIRestartOnMusic,
-			(PFNRESTARTITEM)UIRestartSetMusicStep,
+			UIRestartOnMusic,
+			UIRestartSetMusicStep,
 			NULL,
 			21,
 			0,
@@ -415,8 +415,8 @@ static struct
 			"3DSound",
 			UIRestartCan3DSound,
 			UIRestartOn3DSound,
-			(PFNRESTARTITEM)UIRestartSet3DSound,
-			(PFNRESTARTITEM)UIRestartSet3DSound,
+			UIRestartSet3DSound,
+			UIRestartSet3DSound,
 			2,
 			1,
 			0,
@@ -429,8 +429,8 @@ static struct
 			"EAX",
 			UIRestartCanEAX,
 			UIRestartOnEAX,
-			(PFNRESTARTITEM)UIRestartSetEAX,
-			(PFNRESTARTITEM)UIRestartSetEAX,
+			UIRestartSetEAX,
+			UIRestartSetEAX,
 			2,
 			1,
 			0,
@@ -442,8 +442,8 @@ static struct
 			2,
 			"3DBias",
 			UIRestartCan3DBias,
-			(PFNRESTARTITEM)UIRestartOnPositionalBias,
-			(PFNRESTARTITEM)UIRestartSetPositionalBiasStep,
+			UIRestartOnPositionalBias,
+			UIRestartSetPositionalBiasStep,
 			NULL,
 			21,
 			0,
@@ -456,8 +456,8 @@ static struct
 			1,
 			"NPCSpeech",
 			UIRestartCanNPCSpeech,
-			(PFNRESTARTITEM)UIRestartOnNPCSpeech,
-			(PFNRESTARTITEM)UIRestartLoadNPCSpeech,
+			UIRestartOnNPCSpeech,
+			UIRestartLoadNPCSpeech,
 			NULL,
 			3,
 			2,
@@ -470,7 +470,7 @@ static struct
 			0,
 			"SPrevious",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnSPrevious,
+			UIRestartOnSPrevious,
 			NULL,
 			NULL,
 			0,
@@ -503,8 +503,8 @@ static struct
 			1,
 			"LightQuality",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnLightQuality,
-			(PFNRESTARTITEM)UIRestartLoadLightQuality,
+			UIRestartOnLightQuality,
+			UIRestartLoadLightQuality,
 			NULL,
 			3,
 			2,
@@ -517,8 +517,8 @@ static struct
 			1,
 			"BlendShadow",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnBlendShadow,
-			(PFNRESTARTITEM)UIRestartLoadBlendShadow,
+			UIRestartOnBlendShadow,
+			UIRestartLoadBlendShadow,
 			NULL,
 			2,
 			1,
@@ -531,8 +531,8 @@ static struct
 			1,
 			"Perspective",
 			UIRestartCanPerspective,
-			(PFNRESTARTITEM)UIRestartOnPerspective,
-			(PFNRESTARTITEM)UIRestartLoadPerspective,
+			UIRestartOnPerspective,
+			UIRestartLoadPerspective,
 			NULL,
 			2,
 			1,
@@ -545,8 +545,8 @@ static struct
 			2,
 			"Gamma",
 			UIRestartCanGamma,
-			(PFNRESTARTITEM)UIRestartOnGamma,
-			(PFNRESTARTITEM)UIRestartLoadGamma,
+			UIRestartOnGamma,
+			UIRestartLoadGamma,
 			NULL,
 			21,
 			0,
@@ -559,7 +559,7 @@ static struct
 			0,
 			"SPrevious",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnSPrevious,
+			UIRestartOnSPrevious,
 			NULL,
 			NULL,
 			0,
@@ -592,9 +592,9 @@ static struct
 			1,
 			"AutoMapFade",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnAutoMapFade,
-			(PFNRESTARTITEM)UIRestartSetAutoMapFade,
-			(PFNRESTARTITEM)UIRestartSetAutoMapFade,
+			UIRestartOnAutoMapFade,
+			UIRestartSetAutoMapFade,
+			UIRestartSetAutoMapFade,
 			3,
 			0,
 			0,
@@ -606,9 +606,9 @@ static struct
 			1,
 			"AutoMapCenter",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnAutoMapCenter,
-			(PFNRESTARTITEM)UIRestartSetAutoMapCenter,
-			(PFNRESTARTITEM)UIRestartSetAutoMapCenter,
+			UIRestartOnAutoMapCenter,
+			UIRestartSetAutoMapCenter,
+			UIRestartSetAutoMapCenter,
 			2,
 			1,
 			0,
@@ -620,9 +620,9 @@ static struct
 			1,
 			"AutoMapParty",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnAutoMapParty,
-			(PFNRESTARTITEM)UIRestartSetAutoMapParty,
-			(PFNRESTARTITEM)UIRestartSetAutoMapParty,
+			UIRestartOnAutoMapParty,
+			UIRestartSetAutoMapParty,
+			UIRestartSetAutoMapParty,
 			2,
 			1,
 			0,
@@ -634,9 +634,9 @@ static struct
 			1,
 			"AutoMapPartyNames",
 			UIRestartCanAutoMapPartyNames,
-			(PFNRESTARTITEM)UIRestartOnAutoMapPartyNames,
-			(PFNRESTARTITEM)UIRestartSetAutoMapPartyNames,
-			(PFNRESTARTITEM)UIRestartSetAutoMapPartyNames,
+			UIRestartOnAutoMapPartyNames,
+			UIRestartSetAutoMapPartyNames,
+			UIRestartSetAutoMapPartyNames,
 			2,
 			1,
 			0,
@@ -648,7 +648,7 @@ static struct
 			0,
 			"SPrevious",
 			NULL,
-			(PFNRESTARTITEM)UIRestartOnSPrevious,
+			UIRestartOnSPrevious,
 			NULL,
 			NULL,
 			0,
@@ -661,7 +661,7 @@ static struct
 	},
 };
 
-static void __fastcall UIRestartOnOptions(void)
+static void __fastcall UIRestartOnOptions(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIRestartOpenMenu(0, 1);
 }
@@ -682,7 +682,7 @@ static void __fastcall UIRestartOnExit(DWORD dwMenuItem, HWND *phWnd)
 	}
 }
 
-static void __fastcall UIRestartOnReturnToGame(void)
+static void __fastcall UIRestartOnReturnToGame(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	int i;
 
@@ -700,22 +700,22 @@ static BOOL __cdecl UIRestartCanSoundOptions(void)
 	return SoundChanIsActive();
 }
 
-static void __fastcall UIRestartOnSoundOptions(void)
+static void __fastcall UIRestartOnSoundOptions(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIRestartOpenMenu(0, 2);
 }
 
-static void __fastcall UIRestartOnVideoOptions(void)
+static void __fastcall UIRestartOnVideoOptions(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIRestartOpenMenu(0, 3);
 }
 
-static void __fastcall UIRestartOnAutoMapOptions(void)
+static void __fastcall UIRestartOnAutoMapOptions(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIRestartOpenMenu(0, 4);
 }
 
-static void __fastcall UIRestartOnCfgOptions(void)
+static void __fastcall UIRestartOnCfgOptions(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	if (UIGetState(9))
 		UIChangeState(9, 1);
@@ -727,12 +727,12 @@ static BOOL __cdecl UIRestartCanSound(void)
 	return SoundChanIsActive();
 }
 
-static void __fastcall UIRestartOnSound(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnSound(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	D2SoundSetMasterVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
 }
 
-static void __fastcall UIRestartSetSoundStep(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetSoundStep(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	DWORD nVolume;
 
@@ -745,12 +745,12 @@ static BOOL __cdecl UIRestartCanMusic(void)
 	return SoundChanIsActive();
 }
 
-static void __fastcall UIRestartOnMusic(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnMusic(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	D2SoundSetMusicVolume((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
 }
 
-static void __fastcall UIRestartSetMusicStep(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetMusicStep(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	DWORD nVolume;
 
@@ -768,7 +768,7 @@ static void __fastcall UIRestartOn3DSound(RESTARTMENUITEM *ptItem, DWORD dwArg)
 	SoundChanToggle3D();
 }
 
-static void __fastcall UIRestartSet3DSound(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSet3DSound(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	ptItem->nValue = SoundChanTestMixer3D();
 }
@@ -778,12 +778,12 @@ static BOOL __cdecl UIRestartCan3DBias(void)
 	return SoundChanTestMixer3D();
 }
 
-static void __fastcall UIRestartOnPositionalBias(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnPositionalBias(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	D2SoundSetPositionalBias((int)(__int64)(100.0f / (float)(__int64)(DWORD)(ptItem->dwCount - 1) * (DWORD)ptItem->nValue));
 }
 
-static void __fastcall UIRestartSetPositionalBiasStep(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetPositionalBiasStep(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	DWORD nBias;
 
@@ -801,7 +801,7 @@ static void __fastcall UIRestartOnEAX(RESTARTMENUITEM *ptItem, DWORD dwArg)
 	SoundChanToggleEax();
 }
 
-static void __fastcall UIRestartSetEAX(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetEAX(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	ptItem->nValue = SoundChanTestMixerEax();
 }
@@ -811,7 +811,7 @@ static BOOL __cdecl UIRestartCanNPCSpeech(void)
 	return SoundChanIsActive();
 }
 
-static void __fastcall UIRestartOnNPCSpeech(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnNPCSpeech(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	D2SoundSetNpcSpeech(ptItem->nValue);
 	switch (ptItem->nValue)
@@ -831,7 +831,7 @@ static void __fastcall UIRestartOnNPCSpeech(RESTARTMENUITEM *ptItem)
 	}
 }
 
-static void __fastcall UIRestartLoadNPCSpeech(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartLoadNPCSpeech(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	ptItem->nValue = (int)D2SoundGetNpcSpeech();
 	if (!SoundChanIsActive())
@@ -854,7 +854,7 @@ static void __fastcall UIRestartLoadNPCSpeech(RESTARTMENUITEM *ptItem)
 	}
 }
 
-static void __fastcall UIRestartOnLightQuality(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnLightQuality(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	StormSRegSaveValue("Diablo II", "Light Quality", 0, ptItem->nValue);
 	switch (ptItem->nValue)
@@ -874,7 +874,7 @@ static void __fastcall UIRestartOnLightQuality(RESTARTMENUITEM *ptItem)
 	}
 }
 
-static void __fastcall UIRestartLoadLightQuality(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartLoadLightQuality(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	StormSRegLoadValue("Diablo II", "Light Quality", 0, &ptItem->nValue);
 	switch (ptItem->nValue)
@@ -894,13 +894,13 @@ static void __fastcall UIRestartLoadLightQuality(RESTARTMENUITEM *ptItem)
 	}
 }
 
-static void __fastcall UIRestartOnBlendShadow(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnBlendShadow(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	StormSRegSaveValue("Diablo II", "Blended Shadows", 0, ptItem->nValue);
 	D2GfxSetBlendShadow(ptItem->nValue);
 }
 
-static void __fastcall UIRestartLoadBlendShadow(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartLoadBlendShadow(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	StormSRegLoadValue("Diablo II", "Blended Shadows", 0, &ptItem->nValue);
 	D2GfxSetBlendShadow(ptItem->nValue);
@@ -911,13 +911,13 @@ static BOOL __cdecl UIRestartCanPerspective(void)
 	return D2GfxGetPerspectiveAllowed();
 }
 
-static void __fastcall UIRestartOnPerspective(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnPerspective(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	StormSRegSaveValue("Diablo II", "Perspective", 0, ptItem->nValue);
 	D2GfxSetPerspective(ptItem->nValue);
 }
 
-static void __fastcall UIRestartLoadPerspective(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartLoadPerspective(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	StormSRegLoadValue("Diablo II", "Perspective", 0, &ptItem->nValue);
 	if (D2GfxGetPerspectiveAllowed())
@@ -932,7 +932,7 @@ static BOOL __cdecl UIRestartCanGamma(void)
 	return D2GfxHasGammaControl();
 }
 
-static void __fastcall UIRestartOnGamma(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnGamma(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	DWORD dwGamma;
 
@@ -941,7 +941,7 @@ static void __fastcall UIRestartOnGamma(RESTARTMENUITEM *ptItem)
 	ClientDisplaySetGamma(dwGamma);
 }
 
-static void __fastcall UIRestartLoadGamma(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartLoadGamma(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	DWORD dwGamma;
 	RESTARTX87 flSteps;
@@ -960,32 +960,32 @@ static void __fastcall UIRestartLoadGamma(RESTARTMENUITEM *ptItem)
 	}
 }
 
-static void __fastcall UIRestartOnAutoMapFade(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnAutoMapFade(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIAutomapSetFades(ptItem->nValue);
 }
 
-static void __fastcall UIRestartSetAutoMapFade(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetAutoMapFade(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	ptItem->nValue = UIAutomapGetFades();
 }
 
-static void __fastcall UIRestartOnAutoMapCenter(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnAutoMapCenter(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIAutomapSetCenters((BOOL)ptItem->nValue);
 }
 
-static void __fastcall UIRestartSetAutoMapCenter(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetAutoMapCenter(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	ptItem->nValue = UIAutomapGetCenters();
 }
 
-static void __fastcall UIRestartOnAutoMapParty(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnAutoMapParty(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIAutomapSetParty((BOOL)ptItem->nValue);
 }
 
-static void __fastcall UIRestartSetAutoMapParty(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetAutoMapParty(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	ptItem->nValue = UIAutomapGetParty();
 }
@@ -995,22 +995,22 @@ static BOOL __cdecl UIRestartCanAutoMapPartyNames(void)
 	return UIAutomapGetParty();
 }
 
-static void __fastcall UIRestartOnAutoMapPartyNames(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartOnAutoMapPartyNames(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIAutomapSetPartyNames((BOOL)ptItem->nValue);
 }
 
-static void __fastcall UIRestartSetAutoMapPartyNames(RESTARTMENUITEM *ptItem)
+static void __fastcall UIRestartSetAutoMapPartyNames(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	ptItem->nValue = UIAutomapGetParty() && UIAutomapGetPartyNames();
 }
 
-static void __fastcall UIRestartOnPrevious(void)
+static void __fastcall UIRestartOnPrevious(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIRestartOpenMenu(0, 0);
 }
 
-static void __fastcall UIRestartOnSPrevious(void)
+static void __fastcall UIRestartOnSPrevious(RESTARTMENUITEM *ptItem, DWORD dwArg)
 {
 	UIRestartOpenMenu(0, 1);
 }
@@ -1304,7 +1304,6 @@ void __fastcall UIRestartInitMenus(void)
 	DWORD dwFrames;
 	int nWidth;
 	int nFrameWidth;
-	int i;
 
 	UIRestartLoadMenu(sgtRestartMenus.atMenuInfo100ff840, sgtRestartMenus.atMenuItem100ff858);
 	UIRestartLoadMenu(sgtRestartMenus.atMenuInfo10100518, sgtRestartMenus.atMenuItem10100530);
@@ -1320,8 +1319,7 @@ void __fastcall UIRestartInitMenus(void)
 	sghOptBarC = ArchiveLoadCel(szPath, 0);
 	sprintf(szPath, "%s\\UI\\Widgets\\OptSkull", "DATA\\GLOBAL");
 	sghOptSkull = ArchiveLoadCel(szPath, 0);
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UIGetPentagramFile();
 	dwFrames = D2CMPCelFileGetNumFrames(tCelContext.hCelFile);
 	nWidth = 0;
@@ -1514,15 +1512,13 @@ void __fastcall UIRestartDrawMenu(void)
 			GfxDrawRect(nFill + 261, nY - 30, 289 - nFill, 30, 0, ptItem->field_120 != 0);
 			hBar = ptItem->field_120 ? sghOptBarC : sghOptBar;
 			D2WinFontDrawCelFile(hBar, 550, nY, 2, dwMode, -1);
-			for (k = 0; k < 18; k++)
-				((DWORD *)&tKnob)[k] = 0;
+			memset(&tKnob, 0, sizeof(tKnob));
 			tKnob.hCelFile = sghOptSkull;
 			D2gfxScaleDrawCel(&tKnob, nKnob, nKnobY, -1, dwMode, 0);
 			break;
 		}
 	}
-	for (k = 0; k < 18; k++)
-		((DWORD *)&tCelContext)[k] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = UIGetPentagramFile();
 	if (sgnPentagramFrame)
 		tCelContext.dwFrame = 8 - sgnPentagramFrame;
@@ -1535,7 +1531,6 @@ void __fastcall UIRestartDrawMenu(void)
 	if (UITestAnimTickDue())
 		sgnPentagramFrame = (sgnPentagramFrame + 1) % 8;
 }
-#line 1178
 
 void __fastcall UIRestartLoadAlwaysRun(void)
 {
@@ -1587,8 +1582,7 @@ void __fastcall UIRestartDrawMiniPanel(void)
 		sgdwMiniPanelShiftLeft = FALSE;
 	if (fPanels && !fSides)
 	{
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghMiniPanel;
 		D2gfxScaleDrawCel(&tCelContext, sgdwMiniPanelSingle ? 374 : 353, 433, -1, 5, 0);
 		UIRestartSetMiniButtons(3);
@@ -1607,8 +1601,7 @@ void __fastcall UIRestartDrawMiniPanel(void)
 	}
 	if (!fPanels && !fSides)
 	{
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		tCelContext.hCelFile = sghMiniPanel;
 		D2gfxScaleDrawCel(&tCelContext, sgdwMiniPanelSingle ? 243 : 233, 433, -1, 5, 0);
 		UIRestartSetMiniButtons(2);
@@ -1646,11 +1639,9 @@ void __fastcall UIRestartDrawMiniPanel(void)
 static void __fastcall UIRestartDrawMiniPanelPic(DWORD dwState)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
 	if (!dwState)
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghMiniPanel;
 	switch (dwState)
 	{
@@ -1668,9 +1659,7 @@ static void __fastcall UIRestartDrawMiniPanelPic(DWORD dwState)
 static void __fastcall UIRestartDrawMiniButton(DWORD dwFrame, int nX, int nY, DWORD dwUnused)
 {
 	D2CELCONTEXT tCelContext;
-	int i;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sghMiniPanelBtn;
 	tCelContext.dwFrame = dwFrame;
 	D2gfxScaleDrawCel(&tCelContext, nX, nY, -1, 5, 0);
@@ -1744,16 +1733,14 @@ static void __fastcall UIRestartDrawMiniButtons(DWORD dwState)
 	{
 		if (sgadwMiniButtonsHeld[i] == 1)
 		{
-			for (k = 0; k < 18; k++)
-				((DWORD *)&tHeld)[k] = 0;
+			memset(&tHeld, 0, sizeof(tHeld));
 			tHeld.hCelFile = sghMiniPanelBtn;
 			tHeld.dwFrame = sgadwMiniButtonFrames[i] + 1;
 			D2gfxScaleDrawCel(&tHeld, sganMiniButtonX[i], sganMiniButtonY[i], -1, 5, 0);
 		}
 		else
 		{
-			for (k = 0; k < 18; k++)
-				((DWORD *)&tCelContext)[k] = 0;
+			memset(&tCelContext, 0, sizeof(tCelContext));
 			tCelContext.hCelFile = sghMiniPanelBtn;
 			tCelContext.dwFrame = sgadwMiniButtonFrames[i];
 			D2gfxScaleDrawCel(&tCelContext, sganMiniButtonX[i], sganMiniButtonY[i], -1, 5, 0);

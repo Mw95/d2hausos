@@ -351,6 +351,90 @@ BOOL __fastcall EnvTestLevelHasBubbles(void)
 	return fRet;
 }
 
+static inline void EnvUpdateRain(D2SEED *ptSeed)
+{
+	DWORD dwPhase, dwFrames, dwLeft, dwDraw;
+	int nTo, nAngle;
+
+	EnvUpdateSplashes();
+	dwPhase = sgdwEnvPhase;
+	if (!sgdwEnvPhaseLeft)
+	{
+		dwPhase++;
+		sgdwEnvPhase = dwPhase;
+		if (dwPhase == 4)
+		{
+			dwPhase = 0;
+			sgdwEnvPhase = 0;
+		}
+		dwFrames = sgadwEnvPhaseLen[dwPhase];
+		if (sgadwEnvPhaseRand[dwPhase])
+		{
+			dwDraw = D2CommonSeedRand(ptSeed, sgadwEnvPhaseRand[dwPhase]);
+			dwPhase = sgdwEnvPhase;
+		}
+		else
+			dwDraw = 0;
+		dwFrames += dwDraw;
+		sgdwEnvPhaseFrames = dwFrames;
+		sgdwEnvPhaseLeft = dwFrames;
+		switch (dwPhase)
+		{
+		case 0:
+			sgnEnvWanted = 0;
+			break;
+		case 1:
+			sgdwEnvPeak = D2CommonSeedRand(ptSeed, 224) + 32;
+			dwPhase = sgdwEnvPhase;
+			dwFrames = sgdwEnvPhaseFrames;
+			break;
+		case 2:
+			sgnEnvWanted = sgdwEnvPeak;
+			sgfEnvStorm = D2CommonSeedRand(ptSeed, 2) & 1;
+			dwPhase = sgdwEnvPhase;
+			dwFrames = sgdwEnvPhaseFrames;
+			break;
+		case 3:
+			sgfEnvStorm = 0;
+			break;
+		}
+	}
+	else
+		dwFrames = sgdwEnvPhaseFrames;
+	dwLeft = --sgdwEnvPhaseLeft;
+	if (dwPhase == 1)
+		sgnEnvWanted = (dwFrames - dwLeft) * sgdwEnvPeak / dwFrames;
+	else if (dwPhase == 3)
+		sgnEnvWanted = sgdwEnvPeak * dwLeft / dwFrames;
+	sgflEnvRain = (float)((float)sgnEnvWanted * 0.00390625f);
+	while (sgptEnvParticles->nNumUsed < sgnEnvWanted)
+		EnvAddDrop(ptSeed);
+	nTo = sgnEnvAngleTo;
+	nAngle = sgnEnvAngle;
+	if (nTo < nAngle)
+	{
+		nAngle -= 2;
+		sgnEnvAngle = nTo > nAngle ? nTo : nAngle;
+	}
+	else if (nTo > nAngle)
+	{
+		nAngle += 2;
+		sgnEnvAngle = nTo < nAngle ? nTo : nAngle;
+	}
+	if (!--sgnEnvTurn)
+	{
+		sgnEnvTurn = D2CommonSeedRand(ptSeed, 375) + 125;
+		sgnEnvAngleTo = D2CommonSeedRand(ptSeed, 71) + 92;
+	}
+	if (sgfEnvStorm)
+	{
+		if (!--sgnEnvFlash)
+			sgnEnvLightning = 1;
+	}
+	if (sgptEnvParticles->nNumUsed)
+		EnvUpdateDrops(ptSeed);
+}
+
 void __fastcall EnvUpdateWeather(void)
 {
 	UNIT *ptUnit;
@@ -358,8 +442,7 @@ void __fastcall EnvUpdateWeather(void)
 	D2SEED *ptSeed;
 	DWORD hLevel;
 	BOOL fRain, fBubbles;
-	DWORD dwTick, dwPhase, dwFrames, dwLeft, dwDraw;
-	int nTo, nAngle;
+	DWORD dwTick;
 
 	ptUnit = UnitGetControlUnit();
 	fRain = FALSE;
@@ -391,85 +474,7 @@ void __fastcall EnvUpdateWeather(void)
 		return;
 	sgdwEnvTick = dwTick;
 	if (fRain)
-	{
-		EnvUpdateSplashes();
-		dwPhase = sgdwEnvPhase;
-		if (!sgdwEnvPhaseLeft)
-		{
-			dwPhase++;
-			sgdwEnvPhase = dwPhase;
-			if (dwPhase == 4)
-			{
-				dwPhase = 0;
-				sgdwEnvPhase = 0;
-			}
-			dwFrames = sgadwEnvPhaseLen[dwPhase];
-			if (sgadwEnvPhaseRand[dwPhase])
-			{
-				dwDraw = D2CommonSeedRand(ptSeed, sgadwEnvPhaseRand[dwPhase]);
-				dwPhase = sgdwEnvPhase;
-			}
-			else
-				dwDraw = 0;
-			dwFrames += dwDraw;
-			sgdwEnvPhaseFrames = dwFrames;
-			sgdwEnvPhaseLeft = dwFrames;
-			switch (dwPhase)
-			{
-			case 0:
-				sgnEnvWanted = 0;
-				break;
-			case 1:
-				sgdwEnvPeak = D2CommonSeedRand(ptSeed, 224) + 32;
-				dwPhase = sgdwEnvPhase;
-				dwFrames = sgdwEnvPhaseFrames;
-				break;
-			case 2:
-				sgnEnvWanted = sgdwEnvPeak;
-				sgfEnvStorm = D2CommonSeedRand(ptSeed, 2) & 1;
-				dwPhase = sgdwEnvPhase;
-				dwFrames = sgdwEnvPhaseFrames;
-				break;
-			case 3:
-				sgfEnvStorm = 0;
-				break;
-			}
-		}
-		else
-			dwFrames = sgdwEnvPhaseFrames;
-		dwLeft = --sgdwEnvPhaseLeft;
-		if (dwPhase == 1)
-			sgnEnvWanted = (dwFrames - dwLeft) * sgdwEnvPeak / dwFrames;
-		else if (dwPhase == 3)
-			sgnEnvWanted = sgdwEnvPeak * dwLeft / dwFrames;
-		sgflEnvRain = (float)((float)sgnEnvWanted * 0.00390625f);
-		while (sgptEnvParticles->nNumUsed < sgnEnvWanted)
-			EnvAddDrop(ptSeed);
-		nTo = sgnEnvAngleTo;
-		nAngle = sgnEnvAngle;
-		if (nTo < nAngle)
-		{
-			nAngle -= 2;
-			sgnEnvAngle = nTo > nAngle ? nTo : nAngle;
-		}
-		else if (nTo > nAngle)
-		{
-			nAngle += 2;
-			sgnEnvAngle = nTo < nAngle ? nTo : nAngle;
-		}
-		if (!--sgnEnvTurn)
-		{
-			sgnEnvTurn = D2CommonSeedRand(ptSeed, 375) + 125;
-			sgnEnvAngleTo = D2CommonSeedRand(ptSeed, 71) + 92;
-		}
-		if (sgfEnvStorm)
-		{
-			if (!--sgnEnvFlash)
-				sgnEnvLightning = 1;
-		}
-		if (sgptEnvParticles->nNumUsed)
-			EnvUpdateDrops(ptSeed);
-	}
+		EnvUpdateRain(ptSeed);
 	else
 		sgflEnvRain = 0;
 	if (fBubbles)
@@ -695,8 +700,7 @@ void __fastcall EnvDrawCelArray(DATAARRAY *ptArray, HCELFILE *phCelFiles)
 		nShift = nSplit;
 		nLeft = 320;
 	}
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tContext)[i] = 0;
+	memset(&tContext, 0, sizeof(tContext));
 	tSplash = (ENVSPLASH *)ptArray->pbElements;
 	for (i = 0; i <= ptArray->nLastUsed; i++, tSplash++)
 	{
@@ -773,7 +777,3 @@ void __fastcall EnvShutdownStub(void)
 {
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	EnvUpdateDrops(0);
-}

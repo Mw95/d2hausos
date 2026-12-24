@@ -13,7 +13,7 @@
 
 void __stdcall GameKickClient(DWORD dwClientId);
 
-void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
+void __fastcall ProcessCltSysMessage(SRVMSG *ptMsg, DWORD dwLength)
 {
 	DWORD dwClientId;
 	GAME *ptGame;
@@ -135,7 +135,7 @@ void __fastcall ArenaSrvMsgDispatch(SRVMSG *ptMsg, DWORD dwLength)
 	}
 }
 
-void __fastcall CCmdProcess(SRVMSG *ptMsg, DWORD dwLength)
+void __fastcall ProcessClientMessage(SRVMSG *ptMsg, DWORD dwLength)
 {
 	DWORD dwClientId;
 	BYTE *pbCommand;

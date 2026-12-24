@@ -156,7 +156,6 @@ void __fastcall LevelUpDrawStatsButton(void)
 	int nScroll;
 	int nX;
 	int nWidth, nTextWidth;
-	int i;
 
 	nScroll = ScrollGetSplit();
 	if (nScroll == 1 || UIGetState(2))
@@ -165,8 +164,7 @@ void __fastcall LevelUpDrawStatsButton(void)
 		return;
 	if (UIGetState(22) && UIGetState(4))
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
@@ -189,15 +187,13 @@ void __fastcall LevelUpDrawSkillsButton(void)
 	int nScroll;
 	int nX;
 	int nWidth, nTextWidth;
-	int i;
 
 	nScroll = ScrollGetSplit();
 	if (nScroll == 1 || UIGetState(4))
 		return;
 	if (UIGetState(22) && UIGetState(1))
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;

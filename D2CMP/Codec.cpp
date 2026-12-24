@@ -2,7 +2,6 @@
 #include "D2Cmp.h"
 #include "D2Macros.h"
 #include "FogImports.h"
-#line 15
 
 #define DWORD_BITS			32
 
@@ -699,11 +698,14 @@ static BOOL __fastcall CodecNextBlock(D2DCCDIR *ptDir, D2DCCWALK *ptWalk)
 
 static BOOL __fastcall CodecFirstBlock(D2DCCDIR *ptDir, D2DCCWALK *ptWalk)
 {
+	BOOL fResult;
+
 	if (!ptDir->nNumCells)
 		return FALSE;
 	memset(ptWalk, 0, sizeof(D2DCCWALK));
 	ptWalk->nCell = -1;
-	return CodecNextBlock(ptDir, ptWalk);
+	fResult = CodecNextBlock(ptDir, ptWalk);
+	return fResult;
 }
 
 static void __fastcall CodecBuildColorMap(const BYTE *pbUsed, D2DCCMAP *ptMap, D2DCCMAP *ptColors)

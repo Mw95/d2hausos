@@ -781,8 +781,7 @@ void __fastcall UIQuestLogDraw(void)
 	BYTE fShown;
 	BYTE fDone;
 
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -1793,7 +1792,6 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	int nScroll;
 	int nRect;
 	int nWidth, nTextWidth, nX, nY;
-	int i;
 
 	if (UnitTestNoControlUnitOrDead())
 	{
@@ -1808,8 +1806,7 @@ void __fastcall UIQuestLogDrawOpenButton(void)
 	nScroll = ScrollGetSplit();
 	if (nScroll == 1 || UIGetState(15))
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;

@@ -378,8 +378,8 @@
 #define GfxUnitUpdateOverlays GfxUnitUpdateOverlays_542
 #define GfxUpdateNearSets GfxUpdateNearSets_bk0
 #define GfxUtil100d25b0 GfxUtil100d25b0_z2v
-#define GfxUtil100d2e70 GfxUtil100d2e70_ex
-#define GfxUtil100d5060 GfxUtil100d5060_9rm
+#define GFXUTILDoesUnitUseComponent GfxUtil100d2e70_ex
+#define GFXUTILGetOverlayAnimLength GfxUtil100d5060_9rm
 #define GuildEmblemDrawChosen GuildEmblemDrawChosen_akhul
 #define GuildEmblemDrawPicker GuildEmblemDrawPicker_6ey0
 #define GuildEmblemFreePictures GuildEmblemFreePictures_hyav
@@ -5259,7 +5259,7 @@ DWORD __fastcall GFXUTILUnitGetDrawInventory(UNIT *ptUnit);
 void __fastcall GFXUTILUnitGetCelSize(UNIT *ptUnit, DWORD dwDirection, DWORD dwFrame, DWORD *pdwWidth, DWORD *pdwHeight);
 BOOL __fastcall GFXUTILUnitTestCelOnScreen(UNIT *ptUnit, int nX, int nY);
 BOOL __fastcall GFXUTILCelTestOnScreen(D2CEL *hCel, int nX, int nY, BOOL fWiden);
-BOOL __fastcall GfxUtil100d2e70(UNIT *ptUnit, int eComponent);
+BOOL __fastcall GFXUTILDoesUnitUseComponent(UNIT *ptUnit, int eComponent);
 DWORD __fastcall GFXUTILUnitGetCelContext(D2CELCONTEXT *ptCelContext, UNIT *ptUnit, DWORD dwCelFile, DWORD dwDirection, DWORD dwFrame, DWORD *pdwArg6, BYTE bComponent, DWORD dwMode);
 DWORD __fastcall GFXUTILPopSlotGetCelContext(D2CELCONTEXT *ptCelContext, DWORD dwDirection, DWORD dwFrame, int eComponent, DWORD dwMode, DWORD dwWClass, GFXCOFDATA *ptCofData, MONPOPSLOT *ptSlot, MONSTATS *ptUnused9, DWORD dwVariation);
 GFXCOFHEADER *__fastcall GFXUTILCofGetHeader(BYTE *lpbCofData);
@@ -5275,6 +5275,6 @@ int __fastcall GFXUTILUnitCountComponentCels(UNIT *ptUnit, GFXCOFHEADER *ptCofHe
 BOOL __fastcall GFXUTILUnitGetOwnDrawMode(UNIT *ptUnit, int *pnDrawMode, DWORD dwIndex);
 BYTE *__fastcall GFXUTILUnitGetComponentColors(UNIT *ptUnit, int eComponent, BYTE *pbShift);
 DWORD __fastcall GFXUTILUnitTestComponentSelect(UNIT *ptUnit, int eComponent);
-DWORD __fastcall GfxUtil100d5060(UNIT *ptUnit, GFXOVERLAY *ptOverlay);
+DWORD __fastcall GFXUTILGetOverlayAnimLength(UNIT *ptUnit, GFXOVERLAY *ptOverlay);
 
 #endif

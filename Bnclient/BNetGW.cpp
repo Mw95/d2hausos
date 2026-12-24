@@ -36,7 +36,7 @@ void BNGATEWAYS::Load()
 		BnclientLogPrintf("Obsolete gateway list (%d) - autodeleting", regionListVersion);
 		fChosen = FALSE;
 		Save();
-		StormSRegDeleteValue("Configuration", "Battle.net gateways", 2);
+		SRegDeleteValue("Configuration", "Battle.net gateways", 2);
 	}
 	if (!regionList)
 		WriteDefault();
@@ -47,19 +47,19 @@ void BNGATEWAYS::Load()
 	nTexts = -2;
 	for (nBytes = 0; nBytes < regionListSize; nBytes += nLength)
 	{
-		nLength = StormSStrLen(p) + 1;
+		nLength = SStrLen(p) + 1;
 		p += nLength;
 		nTexts++;
 	}
 	nGateways = nTexts / 3;
 	p = regionList;
-	p += StormSStrLen(p) + 1;
+	p += SStrLen(p) + 1;
 	nGateway = (int)strtoul(p, &pszEnd, 10);
 	fChosen = FALSE;
 	if (nGateway < 1 || nGateway > nGateways)
 	{
 		BnclientLogPrintf("Auto-picking gateway based on GMT");
-		StormSMemZero(&tZone, sizeof(tZone));
+		SMemZero(&tZone, sizeof(tZone));
 		GetTimeZoneInformation(&tZone);
 		wLangId = GetUserDefaultLangID();
 		if (PRIMARYLANGID(wLangId) == LANG_ENGLISH && SUBLANGID(wLangId) == SUBLANG_ENGLISH_AUS)
@@ -107,13 +107,13 @@ void BNGATEWAYS::Save()
 	if (fChosen && regionList)
 	{
 		BnclientLogPrintf("Recording gateway list selection");
-		pList = regionList; p = pList; p += StormSStrLen(p) + 1;
+		pList = regionList; p = pList; p += SStrLen(p) + 1;
 		p[0] = (char)('0' + nGateway / 10);
 		p[1] = (char)('0' + nGateway % 10);
 		pszValue = fOverride ? "Override Battle.net gateways" : "Battle.net gateways";
 #line 160
 		D2ASSERTMSG(regionList[regionListSize - 1] == 0 && regionList[regionListSize - 2] == 0, "regionList[regionListSize-1] == 0 && regionList[regionListSize-2] == 0");
-		StormSRegSaveData("Configuration", pszValue, 130, regionList, regionListSize);
+		SRegSaveData("Configuration", pszValue, 130, regionList, regionListSize);
 	}
 	if (regionList)
 	{
@@ -137,7 +137,7 @@ char * BNGATEWAYS::GetGateway(int nGateway)
 	nBytes = 0;
 	for (nText = 1; nText < 3 * nGateway && nBytes < regionListSize; nText++)
 	{
-		nLength = StormSStrLen(p) + 1;
+		nLength = SStrLen(p) + 1;
 		p += nLength;
 		nBytes += nLength;
 	}
@@ -159,7 +159,7 @@ char * BNGATEWAYS::GetHost(int nGateway)
 	nBytes = 0;
 	for (nText = 1; nText < 3 * nGateway && nBytes < regionListSize; nText++)
 	{
-		nLength = StormSStrLen(p) + 1;
+		nLength = SStrLen(p) + 1;
 		p += nLength;
 		nBytes += nLength;
 	}
@@ -175,7 +175,7 @@ long BNGATEWAYS::GetZone(int nGateway)
 
 	p = GetHost(nGateway);
 	if (*p)
-		p += StormSStrLen(p) + 1;
+		p += SStrLen(p) + 1;
 	return strtol(p, &pszEnd, 10);
 }
 
@@ -185,9 +185,9 @@ char * BNGATEWAYS::GetName(int nGateway)
 
 	p = GetHost(nGateway);
 	if (*p)
-		p += StormSStrLen(p) + 1;
+		p += SStrLen(p) + 1;
 	if (*p)
-		p += StormSStrLen(p) + 1;
+		p += SStrLen(p) + 1;
 	return p;
 }
 
@@ -209,12 +209,12 @@ void BNGATEWAYS::Read(const char *pszValue)
 #line 267
 	D2ASSERTMSG(regionList == NULL, "regionList == NULL");
 	dwBytes = 0;
-	if (!StormSRegLoadData("Configuration", pszValue, 130, 0, 0, &dwBytes) || !dwBytes)
+	if (!SRegLoadData("Configuration", pszValue, 130, 0, 0, &dwBytes) || !dwBytes)
 		return;
 	regionListSize = dwBytes;
 #line 283
 	regionList = (char *)StormSMemAlloc(dwBytes, D2_THIS_FILE, __LINE__, 0);
-	if (!StormSRegLoadData("Configuration", pszValue, 130, regionList, regionListSize, 0))
+	if (!SRegLoadData("Configuration", pszValue, 130, regionList, regionListSize, 0))
 	{
 #line 291
 		StormSMemFree(regionList, D2_THIS_FILE, __LINE__, 0);
@@ -264,7 +264,7 @@ void BNGATEWAYS::WriteDefault()
 	p = pszDefault;
 	pEnd = pszDefault + nText;
 	sprintf(buffer, "%d", BASE_REGIONLIST_VERSION);
-	curr = buffer + StormSStrLen(buffer) + 1;
+	curr = buffer + SStrLen(buffer) + 1;
 	*curr++ = '0';
 	*curr++ = '0';
 	*curr++ = 0;
@@ -296,7 +296,7 @@ void BNGATEWAYS::WriteDefault()
 	bufferlength = curr - buffer;
 #line 457
 	D2ASSERT(buffer[bufferlength-1] == 0 && buffer[bufferlength-2] == 0);
-	StormSRegSaveData("Configuration", "Battle.net gateways", 130, buffer, bufferlength);
+	SRegSaveData("Configuration", "Battle.net gateways", 130, buffer, bufferlength);
 	regionList = buffer;
 	regionListSize = bufferlength;
 	regionListVersion = BASE_REGIONLIST_VERSION;
@@ -404,7 +404,7 @@ void BNGATEWAYS::Update(char *pszIni)
 #line 592
 		buffer = (char *)StormSMemAlloc(bufferlength, D2_THIS_FILE, __LINE__, 0);
 		sprintf(buffer, "%d", dwVersion);
-		curr = buffer + StormSStrLen(buffer) + 1;
+		curr = buffer + SStrLen(buffer) + 1;
 		*curr++ = '0';
 		*curr++ = '0';
 		*curr++ = 0;
@@ -434,7 +434,7 @@ void BNGATEWAYS::Update(char *pszIni)
 				StormSStrCopy(curr, "0", 2);
 			}
 			curr += nLength + 1;
-			D2LangStrGetLanguageName(szLanguage, 0);
+			StrGetLanguageName(szLanguage, 0);
 			pszValue = BNetGWFindKey(pszServer, szLanguage);
 			if (!pszValue)
 				GetLocaleInfoA(1033, LOCALE_SABBREVLANGNAME, szLanguage, sizeof(szLanguage));

@@ -30,7 +30,6 @@ struct SKILLDESCPLACE
 
 static int sgnSkillDesc10108a88 = 16;
 
-static void __fastcall UISkillDescUnused01(void);
 static void __fastcall UISkillDescUnused02(void);
 static void __fastcall UISkillDescUnused03(void);
 static void __fastcall UISkillDescUnused04(void);

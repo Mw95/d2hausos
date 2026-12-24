@@ -44,7 +44,7 @@ DWORD __fastcall D2SoundGetSoundMixer(void)
 
 DWORD __fastcall D2SoundSetSoundMixer(DWORD dwValue)
 {
-	StormSRegSaveValue("Diablo II", "Sound Mixer", 0, dwValue);
+	SRegSaveValue("Diablo II", "Sound Mixer", 0, dwValue);
 	sgtOptions.dwSoundMixer = dwValue;
 	return dwValue;
 }
@@ -56,7 +56,7 @@ DWORD __fastcall D2SoundGetMasterVolume(void)
 
 DWORD __fastcall D2SoundSetMasterVolume(DWORD dwValue)
 {
-	StormSRegSaveValue("Diablo II", "Master Volume", 0, dwValue);
+	SRegSaveValue("Diablo II", "Master Volume", 0, dwValue);
 	sgtOptions.dwMasterVolume = dwValue;
 	return dwValue;
 }
@@ -68,7 +68,7 @@ DWORD __fastcall D2SoundGetMusicVolume(void)
 
 DWORD __fastcall D2SoundSetMusicVolume(DWORD dwValue)
 {
-	StormSRegSaveValue("Diablo II", "Music Volume", 0, dwValue);
+	SRegSaveValue("Diablo II", "Music Volume", 0, dwValue);
 	sgtOptions.dwMusicVolume = dwValue;
 	return dwValue;
 }
@@ -80,7 +80,7 @@ DWORD __fastcall D2SoundGetPositionalBias(void)
 
 DWORD __fastcall D2SoundSetPositionalBias(DWORD dwValue)
 {
-	StormSRegSaveValue("Diablo II", "Positional Bias", 0, dwValue);
+	SRegSaveValue("Diablo II", "Positional Bias", 0, dwValue);
 	sgtOptions.dwPositionalBias = dwValue;
 	return dwValue;
 }
@@ -92,7 +92,7 @@ DWORD __fastcall D2SoundGetNpcSpeech(void)
 
 DWORD __fastcall D2SoundSetNpcSpeech(DWORD dwValue)
 {
-	StormSRegSaveValue("Diablo II", "NPC Speech", 0, dwValue);
+	SRegSaveValue("Diablo II", "NPC Speech", 0, dwValue);
 	sgtOptions.dwNpcSpeech = dwValue;
 	return dwValue;
 }
@@ -104,7 +104,7 @@ DWORD __fastcall D2SoundGetOptionsMusic(void)
 
 DWORD __fastcall D2SoundSetOptionsMusic(DWORD dwValue)
 {
-	StormSRegSaveValue("Diablo II", "Options Music", 0, dwValue);
+	SRegSaveValue("Diablo II", "Options Music", 0, dwValue);
 	sgtOptions.dwOptionsMusic = dwValue;
 	return dwValue;
 }

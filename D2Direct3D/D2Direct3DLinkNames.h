@@ -12,7 +12,7 @@
 #define D3DTextureCacheSetPalette D3DTextureCacheSetPalette_7
 #define D3DTextureCacheFlush D3DTextureCacheFlush_zuw6
 #define D3DSubtileCacheAlloc D3DSubtileCacheAlloc_ftc2
-#define D3DDrawWallOpaque D3DDrawWallOpaque_y
+#define D3DDrawWallOpaque D3DDrawWallOpaque_adk
 #define D3DGetInterface D3DGetInterface_ug3
 #define D3DWallStartup D3DWallStartup_ngjs
 #define D3DFloorCacheFree D3DFloorCacheFree_uv
@@ -26,15 +26,15 @@
 #define D3DLogError D3DLogError_ibq
 #define D3DOpenCutscene D3DOpenCutscene_1ri
 #define D3DTextureCacheInit D3DTextureCacheInit_it
-#define D3DTileFreed D3DTileFreed_oyao
+#define D3DTileFreed D3DTileFreed_g4
 #define D3DSetBlendMode D3DSetBlendMode_a3eq
-#define D3DWallDrawFlat D3DWallDrawFlat_vz
+#define D3DWallDrawFlat D3DWallDrawFlat_asyu
 #define D3DSmackFreeBuffer D3DSmackFreeBuffer_xz
 #define D3DTeardown D3DTeardown_iz9a
 #define D3DSmackOpen D3DSmackOpen_joai
 #define D3DBlocksClose D3DBlocksClose_f6
 #define D3DGetPerspective D3DGetPerspective_46
-#define D3DBindTileComp D3DBindTileComp_j
+#define D3DBindTileComp D3DBindTileComp_8b
 #define D3DCloseWindowSlot D3DCloseWindowSlot_9i
 #define D3DBlocksOpen D3DBlocksOpen_cv3o
 #define D3DSetDebugFontPalette D3DSetDebugFontPalette_ck
@@ -54,7 +54,7 @@
 #define D3DFillSpan D3DFillSpan_79
 #define D3DCopyRows D3DCopyRows_pit
 #define D3DPlayCutscene D3DPlayCutscene_w
-#define D3DDrawWallLight D3DDrawWallLight_ox5
+#define D3DDrawWallLight D3DDrawWallLight_dan
 #define D3DFillRect D3DFillRect_f82
 #define D3DEndFrame D3DEndFrame_uyx
 #define D3DEngineOpen D3DEngineOpen_5q5a
@@ -62,7 +62,7 @@
 #define D3DSpriteClose D3DSpriteClose_rv
 #define D3DDrawFrame D3DDrawFrame_z5
 #define D3DPerspectiveProjectDepth D3DPerspectiveProjectDepth_ln
-#define D3DWallDrawFlatPerspective D3DWallDrawFlatPerspective_j
+#define D3DWallDrawFlatPerspective D3DWallDrawFlatPerspective_t97
 #define D3DSetAlphaMode D3DSetAlphaMode_hhsb
 #define D3DSetGamma D3DSetGamma_521
 #define D3DDrawCelPerspective D3DDrawCelPerspective_cz9
@@ -77,7 +77,7 @@
 #define D3DSmackClose D3DSmackClose_6
 #define D3DPerspectiveProject D3DPerspectiveProject_3sj
 #define D3DExpandToRgb D3DExpandToRgb_re
-#define D3DBindTile D3DBindTile_a00
+#define D3DBindTile D3DBindTile_w1
 #define D3DReinit D3DReinit_p
 #define Direct3DPlayBinkFile Direct3DPlayBinkFile_z
 #define D3DSpriteDrawRows D3DSpriteDrawRows_n
@@ -98,7 +98,7 @@
 #define D3DSpriteOpen D3DSpriteOpen_pf8c
 #define D3DSmackShutdown D3DSmackShutdown_8kx
 #define D3DDrawCel D3DDrawCel_qb
-#define D3DDrawWallLit D3DDrawWallLit_b
+#define D3DDrawWallLit D3DDrawWallLit_cjj
 #define D3DSubtileCacheTouch D3DSubtileCacheTouch_hk
 #define D3DSetSuspended D3DSetSuspended_4i
 #define D3DFillSquare D3DFillSquare_gmhg
@@ -114,3 +114,4 @@
 #define D3DGetFrameOpenQuery D3DGetFrameOpenQuery_7npa
 #define D3DGetMemoryBudget D3DGetMemoryBudget_urqg
 #define D3DFloorCacheFlush D3DFloorCacheFlush_kqp
+#define D3DDrawTile D3DDrawTile_a6w
