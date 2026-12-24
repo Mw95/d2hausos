@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutEntry.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -68,7 +69,9 @@ static OUTDOORSTEP *OutdoorsStepNextTurn(OUTDOORSTEPPOOL *ptPool, OUTDOORSTEP *p
 
 static __inline int OutdoorsAbs(int nValue)
 {
-	return nValue < 0 ? -nValue : nValue;
+	if (nValue < 0)
+		return -nValue;
+	return nValue;
 }
 
 static __inline int OutdoorsEstimate(int nFromX, int nFromY, int nToX, int nToY)
@@ -184,7 +187,7 @@ BOOL __fastcall OutdoorsFindEntryPath(DRLGLEVEL *ptLevel, int nEntry)
 	int nLimit;
 	int nLimitEnd;
 
-	pPool = ptLevel->ptAct->pMemPool;
+	pPool = ptLevel->ptDrlg->pMemPool;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	nX = (ptOutdoor->atEntryEdges[nEntry].nX - ptLevel->tCoords.nTileX) / 8;
 	nY = (ptOutdoor->atEntryEdges[nEntry].nY - ptLevel->tCoords.nTileY) / 8;

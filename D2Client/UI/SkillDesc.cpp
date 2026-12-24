@@ -808,21 +808,6 @@ static const int sgaanSkillDescDamageStats[4][2] =
 
 static const DWORD sgadwSkillDescDamageColors[4] = { 1, 9, 3, 3 };
 
-static void __fastcall UISkillDescDrawTwoTexts(const WORD *pwszFirst, const WORD *pwszSecond, int nLeft, int nY, int nRight, DWORD dwFirstColor, DWORD dwSecondColor)
-{
-	D2WinFontSet(6);
-	if (!sgbSkillDesc10142d04)
-	{
-		if (D2LangStrGetUseLanguage() >= 6 && D2LangStrGetUseLanguage() <= 9)
-			sgnSkillDesc10108a8c = -7;
-		else
-			sgnSkillDesc10108a8c = -6;
-		sgbSkillDesc10142d04 = 1;
-	}
-	UICharDrawTextCentered(UIPANELX(nLeft), UIPANELY(sgnSkillDesc10108a8c + nY), UIPANELX(nRight), pwszFirst, dwFirstColor);
-	UICharDrawTextCentered(UIPANELX(nLeft), UIPANELY(sgnSkillDesc10108a90 + nY), UIPANELX(nRight), pwszSecond, dwSecondColor);
-}
-
 static void __fastcall UISkillDescCalcElementDamage(const SKILLSTXT *ptSkillTxt, int nLevel, int *pnMin, int *pnMax, DWORD *pdwColor);
 static void __fastcall UISkillDescCalcWeaponDamage(int *pnMin, int *pnMax, DWORD *pdwColor, int nPercent, int nBonus, DWORD hSkill, UNIT *hWeap, BOOL fWeaponOnly);
 static void __fastcall UISkillDescCalcAddedDamage(int *pnMin, int *pnMax, DWORD *pdwColor, UNIT *hWeap, DWORD hSkill);
@@ -878,7 +863,7 @@ static void __fastcall UISkillDescCalcElementDamage(const SKILLSTXT *ptSkillTxt,
 	UISkillDescAddLightningMastery(ptSkillTxt, pnMin, pnMax);
 }
 
-static inline int UISkillDescCalcChargePercent(void)
+static __inline int UISkillDescCalcChargePercent(void)
 {
 	UNIT *ptPlayer;
 	DWORD ptStatsList;
@@ -1209,7 +1194,7 @@ static void __fastcall UISkillDescCalcAttackRating(int *pnFirst, DWORD *pdwFirst
 		*pdwFirstColor = 1;
 }
 
-extern void __fastcall UISkillDescCalcThrownAttackRating(int *pnFirst, DWORD *pdwFirstColor, int nPercent, int nBonus, int nLevel, DWORD hSkill, UNIT *hWeap);   __inline void __fastcall UISkillDescCalcThrownAttackRating(int *pnFirst, DWORD *pdwFirstColor, int nPercent, int nBonus, int nLevel, DWORD hSkill, UNIT *hWeap)
+static __inline void __fastcall UISkillDescCalcThrownAttackRating(int *pnFirst, DWORD *pdwFirstColor, int nPercent, int nBonus, int nLevel, DWORD hSkill, UNIT *hWeap)
 {
 	UNIT *ptUnit;
 	int nToHit;
@@ -1300,6 +1285,7 @@ static void __fastcall UISkillDescCalcWeaponTotal(int *pnMin, int *pnMax, DWORD 
 
 static BOOL __fastcall UISkillDescCalcWeaponPair(int *pnMin, int *pnMax, DWORD *pdwColor, int *pnSecondMin, int *pnSecondMax, DWORD *pdwSecondColor, DWORD hSkill, PFNSKILLDESCDAMAGE pfnDamageCallback, int nPercent, int nBonus);
 
+void __fastcall UISkillDescDrawTwoTexts(const WORD *pwszFirst, const WORD *pwszSecond, int nLeft, int nY, int nRight, DWORD dwFirstColor, DWORD dwSecondColor);
 static void __fastcall UISkillDescDrawWeaponPair(DWORD hSkill, const SKILLSTXT *ptSkillTxt, int nLevel, PFNSKILLDESCDAMAGE pfnDamageCallback, int nPercent, int nBonus, int nLeft, int nY, int nRight, BOOL fElement)
 {
 	char szNumber[32];
@@ -1383,7 +1369,6 @@ static BOOL __fastcall UISkillDescCalcWeaponPair(int *pnMin, int *pnMax, DWORD *
 	ptSecond = (UNIT *)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
 	if (!D2CommonITEMSTestEffectsActive(ptSecond))
 		ptSecond = NULL;
-#line 1229
 	if (ptFirst && ptSecond && D2CommonITEMSGetType(ptFirst) != 38)
 	{
 		if (D2CommonITEMSGetType(ptSecond) == 38)
@@ -1534,7 +1519,7 @@ static void __fastcall UISkillDescDrawElementThrown(DWORD hSkill, const SKILLSTX
 	UISkillDescDrawMinMax(nMin, nMax, dwColor, nLeft, nY, nRight);
 }
 
-extern void UISkillDescCalcPotionDamage(const MISSILESTXT *ptMissile, int *pnMin, int *pnMax, DWORD *pdwColor);   __inline void UISkillDescCalcPotionDamage(const MISSILESTXT *ptMissile, int *pnMin, int *pnMax, DWORD *pdwColor)
+static __inline void UISkillDescCalcPotionDamage(const MISSILESTXT *ptMissile, int *pnMin, int *pnMax, DWORD *pdwColor)
 {
 	Unicode wszText[256];
 	int nMin, nMax;
@@ -2362,9 +2347,6 @@ static int __fastcall UISkillDescWriteFrozenArmor(WORD *pwszText, int nSkill, co
 	return 1;
 }
 
-#line 6198
-
-#line 2425
 static int __fastcall UISkillDescWriteInferno(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
 {
 	char szRange[32];
@@ -2745,6 +2727,21 @@ static int __fastcall UISkillDescWriteDamageTaken(WORD *pwszText, int nSkill, co
 
 	nValue = (int)D2CommonSkillsGetTypeParamFive(SKILL_NECROMANCER_START);
 	return UISkillDescWriteLabelNumberUnit(pwszText, 4289, nValue, 4275, TRUE);
+}
+
+void __fastcall UISkillDescDrawTwoTexts(const WORD *pwszFirst, const WORD *pwszSecond, int nLeft, int nY, int nRight, DWORD dwFirstColor, DWORD dwSecondColor)
+{
+	D2WinFontSet(6);
+	if (!sgbSkillDesc10142d04)
+	{
+		if (D2LangStrGetUseLanguage() >= 6 && D2LangStrGetUseLanguage() <= 9)
+			sgnSkillDesc10108a8c = -7;
+		else
+			sgnSkillDesc10108a8c = -6;
+		sgbSkillDesc10142d04 = 1;
+	}
+	UICharDrawTextCentered(UIPANELX(nLeft), UIPANELY(sgnSkillDesc10108a8c + nY), UIPANELX(nRight), pwszFirst, dwFirstColor);
+	UICharDrawTextCentered(UIPANELX(nLeft), UIPANELY(sgnSkillDesc10108a90 + nY), UIPANELX(nRight), pwszSecond, dwSecondColor);
 }
 
 static int __fastcall UISkillDescWriteTargetDamage(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
@@ -4800,8 +4797,6 @@ static int __fastcall UISkillDescWriteDragonClaw(WORD *pwszText, int nSkill, con
 	return 1;
 }
 
-#line 6207
-#line 6198
 static int __fastcall UISkillDescWriteInfernoMinMana(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, int nLevel, int nCharges)
 {
 	int nValue;
@@ -5106,7 +5101,7 @@ static inline void __fastcall UISkillDescDrawCountHint(DWORD dwCount, const WORD
 	D2WinFontSetHoverText(wszCount, gnScreenWidth - 128, gnScreenHeight - 52, 0, 1);
 }
 
-extern void UISkillDescWriteButtonText(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, const SKILLDESC *ptDesc, int nLevel, int nCharges);   __inline void UISkillDescWriteButtonText(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, const SKILLDESC *ptDesc, int nLevel, int nCharges)
+static __inline void UISkillDescWriteButtonText(WORD *pwszText, int nSkill, const SKILLSTXT *ptSkillTxt, const SKILLDESC *ptDesc, int nLevel, int nCharges)
 {
 	char szLevel[32];
 	UNIT *ptPlayer;
@@ -5130,7 +5125,6 @@ extern void UISkillDescWriteButtonText(WORD *pwszText, int nSkill, const SKILLST
 		D2LangUnicodestrcat(pwszText, (const WORD *)D2LangStrGetStringByIndex(22306));
 }
 
-#line 6639
 static BOOL __fastcall UISkillDescHasClassSkill(void)
 {
 	UNIT *ptPlayer;
@@ -5164,7 +5158,6 @@ static BOOL __fastcall UISkillDescHasClassSkill(void)
 	return FALSE;
 }
 
-#line 6527
 void __fastcall UISkillDescDrawButtonHint(int nSkill, DWORD dwColor, int nLevel, int nCharges, int nX, int nY)
 {
 	int nWidth, nHeight;
@@ -5276,7 +5269,6 @@ void __fastcall UISkillDescDrawRequiredHint(int nSkill, int nLevel, int nCharges
 	UISkillDescDrawRequiredText(nSkill, nLevel, nCharges, nX, nY, ptDesc);
 }
 
-#line 6672
 static void UISkillDescDrawSheetNumber(int nValue, DWORD dwColor, int nLeft, int nY, int nRight)
 {
 	char szNumber[32];

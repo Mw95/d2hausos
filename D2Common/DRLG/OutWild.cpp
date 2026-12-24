@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutWild.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "OutWildLocal.h"
@@ -38,24 +39,33 @@ void __fastcall OutRoomFindTownEdgeRight(DRLGLEVEL *ptLevel, int *pnX, int *pnY)
 	sFindTownEdge(ptLevel, ptLevel->field_38.pOutdoor->tCellRect.nSizeTileX - 2, pnX, pnY);
 }
 
-#pragma auto_inline(off)
 
 static BOOL __fastcall sTestColumn(DRLGLEVEL *ptLevel, int nX);
 static void __fastcall sPlaceColumn(DRLGLEVEL *ptLevel, int nX);
-static BOOL __fastcall sIsConcave(DRLGVERTEX *ptVertex);
-static BOOL __fastcall sEndsRun(DRLGVERTEX *ptVertex);
+static __inline BOOL __fastcall sIsConcave(DRLGVERTEX *ptVertex);
+static __inline BOOL __fastcall sEndsRun(DRLGVERTEX *ptVertex);
 static BOOL __fastcall sTryTower(DRLGLEVEL *ptLevel, int nX, int nY);
-static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel);
-static void __fastcall sPlaceFills(DRLGLEVEL *ptLevel);
+static __inline void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel);
+static __inline void __fastcall sPlaceFills(DRLGLEVEL *ptLevel);
 
 static __inline int sCaveEntrancePreset(DRLGLEVEL *ptLevel)
 {
-	if (ptLevel->nLevelId == 2)
+	if (ptLevel->eLevelId == 2)
 		return 52;
 	return 51;
 }
 
-void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
+static __inline BOOL sIsCorner(DRLGVERTEX *ptVertex, DRLGVERTEX *ptPrev)
+{
+	DRLGVERTEX *ptNext;
+
+	ptNext = ptVertex->ptNext;
+	if ((ptVertex->nX < ptNext->nX && ptPrev->nY > ptVertex->nY && !(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)) || (ptVertex->nY > ptNext->nY && ptPrev->nX > ptVertex->nX && !(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)))
+		return TRUE;
+	return FALSE;
+}
+
+static __inline void sMarkConcaveRuns(DRLGLEVEL *ptLevel)
 {
 	OUTDOORINFO *ptOutdoor;
 	DRLGVERTEX *ptVertex;
@@ -64,6 +74,48 @@ void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
 	DRLGVERTEX *ptStart;
 	DRLGVERTEX *ptLast;
 	BOOL fWrapped;
+
+	ptOutdoor = ptLevel->field_38.pOutdoor;
+	fWrapped = FALSE;
+	ptVertex = ptOutdoor->ptOutline;
+	ptPrev = ptVertex;
+	while (ptPrev->ptNext != ptVertex)
+		ptPrev = ptPrev->ptNext;
+	for (;;)
+	{
+		if (sIsCorner(ptVertex, ptPrev))
+		{
+			ptStart = ptVertex;
+			ptLast = NULL;
+			do
+			{
+				if (ptVertex == ptOutdoor->ptOutline)
+					fWrapped = TRUE;
+				if (sEndsRun(ptVertex))
+					break;
+				if (sIsConcave(ptVertex))
+					ptLast = ptVertex;
+				ptVertex = ptVertex->ptNext;
+			}
+			while (ptVertex != ptStart);
+			if (ptLast)
+			{
+				for (ptNext = ptStart; ptNext != ptLast; ptNext = ptNext->ptNext)
+					ptNext->bConcaveRun = 1;
+				ptNext->bConcaveRun = 1;
+				ptOutdoor->dwFlags |= 32;
+			}
+		}
+		ptPrev = ptVertex;
+		ptVertex = ptVertex->ptNext;
+		if (fWrapped || ptVertex == ptOutdoor->ptOutline)
+			break;
+	}
+}
+
+static __inline void sPlaceFeatures(DRLGLEVEL *ptLevel)
+{
+	OUTDOORINFO *ptOutdoor;
 	BOOL fAdded;
 	int nRand;
 	int nX;
@@ -71,109 +123,87 @@ void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
 	int nFarX;
 	int nFarY;
 
-	if (ptLevel->nLevelId != 2 && ptLevel->nLevelId != 3 && ptLevel->nLevelId != 17)
+	if (ptLevel->eLevelId == 39)
+		return;
+	ptOutdoor = ptLevel->field_38.pOutdoor;
+	if (ptOutdoor->dwFlags & 12)
 	{
-		ptOutdoor = ptLevel->field_38.pOutdoor;
-		fWrapped = FALSE;
-		ptVertex = ptOutdoor->ptOutline;
-		ptPrev = ptVertex;
-		while (ptPrev->ptNext != ptVertex)
-			ptPrev = ptPrev->ptNext;
-		for (;;)
+		nX = ptOutdoor->tCellRect.nSizeTileX - 2;
+		if (sTestColumn(ptLevel, nX))
+			sPlaceColumn(ptLevel, nX);
+	}
+	if ((ptOutdoor->dwFlags & 32) && !(ptOutdoor->dwFlags & 64))
+	{
+		fAdded = FALSE;
+		if (SeedNext(&ptLevel->tSeed) & 1)
 		{
-			ptNext = ptVertex->ptNext;
-			if ((ptVertex->nX < ptNext->nX && ptPrev->nY > ptVertex->nY && !(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)) || (ptVertex->nY > ptNext->nY && ptPrev->nX > ptVertex->nX && !(ptVertex->dwFlags & 1) && !(ptPrev->dwFlags & 1)))
+			for (nX = 0; nX < ptOutdoor->tCellRect.nSizeTileY; nX++)
 			{
-				ptStart = ptVertex;
-				ptLast = NULL;
-				do
+				if (fAdded)
+					break;
+				for (nY = 0; nY < ptOutdoor->tCellRect.nSizeTileX; nY++)
 				{
-					if (ptVertex == ptOutdoor->ptOutline)
-						fWrapped = TRUE;
-					if (sEndsRun(ptVertex))
+					if (fAdded)
 						break;
-					if (sIsConcave(ptVertex))
-						ptLast = ptVertex;
-					ptVertex = ptVertex->ptNext;
-				}
-				while (ptVertex != ptStart);
-				if (ptLast)
-				{
-					for (ptNext = ptStart; ptNext != ptLast; ptNext = ptNext->ptNext)
-						ptNext->bConcaveRun = 1;
-					ptNext->bConcaveRun = 1;
-					ptOutdoor->dwFlags |= 32;
+					fAdded = sTryTower(ptLevel, nX, nY);
 				}
 			}
-			ptPrev = ptVertex;
-			ptVertex = ptVertex->ptNext;
-			if (fWrapped || ptVertex == ptOutdoor->ptOutline)
-				break;
 		}
+		else
+		{
+			for (nY = 0; nY < ptOutdoor->tCellRect.nSizeTileY; nY++)
+			{
+				if (fAdded)
+					break;
+				for (nX = 0; nX < ptOutdoor->tCellRect.nSizeTileX; nX++)
+				{
+					if (fAdded)
+						break;
+					fAdded = sTryTower(ptLevel, nX, nY);
+				}
+			}
+		}
+#line 403
+		D2WARN(fAdded);
 	}
+	if ((ptOutdoor->dwFlags & 28) && !(ptOutdoor->dwFlags & 64))
+	{
+		nFarX = ptOutdoor->tCellRect.nSizeTileX - (ptOutdoor->dwFlags & 16 ? 4 : 5);
+		nFarY = ptOutdoor->tCellRect.nSizeTileY - 4;
+		nRand = SeedNext(&ptLevel->tSeed) & 3;
+		nX = nRand % 2 ? 3 : nFarX;
+		nY = nRand / 2 ? 3 : nFarY;
+		OutdoorsStampPreset(ptLevel, nX, nY, sCaveEntrancePreset(ptLevel), -1, FALSE);
+		ptOutdoor->dwFlags |= 64;
+	}
+}
+
+void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
+{
+	if (ptLevel->eLevelId != 2 && ptLevel->eLevelId != 3 && ptLevel->eLevelId != 17)
+		sMarkConcaveRuns(ptLevel);
 	OutdoorsMarkOutline(ptLevel);
 	OutdoorsMarkInterior(ptLevel);
-	if ((int)ptLevel->nLevelId >= 2 && (int)ptLevel->nLevelId <= 7)
+	if ((int)ptLevel->eLevelId >= 2 && (int)ptLevel->eLevelId <= 7)
 	{
 		OutdoorsRunLvlSubPass(ptLevel, 0, 4);
-		if (ptLevel->nLevelId != 39)
-		{
-			ptOutdoor = ptLevel->field_38.pOutdoor;
-			if (ptOutdoor->dwFlags & 12)
-			{
-				nX = ptOutdoor->tCellRect.nSizeTileX - 2;
-				if (sTestColumn(ptLevel, nX))
-					sPlaceColumn(ptLevel, nX);
-			}
-			if ((ptOutdoor->dwFlags & 32) && !(ptOutdoor->dwFlags & 64))
-			{
-				fAdded = FALSE;
-				if (SeedNext(&ptLevel->tSeed) & 1)
-				{
-					for (nX = 0; nX < ptOutdoor->tCellRect.nSizeTileY && !fAdded; nX++)
-					{
-						for (nY = 0; nY < ptOutdoor->tCellRect.nSizeTileX && !fAdded; nY++)
-							fAdded = sTryTower(ptLevel, nX, nY);
-					}
-				}
-				else
-				{
-					for (nY = 0; nY < ptOutdoor->tCellRect.nSizeTileY && !fAdded; nY++)
-					{
-						for (nX = 0; nX < ptOutdoor->tCellRect.nSizeTileX && !fAdded; nX++)
-							fAdded = sTryTower(ptLevel, nX, nY);
-					}
-				}
-#line 403
-				D2WARN(fAdded);
-			}
-			if ((ptOutdoor->dwFlags & 28) && !(ptOutdoor->dwFlags & 64))
-			{
-				nFarX = ptOutdoor->tCellRect.nSizeTileX - (ptOutdoor->dwFlags & 16 ? 4 : 5);
-				nFarY = ptOutdoor->tCellRect.nSizeTileY - 4;
-				nRand = SeedNext(&ptLevel->tSeed) & 3;
-				nX = nRand % 2 ? 3 : nFarX;
-				nY = nRand / 2 ? 3 : nFarY;
-				OutdoorsStampPreset(ptLevel, nX, nY, sCaveEntrancePreset(ptLevel), -1, FALSE);
-				ptOutdoor->dwFlags |= 64;
-			}
-		}
+		sPlaceFeatures(ptLevel);
 		OutdoorsRunLvlSubPass(ptLevel, 1, 4);
 		OutdoorsRunLvlSubPass(ptLevel, 2, 4);
 		sPlaceTownEdges(ptLevel);
 		OutdoorsRunLvlSubPass(ptLevel, 3, 4);
 		OutdoorsBuildEntries(ptLevel);
 	}
-	if (ptLevel->nLevelId == 39)
+	if (ptLevel->eLevelId == 39)
 	{
 		OutdoorsRunLvlSubPass(ptLevel, 0, 4);
 		OutdoorsRunLvlSubPass(ptLevel, 1, 4);
 		OutdoorsRunLvlSubPass(ptLevel, 2, 4);
 		OutdoorsRunLvlSubPass(ptLevel, 3, 4);
 	}
-	if ((int)ptLevel->nLevelId >= 3 && (int)ptLevel->nLevelId <= 6)
+	if ((int)ptLevel->eLevelId >= 3 && (int)ptLevel->eLevelId <= 6)
 		OutdoorsPlaceWaypoint(ptLevel);
-	if ((int)ptLevel->nLevelId >= 2 && (int)ptLevel->nLevelId <= 7)
+	if ((int)ptLevel->eLevelId >= 2 && (int)ptLevel->eLevelId <= 7)
 		OutdoorsPlaceShrines(ptLevel, 5);
 	sPlaceFills(ptLevel);
 }
@@ -271,7 +301,7 @@ static void __fastcall sPlaceColumn(DRLGLEVEL *ptLevel, int nX)
 	}
 }
 
-static BOOL __fastcall sIsConcave(DRLGVERTEX *ptVertex)
+static __inline BOOL __fastcall sIsConcave(DRLGVERTEX *ptVertex)
 {
 	DRLGVERTEX *ptNext;
 
@@ -281,7 +311,7 @@ static BOOL __fastcall sIsConcave(DRLGVERTEX *ptVertex)
 	return FALSE;
 }
 
-static BOOL __fastcall sEndsRun(DRLGVERTEX *ptVertex)
+static __inline BOOL __fastcall sEndsRun(DRLGVERTEX *ptVertex)
 {
 	DRLGVERTEX *ptNext;
 
@@ -316,7 +346,7 @@ static BOOL __fastcall sTryTower(DRLGLEVEL *ptLevel, int nX, int nY)
 	return FALSE;
 }
 
-static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
+static __inline void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 {
 	OUTDOORINFO *ptOutdoor;
 	BOOL fAdded;
@@ -325,7 +355,7 @@ static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 	BOOL fFree;
 	DRLGCOORDS *ptTownCoords;
 
-	if (ptLevel->nLevelId == 39)
+	if (ptLevel->eLevelId == 39)
 		return;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	if (ptOutdoor->dwFlags & 16)
@@ -358,9 +388,9 @@ static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 		OutdoorsStampPreset(ptLevel, 0, ptOutdoor->tCellRect.nSizeTileY - 6, 2, 1, FALSE);
 	if (ptOutdoor->dwFlags & 64)
 		return;
-	if (ptLevel->nLevelId == 2)
+	if (ptLevel->eLevelId == 2)
 	{
-		ptTownCoords = &DrlgGetLevel(ptLevel->ptAct, LEVEL_ACT_1_TOWN)->tCoords;
+		ptTownCoords = &DrlgGetLevel(ptLevel->ptDrlg, LEVEL_ACT_1_TOWN)->tCoords;
 		fAdded = OutdoorsPlaceFarthest(ptLevel, ptTownCoords, 52, -1, 1, 15);
 	}
 	else
@@ -370,82 +400,56 @@ static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 	ptOutdoor->dwFlags |= 64;
 }
 
-static void __fastcall sPlaceFills(DRLGLEVEL *ptLevel)
+static __inline DWORD sSeedBits(D2SEED *ptSeed, DWORD dwMask)
 {
-	switch (ptLevel->nLevelId)
+	return SeedNext(ptSeed) & dwMask;
+}
+
+static __inline void __fastcall sPlaceDecoration(DRLGLEVEL *ptLevel, int nPreset, BOOL fBoth)
+{
+	if (sSeedBits(&ptLevel->tSeed, 3))
+	{
+		OutdoorsPlacePresetNear(ptLevel, nPreset, -1);
+		if (fBoth && sSeedBits(&ptLevel->tSeed, 1))
+			OutdoorsPlacePresetNear(ptLevel, 49, -1);
+	}
+	else
+	{
+		OutdoorsPlacePresetNear(ptLevel, nPreset, -1);
+		OutdoorsPlacePresetNear(ptLevel, nPreset, -1);
+	}
+}
+
+static __inline void __fastcall sPlaceFills(DRLGLEVEL *ptLevel)
+{
+	switch (ptLevel->eLevelId)
 	{
 	case 2:
 		OutdoorsPlacePresetNear(ptLevel, 46, -1);
-		if (!(SeedNext(&ptLevel->tSeed) & 3))
-		{
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-		}
-		else
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
+		sPlaceDecoration(ptLevel, 47, FALSE);
 		OutdoorsPlacePreset(ptLevel, 29, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 30, -1, 0, 15);
 		return;
 	case 3:
-		if (SeedNext(&ptLevel->tSeed) & 3)
-		{
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-			if (SeedNext(&ptLevel->tSeed) & 1)
-				OutdoorsPlacePresetNear(ptLevel, 49, -1);
-		}
-		else
-		{
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-		}
+		sPlaceDecoration(ptLevel, 48, TRUE);
 		OutdoorsPlacePreset(ptLevel, 44, -1, 0, 15);
-		break;
+		OutdoorsPlacePreset(ptLevel, 29, -1, 0, 15);
+		OutdoorsPlacePreset(ptLevel, 30, -1, 0, 15);
+		return;
 	case 4:
 		OutdoorsPlacePresetNear(ptLevel, 160, -1);
 		OutdoorsPlacePresetNear(ptLevel, 45, -1);
 		OutdoorsPlacePreset(ptLevel, 162, -1, 0, 15);
-		if (SeedNext(&ptLevel->tSeed) & 3)
-		{
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-			if (SeedNext(&ptLevel->tSeed) & 1)
-				OutdoorsPlacePresetNear(ptLevel, 49, -1);
-		}
-		else
-		{
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-		}
-		if (!(SeedNext(&ptLevel->tSeed) & 3))
-		{
-			OutdoorsPlacePresetNear(ptLevel, 42, -1);
-			OutdoorsPlacePresetNear(ptLevel, 42, -1);
-		}
-		else
-			OutdoorsPlacePresetNear(ptLevel, 42, -1);
+		sPlaceDecoration(ptLevel, 47, TRUE);
+		sPlaceDecoration(ptLevel, 42, FALSE);
 		OutdoorsPlacePreset(ptLevel, 31, -1, 0, 15);
 		return;
 	case 5:
 		OutdoorsPlacePreset(ptLevel, 161, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 41, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 40, -1, 0, 15);
-		if (SeedNext(&ptLevel->tSeed) & 3)
-		{
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-			if (SeedNext(&ptLevel->tSeed) & 1)
-				OutdoorsPlacePresetNear(ptLevel, 49, -1);
-		}
-		else
-		{
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-		}
-		if (!(SeedNext(&ptLevel->tSeed) & 3))
-		{
-			OutdoorsPlacePresetNear(ptLevel, 43, -1);
-			OutdoorsPlacePresetNear(ptLevel, 43, -1);
-		}
-		else
-			OutdoorsPlacePresetNear(ptLevel, 43, -1);
+		sPlaceDecoration(ptLevel, 48, TRUE);
+		sPlaceDecoration(ptLevel, 43, FALSE);
 		OutdoorsPlacePreset(ptLevel, 29, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 30, -1, 0, 15);
 		return;
@@ -453,46 +457,14 @@ static void __fastcall sPlaceFills(DRLGLEVEL *ptLevel)
 		OutdoorsPlacePreset(ptLevel, 163, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 38, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 39, -1, 0, 15);
-		if (SeedNext(&ptLevel->tSeed) & 3)
-		{
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-			if (SeedNext(&ptLevel->tSeed) & 1)
-				OutdoorsPlacePresetNear(ptLevel, 49, -1);
-		}
-		else
-		{
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-			OutdoorsPlacePresetNear(ptLevel, 47, -1);
-		}
-		if (!(SeedNext(&ptLevel->tSeed) & 3))
-		{
-			OutdoorsPlacePresetNear(ptLevel, 42, -1);
-			OutdoorsPlacePresetNear(ptLevel, 42, -1);
-		}
-		else
-			OutdoorsPlacePresetNear(ptLevel, 42, -1);
+		sPlaceDecoration(ptLevel, 47, TRUE);
+		sPlaceDecoration(ptLevel, 42, FALSE);
 		OutdoorsPlacePreset(ptLevel, 29, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 30, -1, 0, 15);
 		return;
 	case 7:
-		if (SeedNext(&ptLevel->tSeed) & 3)
-		{
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-			if (SeedNext(&ptLevel->tSeed) & 1)
-				OutdoorsPlacePresetNear(ptLevel, 49, -1);
-		}
-		else
-		{
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-			OutdoorsPlacePresetNear(ptLevel, 48, -1);
-		}
-		if (!(SeedNext(&ptLevel->tSeed) & 3))
-		{
-			OutdoorsPlacePresetNear(ptLevel, 43, -1);
-			OutdoorsPlacePresetNear(ptLevel, 43, -1);
-		}
-		else
-			OutdoorsPlacePresetNear(ptLevel, 43, -1);
+		sPlaceDecoration(ptLevel, 48, TRUE);
+		sPlaceDecoration(ptLevel, 43, FALSE);
 		OutdoorsPlacePreset(ptLevel, 31, -1, 0, 15);
 		return;
 	case 17:
@@ -504,12 +476,11 @@ static void __fastcall sPlaceFills(DRLGLEVEL *ptLevel)
 		OutdoorsPlacePreset(ptLevel, 31, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 38, -1, 0, 15);
 		OutdoorsPlacePreset(ptLevel, 39, -1, 0, 15);
-		break;
+		OutdoorsPlacePreset(ptLevel, 29, -1, 0, 15);
+		OutdoorsPlacePreset(ptLevel, 30, -1, 0, 15);
+		return;
 	default:
 		return;
 	}
-	OutdoorsPlacePreset(ptLevel, 29, -1, 0, 15);
-	OutdoorsPlacePreset(ptLevel, 30, -1, 0, 15);
 }
 
-#pragma auto_inline(on)

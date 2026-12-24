@@ -33,17 +33,10 @@ void __cdecl ErrorManagerLog(const char *pszFormat, ...);
 #define FogErrorManagerPoolFreeRaw(pPool, pMemory, pszFile, nLine, nUnused) \
 	ErrorManagerPoolFree((D2POOLSYSTEM *)(pPool), (void *)(pMemory), (const char *)(pszFile), (int)(nLine), (int)(nUnused))
 
-extern "C" DWORD __stdcall StormOrdinal282(DWORD, DWORD);
-extern "C" DWORD __stdcall StormOrdinal283(DWORD);
-extern "C" DWORD __stdcall StormOrdinal284(DWORD);
-extern "C" DWORD __stdcall StormOrdinal285(DWORD);
-#define StormSFilePrioritizeRequest(pKey, fUrgent) StormOrdinal282((DWORD)(pKey), (DWORD)(fUrgent))
-#define StormSFileCancelRequest(pKey) ((BOOL)StormOrdinal283((DWORD)(pKey)))
-#define StormSFileSetAsyncRate(dwRate) StormOrdinal284((DWORD)(dwRate))
-#define StormSFileSetDataChunkSize(dwSize) StormOrdinal285((DWORD)(dwSize))
-
-extern "C" DWORD __stdcall StormOrdinal491(DWORD, DWORD, DWORD);
-#define StormSMemCopy(pDest, pSource, dwBytes) \
-	StormOrdinal491((DWORD)(pDest), (DWORD)(pSource), (DWORD)(dwBytes))
+void __stdcall SFilePrioritizeRequest(void *pKey, int nPriority);
+BOOL __stdcall SFileCancelRequest(void *pKey);
+void __stdcall SFileSetAsyncRate(DWORD dwRate);
+void __stdcall SFileSetDataChunkSize(DWORD dwSize);
+void __stdcall SMemCopy(void *pDest, const void *pSource, DWORD dwBytes);
 
 #endif

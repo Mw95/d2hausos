@@ -7,8 +7,6 @@
 #include "FogImports.h"
 #pragma inline_depth(2)
 
-#line 23
-
 #define SPRITECACHE_BLOCKS	5120
 
 static D2CELDATAHASH sgtCelDataHash;
@@ -41,8 +39,8 @@ static void __fastcall SpriteCacheLoadAhead(D2CELCONTEXT *ptCelContext, DWORD dw
 static BOOL __fastcall SpriteCacheLoadAsync(D2CELCONTEXT *ptCelContext, D2CELDATA *ptCelData, DWORD dwDirBlock, DWORD dwBlockSize, const char *pszPath);
 static void __fastcall SpriteCacheFreeNode(D2GFXELEMENT *ptElement);
 static void __fastcall SpriteCacheFreeCelData(D2LRUBLOCK *ptBlock);
-extern "C" void __cdecl FogOrdinal10030(const char *pszLog, const char *pszFormat, ...);
-#define FogErrorManagerLogTo FogOrdinal10030
+void __cdecl ErrorManagerLogTo(const char *pszLog, const char *format, ...);
+
 void __fastcall SpriteCacheTouch(D2SPRITECACHE *ptCache, D2SPRITEBLOCK *ptBlock);
 
 const char * WINAPI SpriteCacheGetExtension(BOOL fDcc)
@@ -1021,7 +1019,7 @@ D2SPRITEBLOCK * __fastcall SpriteCacheAlloc(D2SPRITECACHE *ptCache, DWORD dwSize
 			return NULL;
 		if (!SpriteCacheFree(ptCache, NULL, TRUE))
 		{
-			FogErrorManagerLogTo("", "SpriteCacheBlockNew: SpriteCacheBlockFree failed");
+			ErrorManagerLogTo("", "SpriteCacheBlockNew: SpriteCacheBlockFree failed");
 			return NULL;
 		}
 		ptBlock = SpriteCacheTakeFree(ptCache, dwSize, fLoad);

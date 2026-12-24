@@ -116,7 +116,7 @@ static __inline int MemBitLength(unsigned int nValue)
 	return nValue;
 }
 
-extern __inline int MemGetPoolClass(int nSize)
+static __inline int MemGetPoolClass(int nSize)
 {
 	return nSize < 3 ? 1 : MemBitLength(nSize - 1);
 }
@@ -548,7 +548,7 @@ static __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *p
 	return pPoolBlock;
 }
 
-extern __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
+static __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
 {
 	if (pPoolBlock->ptPrev && pPoolBlock->ptPrev->nUsedElements >= pPool->nMemBlocksPerPool)
 	{

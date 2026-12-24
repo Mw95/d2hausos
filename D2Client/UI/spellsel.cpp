@@ -162,7 +162,7 @@ void __fastcall UISpellselDrawSkillHint(SKILLSTXT *ptSkill, DWORD dwIconMode, DW
 	}
 }
 
-void __fastcall UISpellselDrawKeyName(DWORD dwCommand, int nX, int nY, DWORD dwColor)
+void __fastcall UISpellselWriteKeyLabel(DWORD dwCommand, int nX, int nY, DWORD dwColor)
 {
 	const Unicode *pwszKey;
 	Unicode *pwszEnd;
@@ -190,7 +190,7 @@ void __fastcall UISpellselDrawKeyName(DWORD dwCommand, int nX, int nY, DWORD dwC
 	D2WinFontDrawText(pwszKey, nX, nY, dwColor, 0);
 }
 
-extern void UISpellselDrawChargesText(Unicode *pwszText, int nX, int nY);   __inline void UISpellselDrawChargesText(Unicode *pwszText, int nX, int nY)
+void UISpellselDrawChargesText(Unicode *pwszText, int nX, int nY)
 {
 	int nLength;
 	int nWidth;
@@ -210,7 +210,6 @@ extern void UISpellselDrawChargesText(Unicode *pwszText, int nX, int nY);   __in
 	D2WinFontDrawText(pwszText, nTextX, nTextY, 3, 0);
 }
 
-#line 219
 void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, int nOwner, int nCharges, DWORD dwIconMode, int nX, int nY, DWORD dwLeftSkill)
 {
 	D2CELCONTEXT tCelContext;
@@ -222,7 +221,6 @@ void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, i
 	UNIT *ptItem;
 	UNIT *ptOther;
 	UNIT *ptSecond;
-	int i;
 
 	dwFrame = ptSkill->iconcel;
 	if (UISpellselTestPointerInBox(nX, nY, 48, 48))
@@ -236,8 +234,7 @@ void __fastcall UISpellselDrawSkillIcon(HCELFILE hCelFile, SKILLSTXT *ptSkill, i
 	}
 	else
 		dwMode = dwIconMode;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCelFile;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwFrame;
@@ -279,67 +276,67 @@ static void __fastcall UISpellselDrawLeftKeyNames(const SKILLSTXT *ptSkillTxt, i
 {
 	if (sganKeySkill[0] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[0] == nOwner && sganKeySkill[0] != -1 && sganSpellKeyHand[0] == 1)
 	{
-		UISpellselDrawKeyName(14, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(14, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[1] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[1] == nOwner && sganKeySkill[1] != -1 && sganSpellKeyHand[1] == 1)
 	{
-		UISpellselDrawKeyName(15, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(15, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[2] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[2] == nOwner && sganKeySkill[2] != -1 && sganSpellKeyHand[2] == 1)
 	{
-		UISpellselDrawKeyName(16, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(16, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[3] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[3] == nOwner && sganKeySkill[3] != -1 && sganSpellKeyHand[3] == 1)
 	{
-		UISpellselDrawKeyName(17, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(17, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[4] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[4] == nOwner && sganKeySkill[4] != -1 && sganSpellKeyHand[4] == 1)
 	{
-		UISpellselDrawKeyName(18, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(18, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[5] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[5] == nOwner && sganKeySkill[5] != -1 && sganSpellKeyHand[5] == 1)
 	{
-		UISpellselDrawKeyName(19, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(19, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[6] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[6] == nOwner && sganKeySkill[6] != -1 && sganSpellKeyHand[6] == 1)
 	{
-		UISpellselDrawKeyName(20, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(20, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[7] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[7] == nOwner && sganKeySkill[7] != -1 && sganSpellKeyHand[7] == 1)
 	{
-		UISpellselDrawKeyName(21, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(21, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[8] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[8] == nOwner && sganKeySkill[8] != -1 && sganSpellKeyHand[8] == 1)
 	{
-		UISpellselDrawKeyName(46, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(46, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[9] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[9] == nOwner && sganKeySkill[9] != -1 && sganSpellKeyHand[9] == 1)
 	{
-		UISpellselDrawKeyName(47, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(47, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[10] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[10] == nOwner && sganKeySkill[10] != -1 && sganSpellKeyHand[10] == 1)
 	{
-		UISpellselDrawKeyName(48, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(48, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[11] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[11] == nOwner && sganKeySkill[11] != -1 && sganSpellKeyHand[11] == 1)
 	{
-		UISpellselDrawKeyName(49, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(49, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[12] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[12] == nOwner && sganKeySkill[12] != -1 && sganSpellKeyHand[12] == 1)
 	{
-		UISpellselDrawKeyName(50, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(50, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[13] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[13] == nOwner && sganKeySkill[13] != -1 && sganSpellKeyHand[13] == 1)
 	{
-		UISpellselDrawKeyName(51, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(51, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[14] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[14] == nOwner && sganKeySkill[14] != -1 && sganSpellKeyHand[14] == 1)
 	{
-		UISpellselDrawKeyName(52, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(52, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[15] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[15] == nOwner && sganKeySkill[15] != -1 && sganSpellKeyHand[15] == 1)
 	{
-		UISpellselDrawKeyName(53, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(53, nX + 34, nY - 35, 4);
 	}
 }
 
@@ -347,67 +344,67 @@ static void __fastcall UISpellselDrawRightKeyNames(const SKILLSTXT *ptSkillTxt, 
 {
 	if (sganKeySkill[0] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[0] == nOwner && sganKeySkill[0] != -1 && sganSpellKeyHand[0] == 0)
 	{
-		UISpellselDrawKeyName(14, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(14, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[1] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[1] == nOwner && sganKeySkill[1] != -1 && sganSpellKeyHand[1] == 0)
 	{
-		UISpellselDrawKeyName(15, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(15, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[2] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[2] == nOwner && sganKeySkill[2] != -1 && sganSpellKeyHand[2] == 0)
 	{
-		UISpellselDrawKeyName(16, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(16, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[3] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[3] == nOwner && sganKeySkill[3] != -1 && sganSpellKeyHand[3] == 0)
 	{
-		UISpellselDrawKeyName(17, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(17, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[4] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[4] == nOwner && sganKeySkill[4] != -1 && sganSpellKeyHand[4] == 0)
 	{
-		UISpellselDrawKeyName(18, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(18, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[5] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[5] == nOwner && sganKeySkill[5] != -1 && sganSpellKeyHand[5] == 0)
 	{
-		UISpellselDrawKeyName(19, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(19, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[6] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[6] == nOwner && sganKeySkill[6] != -1 && sganSpellKeyHand[6] == 0)
 	{
-		UISpellselDrawKeyName(20, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(20, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[7] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[7] == nOwner && sganKeySkill[7] != -1 && sganSpellKeyHand[7] == 0)
 	{
-		UISpellselDrawKeyName(21, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(21, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[8] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[8] == nOwner && sganKeySkill[8] != -1 && sganSpellKeyHand[8] == 0)
 	{
-		UISpellselDrawKeyName(46, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(46, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[9] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[9] == nOwner && sganKeySkill[9] != -1 && sganSpellKeyHand[9] == 0)
 	{
-		UISpellselDrawKeyName(47, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(47, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[10] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[10] == nOwner && sganKeySkill[10] != -1 && sganSpellKeyHand[10] == 0)
 	{
-		UISpellselDrawKeyName(48, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(48, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[11] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[11] == nOwner && sganKeySkill[11] != -1 && sganSpellKeyHand[11] == 0)
 	{
-		UISpellselDrawKeyName(49, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(49, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[12] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[12] == nOwner && sganKeySkill[12] != -1 && sganSpellKeyHand[12] == 0)
 	{
-		UISpellselDrawKeyName(50, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(50, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[13] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[13] == nOwner && sganKeySkill[13] != -1 && sganSpellKeyHand[13] == 0)
 	{
-		UISpellselDrawKeyName(51, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(51, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[14] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[14] == nOwner && sganKeySkill[14] != -1 && sganSpellKeyHand[14] == 0)
 	{
-		UISpellselDrawKeyName(52, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(52, nX + 34, nY - 35, 4);
 	}
 	if (sganKeySkill[15] == (int)ptSkillTxt->dwSkillId && sganSpellSelKeyOwner[15] == nOwner && sganKeySkill[15] != -1 && sganSpellKeyHand[15] == 0)
 	{
-		UISpellselDrawKeyName(53, nX + 34, nY - 35, 4);
+		UISpellselWriteKeyLabel(53, nX + 34, nY - 35, 4);
 	}
 }
 
@@ -418,7 +415,6 @@ void __fastcall UISpellselDrawListSkillIcon(const SKILLSTXT *ptSkillTxt, int nOw
 	HCELFILE hCelFile;
 	DWORD dwFrame;
 	DWORD dwDrawMode;
-	int i;
 
 	hCelFile = UISpellselGetSkillIconCel(ptSkillTxt);
 	dwFrame = ptSkillTxt->iconcel;
@@ -433,8 +429,7 @@ void __fastcall UISpellselDrawListSkillIcon(const SKILLSTXT *ptSkillTxt, int nOw
 	}
 	else
 		dwDrawMode = dwMode;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = hCelFile;
 	tCelContext.dwDirection = 0;
 	tCelContext.dwFrame = dwFrame;
@@ -821,7 +816,6 @@ void __fastcall UISpellselDrawLeftHints(void)
 	}
 }
 
-#line 833
 BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeight)
 {
 	int nCursorX, nCursorY;
@@ -833,7 +827,6 @@ BOOL __fastcall UISpellselTestPointerInBox(int nX, int nY, int nWidth, int nHeig
 	return FALSE;
 }
 
-#line 844
 void __fastcall UISpellselDrawRightHints(void)
 {
 	UNIT *ptPlayer;
@@ -1278,4 +1271,43 @@ void __fastcall UISpellselSetKeyBinding(DWORD dwKey, int nSkill, DWORD dwHand, i
 	sganKeySkill[dwKey] = nSkill;
 	sganSpellKeyHand[dwKey] = (int)dwHand;
 	sganSpellSelKeyOwner[dwKey] = nOwner;
+}
+
+void __fastcall UISpellselBindFreeKeys(void)
+{
+	UNIT *ptPlayer;
+	DWORD hSkill;
+	const SKILLSTXT *ptSkillTxt;
+	int nKey;
+	int i;
+
+	ptPlayer = UnitGetPlayer();
+	hSkill = D2CommonUnitGetFirstSkill(ptPlayer);
+	D2ASSERT(hSkill);
+	nKey = 0;
+	for (i = 0; i < 40; i++)
+	{
+		if (sgtSpellList.anSkill[i] < 6 || sgtSpellList.anSkill[i] >= 217)
+			continue;
+		for (hSkill = D2CommonUnitGetFirstSkill(ptPlayer); hSkill; hSkill = D2CommonSkillsNodeGetNext(hSkill))
+		{
+			ptSkillTxt = (const SKILLSTXT *)D2CommonSkillsGetNodeTypeRecord(hSkill);
+			if (sgtSpellList.anSkill[i] != (int)ptSkillTxt->dwSkillId)
+				continue;
+			if (ptSkillTxt->Passive)
+				continue;
+			if (nKey > 7)
+				continue;
+			if (nKey < 8 && sganKeySkill[nKey] == -1)
+			{
+				sganKeySkill[nKey] = sgtSpellList.anSkill[i];
+				if (!sgfSpellSelLeft)
+					sganSpellKeyHand[nKey] = 0;
+				else
+					sganSpellKeyHand[nKey] = 1;
+				MsgSendCommandThreeWords(81, (WORD)nKey, (WORD)sganKeySkill[nKey], (WORD)sganSpellKeyHand[nKey]);
+			}
+			nKey++;
+		}
+	}
 }

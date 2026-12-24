@@ -1,10 +1,9 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\INVENTORY\\InvList.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
-void __stdcall StatsListSetValueB(PTSTATLIST ptStatsList, int eStat, int nValue);
-PTSTATLIST __stdcall StatsGetListWithStateOrFlag(HUNIT hUnit, DWORD dwState, DWORD dwFlag);
 
 struct INVLISTNODE
 {
@@ -67,7 +66,7 @@ PTINVLISTNODE __stdcall INVENTORYListFindNode(void *ptContainer, HUNIT hItem)
 {
 	PTINVLISTNODE ptNode;
 
-	ptNode = (PTINVLISTNODE)D2CommonINVENTORYGetCategoryListHead(ptContainer);
+	ptNode = (PTINVLISTNODE)INVENTORYGetCategoryListHead((PTINVENTORY)ptContainer);
 	while (ptNode != NULL)
 	{
 		if (ptNode->hItem == hItem)

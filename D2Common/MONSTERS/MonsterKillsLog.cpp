@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Monsters\\MonsterKillsLog.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
 
@@ -118,14 +119,7 @@ struct MONKILLSRECORD
 };
 typedef struct MONKILLSRECORD MONKILLSRECORD, *PTMONKILLSRECORD;
 
-void __fastcall SeedInit(D2SEED *ptSeed);
-void __fastcall SeedSet(D2SEED *ptSeed, DWORD dwSeed);
-DWORD __fastcall SeedRand(D2SEED *ptSeed, DWORD nMax);
 
-PTHIRELINGTXT __stdcall MonsterTblsFindNextHireling(int nAct, int nDifficulty, PTHIRELINGTXT ptPrev);
-PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByName(WORD wName, PTHIRELINGTXT ptPrev);
-PTHIRELINGTXT __stdcall MonsterTblsFindHirelingByClass(int nClass, PTHIRELINGTXT ptPrev);
-int __stdcall MonsterKillsLogCalcExperience(int nLevel, int nFactor);
 
 struct HIREOFFER
 {
@@ -169,7 +163,7 @@ BOOL __fastcall MonsterKillsLogRollHireling(HUNIT hPlayer, DWORD dwSeed, int nAc
 		return FALSE;
 	ptRow = aptRows[SeedRand(&tSeed, nRows)];
 	ptOffer->nId = ptRow->id;
-	nPlayerLevel = D2CommonStatsUnitGetValue(hPlayer, 12);
+	nPlayerLevel = StatsUnitGetValue(hPlayer, 12);
 	nBonus = SeedRand(&tSeed, 5);
 	nLevel = ptRow->level + nBonus;
 	if (nLevel >= nPlayerLevel)
@@ -311,7 +305,7 @@ DWORD __stdcall MonsterKillsLogCalcReviveCost(HUNIT hUnit)
 {
 	DWORD dwCost;
 
-	dwCost = D2CommonStatsUnitGetValue(hUnit, 12);
+	dwCost = StatsUnitGetValue(hUnit, 12);
 	dwCost = dwCost * dwCost * 15;
 	if (dwCost > 50000)
 		return 50000;
@@ -322,7 +316,7 @@ void __stdcall MonsterKillsLogSetFlags(DWORD dwPlayer, int eType)
 {
 	DWORD *pdw;
 
-	pdw = (DWORD *)D2CommonUnitGetPlrInfo(dwPlayer);
+	pdw = (DWORD *)UnitGetPlrInfo((HUNIT)dwPlayer);
 #line 25
 	D2ASSERT(eType < NUM_MONSTERCLASS);
 	pdw[10 + eType] |= 0xF0000000;
@@ -333,7 +327,7 @@ void __stdcall MonsterKillsLogIncrement(DWORD dwPlayer, int eType)
 	DWORD *pdw;
 	DWORD dwFlags, dwOldCount;
 
-	pdw = (DWORD *)D2CommonUnitGetPlrInfo(dwPlayer);
+	pdw = (DWORD *)UnitGetPlrInfo((HUNIT)dwPlayer);
 #line 38
 	D2ASSERT(eType < NUM_MONSTERCLASS);
 	dwFlags = pdw[10 + eType] & 0xF0000000;
@@ -348,7 +342,7 @@ DWORD __stdcall MonsterKillsLogGetCount(DWORD dwPlayer, int eType)
 {
 	DWORD *pdw;
 
-	pdw = (DWORD *)D2CommonUnitGetPlrInfo(dwPlayer);
+	pdw = (DWORD *)UnitGetPlrInfo((HUNIT)dwPlayer);
 #line 58
 	D2ASSERT(eType < NUM_MONSTERCLASS);
 	return pdw[10 + eType] & 268435455;
@@ -358,7 +352,7 @@ BOOL __stdcall MonsterKillsLogTestFlags(DWORD dwPlayer, int eType)
 {
 	DWORD *pdw;
 
-	pdw = (DWORD *)D2CommonUnitGetPlrInfo(dwPlayer);
+	pdw = (DWORD *)UnitGetPlrInfo((HUNIT)dwPlayer);
 #line 72
 	D2ASSERT(eType < NUM_MONSTERCLASS);
 	return (pdw[10 + eType] & 0xF0000000) != 0;
@@ -369,7 +363,7 @@ void __stdcall MonsterKillsLogClearRecord(DWORD dwPlayer)
 	DWORD *pdw;
 	int i;
 
-	pdw = (DWORD *)D2CommonUnitGetPlrInfo(dwPlayer);
+	pdw = (DWORD *)UnitGetPlrInfo((HUNIT)dwPlayer);
 	for (i = 0; i < NUM_MONSTERCLASS; i++)
 		pdw[10 + i] = 0;
 }

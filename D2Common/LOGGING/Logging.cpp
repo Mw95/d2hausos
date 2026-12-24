@@ -2,7 +2,8 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 static CRITICAL_SECTION sgtLogLock;

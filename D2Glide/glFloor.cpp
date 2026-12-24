@@ -66,8 +66,8 @@ void __fastcall GlideFloorGridInit(void)
 	for (r = 0; r < 5; r++)
 		for (c = 0; c < 6; c++)
 		{
-			sgaptTileStrips[r][c * 2] = &sgatTileGrid[r * 6 + c];
-			sgaptTileStrips[r][c * 2 + 1] = &sgatTileGrid[(r + 1) * 6 + c];
+			sgaptTileStrips[r][c << 1] = &sgatTileGrid[r * 6 + c];
+			sgaptTileStrips[r][(c << 1) + 1] = &sgatTileGrid[(r + 1) * 6 + c];
 		}
 }
 

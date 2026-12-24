@@ -59,11 +59,11 @@ int __fastcall HelpCalcCenteredX(DWORD dwString, int nX)
 
 void __fastcall HelpDrawBackground(void)
 {
-	DWORD dwColor;
+	BYTE bColor;
 
-	dwColor = UIPartySetHintFrameColorBlack();
-	dwColor = (dwColor & 0xFFFFFF00) | sgbHelp1013d8f4;
-	GfxDrawRect(0, 0, gnScreenWidth, gnScreenHeight - 49, dwColor, 1);
+	bColor = UIPartySetHintFrameColorBlack();
+	bColor = sgbHelp1013d8f4;
+	GfxDrawRect(0, 0, gnScreenWidth, gnScreenHeight - 49, bColor, 1);
 }
 
 #define HELP_TEXT(dwString, nX, nY) \
@@ -79,7 +79,7 @@ void __fastcall HelpDrawBorder(void);
 void __fastcall HelpDrawYellowBullets(void);
 void __fastcall HelpDrawWhiteBullets(void);
 void __fastcall HelpDrawTexts800(void);
-void __fastcall HelpDrawTexts(void);
+static void __fastcall HelpDrawTexts(void);
 void __fastcall HelpDrawCloseButton(void);
 
 static void __fastcall HelpDrawBorder800(void)
@@ -285,7 +285,7 @@ void __fastcall HelpDrawTexts800(void)
 	D2WinFontSet(dwFont);
 }
 
-void __fastcall HelpDrawTexts(void)
+static void __fastcall HelpDrawTexts(void)
 {
 	DWORD dwFont;
 	int nX;
@@ -367,12 +367,6 @@ void __fastcall HelpFreePictures(void)
 	}
 }
 
-#line 444
-void __stdcall HelpOnChar(_PARAMS *ptMsg)
-{
-}
-
-#line 372
 void __stdcall HelpOnLButtonDown(_PARAMS *ptMsg)
 {
 	int nX = HelpMsgX(ptMsg);
@@ -445,7 +439,10 @@ void __stdcall HelpOnKeyClose(_PARAMS *ptMsg)
 	HelpCloseMenu();
 }
 
-#line 448
+void __stdcall HelpOnChar(_PARAMS *ptMsg)
+{
+}
+
 void __fastcall HelpCloseMenu(void)
 {
 	if (sgfHelpMenuWasOpen)
@@ -474,8 +471,7 @@ void __fastcall HelpDrawHint(void)
 	}
 	if (!sgdwHelpMenuSeen)
 	{
-		for (i = 0; i < 18; i++)
-			((DWORD *)&tCelContext)[i] = 0;
+		memset(&tCelContext, 0, sizeof(tCelContext));
 		Unicode wszText[200];
 		Unicode wszKey[30];
 		Unicode::strcpy(wszText, (const WORD *)D2LangStrGetStringByIndex(4177));

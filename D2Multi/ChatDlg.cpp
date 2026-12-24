@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Multi\\Src\\ChatDlg.cpp"
 #include "D2Multi.h"
 
-#line 63
 
 #define NUM_LADDER_TABS 8
 

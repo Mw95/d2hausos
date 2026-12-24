@@ -164,7 +164,7 @@ BOOL __fastcall D2MCPOnJoinGameReply(BYTE *pbMsg, DWORD dwLength)
 				D2MCPSetStatus(D2MCP_STATUS_NOGAME);
 			return TRUE;
 		}
-		StormSStrCopy(gtMCP.szGameAddress, FogSafesockAddressToString(dwAddress), sizeof(gtMCP.szGameAddress));
+		StormSStrCopy(gtMCP.szGameAddress, SafesockAddressToString(dwAddress), sizeof(gtMCP.szGameAddress));
 	}
 	return TRUE;
 }
@@ -346,7 +346,7 @@ BOOL __fastcall D2MCPOnAddressReply(BYTE *pbMsg, DWORD dwLength)
 		D2MCPSetAddressReply(TRUE);
 		return TRUE;
 	}
-	StormSStrCopy(gtMCP.szGameAddress, FogSafesockAddressToString(dwAddress), sizeof(gtMCP.szGameAddress));
+	StormSStrCopy(gtMCP.szGameAddress, SafesockAddressToString(dwAddress), sizeof(gtMCP.szGameAddress));
 	D2MCPSetAddressReply(TRUE);
 	return TRUE;
 }

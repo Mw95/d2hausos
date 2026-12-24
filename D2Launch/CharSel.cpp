@@ -711,7 +711,6 @@ static BOOL __fastcall CharSelAdd(const char *pszName, const char *pszRealm, con
 		gfHardcoreAvailable = TRUE;
 	return TRUE;
 }
-#line 928
 
 BOOL __stdcall CharSelWaitLoop(DWORD dwArg)
 {
@@ -1494,7 +1493,7 @@ BOOL __stdcall CharSelOnKey(_PARAMS *ptMsg)
 	return FALSE;
 }
 
-extern int CharSelRealmList(void); __inline int CharSelRealmList(void)
+int CharSelRealmList(void)
 {
 	char *pszName;
 	char *pszSummary;

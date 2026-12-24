@@ -64,7 +64,7 @@ DWORD WINAPI BnConnectPump(LPVOID pArg)
 			break;
 		if (fReadable)
 		{
-			nRead = FogSafesockRecv(sgptConnection, abBuffer + nFill, 8192 - nFill);
+			nRead = FogSafesockRecv(sgptConnection, (char *)abBuffer + nFill, 8192 - nFill);
 			if (nRead <= 0)
 			{
 				BnConnectSetCancelled();
@@ -390,7 +390,7 @@ BOOL __fastcall BnConnectOnCDKeyReply(BYTE *pbData, DWORD dwLength)
 
 BOOL __fastcall BnConnectOnServerList(BYTE *pbData, DWORD dwLength)
 {
-	StormSRegSaveString("Configuration", "Server List", 2, pbData + sizeof(DWORD));
+	StormSRegSaveString("Configuration", "Server List", 2, (const char *)pbData + sizeof(DWORD));
 	return TRUE;
 }
 

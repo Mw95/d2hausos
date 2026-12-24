@@ -13,7 +13,7 @@ static DWORD __stdcall QServerNTReadThread(void *pContext);
 static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWORD dwMilliseconds);
 static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL fLog);
 static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient);
-static __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes);
+void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes);
 static SOCKET __fastcall sQSNTAccept(QSERVER *ptServer, int nConnection, SOCKADDR_IN *ptAddress, int *pnLength, __int64 *pqwStamps);
 static __inline void QServerNTAcceptWork(QSERVER *ptServer, int nConnection, SOCKET hNewSocket, SOCKADDR_IN *ptAddress);
 LONG WINAPI ErrorManagerExceptionFilter(EXCEPTION_POINTERS *ptException);
@@ -240,7 +240,7 @@ static __inline void QServerNTAddStepTimes(QSSTATS *ptStats, __int64 *pqwStamps)
 		pqwStepTime[i] += pqwStamps[i] - pqwStamps[i - 1];
 }
 
-static __inline void QServerNTPutAccept(QSERVER *ptServer, int nConnection, SOCKET hSocket, SOCKADDR_IN *ptAddress)
+void QServerNTPutAccept(QSERVER *ptServer, int nConnection, SOCKET hSocket, SOCKADDR_IN *ptAddress)
 {
 	QSACCEPT *ptAccept;
 
@@ -259,7 +259,7 @@ static __inline void QServerNTPutAccept(QSERVER *ptServer, int nConnection, SOCK
 	LeaveCriticalSection(&ptServer->tAcceptLock);
 }
 
-static __inline BOOL QServerNTGetAccept(QSERVER *ptServer, int nConnection, SOCKET *phSocket, SOCKADDR_IN *ptAddress)
+BOOL QServerNTGetAccept(QSERVER *ptServer, int nConnection, SOCKET *phSocket, SOCKADDR_IN *ptAddress)
 {
 	QSACCEPT *ptAccept;
 	BOOL fFound;
@@ -450,7 +450,6 @@ BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE 
 
 #line 875
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 666
 	ptClient->dwWriteTime = AsyncDataGetTime();
 	if (ptClient->ptSendQueue)
 		QServerNTQueue(ptClient, pbData, dwBytes);
@@ -488,7 +487,6 @@ BOOL __fastcall QServerNTSend(QSERVER *ptServer, QSCLIENT *ptClient, const BYTE 
 	}
 #line 978
 	FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 939
 	return TRUE;
 }
 
@@ -506,7 +504,6 @@ static DWORD __stdcall QServerNTReadThread(void *pContext)
 	D2FREE2(ptArg);
 #line 1053
 	D2ASSERT(ptServer->readInThread);
-#line 1052
 	ErrorManagerLog("Started sReadThread:conn=%d", nConnection);
 	while (1)
 	{
@@ -524,7 +521,6 @@ static DWORD __stdcall QServerNTReadThread(void *pContext)
 	}
 #line 1060
 	FOG_ENTER_CRITICAL_SECTION(&ptServer->tLock);
-#line 1060
 	ptServer->afStopReadThread[nConnection] = FALSE;
 	LeaveCriticalSection(&ptServer->tLock);
 	QServerEndThread(0);
@@ -611,7 +607,6 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 				{
 #line 1242
 					QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 1224
 				}
 				if (ptClient->lRefCount != 1)
 					QServerTrace("REF", "GQCS2b client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
@@ -622,25 +617,21 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 				QServerNTRemoveFromQueue(ptClient);
 #line 1267
 				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1233
 				if (!ptClient->fClosing)
 					QServerNTWrite(ptServer, ptClient);
 #line 1273
 				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1236
 				QServerClientRelease(ptServer, ptClient);
 			}
 			else if (fRead)
 			{
 #line 1286
 				FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1237
 				ptClient->readOverlappedTag &= ~4;
 				ptClient->nMsgBuffSize += dwBytes;
 				ptClient->dwReadTime = AsyncDataGetTime();
 #line 1293
 				FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1241
 				QServerParse(ptServer, ptClient);
 				fResult = TRUE;
 				if (!ptClient->fClosing)
@@ -662,7 +653,6 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 				QServerTrace("REF", "GQCS3 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
 #line 1336
 			QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 1325
 			if (ptClient->lRefCount != 1)
 				QServerTrace("REF", "GQCS4 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
 			QServerClientRelease(ptServer, ptClient);
@@ -673,7 +663,6 @@ static BOOL __fastcall QServerNTProcess(QSERVER *ptServer, int nConnection, DWOR
 				break;
 #line 1347
 			D2ASSERT(0);
-#line 1336
 		}
 		dwMilliseconds = 0;
 	}
@@ -746,7 +735,7 @@ static BOOL __fastcall QServerNTRead(QSERVER *ptServer, QSCLIENT *ptClient, BOOL
 	return FALSE;
 }
 
-static __inline void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes)
+void QServerNTQueue(QSCLIENT *ptClient, const BYTE *pbData, DWORD dwBytes)
 {
 	QSSENDBUF *ptBuffer;
 	QSSENDBUF *ptTail;
@@ -953,7 +942,6 @@ static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient)
 	ptBuffer = ptClient->ptSendQueue;
 #line 1767
 	D2ASSERT(ptClient->hSocket != INVALID_SOCKET);
-#line 1621
 	fResult = WriteFile((HANDLE)ptClient->hSocket, ptBuffer + 1, ptBuffer->dwDataSize, &dwWritten, &ptClient->tWriteOverlapped);
 	dwError = GetLastError();
 	if (!fResult && dwError != ERROR_IO_PENDING)
@@ -965,7 +953,6 @@ static BOOL __fastcall QServerNTWrite(QSERVER *ptServer, QSCLIENT *ptClient)
 			QServerTrace("REF", "QW2 client %d refcount=%d", ptClient->clientID, ptClient->lRefCount);
 #line 1782
 		QServerCloseClient(ptServer, ptClient->clientID, D2_THIS_FILE, __LINE__);
-#line 1641
 		return FALSE;
 	}
 	if (dwError == ERROR_IO_PENDING)
@@ -983,7 +970,6 @@ void QServerNTRemoveFromQueue(QSCLIENT *ptClient)
 
 #line 1811
 	FOG_ENTER_CRITICAL_SECTION(&ptClient->tLock);
-#line 1652
 	ptBuffer = ptClient->ptSendQueue;
 	if (!ptBuffer)
 		ErrorManagerLogTo("", "[sQSNTRemoveFromQueue] ptClient->ptWriteHead is NULL!");
@@ -992,9 +978,7 @@ void QServerNTRemoveFromQueue(QSCLIENT *ptClient)
 	ptClient->writeOverlappedTag &= ~4;
 #line 1828
 	FOG_LEAVE_CRITICAL_SECTION(&ptClient->tLock);
-#line 1659
 	if (ptBuffer)
 #line 1859
 		D2FREE2(ptBuffer);
-#line 1782
 }

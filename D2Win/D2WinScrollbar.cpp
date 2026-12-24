@@ -56,11 +56,9 @@ BOOL __fastcall D2WinScrollbarSetMaxValue(D2WINSCROLLBAR *ptScrollbarData, int n
 #line 86
 	D2ASSERT(ptScrollbarData->eType == D2WIN_SCROLLBAR);
 	if (nMaxValue > 0)
-	{
 		ptScrollbarData->nMaxValue = nMaxValue;
-		return TRUE;
-	}
-	ptScrollbarData->nMaxValue = 0;
+	else
+		ptScrollbarData->nMaxValue = 0;
 	return TRUE;
 }
 

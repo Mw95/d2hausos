@@ -1,7 +1,6 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2CMP\\SRC\\TileProjects.cpp"
 #include "D2Cmp.h"
 #include "D2Macros.h"
-#line 9
 
 typedef struct D2TILEPROJECTRECORD D2TILEPROJECTRECORD;
 

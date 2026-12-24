@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\COMPOSIT\\Composit.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
 
@@ -64,7 +65,6 @@ static __inline void COMPOSITTokenToString(char *psz, DWORD dwToken)
 	psz[3] = 0;
 }
 
-DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DWORD nMode, DWORD dwInventory, DWORD *pdwIndex);
 
 static __inline void COMPOSITFormatCofName(char *pszOut, DWORD dwClassToken, DWORD dwModeToken, DWORD *pdwWeaponClass, const char *pszDir, BOOL fPath, char *szWeapon, char *szClass, char *szMode)
 {
@@ -75,8 +75,16 @@ static __inline void COMPOSITFormatCofName(char *pszOut, DWORD dwClassToken, DWO
 	szWeapon[1] = pb[1] == ' ' ? 0 : pb[1];
 	szWeapon[2] = pb[2] == ' ' ? 0 : pb[2];
 	szWeapon[3] = 0;
-	COMPOSITTokenToString(szClass, dwClassToken);
-	COMPOSITTokenToString(szMode, dwModeToken);
+	pb = (BYTE *)&dwClassToken;
+	szClass[0] = pb[0] == ' ' ? 0 : pb[0];
+	szClass[1] = pb[1] == ' ' ? 0 : pb[1];
+	szClass[2] = pb[2] == ' ' ? 0 : pb[2];
+	szClass[3] = 0;
+	pb = (BYTE *)&dwModeToken;
+	szMode[0] = pb[0] == ' ' ? 0 : pb[0];
+	szMode[1] = pb[1] == ' ' ? 0 : pb[1];
+	szMode[2] = pb[2] == ' ' ? 0 : pb[2];
+	szMode[3] = 0;
 	if (fPath)
 		wsprintfA(pszOut, "%s\\%s\\COF\\%s%s%s.COF", pszDir, szClass, szClass, szMode, szWeapon);
 	else
@@ -101,8 +109,8 @@ void __stdcall COMPOSITGetCofName(HUNIT hUnit, DWORD nClass, DWORD nMode, DWORD 
 		char szPlrClass[4];
 		char szPlrMode[4];
 
-		dwClassToken = ((PTTOKENTXT)D2CommonTokTblsGetPlayerToken(nClass, 0))->token;
-		dwModeToken = ((PTTOKENTXT)D2CommonTokTblsGetPlayerToken(nMode, 1))->token;
+		dwClassToken = (TokTblsGetPlayerToken(nClass, 0))->token;
+		dwModeToken = (TokTblsGetPlayerToken(nMode, 1))->token;
 		if (fResolve)
 		{
 			if (nMode == 0 || nMode == 17)
@@ -132,16 +140,16 @@ void __stdcall COMPOSITGetCofName(HUNIT hUnit, DWORD nClass, DWORD nMode, DWORD 
 		char szMonMode[4];
 		PTTOKENTXT ptToken;
 
-		ptToken = (PTTOKENTXT)D2CommonTokTblsGetMonsterToken(nClass, 0);
+		ptToken = TokTblsGetMonsterToken(nClass, 0);
 		dwClassToken = ptToken->token;
-		dwModeToken = ((PTTOKENTXT)D2CommonTokTblsGetMonsterToken(nMode, 1))->token;
+		dwModeToken = (TokTblsGetMonsterToken(nMode, 1))->token;
 		if (nMode != 0 && nMode != 12)
 		{
 			DWORD dwIndex;
 
 			*pdwWeaponClass = COMPOSITGetWeaponClass(hUnit, UNIT_MONSTER, nClass, nMode, dwInventory, &dwIndex);
 		}
-		else if (((PTMONSTATS)D2CommonMonsterTblsGetStats(nClass))->CompositeDeath)
+		else if ((MonsterTblsGetStats(nClass))->CompositeDeath)
 		{
 			DWORD dwIndex;
 
@@ -162,8 +170,8 @@ void __stdcall COMPOSITGetCofName(HUNIT hUnit, DWORD nClass, DWORD nMode, DWORD 
 #line 268
 		D2ASSERT(0);
 	case UNIT_OBJECT:
-		dwClassToken = ((PTTOKENTXT)D2CommonTokTblsGetObjectToken(nClass, 0))->token;
-		dwModeToken = ((PTTOKENTXT)D2CommonTokTblsGetObjectToken(nMode, 1))->token;
+		dwClassToken = (TokTblsGetObjectToken(nClass, 0))->token;
+		dwModeToken = (TokTblsGetObjectToken(nMode, 1))->token;
 		*pdwWeaponClass = COMPOSITGetWeaponClass(hUnit, UNIT_OBJECT, nClass, nMode, dwInventory, &dwObjectIndex);
 		break;
 	}
@@ -177,10 +185,10 @@ void __stdcall COMPOSITGetCofNameForUnit(PTUNIT hUnit, DWORD dwCofNameOut, DWORD
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
-	dwIndex = D2CommonUnitGetAnimMode(hUnit);
-	D2CommonSkillsClearFlagIfMatched(hUnit, &dwFlag, &dwOut, &dwIndex);
+	dwIndex = UnitGetAnimMode(hUnit);
+	SkillsClearFlagIfMatched(hUnit, &dwFlag, &dwOut, &dwIndex);
 	dwParam3 = (dwMode != (DWORD)-1) ? dwMode : dwIndex;
-	D2CommonCOMPOSITGetCofName(hUnit, dwOut, dwParam3, dwFlag, dwInventory, dwCofNameOut, dwWeaponClassOut, dwFullPath, dwResolve);
+	COMPOSITGetCofName(hUnit, dwOut, dwParam3, dwFlag, dwInventory, (char *)dwCofNameOut, (DWORD *)dwWeaponClassOut, dwFullPath, dwResolve);
 }
 
 DWORD __stdcall COMPOSITGetWeaponClassIndex(DWORD dwCode)
@@ -215,20 +223,20 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 		hWeapon = NULL;
 		if (dwInventory != 0)
 		{
-			hWeapon = (HUNIT)D2CommonINVENTORYGetLocSlot(dwInventory, 4);
-			if (hWeapon == NULL || !D2CommonITEMSTestEffectsActive(hWeapon) || ((bComponent = ITEMSGetTypeComponent(hWeapon)) != 5 && bComponent != 6))
+			hWeapon = INVENTORYGetLocSlot((PTINVENTORY)dwInventory, 4);
+			if (hWeapon == NULL || !ITEMSTestEffectsActive(hWeapon) || ((bComponent = ITEMSGetTypeComponent(hWeapon)) != 5 && bComponent != 6))
 			{
-				hWeapon = (HUNIT)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
+				hWeapon = INVENTORYGetLocSlot((PTINVENTORY)dwInventory, 5);
 				if (hWeapon != NULL)
 				{
-					if (!D2CommonITEMSTestEffectsActive(hWeapon))
+					if (!ITEMSTestEffectsActive(hWeapon))
 						hWeapon = NULL;
 					else
 						bComponent = ITEMSGetTypeComponent(hWeapon);
 				}
 			}
 		}
-		ptCharStats = (PTCHARSTATSTXT)D2CommonDataTblsGetCharStats(nClass);
+		ptCharStats = DataTblsGetCharStats(nClass);
 		if (nMode != 0 && nMode != 17)
 		{
 			if (hWeapon != NULL)
@@ -238,25 +246,25 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 					*pdwIndex = COMPOSITGetWeaponClassIndex(ptCharStats->basewclass);
 					return ptCharStats->basewclass;
 				}
-				hRight = (HUNIT)D2CommonINVENTORYGetLocSlot(dwInventory, 4);
-				if (!D2CommonITEMSTestEffectsActive(hRight))
+				hRight = INVENTORYGetLocSlot((PTINVENTORY)dwInventory, 4);
+				if (!ITEMSTestEffectsActive(hRight))
 					hRight = NULL;
-				hLeft = (HUNIT)D2CommonINVENTORYGetLocSlot(dwInventory, 5);
-				if (!D2CommonITEMSTestEffectsActive(hLeft))
+				hLeft = INVENTORYGetLocSlot((PTINVENTORY)dwInventory, 5);
+				if (!ITEMSTestEffectsActive(hLeft))
 					hLeft = NULL;
 				if (nClass == 4 && ITEMSIsA(hRight, 45) && ITEMSIsA(hLeft, 45))
 				{
-					hPrimary = (HUNIT)D2CommonINVENTORYFindEquippedMatch(dwInventory);
+					hPrimary = INVENTORYFindEquippedMatch((PTINVENTORY)dwInventory);
 					if (!hPrimary)
 					{
-						D2CommonINVENTORYOfferAddDelta(dwInventory, hRight);
+						INVENTORYOfferAddDelta((PTINVENTORY)dwInventory, hRight);
 						hPrimary = hRight;
 					}
-					dwPrimary = D2CommonITEMSGetWClassIndexRaw((DWORD)hPrimary) & 65535;
+					dwPrimary = ITEMSGetWClassIndex(hPrimary) & 65535;
 					if (hRight == hPrimary)
-						dwOther = D2CommonITEMSGetWClassIndexRaw((DWORD)hLeft) & 65535;
+						dwOther = ITEMSGetWClassIndex(hLeft) & 65535;
 					else
-						dwOther = D2CommonITEMSGetWClassIndexRaw((DWORD)hRight) & 65535;
+						dwOther = ITEMSGetWClassIndex(hRight) & 65535;
 					if (dwPrimary == 2 && dwOther == 2)
 					{
 						*pdwIndex = COMPOSITGetWeaponClassIndex(544437041);
@@ -285,10 +293,10 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 					*pdwIndex = COMPOSITGetWeaponClassIndex(540177512);
 					return 540177512;
 				}
-				if (D2CommonINVENTORYTestCanEquipSlot(hUnit, dwInventory) == 2)
-					dwCode = D2CommonITEMSGetTypeTwoHandedWClass(hWeapon);
+				if (INVENTORYTestCanEquipSlot(hUnit, (PTINVENTORY)dwInventory) == 2)
+					dwCode = ITEMSGetTypeTwoHandedWClass(hWeapon);
 				else
-					dwCode = D2CommonITEMSGetTypeWClass(hWeapon);
+					dwCode = ITEMSGetTypeWClass(hWeapon);
 				*pdwIndex = COMPOSITGetWeaponClassIndex(dwCode);
 				return dwCode;
 			}
@@ -299,7 +307,7 @@ DWORD __stdcall COMPOSITGetWeaponClass(HUNIT hUnit, DWORD eTOU, DWORD nClass, DW
 		return ptCharStats->basewclass;
 
 	case UNIT_MONSTER:
-		ptMonStats = (PTMONSTATS)D2CommonMonsterTblsGetStats(nClass);
+		ptMonStats = MonsterTblsGetStats(nClass);
 		if ((nMode == 0 || nMode == 12) && !ptMonStats->CompositeDeath)
 		{
 			*pdwIndex = COMPOSITGetWeaponClassIndex(COMPOSIT_HTH);
@@ -327,12 +335,12 @@ DWORD __stdcall COMPOSITGetUnitWeaponClass(PTUNIT hUnit, DWORD dwInventory, DWOR
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
 	if (dwMode == (DWORD)-1)
-		dwMode = D2CommonUnitGetAnimMode(hUnit);
+		dwMode = UnitGetAnimMode(hUnit);
 	dwModeOrig = dwMode;
-	D2CommonSkillsClearFlagIfMatched(hUnit, &dwFlag, &dwOut, &dwMode);
+	SkillsClearFlagIfMatched(hUnit, &dwFlag, &dwOut, &dwMode);
 	if (dwTranslateMode == 0)
 		dwMode = dwModeOrig;
-	return D2CommonCOMPOSITGetWeaponClass(hUnit, dwFlag, dwOut, dwMode, dwInventory, dwIndexOut);
+	return COMPOSITGetWeaponClass(hUnit, dwFlag, dwOut, dwMode, dwInventory, (DWORD *)dwIndexOut);
 }
 
 BOOL __stdcall COMPOSITTestSlotMember(int nSlot)
@@ -352,9 +360,9 @@ BOOL __stdcall COMPOSITIsRangedAttack(PTUNIT hUnit)
 	D2ASSERT(hUnit);
 	dwFlag = hUnit->eType;
 	dwOut = hUnit->dwClassId;
-	dwIndex = D2CommonUnitGetAnimMode(hUnit);
-	D2CommonSkillsClearFlagIfMatched(hUnit, &dwFlag, &dwOut, &dwIndex);
-	D2CommonCOMPOSITGetWeaponClass(hUnit, dwFlag, dwOut, dwIndex, dwInventory, &dwCategory);
+	dwIndex = UnitGetAnimMode(hUnit);
+	SkillsClearFlagIfMatched(hUnit, &dwFlag, &dwOut, &dwIndex);
+	COMPOSITGetWeaponClass(hUnit, dwFlag, dwOut, dwIndex, dwInventory, &dwCategory);
 	return dwCategory == 1 || dwCategory == 7;
 }
 

@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\Sequence.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 #define SEQ(nIndex)		((DWORD)&sgadwPlayerSequenceData[nIndex])
@@ -1274,16 +1275,16 @@ static DWORD * __fastcall SequenceFindRecord(PTUNIT hUnit)
 	DWORD dwWClass;
 	int i;
 
-	hSkill = (HSKILL)D2CommonUnitGetSkillThirdCached(hUnit);
+	hSkill = UnitGetSkillThirdCached(hUnit);
 #line 2861
 	D2ASSERT(hSkill);
-	nIndex = (int)D2CommonSkillsGetNodeSlotRaw((DWORD)hUnit, (DWORD)hSkill);
+	nIndex = (int)SkillsGetNodeSlot(hUnit, hSkill);
 #line 2863
 	D2ASSERT(nIndex != 0);
 	if (hUnit->eType == UNIT_PLAYER)
 	{
 		pdwRecord = sgapdwPlayerSequences[nIndex];
-		D2CommonCOMPOSITGetUnitWeaponClass(hUnit, hUnit->ptInventory, &dwWClass, (DWORD)-1, 1);
+		COMPOSITGetUnitWeaponClass(hUnit, hUnit->ptInventory, (DWORD)&dwWClass, (DWORD)-1, 1);
 		nWClassIndex = -1;
 		for (i = 0; i < (int)arrsize(sgcatSequenceWClass); i++)
 		{

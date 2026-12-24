@@ -435,14 +435,12 @@ static void __fastcall SkillsEMonSpawnMissileAtSelf(UNIT *hUnit, DWORD dwMissile
 	SoundInstCreateOrReuse(eSound, hUnit, dwDelay, 0, 0);
 }
 
-#line 608
 BOOL __fastcall SkillsMonOnEmergeStart(UNIT *ptUnit, int nLevel)
 {
 	ptUnit->dwFlags0 |= 14;
 	return TRUE;
 }
 
-#line 513
 static BOOL __fastcall SkillsEMonSkill307Start(UNIT *ptUnit, int nLevel)
 {
 	SkillsEMonSpawnMissileAtSelf(ptUnit, 469, 192);
@@ -521,7 +519,6 @@ static void __fastcall SkillsEMonSkill308Use(UNIT *ptUnit, int nLevel)
 	nDY = (nTargetY - nY) * 100 / nDist;
 #line 611
 	D2ASSERTMSG(ptStats->Param1 > 0, "Death Mauler Trail missile needs a possitive first parameter");
-#line 612
 	D2ASSERTMSG(ptStats->Param2 > 0, "Death Mauler Trail missile needs a possitive second parameter");
 	for (nStep = ptStats->Param1, i = 0; nStep < nDist; nStep += ptStats->Param1, i++)
 	{
@@ -678,12 +675,6 @@ static void __fastcall SkillsEMonSkill317Use(UNIT *ptUnit, int nLevel)
 	}
 }
 
-#line 791
-static void __fastcall SkillsEMonSkill294Use(UNIT *ptUnit, int nLevel)
-{
-}
-
-#line 772
 static void __fastcall SkillsEMonSkill318Use(UNIT *ptUnit, int nLevel)
 {
 	UNIT *ptMissile;
@@ -703,7 +694,10 @@ static void __fastcall SkillsEMonSkill318Use(UNIT *ptUnit, int nLevel)
 	D2CommonMissileSetScratchSecond(ptMissile, (DWORD)nDX);
 }
 
-#line 795
+static void __fastcall SkillsEMonSkill294Use(UNIT *ptUnit, int nLevel)
+{
+}
+
 void __fastcall SkillsEMonOnSkillUse(UNIT *ptUnit, int nSkillId, int nLevel)
 {
 	DWORD hSkill;

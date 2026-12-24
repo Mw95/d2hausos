@@ -59,7 +59,7 @@ static __inline int BnConnectSendMessage(BYTE bMessage, const void *pData, DWORD
 	StormSMemCopy(abBuffer, &tHeader, sizeof(tHeader));
 	if (pData && dwSize < sizeof(abBuffer))
 		StormSMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
-	return FogSafesockSend(sgptConnection, abBuffer, dwSize);
+	return FogSafesockSend(sgptConnection, (const char *)abBuffer, dwSize);
 }
 
 #endif

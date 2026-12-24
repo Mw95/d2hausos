@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\Text\\Text.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 
 PTTEXTNODE __stdcall TextListNew(void *pPool)
@@ -197,7 +198,7 @@ void __stdcall TextListUnpack(PTTEXTNODE pTextHead, PTTEXTLISTMSG pMsgList)
 #line 274
 	D2ASSERT(pMsgList->bCount < MAX_TEXT_LIST_NODES);
 	for (Offset = 0; Offset < pMsgList->bCount; Offset++)
-		TextListInsert(pTextHead, pMsgList->aEntry[Offset].wId, (DWORD)pMsgList->aEntry[Offset].bTag);
+		TextListInsert(pTextHead, pMsgList->aEntry[Offset].wId, pMsgList->aEntry[Offset].bTag);
 }
 
 static int TextCompareIds(PTTEXTNODE ptA, PTTEXTNODE ptB)

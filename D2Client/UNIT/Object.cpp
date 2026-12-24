@@ -22,6 +22,7 @@ static BYTE __fastcall ObjectClientOnGesturer(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnTurner(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnSkeletonSpawn(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnAmbientSound(UNIT *ptUnit);
+static BYTE __fastcall ObjectClientOnNothing(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnTimedSpawn(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnDistantDestroy(UNIT *ptUnit);
 static BYTE __fastcall ObjectClientOnQuestWalkTo(UNIT *ptUnit);
@@ -85,7 +86,7 @@ ptClientObjectProcess sgpfnProcessFunctions[19] =
 	ObjectClientOnPreloadClassA,
 	ObjectClientOnDistantDestroy,
 	ObjectClientOnTimedSpawn,
-	ObjectClientOnAmbientSound,
+	ObjectClientOnNothing,
 	ObjectClientOnPreloadClassesB,
 	ObjectClientOnQuestWalkTo,
 	ObjectClientOnEnvEffect,
@@ -471,8 +472,7 @@ static void __fastcall ObjectShrineOnStorm(UNIT *ptUnit, UNIT *ptPlayer, SHRINES
 	{
 		for (j = 1; j < 5; j++)
 		{
-			for (k = 0; k < (int)(sizeof(CMISSILEARGS) / sizeof(DWORD)); k++)
-				((DWORD *)&tArgs)[k] = 0;
+			memset(&tArgs, 0, sizeof(tArgs));
 			tArgs.dwFlags = 3;
 			tArgs.nX = D2CommonUnitGetX(ptUnit);
 			tArgs.nY = D2CommonUnitGetY(ptUnit);
@@ -502,8 +502,7 @@ static inline void ObjectShrineMissiles(UNIT *ptUnit, UNIT *ptPlayer, DWORD dwMi
 
 	for (i = 0; i < 6; i++)
 	{
-		for (k = 0; k < (int)(sizeof(CMISSILEARGS) / sizeof(DWORD)); k++)
-			((DWORD *)&tArgs)[k] = 0;
+		memset(&tArgs, 0, sizeof(tArgs));
 		tArgs.dwFlags = 1312;
 		tArgs.nX = D2CommonUnitGetX(ptUnit);
 		dwY = D2CommonUnitGetY(ptUnit);
@@ -557,7 +556,6 @@ static inline void ObjectShrineSound(UNIT *ptUnit, UNIT *ptPlayer)
 
 #line 884
 	D2ASSERT(ptShrineData);
-#line 885
 	D2ASSERT(ptShrineData->bCode < sgnShrineChartSize);
 	ptChart = &sgatShrineChart[ptShrineData->bCode];
 	if (ptChart->dwSound)
@@ -571,7 +569,6 @@ static inline void ObjectShrineInit(UNIT *ptUnit)
 
 #line 924
 	D2ASSERT(ptShrineData);
-#line 925
 	D2ASSERT(ptShrineData->bCode < sgnShrineChartSize);
 	ptChart = &sgatShrineChart[ptShrineData->bCode];
 	if (ptChart->pfnInit)
@@ -584,13 +581,65 @@ void __fastcall ObjectCreateShrine(UNIT *ptUnit)
 	ObjectShrineInit(ptUnit);
 }
 
-void __fastcall ObjectOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs)
+static inline void ObjectOnOperate(UNIT *ptUnit, UNITMODEARGS *ptArgs)
 {
-	OBJECTSTXT *ptObjectTxt;
 	SHRINESTXT *ptShrineData;
 	UNIT *ptPlayer;
 	int nCode;
 
+	ptShrineData = NULL;
+	if (D2CommonUnitTestObjectSubclassBitZero(ptUnit))
+	{
+		ptShrineData = (SHRINESTXT *)D2CommonUnitGetObjectShrine(ptUnit);
+		nCode = ptShrineData->bCode;
+	}
+	else
+	{
+		nCode = ((OBJECTSTXT *)D2CommonObjTblsGetObject(ptUnit->dwClassId))->ShrineFunction;
+	}
+	ptPlayer = UnitGetFromId(ptArgs->field_00, UNIT_PLAYER);
+	if (nCode > 0 && nCode < sgnShrineChartSize && sgatShrineChart[nCode].pfnUse)
+		sgatShrineChart[nCode].pfnUse(ptUnit, ptPlayer, ptShrineData);
+	ObjectShrineSound(ptUnit, ptPlayer);
+}
+
+static inline void ObjectOnChangeMode(UNIT *ptUnit, UNITMODEARGS *ptArgs)
+{
+	OBJECTSTXT *ptObjectTxt;
+
+	ptObjectTxt = OBJECT_DATA(ptUnit)->ptObjectTxt;
+	if (ptObjectTxt->IsDoor)
+	{
+		ObjectChangeDoorMode(ptUnit, ptArgs->field_00, (int)ptArgs->field_04);
+	}
+	else
+	{
+		D2CommonUnitSetMode(ptUnit, ptArgs->field_04);
+		GfxUnitLoadSet(ptUnit, 0);
+		if (ptObjectTxt->Overlay && ObjectHasMultiGleam(ptUnit->dwClassId) && ptUnit->dwMode == 0)
+			GfxUnitAddOverlay(ptUnit, 71, 3, 0, 0, 0, 0, 0);
+		if (ptObjectTxt->Selectable[ptUnit->dwMode])
+			ptUnit->dwFlags0 |= 2;
+		else
+			ptUnit->dwFlags0 &= ~2;
+		if (!ptObjectTxt->HasCollision[ptUnit->dwMode])
+			D2CommonUnitClearCollision(ptUnit);
+		if (ptObjectTxt->OrderFlag[ptUnit->dwMode] == 1)
+			ptUnit->dwFlags0 |= 1048576;
+		ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptArgs->field_04], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
+	}
+	UnitSndUpdateModeSounds(ptUnit);
+	D2CommonUnitInitModeAnim(ptUnit);
+	if (!ptObjectTxt->BlocksLight[ptUnit->dwMode])
+		ptUnit->dwFlags0 |= 32;
+	else
+		ptUnit->dwFlags0 &= ~32;
+	if (D2CommonUnitTestObjectSubclassBitZero(ptUnit))
+		ObjectShrineInit(ptUnit);
+}
+
+void __fastcall ObjectOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs)
+{
 	switch (dwMode)
 	{
 	default:
@@ -598,52 +647,11 @@ void __fastcall ObjectOnMode(DWORD dwMode, UNIT *ptUnit, UNITMODEARGS *ptArgs)
 		D2WARN(0);
 		return;
 	case 21:
-		ptShrineData = NULL;
-		if (D2CommonUnitTestObjectSubclassBitZero(ptUnit))
-		{
-			ptShrineData = (SHRINESTXT *)D2CommonUnitGetObjectShrine(ptUnit);
-			nCode = ptShrineData->bCode;
-		}
-		else
-		{
-			nCode = ((OBJECTSTXT *)D2CommonObjTblsGetObject(ptUnit->dwClassId))->ShrineFunction;
-		}
-		ptPlayer = UnitGetFromId(ptArgs->field_00, UNIT_PLAYER);
-		if (nCode > 0 && nCode < sgnShrineChartSize && sgatShrineChart[nCode].pfnUse)
-			sgatShrineChart[nCode].pfnUse(ptUnit, ptPlayer, ptShrineData);
-		ObjectShrineSound(ptUnit, ptPlayer);
+		ObjectOnOperate(ptUnit, ptArgs);
 		return;
 	case 3:
-			ptObjectTxt = OBJECT_DATA(ptUnit)->ptObjectTxt;
-			if (ptObjectTxt->IsDoor)
-			{
-				ObjectChangeDoorMode(ptUnit, ptArgs->field_00, (int)ptArgs->field_04);
-			}
-			else
-			{
-				D2CommonUnitSetMode(ptUnit, ptArgs->field_04);
-				GfxUnitLoadSet(ptUnit, 0);
-				if (ptObjectTxt->Overlay && ObjectHasMultiGleam(ptUnit->dwClassId) && ptUnit->dwMode == 0)
-					GfxUnitAddOverlay(ptUnit, 71, 3, 0, 0, 0, 0, 0);
-				if (ptObjectTxt->Selectable[ptUnit->dwMode])
-					ptUnit->dwFlags0 |= 2;
-				else
-					ptUnit->dwFlags0 &= ~2;
-				if (!ptObjectTxt->HasCollision[ptUnit->dwMode])
-					D2CommonUnitClearCollision(ptUnit);
-				if (ptObjectTxt->OrderFlag[ptUnit->dwMode] == 1)
-					ptUnit->dwFlags0 |= 1048576;
-				ObjectUpdateLight(ptUnit, ptObjectTxt->Lit[ptArgs->field_04], ptObjectTxt->Red, ptObjectTxt->Green, ptObjectTxt->Blue);
-			}
-			UnitSndUpdateModeSounds(ptUnit);
-			D2CommonUnitInitModeAnim(ptUnit);
-			if (!ptObjectTxt->BlocksLight[ptUnit->dwMode])
-				ptUnit->dwFlags0 |= 32;
-			else
-				ptUnit->dwFlags0 &= ~32;
-			if (D2CommonUnitTestObjectSubclassBitZero(ptUnit))
-				ObjectShrineInit(ptUnit);
-			return;
+		ObjectOnChangeMode(ptUnit, ptArgs);
+		return;
 	}
 }
 
@@ -843,7 +851,11 @@ static BYTE __fastcall ObjectClientOnSkeletonSpawn(UNIT *ptUnit)
 	return TRUE;
 }
 
-#line 760
+static BYTE __fastcall ObjectClientOnNothing(UNIT *ptUnit)
+{
+	return TRUE;
+}
+
 static BYTE __fastcall ObjectClientOnTimedSpawn(UNIT *ptUnit)
 {
 	DWORD dwTick = GetTickCount();
@@ -868,13 +880,11 @@ static BYTE __fastcall ObjectClientOnTimedSpawn(UNIT *ptUnit)
 	return TRUE;
 }
 
-#line 755
 static BYTE __fastcall ObjectClientOnAmbientSound(UNIT *ptUnit)
 {
 	return TRUE;
 }
 
-#line 785
 static BYTE __fastcall ObjectClientOnDistantDestroy(UNIT *ptUnit)
 {
 	DWORD dwTick = GetTickCount();
@@ -1033,7 +1043,3 @@ DWORD __fastcall ObjectSetOwnerName(UNIT *ptUnit, const char *pszName)
 	return StormSStrCopy(OBJECT_DATA(ptUnit)->szName, pszName, 16);
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	ObjectChangeDoorMode(0, 0, 0);
-}

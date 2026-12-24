@@ -3,58 +3,52 @@
 
 #include <windows.h>
 
-extern "C"
-{
-	DWORD __stdcall D2MCPClientOrdinal10000(DWORD);
-	void __cdecl D2MCPClientOrdinal10001(...);
-	DWORD __cdecl D2MCPClientOrdinal10002(...);
-	DWORD __cdecl D2MCPClientOrdinal10003(...);
-	DWORD __fastcall D2MCPClientOrdinal10004(DWORD, WORD);
-	DWORD __fastcall D2MCPClientOrdinal10005(DWORD, DWORD, WORD);
-	DWORD __fastcall D2MCPClientOrdinal10006(DWORD, WORD);
-	DWORD __fastcall D2MCPClientOrdinal10007(DWORD, WORD);
-	DWORD __stdcall D2MCPClientOrdinal10008(DWORD, DWORD, DWORD);
-	DWORD __stdcall D2MCPClientOrdinal10009(DWORD);
-	void __fastcall D2MCPClientOrdinal10010(DWORD);
-	void __fastcall D2MCPClientOrdinal10011(DWORD);
-	void __fastcall D2MCPClientOrdinal10012(DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10013(DWORD, WORD);
-	DWORD __fastcall D2MCPClientOrdinal10014(DWORD, WORD);
-	DWORD __cdecl D2MCPClientOrdinal10015(...);
-	DWORD __cdecl D2MCPClientOrdinal10016(...);
-	DWORD __cdecl D2MCPClientOrdinal10017(...);
-	DWORD __cdecl D2MCPClientOrdinal10018(...);
-	DWORD __cdecl D2MCPClientOrdinal10019(...);
-	void __cdecl D2MCPClientOrdinal10020(...);
-	DWORD __fastcall D2MCPClientOrdinal10021(WORD);
-	DWORD __fastcall D2MCPClientOrdinal10022(DWORD, DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10023(DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10024(DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10025(DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10026(DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10027(BYTE);
-	void __stdcall D2MCPClientOrdinal10028(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10029(...);
-	void __stdcall D2MCPClientOrdinal10030(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10031(...);
-	void __stdcall D2MCPClientOrdinal10032(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10033(...);
-	void __stdcall D2MCPClientOrdinal10034(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10035(...);
-	void __stdcall D2MCPClientOrdinal10036(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10037(...);
-	DWORD __stdcall D2MCPClientOrdinal10038(DWORD, DWORD);
-	void __stdcall D2MCPClientOrdinal10039(DWORD, DWORD, DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10040(...);
-	void __stdcall D2MCPClientOrdinal10041(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10042(...);
-	void __stdcall D2MCPClientOrdinal10043(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10044(...);
-	void __stdcall D2MCPClientOrdinal10045(DWORD);
-	DWORD __cdecl D2MCPClientOrdinal10046(...);
-	void __stdcall D2MCPClientOrdinal10047(DWORD);
-	void __fastcall D2MCPClientOrdinal10048(DWORD);
-	DWORD __fastcall D2MCPClientOrdinal10049(DWORD);
-}
+
+typedef void(__fastcall *D2MCPLADDERDONECALLBACK)(void);
+typedef void(__fastcall *D2MCPLADDERCALLBACK)(int, int, int, BYTE, BYTE *);
+
+void __cdecl D2MCPClose(void);
+BOOL __cdecl D2MCPIsConnected(void);
+BOOL __cdecl D2MCPPoll(void);
+BOOL __fastcall ToMCPSendJoinGame(const char *, const char *, WORD);
+BOOL __fastcall ToMCPSendGameDetailsQuery(const char *, WORD);
+BOOL __stdcall ToMCPCreateCharacter(const char *, DWORD, DWORD);
+BOOL __stdcall ToMCPSelectCharacter(const char *);
+void __fastcall D2MCPSetLadderCallback(D2MCPLADDERCALLBACK, D2MCPLADDERDONECALLBACK);
+BOOL __fastcall ToMCPSendTextAndWordFirst(const char *, WORD);
+BOOL __fastcall ToMCPSendTextAndWordSecond(const char *, WORD);
+char *__cdecl D2MCPGetGameAddress(void);
+WORD __cdecl D2MCPGetReplyToken(void);
+DWORD __cdecl D2MCPGetGameId(void);
+DWORD __cdecl D2MCPGetGameToken(void);
+void __cdecl D2MCPClearGameInfo(void);
+BOOL __fastcall ToMCPSendDeleteCharacter(const char *, WORD);
+BOOL __fastcall ToMCPSendTwoTexts(const char *, const char *);
+BOOL __fastcall ToMCPSendText(const char *);
+BOOL __cdecl ToMCPSendBareFirst(void);
+BOOL __cdecl ToMCPSendBareSecond(void);
+BOOL __cdecl ToMCPSendBareThird(void);
+BOOL __fastcall ToMCPSendLadder(BYTE, WORD);
+void __stdcall D2MCPSetCreateCharacterReply(BOOL);
+BOOL __cdecl D2MCPGetCreateCharacterReply(void);
+void __stdcall D2MCPSetSelectCharacterReply(BOOL);
+BOOL __cdecl D2MCPGetSelectCharacterReply(void);
+void __stdcall D2MCPSetDeleteCharacterReply(BOOL);
+BOOL __cdecl D2MCPGetDeleteCharacterReply(void);
+void __stdcall D2MCPSetStatusReplyFirst(BOOL);
+BOOL __cdecl D2MCPGetStatusReplyFirst(void);
+void __stdcall D2MCPSetStatusReplySecond(BOOL);
+BOOL __cdecl D2MCPGetStatusReplySecond(void);
+DWORD __stdcall D2MCPGetTextPair(char *, char *);
+void __stdcall D2MCPSetTextPair(DWORD, const char *, const char *);
+BOOL __cdecl D2MCPGetStatusReplyThird(void);
+void __stdcall D2MCPSetStatusReplyThird(BOOL);
+BOOL __cdecl D2MCPGetStatusReplyFourth(void);
+void __stdcall D2MCPSetStatusReplyFourth(BOOL);
+BOOL __cdecl D2MCPGetAddressReply(void);
+void __stdcall D2MCPSetAddressReply(BOOL);
+DWORD __cdecl D2MCPGetStatus(void);
+void __stdcall D2MCPSetStatus(DWORD);
+BOOL __cdecl ToMCPSendNewsRequest(void);
 
 #endif

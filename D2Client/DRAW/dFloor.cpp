@@ -50,27 +50,24 @@ private:
 
 static CFloorDraw sgtFloorDraw;
 
-void __fastcall DFloorSetCornerLight(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight);
-void __fastcall DFloorSetCorners(TILEVERTEX107 *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat);
-void __fastcall DFloorSetCornersPerspective(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat);
+static void __fastcall DFloorSetCornerLight(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight);
+static void __fastcall DFloorSetCorners(TILEVERTEX107 *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat);
+static void __fastcall DFloorSetCornersPerspective(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat);
 
-#line 62
-
-#line 68
-CFloorDraw::~CFloorDraw(void)
+void __fastcall DFloorResetEnvFrames(void)
 {
 }
 
-#line 62
 CFloorDraw::CFloorDraw(void)
 {
 	dwSplashFrame = 0;
 	dwBubbleFrame = 0;
 }
 
-#line 58
+CFloorDraw::~CFloorDraw(void)
+{
+}
 
-#line 72
 void __fastcall DFloorDrawRooms(DWORD dwView)
 {
 	sgtFloorDraw.DrawRooms((CLIENTVIEW *)dwView);
@@ -272,12 +269,6 @@ static __inline BOOL DFloorTestEdges(int nSplit)
 	return FALSE;
 }
 
-#line 58
-void __fastcall DFloorResetEnvFrames(void)
-{
-}
-
-#line 256
 void CFloorDraw::DrawRooms(CLIENTVIEW *hNewView)
 {
 	GAMERECT atCoords[2];
@@ -468,7 +459,7 @@ void __fastcall DFloorDrawTilesAbove(DWORD dwView)
 	}
 }
 
-void __fastcall DFloorSetCornerLight(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight)
+static void __fastcall DFloorSetCornerLight(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight)
 {
 	int i, j;
 
@@ -504,7 +495,7 @@ void __fastcall DFloorSetCornerLight(TILEVERTEX107 *ptVertex, int nTileX, int nT
 	}
 }
 
-void __fastcall DFloorSetCorners(TILEVERTEX107 *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat)
+static void __fastcall DFloorSetCorners(TILEVERTEX107 *ptVertex, int nX, int nY, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat)
 {
 	BYTE bAct;
 	BYTE bRed, bGreen, bBlue;
@@ -544,7 +535,7 @@ void __fastcall DFloorSetCorners(TILEVERTEX107 *ptVertex, int nX, int nY, int nT
 	}
 }
 
-void __fastcall DFloorSetCornersPerspective(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat)
+static void __fastcall DFloorSetCornersPerspective(TILEVERTEX107 *ptVertex, int nTileX, int nTileY, DWORD dwHeight, int nSplit, DWORD fFlat)
 {
 	BYTE bAct;
 	BYTE bRed, bGreen, bBlue;

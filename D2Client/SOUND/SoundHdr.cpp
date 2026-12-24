@@ -2,7 +2,6 @@
 #include "../D2Client.h"
 #include "../DataTbls.h"
 #include "D2Macros.h"
-typedef int SoundHdrPad01; typedef int SoundHdrPad02; typedef int SoundHdrPad03; typedef int SoundHdrPad04; typedef int SoundHdrPad05; typedef int SoundHdrPad06; typedef int SoundHdrPad07; typedef int SoundHdrPad08; typedef int SoundHdrPad09; typedef int SoundHdrPad10; typedef int SoundHdrPad11; typedef int SoundHdrPad12; typedef int SoundHdrPad13; typedef int SoundHdrPad14; typedef int SoundHdrPad15; typedef int SoundHdrPad16; typedef int SoundHdrPad17; typedef int SoundHdrPad18; typedef int SoundHdrPad19; typedef int SoundHdrPad20; typedef int SoundHdrPad21; typedef int SoundHdrPad22; typedef int SoundHdrPad23; typedef int SoundHdrPad24; typedef int SoundHdrPad25; typedef int SoundHdrPad26; typedef int SoundHdrPad27; typedef int SoundHdrPad28; typedef int SoundHdrPad29; typedef int SoundHdrPad30; typedef int SoundHdrPad31; typedef int SoundHdrPad32; typedef int SoundHdrPad33; typedef int SoundHdrPad34; typedef int SoundHdrPad35; typedef int SoundHdrPad36; typedef int SoundHdrPad37; typedef int SoundHdrPad38; typedef int SoundHdrPad39; typedef int SoundHdrPad40; typedef int SoundHdrPad41; typedef int SoundHdrPad42;
 SOUNDHEADER *sgptSoundHeaderTable = 0;
 SOUNDENVIRON *sgptSoundEnvironTable = 0;
 static SOUNDHDRNODE *sgptSoundHdrLoaded = 0;
@@ -195,12 +194,10 @@ static void __fastcall SoundHdrLoadTables(void)
 
 #line 231
 	D2ASSERT(sgptSoundHeaderTable == NULL);
-#line 232
 	D2ASSERT(sgptSoundEnvironTable == NULL);
 
 	wsprintfA(szPath, "%s\\sounds.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
-#line 236
+	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = D2CommonExcelOpen(pBuffer, dwSize);
 	nSize = (int)D2CommonExcelFileGetRowCount(hFile);
@@ -211,15 +208,13 @@ static void __fastcall SoundHdrLoadTables(void)
 		wsprintfA(szError, "Sounds.txt does not match code: %d in txt %d in code", nSize, NUM_SOUNDS);
 		FogErrorManagerLog(szError);
 	}
-#line 246
 	sgptSoundHeaderTable = (SOUNDHEADER *)D2ALLOC2(nSize * sizeof(SOUNDHEADER));
 	memset(sgptSoundHeaderTable, 0, nSize * sizeof(SOUNDHEADER));
 	D2CommonExcelParseRecords(hFile, atSoundCols, sgptSoundHeaderTable, nSize, sizeof(SOUNDHEADER));
 	D2CommonExcelFileFree(hFile);
 
 	wsprintfA(szPath, "%s\\soundenviron.txt", "DATA\\GLOBAL\\EXCEL");
-	pBuffer = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
-#line 253
+	pBuffer = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 		szPath, &dwSize, D2_THIS_FILE, __LINE__);
 	hFile = D2CommonExcelOpen(pBuffer, dwSize);
 	nSize = (int)D2CommonExcelFileGetRowCount(hFile);
@@ -482,10 +477,9 @@ void __fastcall SoundHdrLoadWave(int eSound, BOOL fWait, BOOL fRecent)
 	{
 
 		pdwSize = &ptHeader->dwWaveSize;
-		ptHeader->pbWaveData = ArchiveAllocBufferAndRead((HD2ARCHIVE)D2WinArchiveGetArchive(),
+		ptHeader->pbWaveData = ArchiveAllocBufferAndRead(D2WinArchiveGetArchive(),
 #line 692
 			szFilename, pdwSize, D2_THIS_FILE, __LINE__);
-#line 693
 		D2ASSERT(ptHeader->pbWaveData && ptHeader->dwWaveSize);
 		sgdwSoundHdrBytes += ptHeader->dwWaveSize;
 		SoundHdrMarkWaveUsed(eSound);
@@ -582,12 +576,6 @@ void __fastcall SoundHdrSetWaveBudget(DWORD dwBytes)
 	sgdwSoundHdrBudget = dwBytes;
 }
 
-#line 873
-void __fastcall SoundHdrNothing(void)
-{
-}
-
-#line 806
 void __fastcall SoundHdrWriteFilename(int eSound, char *szFilename)
 {
 	SOUNDHEADER *ptHeader;
@@ -611,4 +599,8 @@ void __fastcall SoundHdrMarkWaveUsed(int eSound)
 	SoundHdrGet(eSound)->dwLastUseTick = sgdwSoundHdrTick;
 	D2SoundUtilListRemove(&sgptSoundHdrLoaded, eSound);
 	(void)D2SoundUtilListAppend(&sgptSoundHdrLoaded, eSound);
+}
+
+void __fastcall SoundHdrNothing(void)
+{
 }

@@ -24,7 +24,7 @@ static void __fastcall RosterMoveOwnPartyFirst(DWORD dwId, WORD wParty);
 static void __fastcall RosterSortGroupEntries(void);
 static void __fastcall RosterMergeGroups(void);
 static void __fastcall RosterMoveEntryToHead(DWORD dwId);
-static void RosterSort(void);
+void RosterSort(void);
 void __fastcall RosterSetSortKey(DWORD dwId, WORD wSortKey);
 int __fastcall RosterGetSortKey(ROSTERINFO *ptRoster);
 DWORD __fastcall RosterGetLevel(ROSTERINFO *ptRoster);
@@ -304,6 +304,10 @@ static ROSTERINFO * __fastcall RosterSortListByName(ROSTERINFO *ptList)
 	return ptSorted;
 }
 
+void __fastcall RosterSortByName(void)
+{
+	sgptRoster = RosterSortListByName(sgptRoster);
+}
 static ROSTERINFO * __fastcall RosterSortListByKey(ROSTERINFO *ptList)
 {
 	ROSTERINFO *ptSorted = NULL;
@@ -335,6 +339,10 @@ static ROSTERINFO * __fastcall RosterSortListByKey(ROSTERINFO *ptList)
 	return ptSorted;
 }
 
+void __fastcall RosterSortByKey(void)
+{
+	sgptRoster = RosterSortListByKey(sgptRoster);
+}
 static ROSTERGROUP * __fastcall RosterFindGroup(WORD wParty)
 {
 	ROSTERGROUP *ptGroup;
@@ -548,7 +556,7 @@ static void RosterGroupByParty(void)
 	}
 }
 
-static void RosterSort(void)
+void RosterSort(void)
 {
 	UNIT *ptPlayer = UnitGetPlayer();
 	int nId = ptPlayer->dwId;
@@ -583,6 +591,26 @@ void __fastcall RosterSetSortKey(DWORD dwId, WORD wSortKey)
 	UIPartyRebuildRows();
 }
 
+WORD __fastcall RosterGetTrailingWord(ROSTERINFO *ptRoster)
+{
+	if (!ptRoster)
+		return 0;
+	return ptRoster->field_44;
+}
+
+char * __fastcall RosterGetFirstText(ROSTERINFO *ptRoster)
+{
+	if (!ptRoster)
+		return NULL;
+	return ptRoster->szBracedText;
+}
+
+char * __fastcall RosterGetSecondText(ROSTERINFO *ptRoster)
+{
+	if (!ptRoster)
+		return NULL;
+	return ptRoster->field_4a;
+}
 int __fastcall RosterGetSortKey(ROSTERINFO *ptRoster)
 {
 	if (!ptRoster)
@@ -769,7 +797,7 @@ void __fastcall RosterLeaveParty(void)
 	MsgSendPartyCommand(9, ptRoster->dwUnitId);
 }
 
-extern ROSTERINFO *RosterOwn(void);   __inline ROSTERINFO *RosterOwn(void)
+static inline ROSTERINFO *RosterOwn(void)
 {
 	ROSTERINFO *ptRoster = RosterFindEntry(UnitGetPlayer()->dwId);
 
@@ -838,6 +866,12 @@ void __fastcall RosterSetPosition(DWORD dwId, DWORD dwX, DWORD dwY)
 	ptRoster->dwY = dwY;
 }
 
+BOOL __fastcall RosterTestOwnParty(ROSTERINFO *ptRoster)
+{
+	if (ptRoster && ptRoster->wParty != 65535 && FriendlyGetUnitParty(UnitGetPlayer()) == ptRoster->wParty)
+		return TRUE;
+	return FALSE;
+}
 DWORD __fastcall RosterGetLife(DWORD dwId)
 {
 	ROSTERINFO *ptRoster = RosterFindEntry(dwId);

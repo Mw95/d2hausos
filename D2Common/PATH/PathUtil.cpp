@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\PATH\\PathUtil.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "PathLocal.h"
 #include "../DRLG/Drlg.h"
@@ -51,11 +52,11 @@ int __stdcall PathUtilGetSquareStepDistance(struct TARGETCOORD tFrom, struct TAR
 	int nAbsY;
 	int nMin;
 
-	nAbsY = (int)tTo.wX - (int)tFrom.wX;
+	nAbsY = tTo.wX - tFrom.wX;
 	if (nAbsY < 0)
 		nAbsY = -nAbsY;
 	nAbsX = nAbsY;
-	nAbsY = (int)tTo.wY - (int)tFrom.wY;
+	nAbsY = tTo.wY - tFrom.wY;
 	if (nAbsY < 0)
 		nAbsY = -nAbsY;
 	nMin = nAbsX < nAbsY ? nAbsX : nAbsY;
@@ -109,8 +110,8 @@ static int __stdcall sGetSquareDirectionIndex(struct TARGETCOORD tFrom, struct T
 	int nDY;
 	int nDX;
 
-	nAbsX = (int)tTo.wX - (int)tFrom.wX;
-	nAbsY = (int)tTo.wY - (int)tFrom.wY;
+	nAbsX = tTo.wX - tFrom.wX;
+	nAbsY = tTo.wY - tFrom.wY;
 	nDX = nAbsX; nDY = nAbsY;
 	if (nAbsX < 0) nAbsX = -nAbsX; if (nAbsY < 0) nAbsY = -nAbsY;
 	if (nAbsX >= nAbsY * 2)
@@ -191,7 +192,6 @@ struct PATHLINE
  	DWORD		dwFlags;
 };
 
-void __fastcall StepCalcSquareVector(struct TARGETCOORD tFrom, struct TARGETCOORD tTo, int *pnVector, int *pnDir);
 
 BOOL __fastcall PathUtilLineStart(struct PATHLINE *ptLine)
 {
@@ -218,14 +218,14 @@ BOOL __fastcall PathUtilLineStart(struct PATHLINE *ptLine)
 	nVX = ptLine->nVelocityX;
 	if (nVX < 0)
 		nVX = -nVX;
-	nT = (int)ptLine->tFrom.wX - (int)ptLine->tTo.wX;
+	nT = ptLine->tFrom.wX - ptLine->tTo.wX;
 	if (nT < 0)
 		nT = -nT;
 	nDX = nT << 16;
 	nVY = ptLine->nVelocityY;
 	if (nVY < 0)
 		nVY = -nVY;
-	nT = (int)ptLine->tFrom.wY - (int)ptLine->tTo.wY;
+	nT = ptLine->tFrom.wY - ptLine->tTo.wY;
 	if (nT < 0)
 		nT = -nT;
 	nDY = nT;
@@ -291,10 +291,10 @@ BOOL __fastcall PathUtilLineIsClear(PTPATHINFO ptPathInfo, struct PATHLINE *ptLi
 	nYV = ptLine->nVelocityY;
 	if (!nXV && !nYV)
 		return FALSE;
-	nCurrX = ((DWORD)ptLine->tFrom.wX << 16) + 32768;
-	nCurrY = ((DWORD)ptLine->tFrom.wY << 16) + 32768;
-	nEndX = ((DWORD)ptLine->tTo.wX << 16) + 32768;
-	nEndY = ((DWORD)ptLine->tTo.wY << 16) + 32768;
+	nCurrX = (ptLine->tFrom.wX << 16) + 32768;
+	nCurrY = (ptLine->tFrom.wY << 16) + 32768;
+	nEndX = (ptLine->tTo.wX << 16) + 32768;
+	nEndY = (ptLine->tTo.wY << 16) + 32768;
 	PathUtilClampStep(&nXV, &nYV);
 	nAbsY = nYV < 0 ? -nYV : nYV;
 	nAbsX = nXV < 0 ? -nXV : nXV;
@@ -315,7 +315,7 @@ BOOL __fastcall PathUtilLineIsClear(PTPATHINFO ptPathInfo, struct PATHLINE *ptLi
 		nNextY = nCurrY + nYV;
 		if ((WORD)(nCurrX >> 16) != (WORD)(nNextX >> 16) || (WORD)(nCurrY >> 16) != (WORD)(nNextY >> 16))
 		{
-			if (D2CommonCollisnTestSize(hRoom, (WORD)(nNextX >> 16), (WORD)(nNextY >> 16), dwSize, dwPattern))
+			if (CollisnTestSize(hRoom, (WORD)(nNextX >> 16), (WORD)(nNextY >> 16), dwSize, dwPattern))
 				return FALSE;
 		}
 		nCurrX = nNextX;
@@ -341,9 +341,9 @@ void __fastcall PathUtilOffsetTarget(PTPATH ptPath)
 	D2ASSERT(ptPath);
 #line 491
 	D2ASSERT(ptPath->hTarget);
-	nAngle = (int)D2CommonPathGetFacing(ptPath->hTarget->ptPath) << 3;
+	nAngle = PathGetFacing(ptPath->hTarget->ptPath) << 3;
 	fDistance = (float)(int)ptPath->bTargetOffset;
-	nAngle = (nAngle - ((int)ptPath->bTargetOffset << 8)) & 511;
+	nAngle = (nAngle - (ptPath->bTargetOffset << 8)) & 511;
 	ptPath->tTargetCoord.wX += (WORD)(int)((double)FogCosine(nAngle) * fDistance);
 	ptPath->tTargetCoord.wY += (WORD)(int)((double)FogSine(nAngle) * fDistance);
 }
@@ -357,11 +357,11 @@ void __fastcall PathUtilGetTargetCoord(struct TARGETCOORD *ptCoord, PTPATH ptPat
 	D2ASSERT(ptPath);
 #line 514
 	D2ASSERT(ptPath->hTarget);
-	ptCoord->wX = (WORD)D2CommonUnitGetX(ptPath->hTarget);
-	ptCoord->wY = (WORD)D2CommonUnitGetY(ptPath->hTarget);
+	ptCoord->wX = (WORD)UnitGetX(ptPath->hTarget);
+	ptCoord->wY = (WORD)UnitGetY(ptPath->hTarget);
 	if (ptPath->bTargetOffset != 0)
 	{
-		nAngle = (int)D2CommonPathGetFacing(ptPath->hTarget->ptPath) << 3;
+		nAngle = (int)PathGetFacing(ptPath->hTarget->ptPath) << 3;
 		fDistance = (float)(int)ptPath->bTargetOffset;
 		nAngle = (nAngle - ((int)ptPath->bTargetOffset << 8)) & 511;
 		ptCoord->wX += (WORD)(int)((double)FogCosine(nAngle) * fDistance);
@@ -387,11 +387,11 @@ int __stdcall PathUtilGetDistance(struct TARGETCOORD tFrom, struct TARGETCOORD t
 	int nDY;
 	int nDistance;
 
-	nDY = (int)tFrom.wX - (int)tTo.wX;
+	nDY = tFrom.wX - tTo.wX;
 	if (nDY < 0)
 		nDY = -nDY;
 	nDX = nDY;
-	nDY = (int)tFrom.wY - (int)tTo.wY;
+	nDY = tFrom.wY - tTo.wY;
 	if (nDY < 0)
 		nDY = -nDY;
 	if (nDX < 8 && nDY < 8)

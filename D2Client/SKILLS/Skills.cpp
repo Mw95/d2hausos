@@ -246,7 +246,7 @@ UNIT * __fastcall SkillsSpawnMissileTowardAim(UNIT *ptUnit, DWORD dwMissile, DWO
 	if (!nX || !nY)
 	{
 #line 109
-		D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
+		D2WARNMSG((const char *)DataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
 	}
 	if (!nX && !nY)
 		return NULL;
@@ -287,7 +287,7 @@ UNIT * __fastcall SkillsSpawnMissileAtAim(UNIT *ptUnit, DWORD dwMissile, DWORD d
 	if (!nX || !nY)
 	{
 #line 122
-		D2WARNMSG((const char *)FogDataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
+		D2WARNMSG((const char *)DataArraysSprintf(szMessage, "Missile %d fired with zero target", dwMissile));
 	}
 	if (!nX && !nY)
 		return NULL;
@@ -312,9 +312,7 @@ BOOL __fastcall SkillsTestWeaponUsable(UNIT *ptUnit)
 	if (D2CommonITEMSGetShoots(ptWeapon))
 	{
 		fWeaponOnly = FALSE;
-#line 145
 		if (!D2CommonSkillsGetNodeType(D2CommonUnitGetSkillThirdCached(ptUnit)) && D2CommonStatsGetTotalValue(ptWeapon, 157))
-#line 148
 			return TRUE;
 	}
 	hInventory = ptUnit->ptInventory;
@@ -388,18 +386,14 @@ static BOOL __fastcall SkillsChartOnAttackStart(UNIT *ptUnit, int nLevel)
 
 	if (D2CommonCOMPOSITIsRangedAttack(ptUnit))
 	{
-#line 246
 		(void)D2CommonSkillsGetNodeType(D2CommonUnitGetSkillThirdCached(ptUnit));
-#line 222
 		if (!SkillsTestWeaponUsable(ptUnit))
 			return FALSE;
 	}
 	else
 	{
 		ptWeapon = (UNIT *)D2CommonUnitGetActiveWeapon(ptUnit, FALSE);
-#line 253
 		if (ptWeapon && D2CommonITEMSGetType(ptWeapon) == 38)
-#line 229
 			return FALSE;
 	}
 	return TRUE;
@@ -451,9 +445,7 @@ static void __fastcall SkillsChartOnThrowUse(UNIT *ptUnit, int nLevel)
 	if (!ptWeapon)
 		return;
 	dwMissile = D2CommonITEMSGetTypeMissileType(ptWeapon);
-#line 331
 	if (D2CommonITEMSGetType(ptWeapon) == 38)
-#line 281
 	{
 		ptTarget = UnitFindPathTarget(ptUnit);
 		if (ptTarget)
@@ -521,9 +513,7 @@ void __fastcall SkillsOnSelectedSkillUse(UNIT *ptUnit)
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
 	if (!hSkill)
 		return;
-#line 509
 	nSkillId = (int)D2CommonSkillsGetNodeType(hSkill);
-#line 339
 	nLevel = (int)D2CommonSkillsCalcNodeLevel(ptUnit, hSkill, 1);
 	if (nSkillId < NUM_COMMON_SKILLS)
 	{
@@ -695,9 +685,7 @@ static void __fastcall SkillsOnSkillStart(UNIT *ptUnit, int nSkillId, int nItemI
 		}
 	}
 	hSkill = D2CommonUnitGetSkillThirdCached(ptUnit);
-#line 685
 	if (!hSkill || (int)D2CommonSkillsGetNodeType(hSkill) != nSkillId)
-#line 725
 	{
 		hSkill = D2CommonOrdinal10949((DWORD)ptUnit, nSkillId, nItemId);
 		if (!hSkill)
@@ -774,7 +762,6 @@ static void __fastcall SkillsOnSkillStart(UNIT *ptUnit, int nSkillId, int nItemI
 				return;
 			}
 		}
-#line 796
 		D2ASSERT(0);
 	}
 	else
@@ -800,16 +787,12 @@ static void __fastcall SkillsSetAttackOrLeftHandSwing(UNIT *ptUnit, UNITMODEARGS
 
 	if (ptArgs->field_00)
 		return;
-	hInventory = ptUnit->ptInventory;
+	hInventory = (DWORD)ptUnit->ptInventory;
 	ptLeft = (UNIT *)D2CommonINVENTORYGetLocSlot(hInventory, 4);
-#line 824
 	if (ptLeft && (!D2CommonITEMSTestEffectsActive(ptLeft) || D2CommonITEMSGetType(ptLeft) == 38))
-#line 824
 		ptLeft = NULL;
 	ptRight = (UNIT *)D2CommonINVENTORYGetLocSlot(hInventory, 5);
-#line 831
 	if (ptRight && (!D2CommonITEMSTestEffectsActive(ptRight) || D2CommonITEMSGetType(ptRight) == 38))
-#line 827
 		ptRight = NULL;
 	if (!D2CommonITEMSIsWeapon(ptLeft) || !D2CommonITEMSIsWeapon(ptRight))
 		return;
@@ -954,7 +937,22 @@ void __fastcall SkillsUpdateActiveStates(UNIT *ptUnit)
 	}
 }
 
-#line 1082
+UNIT * __fastcall SkillsSpawnMissileTeleport(UNIT *ptUnit, int nLevel, int nX, int nY)
+{
+	CMISSILEARGS tCreate;
+	DWORD hPath;
+
+	hPath = (DWORD)ptUnit->ptPath;
+	memset(&tCreate, 0, sizeof(CMISSILEARGS));
+	tCreate.dwFlags = 1;
+	tCreate.hSource = ptUnit;
+	tCreate.nX = nX ? nX : (int)D2CommonPathGetTargetXRaw(hPath);
+	tCreate.nY = nY ? nY : (int)D2CommonPathGetTargetYRaw(hPath);
+	tCreate.nLevel = nLevel;
+	tCreate.dwMissile = 97;
+	return MissileSpawnFromArgs(&tCreate);
+}
+
 void __fastcall SkillsSpawnMissileSpread(UNIT *ptUnit, CMISSILEARGS *ptCreate, int nSpread, int nCount)
 {
 	DWORD dwSeed;
@@ -1065,6 +1063,19 @@ UNIT * __fastcall SkillsFindNextTarget(SKILLFINDTARGET *ptTarget)
 	return ptNext;
 }
 
+int __fastcall SkillsCountUnitsNearPoint(SKILLFINDTARGET *ptTarget)
+{
+	UNITFINDDATA tFind;
+	int nFound;
+
+#line 1263
+	D2ASSERT(ptTarget);
+	SkillsFindUnitsNearPoint(ptTarget, &tFind);
+	nFound = (int)tFind.nNumUnits;
+	D2CommonUnitFindsFreeArray(&tFind);
+	return nFound;
+}
+
 static void __fastcall SkillsFindUnitsNearPoint(SKILLFINDTARGET *ptTarget, UNITFINDDATA *ptFind)
 {
 	UNITFINDARGS tArgs;
@@ -1102,7 +1113,6 @@ static void __fastcall SkillsFindUnitsNearPoint(SKILLFINDTARGET *ptTarget, UNITF
 	D2CommonFieldTblsFreePair(tArgs.pFieldPair);
 }
 
-#line 1270
 BOOL __fastcall SkillsSetModeAtTarget(UNIT *ptUnit, UNIT *ptTarget)
 {
 	UNITMODEARGS tArgs;
@@ -1155,21 +1165,6 @@ DWORD __fastcall SkillsGetMaskForWeaponClass(UNIT *ptUnit)
 	return dwKind == 7 ? 31 : 0;
 }
 
-#line 1174
-int __fastcall SkillsCountUnitsNearPoint(SKILLFINDTARGET *ptTarget)
-{
-	UNITFINDDATA tFind;
-	int nFound;
-
-#line 1263
-	D2ASSERT(ptTarget);
-	SkillsFindUnitsNearPoint(ptTarget, &tFind);
-	nFound = (int)tFind.nNumUnits;
-	D2CommonUnitFindsFreeArray(&tFind);
-	return nFound;
-}
-
-#line 1322
 void __fastcall SkillsSetMissileSlowerByPercent(UNIT *ptMissile, int nPercent)
 {
 	ptMissile->nAnimPos = (DWORD)(((100 - nPercent) * ((int)ptMissile->nAnimPos >> 8) / 100) << 8);
@@ -1233,24 +1228,6 @@ void __fastcall SkillsSpawnMissilesAroundAim(UNIT *ptUnit, DWORD dwMissile, DWOR
 	}
 }
 
-#line 1066
-UNIT * __fastcall SkillsSpawnMissileTeleport(UNIT *ptUnit, int nLevel, int nX, int nY)
-{
-	CMISSILEARGS tCreate;
-	DWORD hPath;
-
-	hPath = (DWORD)ptUnit->ptPath;
-	memset(&tCreate, 0, sizeof(CMISSILEARGS));
-	tCreate.dwFlags = 1;
-	tCreate.hSource = ptUnit;
-	tCreate.nX = nX ? nX : (int)D2CommonPathGetTargetXRaw(hPath);
-	tCreate.nY = nY ? nY : (int)D2CommonPathGetTargetYRaw(hPath);
-	tCreate.nLevel = nLevel;
-	tCreate.dwMissile = 97;
-	return MissileSpawnFromArgs(&tCreate);
-}
-
-#line 1385
 void __fastcall SkillsCreateDelayEvent(UNIT *ptUnit)
 {
 	DWORD hList;
@@ -1273,9 +1250,7 @@ static void __fastcall SkillsOnDelayEnd(UNIT *ptUnit, DWORD dwUnused2)
 		return;
 	if ((BYTE)D2CommonSkillsGetNodeFlags(hSkill) & 2)
 		return;
-#line 1408
 	switch (D2CommonSkillsGetNodeType(hSkill))
-#line 1408
 	{
 	case 132:
 	case 143:
@@ -1302,17 +1277,13 @@ void __fastcall SkillsAdjustBonusByPage(UNIT *hUnit, int nDelta, DWORD dwElemTyp
 
 #line 1448
 	D2ASSERT(hUnit);
-#line 1449
 	D2ASSERT(nDelta != 0);
 	hSkillInfo = hUnit->field_c8;
-#line 1451
 	D2ASSERT(hSkillInfo);
 	for (hSkill = D2CommonSkillsHeadGetFirst(hSkillInfo); hSkill; hSkill = hNext)
 	{
 		hNext = D2CommonSkillsNodeGetNext(hSkill);
-#line 1456
 		nSkillId = D2CommonSkillsGetNodeType(hSkill);
-#line 1456
 		nHas = (int)D2CommonSkillsCalcNodeLevel(hUnit, hSkill, 1);
 		ptSkill = (SKILLSTXT *)D2CommonDataTblsGetSkill(nSkillId);
 #line 1459

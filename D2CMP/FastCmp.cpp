@@ -4,7 +4,6 @@
 #include "D2Cmp.h"
 #include "D2Macros.h"
 #include "CelList.h"
-#line 14
 
 static int sgnWarpStart[80];
 static int sgnWarpEnd[80];

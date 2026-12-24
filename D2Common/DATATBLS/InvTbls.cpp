@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\InvTbls.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -19,8 +20,8 @@ void __fastcall InvTblsLoad(HD2ARCHIVE hArchive)
 			{"invRight", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, inv.Right), NULL},
 			{"invTop", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, inv.Top), NULL},
 			{"invBottom", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, inv.Bottom), NULL},
-			{"gridRows", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.Rows), NULL},
-			{"gridCols", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.Cols), NULL},
+			{"gridRows", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.gridX), NULL},
+			{"gridCols", EXCEL_TYPE_BYTE, 0, offsetof(INVENTORYTXT, grid.gridY), NULL},
 			{"gridLeft", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, grid.Left), NULL},
 			{"gridRight", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, grid.Right), NULL},
 			{"gridTop", EXCEL_TYPE_DWORD, 0, offsetof(INVENTORYTXT, grid.Top), NULL},

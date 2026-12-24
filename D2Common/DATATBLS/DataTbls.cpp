@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DATATBLS\\DataTbls.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "DataTbls.h"
 #include <stddef.h>
@@ -710,7 +711,6 @@ void __fastcall DataTblsLoadSkills(HD2ARCHIVE hArchive)
 
 		ptSkill->ptReqSkill1 = ptSkill->reqskill1 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill1] : NULL;
 		ptSkill->ptReqSkill2 = ptSkill->reqskill2 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill2] : NULL;
-#line 808
 		ptSkill->ptReqSkill3 = ptSkill->reqskill3 >= 0 ? &sgtDataTables.ptSkillsTxt[ptSkill->reqskill3] : NULL;
 
 		fMonster = ptSkill->monster;

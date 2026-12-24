@@ -6,11 +6,8 @@
 #include <stdarg.h>
 #include "FogImports.h"
 
-extern "C" DWORD __cdecl FogOrdinal10028(...);
-#define FogErrorManagerReport FogOrdinal10028
-extern "C" DWORD __fastcall FogOrdinal10227(void);
-#define FogIsExpansion() \
-	((BOOL)FogOrdinal10227())
+void __cdecl ErrorManagerReport(int nLevel, const char *pszFile, int nLine, const char *pszFormat, ...);
+BOOL __fastcall FogIsExpansion(void);
 
 enum EDISPLAYTYPE
 {

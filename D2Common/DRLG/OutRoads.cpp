@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutRoads.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 
@@ -24,26 +25,17 @@ static const BYTE scabRoadPieces[256] =
 	18, 18, 35, 35, 18, 18, 22, 22, 24, 24, 25, 32, 24, 24, 30,  1,
 };
 
-void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
+static __inline void sMarkEntryPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
 {
 	PTOUTDOORINFO ptOutdoor;
 	PTOUTROOMINFO ptInfo;
 	DRLGVERTEX *ptVertex;
 	DRLGCOORDS tRect;
-	int anWindow[9];
-	int nCode;
-	BYTE bPiece;
-	int nX;
-	int nY;
 	int i;
-	int nTop;
-	DRLGCOORDS *ptCoords;
 
-	DrlgGridAlloc(ptLevel->ptAct->pMemPool, &ptRoom->field_20.ptOutdoor->tPaths, ptRoom->tCoords.nSizeTileX + 3, ptRoom->tCoords.nSizeTileY + 3);
 	ptOutdoor = ptLevel->field_38.pOutdoor;
-	ptCoords = &ptRoom->tCoords;
 	ptInfo = ptRoom->field_20.ptOutdoor;
-	tRect = *ptCoords;
+	tRect = ptRoom->tCoords;
 	tRect.nTileX--;
 	tRect.nTileY--;
 	tRect.nSizeTileX += 3;
@@ -56,6 +48,21 @@ void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
 				DrlgGridApplyThickLine(&ptInfo->tPaths, ptVertex, &tRect, 1, 0, 2);
 		}
 	}
+}
+
+static __inline void sPlaceRoadPieces(ROOM *ptRoom)
+{
+	PTOUTROOMINFO ptInfo;
+	int anWindow[9];
+	int nCode;
+	BYTE bPiece;
+	int nX;
+	int nY;
+	int i;
+	int nTop;
+	DRLGCOORDS *ptCoords;
+
+	ptCoords = &ptRoom->tCoords;
 	ptInfo = ptRoom->field_20.ptOutdoor;
 	for (nX = 1; nX <= ptCoords->nSizeTileX + 1; nX++)
 	{
@@ -102,28 +109,27 @@ void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
 	}
 }
 
+void __fastcall OutdoorsMarkRoomPaths(DRLGLEVEL *ptLevel, ROOM *ptRoom)
+{
+	DrlgGridAlloc(ptLevel->ptDrlg->pMemPool, &ptRoom->field_20.ptOutdoor->tPaths, ptRoom->tCoords.nSizeTileX + 3, ptRoom->tCoords.nSizeTileY + 3);
+	sMarkEntryPaths(ptLevel, ptRoom);
+	sPlaceRoadPieces(ptRoom);
+}
+
 static void __fastcall sEntryToEdge(DRLGLEVEL *ptLevel, OUTDOORENTRY *ptFrom, OUTDOORENTRY *ptTo);
 static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel);
 static void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry);
 
-void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
+static __inline void sAddLevelEntries(OUTDOORINFO *ptOutdoor)
 {
-	OUTDOORINFO *ptOutdoor;
 	DRLGLEVELLINK *ptLink;
 	DRLGLEVEL *ptOther;
 	OUTDOORENTRY *ptEntry;
-	int nDef;
-	int nFile;
-	int x;
-	int y;
-	int i;
 
-	ptOutdoor = ptLevel->field_38.pOutdoor;
-	ptOutdoor->nEntries = 0;
 	for (ptLink = ptOutdoor->ptLevelLinks; ptLink; ptLink = ptLink->ptNext)
 	{
-		ptOther = ptLink->ptLevel;
-		switch (ptOther->nLevelId)
+		ptOther = ptLink->ptDrlgLevel;
+		switch (ptOther->eLevelId)
 		{
 		case 1:
 			ptEntry = &ptOutdoor->atEntries[ptOutdoor->nEntries];
@@ -158,6 +164,16 @@ void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
 			break;
 		}
 	}
+}
+
+static __inline void sAddEdgeEntries(DRLGLEVEL *ptLevel, OUTDOORINFO *ptOutdoor)
+{
+	OUTDOORENTRY *ptEntry;
+	int nDef;
+	int nFile;
+	int x;
+	int y;
+
 	for (x = 0; x < ptOutdoor->tCellRect.nSizeTileX; x++)
 	{
 		for (y = 0; y < ptOutdoor->tCellRect.nSizeTileY; y++)
@@ -207,19 +223,26 @@ void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
 				ptOutdoor->nEntries++;
 		}
 	}
+}
+
+void __fastcall OutdoorsBuildEntries(DRLGLEVEL *ptLevel)
+{
+	OUTDOORINFO *ptOutdoor;
+	int i;
+
+	ptOutdoor = ptLevel->field_38.pOutdoor;
+	ptOutdoor->nEntries = 0;
+	sAddLevelEntries(ptOutdoor);
+	sAddEdgeEntries(ptLevel, ptOutdoor);
 	for (i = 0; i < ptOutdoor->nEntries; i++)
 		sEntryToEdge(ptLevel, &ptOutdoor->atEntries[i], &ptOutdoor->atEntryEdges[i]);
 	sPlaceMeetingPoints(ptLevel);
-	if (0)
-		sPlaceMeetingPoints(ptLevel);
 	for (i = 0; i < ptOutdoor->nEntries; i++)
 	{
 		if (OutdoorsFindEntryPath(ptLevel, i))
 		{
 			DrlgGridOrPoints(&ptOutdoor->tCellFlagGrid, ptOutdoor->aptEntryPaths[i], 128);
 			sBuildEntryPath(ptLevel, i);
-			if (0)
-				sBuildEntryPath(ptLevel, i);
 		}
 	}
 }
@@ -266,8 +289,8 @@ static void __fastcall sPlaceMeetingPoints(DRLGLEVEL *ptLevel)
 	int i;
 	int k;
 
-	nY = -1;
 	nX = -1;
+	nY = -1;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	if (ptOutdoor->dwFlags & 16)
 		OutRoomFindTownEdge(ptLevel, &nX, &nY);
@@ -360,7 +383,7 @@ static void __fastcall sBuildEntryPath(DRLGLEVEL *ptLevel, int nEntry)
 	int nX;
 	int nY;
 
-	pPool = ptLevel->ptAct->pMemPool;
+	pPool = ptLevel->ptDrlg->pMemPool;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	ptVertex = ptOutdoor->aptEntryPaths[nEntry];
 	nTurn = SeedNext(&ptLevel->tSeed) & 3;

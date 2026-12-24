@@ -1113,7 +1113,6 @@ extern "C"
 	int __stdcall D2CommonOrdinal10851(DWORD, DWORD, DWORD);
 	void __stdcall D2CommonOrdinal10852(DWORD, DWORD, DWORD);
 	void __stdcall D2CommonOrdinal10857(DWORD, DWORD, DWORD);
-	int __stdcall D2CommonOrdinal10864(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
 	void __stdcall D2CommonOrdinal10865(DWORD);
 	int __stdcall D2CommonOrdinal10867(DWORD, DWORD, DWORD);
 	DWORD __stdcall D2CommonOrdinal10877(DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);

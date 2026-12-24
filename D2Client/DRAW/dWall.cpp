@@ -116,7 +116,7 @@ void __fastcall DWallDrawCover(void)
 		nLeft = gnScreenWidth / 2;
 		break;
 	}
-	D2gfxScaleFillSpanSelect(nLeft, 0, nRight, nBottom, 0, (int)((dwLeft << 8) - dwLeft) / 500);
+	ScaleFillSpanSelect(nLeft, 0, nRight, nBottom, 0, (int)((dwLeft << 8) - dwLeft) / 500);
 }
 
 void __fastcall DWallStopCover(void)

@@ -1,15 +1,10 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\ITEMS\\ItemsMagic.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "../DATATBLS/DataTbls.h"
 
-void __fastcall ITEMSModsApplySetBonuses(HUNIT hOwner, HUNIT hItem, DWORD nState);
-int __stdcall ITEMSGetIndexInSet(HUNIT hItem);
-PTSETITEMINFO __stdcall ITEMSGetSetItemInfo(HUNIT hItem);
-DWORD __stdcall ITEMSGetSetCompletionRecord(HUNIT hOwner, HUNIT hItem, DWORD fWithItem);
-BOOL __stdcall StatsChangeSetInactiveFlag(HUNIT hUnit, DWORD dwState, BOOL fSet);
-void __stdcall StatsUnitRebuildExport(HUNIT hUnit, HUNIT hItem);
 
 static const int sgcanSetUnitStates[] = { 161, 162, 163, 164, 165, 166 };
 static const int sgcanSetItemCount[64] =
@@ -33,7 +28,7 @@ BOOL ITEMSUpdateSetLists(HUNIT hItem, DWORD dwItems)
 	int nCount;
 	int i;
 
-	if (D2CommonITEMSDataGetModType(hItem) != 5)
+	if (ITEMSDataGetModType(hItem) != 5)
 		return FALSE;
 	ptSetItemInfo = ITEMSGetSetItemInfo(hItem);
 	if (!ptSetItemInfo)
@@ -68,7 +63,6 @@ BOOL ITEMSUpdateSetLists(HUNIT hItem, DWORD dwItems)
 	return TRUE;
 }
 
-BOOL __stdcall ITEMSTestModTypeMagicOrAbove(HUNIT hItem);
 
 BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 {
@@ -82,12 +76,12 @@ BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 		return FALSE;
 	if (hItem->eType != UNIT_ITEM)
 		return FALSE;
-	if (D2CommonITEMSDataGetModType(hItem) != 5)
+	if (ITEMSDataGetModType(hItem) != 5)
 		return FALSE;
 	if (hUnit->eType == UNIT_ITEM && ITEMSTestModTypeMagicOrAbove(hUnit))
 		return FALSE;
-	dwSetId = D2CommonITEMSDataGetUniqueOrSetRow(hItem);
-	if (!D2CommonItemTblsGetSetItem(dwSetId))
+	dwSetId = ITEMSDataGetUniqueOrSetRow(hItem);
+	if (!ItemTblsGetSetItem(dwSetId))
 		return FALSE;
 	nFree = -1;
 	for (i = 0; i < 6; i++)
@@ -95,10 +89,10 @@ BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 		nUnitState = sgcanSetUnitStates[i];
 #line 167
 		D2ASSERT(nUnitState);
-		ptList = (PTSTATLIST)D2CommonStatsFindListByState(hUnit, nUnitState);
+		ptList = StatsFindListByState(hUnit, nUnitState);
 		if (ptList)
 		{
-			if (dwSetId == D2CommonStatsListGetValueB(ptList, 71))
+			if (dwSetId == StatsListGetValueB(ptList, 71))
 				break;
 			ptList = NULL;
 		}
@@ -112,20 +106,20 @@ BOOL ITEMSUpdateSetBonuses(HUNIT hUnit, HUNIT hItem, int nMode)
 		if (nFree < 0)
 			return FALSE;
 		nUnitState = sgcanSetUnitStates[nFree];
-		ptList = (PTSTATLIST)D2CommonStatsAllocList(hUnit->dwMemPool, 0, 0, hItem->eType, hItem->dwId);
-		D2CommonStatsUnitLinkList(hUnit, ptList);
-		D2CommonStatsSetListState(ptList, nUnitState);
+		ptList = StatsAllocList(hUnit->dwMemPool, 0, 0, hItem->eType, hItem->dwId);
+		StatsUnitLinkList(hUnit, ptList);
+		StatsSetListState(ptList, nUnitState);
 	}
 	else if (nMode == 0)
-		D2CommonStatsListReset(ptList);
+		StatsListReset(ptList);
 	switch (nMode)
 	{
 	case 1:
-		D2CommonStatsUnitUnlinkList(hUnit, ptList);
-		D2CommonStatsListFree(ptList);
+		StatsUnitUnlinkList(hUnit, ptList);
+		StatsListFree(ptList);
 		break;
 	case 0:
-		D2CommonStatsListAddValue(ptList, 71, dwSetId);
+		StatsListAddValue(ptList, 71, dwSetId);
 		ITEMSModsApplySetBonuses(hUnit, hItem, nUnitState);
 		break;
 	}
@@ -136,10 +130,10 @@ static DWORD ITEMSGetWornSetItems(HUNIT hUnit, HUNIT hItem)
 {
 	DWORD dwNode;
 
-	dwNode = (DWORD)D2CommonINVENTORYListFindNode(hUnit->ptInventory, hItem);
+	dwNode = (DWORD)INVENTORYListFindNode((void *)hUnit->ptInventory, hItem);
 	if (!dwNode)
 		return 0;
-	if (D2CommonINVENTORYNodeGetCategory(dwNode) != 3)
+	if (INVENTORYNodeGetCategory((PTINVLISTNODE)dwNode) != 3)
 		return 0;
 	return ITEMSGetSetCompletionRecord(hUnit, hItem, TRUE);
 }

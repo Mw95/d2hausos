@@ -54,7 +54,7 @@ static __inline DWORD CpuGetCpuid1(void)
 	return nCpuid1;
 }
 
-extern __inline DWORD CpuGetSpeed(void);
+DWORD CpuGetSpeed(void);
 static void __fastcall CpuGetName(char *pszName, int nVendor, DWORD nType, DWORD nFamily, DWORD nModel, DWORD nBrand);
 
 static __inline DWORD CpuGetBrand(void)
@@ -190,7 +190,7 @@ static void __fastcall CpuGetName(char *pszName, int nVendor, DWORD nType, DWORD
 	}
 }
 
-extern __inline DWORD CpuGetSpeed(void)
+DWORD CpuGetSpeed(void)
 {
 	LARGE_INTEGER qwPerfStart;
 	LARGE_INTEGER qwPerfEnd;

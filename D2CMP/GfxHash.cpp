@@ -4,7 +4,6 @@
 #include "StormImports.h"
 #include "D2Macros.h"
 #include "FogImports.h"
-#line 13
 
 void __fastcall GfxHashInit(D2GFXHASH *ptHashTable)
 {

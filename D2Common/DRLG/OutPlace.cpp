@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\Src\\Diablo2\\Source\\D2Common\\DRLG\\OutPlace.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "OutPlaceLocal.h"
@@ -190,7 +191,7 @@ void __fastcall OutdoorsMarkInterior(DRLGLEVEL *ptLevel)
 	int x;
 	int y;
 
-	bAct = DrlgGetActNum((int)ptLevel->nLevelId);
+	bAct = DrlgGetActNum(ptLevel->eLevelId);
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	ptVertex = ptOutdoor->ptOutline;
 	ptNext = ptVertex->ptNext;
@@ -238,7 +239,7 @@ void __fastcall OutdoorsMarkInterior(DRLGLEVEL *ptLevel)
 					nLength * nAbsX / 2;
 				y = (ptVertex->nY < ptNext->nY ? ptVertex->nY : ptNext->nY) +
 					nLength * nAbsY / 2;
-				if (ptLevel->nLevelId == 17)
+				if (ptLevel->eLevelId == 17)
 				{
 					DrlgGridApply(&ptOutdoor->tCellFlagGrid, x, y, 983040, 5);
 					DrlgGridApply(&ptOutdoor->tCellFlagGrid, x, y, 263168, 0);
@@ -339,7 +340,7 @@ static BOOL __fastcall sPlaceRoot(DRLGCHAINSTATE *ptState)
 
 	if (ptState->anFirstSides[ptState->nRow] == -1)
 		ptState->anSides[ptState->nRow] = -1;
-	ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptState->nLevelId);
+	ptLevelDef = LvlTblsGetLevelDef(ptState->nLevelId);
 	ptState->atCoords[ptState->nRow].nTileX = ptLevelDef->OffsetX;
 	ptState->atCoords[ptState->nRow].nTileY = ptLevelDef->OffsetY;
 	return TRUE;
@@ -728,11 +729,11 @@ static __inline void sStackKurast(DRLGLEVEL *ptBase)
 	int i;
 
 	nOffsetY = 0;
-	ptBaseAct = ptBase->ptAct;
+	ptBaseAct = ptBase->ptDrlg;
 	nHalf = ptBase->tCoords.nSizeTileX / 2;
 	for (i = 0; i < 5; i++)
 	{
-		ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(79 + i);
+		ptLevelDef = LvlTblsGetLevelDef(79 + i);
 		nSizeX = ptLevelDef->SizeX;
 		nSizeY = ptLevelDef->SizeY;
 		nOffsetY -= nSizeY;
@@ -764,7 +765,7 @@ static __inline void sLayoutActThree(DRLGACTCTX *ptAct)
 	PTLEVELSREC ptLevelDef;
 
 	ptLevel = DrlgGetLevel(ptAct, LEVEL_ACT_3_TOWN);
-	ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(75);
+	ptLevelDef = LvlTblsGetLevelDef(75);
 	ptLevel->tCoords.nTileX = ptLevelDef->OffsetX;
 	ptLevel->tCoords.nTileY = ptLevelDef->OffsetY;
 	ptLevel->tCoords.nSizeTileX = ptLevelDef->SizeX;
@@ -944,9 +945,9 @@ static void __fastcall sSetOutdoorFlags(DRLGLEVEL *ptLevel, int nIndex, int *pnS
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	for (i = 0; i < 15; i++)
 	{
-		if ((int)ptLevel->nLevelId != sgcanOutdoorFlags[i][0] && sgcanOutdoorFlags[i][0])
+		if ((int)ptLevel->eLevelId != sgcanOutdoorFlags[i][0] && sgcanOutdoorFlags[i][0])
 			continue;
-		if ((int)ptLevel->nLevelId == sgcanOutdoorFlags[i][1] || (int)ptLevel->nLevelId == sgcanOutdoorFlags[i][2])
+		if ((int)ptLevel->eLevelId == sgcanOutdoorFlags[i][1] || (int)ptLevel->eLevelId == sgcanOutdoorFlags[i][2])
 			continue;
 		if (pnSides[nIndex] == sgcanOutdoorFlags[i][3] && pnSides[nIndex + 1] == sgcanOutdoorFlags[i][4])
 			ptOutdoor->dwFlags |= sgcanOutdoorFlags[i][5];
@@ -979,7 +980,7 @@ static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTab
 	tState.tSeed = ptAct->tSeed;
 	for (i = 0; ptTable[i].nLevelId; i++)
 	{
-		ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(ptTable[i].nLevelId);
+		ptLevelDef = LvlTblsGetLevelDef(ptTable[i].nLevelId);
 		tState.atCoords[i].nSizeTileX = ptLevelDef->SizeX;
 		tState.atCoords[i].nSizeTileY = ptLevelDef->SizeY;
 	}
@@ -1013,7 +1014,7 @@ static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTab
 		if (ptLevel->dwDrlgType == 2)
 		{
 			ptPreset = ptLevel->field_38.ptPreset;
-			switch (ptLevel->nLevelId)
+			switch (ptLevel->eLevelId)
 			{
 			case 1:
 				ptPreset->nFile = tState.anSides[i];
@@ -1023,7 +1024,7 @@ static void __fastcall sChainLevels(DRLGACTCTX *ptAct, const DRLGCHAINROW *ptTab
 				break;
 			}
 		}
-		if (ptLevel->nLevelId == 6)
+		if (ptLevel->eLevelId == 6)
 		{
 			ptPreset = DrlgGetLevel(ptAct, LEVEL_ACT_1_COURTYARD_1)->field_38.ptPreset;
 			switch (tState.anSides[i])
@@ -1106,7 +1107,7 @@ static void __fastcall sLinkOutdoorLevels(DRLGACTCTX *ptAct, int nFirst, int nLa
 			if (pnVis[i] && pnWarp[i] == -1)
 			{
 				ptOutdoor = ptLevel->field_38.pOutdoor;
-				ptOther = DrlgGetLevel(ptLevel->ptAct, pnVis[i]);
+				ptOther = DrlgGetLevel(ptLevel->ptDrlg, pnVis[i]);
 				nDirection = DrlgRectEdgeDir(&ptLevel->tCoords, &ptOther->tCoords);
 				DrlgLevelLinkNew(&ptOutdoor->ptLevelLinks, ptOther, nDirection, ptOther->dwDrlgType == 2);
 			}
@@ -1148,7 +1149,9 @@ static void __fastcall sPlaceJungle(DRLGCOORDS *ptFrom, JUNGLEINFO *ptJungle, in
 
 static __inline int sJungleAbs(int nValue)
 {
-	return nValue < 0 ? -nValue : nValue;
+	if (nValue < 0)
+		return -nValue;
+	return nValue;
 }
 
 static BOOL sJungleSortsBefore(JUNGLEINFO *ptA, JUNGLEINFO *ptB)
@@ -1211,9 +1214,9 @@ static DRLGLEVEL * __fastcall sCarveKurast(DRLGLEVEL *ptLevelArg)
 	int x = 0, y = 0;
 
 	nPreset = 32;
-	ptLevelDef = (PTLEVELSREC)D2CommonLvlTblsGetLevelDef(76);
+	ptLevelDef = LvlTblsGetLevelDef(76);
 	i = 1;
-	ptAct = ptLevel->ptAct;
+	ptAct = ptLevel->ptDrlg;
 	nSizeX = ptLevelDef->SizeX;
 	pPool = ptAct->pMemPool;
 	nSizeY = ptLevelDef->SizeY;
