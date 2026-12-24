@@ -152,7 +152,7 @@ static void __fastcall MissileUpdateQueenDeathCenter(UNIT *ptMissile);
 static BOOL __fastcall MissileOnHitQueenDeathGlob(UNIT *ptMissile, UNIT *ptTarget);
 static void __fastcall MissileUpdateDurielDeathControl(UNIT *ptMissile);
 static BOOL __fastcall MissileOnHitDurielDeathRock(UNIT *ptMissile, UNIT *ptTarget);
-typedef int zqpad0; typedef int zqpad1; typedef int zqpad2; typedef int zqpad3; typedef int zqpad4; typedef int zqpad5; typedef int zqpad6; typedef int zqpad7; typedef int zqpad8; typedef int zqpad9; typedef int zqpad10; typedef int zqpad11; typedef int zqpad12; typedef int zqpad13; typedef int zqpad14; typedef int zqpad15; typedef int zqpad16;
+
 static const MISSILESPOT sgatSpot[7] =
 {
 	{ 3, -2, 4 },
@@ -1063,13 +1063,11 @@ static BOOL __fastcall MissileOnHitLightningFury(UNIT *ptMissile, UNIT *ptTarget
 	ptOwner = UnitFindReferenced(ptMissile);
 	if (ptOwner)
 	{
-		for (i = 0; i < (int)(sizeof(tFound) / sizeof(DWORD)); i++)
-			((DWORD *)&tFound)[i] = 0;
+		memset(&tFound, 0, sizeof(tFound));
 		ptOwnerAgain = UnitFindReferenced(ptMissile);
 		nX = (int)D2CommonUnitGetX(ptMissile);
 		nY = (int)D2CommonUnitGetY(ptMissile);
-		for (i = 0; i < (int)(sizeof(tQuery) / sizeof(DWORD)); i++)
-			((DWORD *)&tQuery)[i] = 0;
+		memset(&tQuery, 0, sizeof(tQuery));
 		tQuery.dwFlags = 8835;
 		tQuery.hExcluded = ptOwnerAgain;
 		tQuery.nX = nX;
@@ -1199,8 +1197,7 @@ static BOOL __fastcall MissileOnHitFistOfHeavensDelay(UNIT *ptMissile, UNIT *ptT
 		return FALSE;
 	nX = (int)D2CommonUnitGetX(ptFrom);
 	nY = (int)D2CommonUnitGetY(ptFrom);
-	for (i = 0; i < (int)(sizeof(tQuery) / sizeof(DWORD)); i++)
-		((DWORD *)&tQuery)[i] = 0;
+	memset(&tQuery, 0, sizeof(tQuery));
 	tQuery.dwFlags = 9859;
 	tQuery.hExcluded = ptOwner;
 	tQuery.nX = nX;
@@ -1870,7 +1867,6 @@ static BOOL __fastcall MissileOnHitBoneSpirit(UNIT *ptMissile, UNIT *ptTarget)
 	int nDist;
 	int nX;
 	int nY;
-	int i;
 
 	hPath = ptMissile->ptPath;
 	ptOwner = UnitFindReferenced(ptMissile);
@@ -1908,8 +1904,7 @@ static BOOL __fastcall MissileOnHitBoneSpirit(UNIT *ptMissile, UNIT *ptTarget)
 						default:
 							return TRUE;
 						}
-							for (i = 0; i < (int)(sizeof(tFind) / sizeof(DWORD)); i++)
-								((DWORD *)&tFind)[i] = 0;
+							memset(&tFind, 0, sizeof(tFind));
 							tFind.dwFlags = 3;
 							tFind.hUnit = ptOwner;
 							tFind.dwUnitId = 0xFFFFFFFF;
@@ -3132,8 +3127,12 @@ static BOOL __fastcall MissileOnHitFrostNova(UNIT *ptMissile, UNIT *ptTarget)
 
 static void __fastcall MissileUpdateDenOfEvilLight(UNIT *ptMissile)
 {
-	if ((int)D2CommonMissileGetRangeLeft(ptMissile) < 100)
+	int nLeft = (int)D2CommonMissileGetRangeLeft(ptMissile);
+	if (nLeft < 100)
+	{
 		D2CommonMissileSetRangeLeft(ptMissile, 500);
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 
@@ -3334,8 +3333,12 @@ static void __fastcall MissileUpdateHFFragmentThird(UNIT *ptMissile)
 
 static void __fastcall MissileUpdateHFFragmentPair(UNIT *ptMissile)
 {
-	if (UnitFindReferenced(ptMissile))
+	UNIT *ptOwner = UnitFindReferenced(ptMissile);
+	if (ptOwner)
+	{
 		ptMissile->nAnimPos = 0;
+	}
+
 	MissileUpdateDefault(ptMissile);
 }
 

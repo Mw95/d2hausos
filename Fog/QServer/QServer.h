@@ -96,7 +96,7 @@ struct QSSTATS
 #define QSERVER_CONNECTIONS 4
 #define QSERVER_FILTERS 256
 typedef int(__fastcall *QSPARSE)(BYTE *pbBuffer, int nBytes, int *pnPacketSize, int *pnHeaderSize, int *pnMsgType, int *pnFlood, int nClientId, DWORD dwOwner);
-typedef void(__fastcall *QSCLIENTHOOK)(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine);
+typedef BOOL(__fastcall *QSCLIENTHOOK)(QSERVER *ptServer, int nClientId, const char *pszFile, int nLine);
 typedef void(__fastcall *QSADDRESSHOOK)(DWORD dwAddress, const char *pszFile, int nLine);
 typedef int(__fastcall *QSLOCALSEND)(QSERVER *ptServer, const BYTE *pbData, int nBytes);
 struct QSERVER

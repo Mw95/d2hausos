@@ -2,7 +2,6 @@
 #include "D2Cmp.h"
 #include "StormImports.h"
 #include "D2Macros.h"
-#line 11
 
 #define CELDATAHASH_SIZE 512
 

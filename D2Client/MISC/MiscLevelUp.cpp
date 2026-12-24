@@ -156,7 +156,6 @@ void __fastcall LevelUpDrawStatsButton(void)
 	int nScroll;
 	int nX;
 	int nWidth, nTextWidth;
-	int i;
 
 	nScroll = ScrollGetSplit();
 	if (nScroll == 1 || UIGetState(2))
@@ -165,13 +164,12 @@ void __fastcall LevelUpDrawStatsButton(void)
 		return;
 	if (UIGetState(22) && UIGetState(4))
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
 	nX = nScroll == 160 ? 360 : 40;
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3986));
 	D2WinFontDrawText(D2LangStrGetStringByIndex(3986), nWidth / 2 - nTextWidth / 2 + nX + 1, 337, 0, 0);
 	D2gfxScaleDrawCel(&tCelContext, nX, 375, -1, 5, 0);
@@ -189,20 +187,18 @@ void __fastcall LevelUpDrawSkillsButton(void)
 	int nScroll;
 	int nX;
 	int nWidth, nTextWidth;
-	int i;
 
 	nScroll = ScrollGetSplit();
 	if (nScroll == 1 || UIGetState(4))
 		return;
 	if (UIGetState(22) && UIGetState(1))
 		return;
-	for (i = 0; i < 18; i++)
-		((DWORD *)&tCelContext)[i] = 0;
+	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.dwDirection = 0;
 	tCelContext.hCelFile = sghLevelSocket;
 	tCelContext.dwFrame = 0;
 	nX = nScroll == -160 ? 245 : 565;
-	nWidth = (int)D2CMPCelGetWidth(D2CMPCelContextGetCel(&tCelContext));
+	nWidth = (int)D2CMPCelGetWidth(CelContextGetCel(&tCelContext));
 	nTextWidth = D2WinFontGetTextWidth(D2LangStrGetStringByIndex(3987));
 	D2WinFontDrawText(D2LangStrGetStringByIndex(3987), nWidth / 2 - nTextWidth / 2 + nX + 1, 337, 0, 0);
 	D2gfxScaleDrawCel(&tCelContext, nX, 375, -1, 5, 0);

@@ -101,7 +101,7 @@ static inline BOOL D3DWallOnScreen(const D3DTLVERTEX *ptVertex, float fLeft, int
 		&& ptVertex->flY < 433.0f;
 }
 
-BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
+BOOL __fastcall D3DWallDrawFlat(D2TILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	int nLeft;
@@ -140,7 +140,7 @@ BOOL __fastcall D3DWallDrawFlat(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYT
 	return fDrawn;
 }
 
-BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
+BOOL __fastcall D3DWallDrawFlatPerspective(D2TILE *pTile, int nX, int nY, BYTE bLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	float fLeft;
@@ -218,13 +218,13 @@ BOOL __fastcall D3DWallDrawFlatPerspective(D3DTILE *pTile, int nX, int nY, BYTE 
 	return fDrawn;
 }
 
-BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
+BOOL __fastcall D3DDrawWallLight(D2TILE *pTile, int nX, int nY, BYTE bLight, int nBoundary)
 {
 	BYTE bAlpha;
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (!(!D2CMPTileCacheLoadTile(pTile, 1, 0)))
+	if (!(!TileCacheLoadTile(pTile, 1, 0)))
 	{
 		bAlpha = 255;
 		D3DSetBlendMode(1);
@@ -242,7 +242,7 @@ BOOL __fastcall D3DDrawWallLight(D3DTILE *pTile, int nX, int nY, BYTE bLight, in
 	return fDrawn;
 }
 
-static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
+static inline BOOL D3DWallDrawLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
 {
 	BOOL fDrawn;
 	DWORD dwLeft;
@@ -285,14 +285,14 @@ static inline BOOL D3DWallDrawLit(D3DTILE *pTile, int nX, int nY, const DWORD *p
 	return fDrawn;
 }
 
-static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary);
+static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary);
 
-BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
+BOOL __fastcall D3DDrawWallLit(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary, BYTE bAlpha)
 {
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+	if (TileCacheLoadTile(pTile, 1, 0))
 	{
 		D3DSetBlendMode(1);
 		if (bAlpha == 255) D3DSetAlphaMode(1); else D3DSetAlphaMode(4);
@@ -305,7 +305,7 @@ BOOL __fastcall D3DDrawWallLit(D3DTILE *pTile, int nX, int nY, const DWORD *pdwL
 	return fDrawn;
 }
 
-static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
+static BOOL __fastcall D3DWallDrawLitPerspective(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, BYTE bAlpha, int nBoundary)
 {
 	DWORD adwColor[3];
 	DWORD dwLeft;
@@ -421,12 +421,12 @@ static BOOL __fastcall D3DWallDrawLitPerspective(D3DTILE *pTile, int nX, int nY,
 	return fDrawn;
 }
 
-BOOL __fastcall D3DDrawWallOpaque(D3DTILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
+BOOL __fastcall D3DDrawWallOpaque(D2TILE *pTile, int nX, int nY, const DWORD *pdwLight, int nBoundary)
 {
 	BOOL fDrawn;
 
 	fDrawn = FALSE;
-	if (D2CMPTileCacheLoadTile(pTile, 1, 0))
+	if (TileCacheLoadTile(pTile, 1, 0))
 	{
 		D3DSetBlendMode(1);
 		D3DSetAlphaMode(1);

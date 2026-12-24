@@ -101,7 +101,7 @@ static __inline int MemLargeHash(void *pBlock)
 	return (int)(INT_PTR)pBlock % D2POOL_LARGE_HASH;
 }
 
-extern __inline int MemBitLength(unsigned int nValue)
+static __inline int MemBitLength(unsigned int nValue)
 {
 	if (!nValue)
 		return 0;
@@ -141,7 +141,6 @@ extern __inline void * __fastcall MemLargeAlloc(D2POOLSYSTEM *ptPoolSystem, int 
 #line 804
 	MEMCHECKOUTOFMEMORY(pHdr, ptPoolSystem);
 	nHash = MemLargeHash(pHdr);
-#line 821
 	FOG_ENTER_CRITICAL_SECTION(&ptPoolSystem->tLock);
 	pHdr->pNext = ptPoolSystem->ptLargeBlocks[nHash];
 	ptPoolSystem->ptLargeBlocks[nHash] = pHdr;
@@ -158,7 +157,6 @@ extern __inline void __fastcall MemLargeFree(D2POOLSYSTEM *ptPoolSystem, void *p
 	pMemory = (D2POOLLARGEHDR *)pMemory - 1;
 	pPrev = NULL;
 	nHash = MemLargeHash(pMemory);
-#line 855
 	FOG_ENTER_CRITICAL_SECTION(&ptPoolSystem->tLock);
 	for (pHdr = ptPoolSystem->ptLargeBlocks[nHash]; pHdr; pHdr = pHdr->pNext)
 	{
@@ -187,7 +185,6 @@ void * __fastcall MemLargeRealloc(D2POOLSYSTEM *ptPoolSystem, void *pMemory, int
 	pMemory = (D2POOLLARGEHDR *)pMemory - 1;
 	pPrev = NULL;
 	nHash = MemLargeHash(pMemory);
-#line 912
 	FOG_ENTER_CRITICAL_SECTION(&ptPoolSystem->tLock);
 	for (pHdr = ptPoolSystem->ptLargeBlocks[nHash]; pHdr; pHdr = pHdr->pNext)
 	{
@@ -217,7 +214,7 @@ static __inline int MemPoolUsageBytes(D2POOL *pPool)
 	return ((pPool->nMemBlocksPerPool + 31) >> 5) * sizeof(DWORD);
 }
 
-extern __inline int MemPoolBlockBytes(D2POOL *pPool)
+static __inline int MemPoolBlockBytes(D2POOL *pPool)
 {
 	return pPool->nBlockBytes + MemPoolUsageBytes(pPool) + sizeof(D2POOLBLOCK);
 }
@@ -287,7 +284,6 @@ void * __fastcall MemPoolAlloc(D2POOLSYSTEM *ptPoolSystem, int nSize, const char
 	if (nClass > ptSystem->nPools)
 		return MemLargeAlloc(ptSystem, nSize, pszFile, nLine);
 	pPool = &ptSystem->ptPools[nClass - 1];
-#line 1220
 	FOG_ENTER_CRITICAL_SECTION(&pPool->tLock);
 	nBlockOffset = MemPoolLocateFree(&pPoolBlock, pPool, ptSystem);
 #line 1224
@@ -410,7 +406,6 @@ static __inline void __fastcall MemPoolTreeInsert(D2POOLSYSTEM *ptPoolSystem, D2
 	int nMid;
 
 	ptTree = ptPoolSystem->ptBlockTree;
-#line 523
 	FOG_ENTER_CRITICAL_SECTION(&ptPoolSystem->tLock);
 	if (ptPoolSystem->nNumTreeEntries >= ptPoolSystem->nMaxPoolBlocks)
 	{
@@ -470,7 +465,7 @@ static __inline D2POOLBLOCK * __fastcall MemPoolBlockNew(D2POOLSYSTEM *ptPoolSys
 	return pPoolBlock;
 }
 
-extern __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *pMemory)
+static __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *pMemory)
 {
 	D2POOLTREE *ptTree;
 	D2POOLBLOCK *pPoolBlock;
@@ -479,7 +474,6 @@ extern __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *p
 	int nMid;
 
 	ptTree = ptPoolSystem->ptBlockTree;
-#line 1307
 	FOG_ENTER_CRITICAL_SECTION(&ptPoolSystem->tLock);
 	nLow = 0;
 	nHigh = ptPoolSystem->nNumTreeEntries;
@@ -500,7 +494,7 @@ extern __inline D2POOLBLOCK *MemPoolTreeFind(D2POOLSYSTEM *ptPoolSystem, BYTE *p
 	return pPoolBlock;
 }
 
-extern __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
+static __inline void __fastcall MemPoolBlockToHead(D2POOLSYSTEM *ptPoolSystem, D2POOL *pPool, D2POOLBLOCK *pPoolBlock)
 {
 	if (pPoolBlock->ptPrev && pPoolBlock->ptPrev->nUsedElements >= pPool->nMemBlocksPerPool)
 	{
@@ -538,7 +532,6 @@ void __fastcall MemPoolFree(D2POOLSYSTEM *ptPoolSystem, void **ppMemory, const c
 			MemLargeFree(ptSystem, *ppMemory, pszFile, nLine);
 			return;
 		}
-#line 1428
 		FOG_ENTER_CRITICAL_SECTION(&pPool->tLock);
 		if (TESTBITDWORD(pPoolBlock->pUsageTable, nBlockOffset))
 		{
@@ -564,7 +557,6 @@ static __inline void MemPoolBlockDelete(D2POOLSYSTEM *ptPoolSystem, D2POOLBLOCK 
 	BOOL fFound;
 
 	ptTree = ptPoolSystem->ptBlockTree;
-#line 574
 	FOG_ENTER_CRITICAL_SECTION(&ptPoolSystem->tLock);
 	fFound = FALSE;
 	nLow = 0;
@@ -646,7 +638,6 @@ void * __fastcall MemPoolRealloc(D2POOLSYSTEM *ptPoolSystem, void *pMemory, int 
 		D2ASSERT(pNew);
 		return pNew;
 	}
-#line 1542
 	FOG_ENTER_CRITICAL_SECTION(&pPool->tLock);
 	if (TESTBITDWORD(pPoolBlock->pUsageTable, nBlockOffset))
 	{
@@ -688,13 +679,11 @@ void __cdecl MemPoolSystemCompact(D2POOLSYSTEM *ptPoolSystem)
 		ptSystem = sgtMemorySystem.ptGlobalPoolSystem;
 	if (!ptSystem->nPools)
 		return;
-#line 1634
 	FOG_ENTER_CRITICAL_SECTION(&ptSystem->tLock);
 	pNext = NULL;
 	for (i = 0; i < ptSystem->nPools; i++)
 	{
 		pPool = &ptSystem->ptPools[i];
-#line 1645
 		FOG_ENTER_CRITICAL_SECTION(&pPool->tLock);
 		for (pPoolBlock = pPool->ptHead; pPoolBlock; pPoolBlock = pNext)
 		{
@@ -717,7 +706,7 @@ void __cdecl MemPoolSystemCompact(D2POOLSYSTEM *ptPoolSystem)
 	LeaveCriticalSection(&ptSystem->tLock);
 }
 
-extern __inline BOOL MemPoolSystemHasPools(D2POOLSYSTEM *ptSystem)
+static __inline BOOL MemPoolSystemHasPools(D2POOLSYSTEM *ptSystem)
 {
 	return ptSystem && ptSystem->nPools;
 }
@@ -739,18 +728,14 @@ void __cdecl MemPoolSystemDestroy(D2POOLSYSTEM *ptPoolSystem)
 		ptSystem = sgtMemorySystem.ptGlobalPoolSystem;
 	if (!MemPoolSystemHasPools(ptSystem))
 		return;
-#line 1896
 	FOG_ENTER_CRITICAL_SECTION(&ptSystem->tLock);
-#line 1891
 	if (!ptSystem->nPools)
 		LeaveCriticalSection(&ptSystem->tLock);
 	else
 	{
 		for (nPool = 0; nPool < ptSystem->nPools; nPool++)
 		{
-#line 1908
 			FOG_ENTER_CRITICAL_SECTION(&ptSystem->ptPools[nPool].tLock);
-#line 1898
 			for (pPoolBlock = ptSystem->ptPools[nPool].ptHead; pPoolBlock; pPoolBlock = pNext)
 			{
 				pNext = pPoolBlock->ptNext;
@@ -776,9 +761,7 @@ void __cdecl MemPoolSystemDestroy(D2POOLSYSTEM *ptPoolSystem)
 	free(ptSystem);
 	if (ptSystem == sgtMemorySystem.ptGlobalPoolSystem)
 	{
-#line 1979
 		FOG_ENTER_CRITICAL_SECTION(&sgtMemorySystem.tLock);
-#line 1971
 		sgtMemorySystem.ptGlobalPoolSystem = NULL;
 		sgtMemorySystem.fInitialized = FALSE;
 		DeleteCriticalSection(&sgtMemorySystem.tLock);
@@ -805,9 +788,7 @@ DWORD __cdecl MemPoolSystemInit(D2POOLSYSTEM **pptPoolSystem, const char *pszNam
 	else
 		*pptPoolSystem = ptPoolSystem;
 	InitializeCriticalSection(&ptPoolSystem->tLock);
-#line 2035
 	FOG_ENTER_CRITICAL_SECTION(&ptPoolSystem->tLock);
-#line 2013
 	if (pszName)
 	{
 		StormSStrCopy(ptPoolSystem->szName, pszName, sizeof(ptPoolSystem->szName));
@@ -849,9 +830,7 @@ void __cdecl MemPoolSystemDisable(D2POOLSYSTEM *ptPoolSystem, BOOL fDisable)
 		ptSystem = sgtMemorySystem.ptGlobalPoolSystem;
 	if (!ptSystem->nPools)
 		return;
-#line 2111
 	FOG_ENTER_CRITICAL_SECTION(&ptSystem->tLock);
-#line 2110
 	ptSystem->fDisabled = fDisable;
 	LeaveCriticalSection(&ptSystem->tLock);
 }
@@ -868,7 +847,6 @@ DWORD __cdecl MemPoolSystemGetSize(D2POOLSYSTEM *ptPoolSystem)
 	ptSystem = ptPoolSystem;
 	if (!ptSystem)
 		ptSystem = sgtMemorySystem.ptGlobalPoolSystem;
-#line 2675
 	FOG_ENTER_CRITICAL_SECTION(&ptSystem->tLock);
 	dwSize = ptSystem->nPoolBytes;
 	LeaveCriticalSection(&ptSystem->tLock);

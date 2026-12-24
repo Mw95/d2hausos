@@ -296,6 +296,16 @@ static inline void Wall2AddAboveFloorNode(VIEWFRAME *ptFrame, VIEWCELL *ptSquare
 	Wall2Link(&ptSquare->ptAboveFloorNodes, ptNode);
 }
 
+static inline BOOL Wall2UnitLiesBelow(const UNIT *hUnit)
+{
+	return hUnit->dwFlags0 & 1048576;
+}
+
+static inline BOOL Wall2UnitIsReady(const UNIT *hUnit)
+{
+	return hUnit->dwFlags & 128;
+}
+
 static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 {
 	VIEWFRAME *pWall;
@@ -411,7 +421,7 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 		ptSquare = &pWall->pSquares[dwSide * lTileY + lTileX];
 		if (UnitTestDrawnUnder(hUnit))
 			{ Wall2AddUnitNode(pWall, ptSquare, hUnit); continue; }
-		if (hUnit->dwFlags0 & 1048576)
+		if (Wall2UnitLiesBelow(hUnit))
 			{ Wall2AddUnitNode(pWall, ptSquare, hUnit); continue; }
 		dwNode = pWall->dwNumNodes;
 		pWall->dwNumNodes = dwNode + 1;
@@ -425,7 +435,7 @@ static BOOL __stdcall Wall2AddRoom(GAMEROOM *hRoom, WALL2CONTEXT *ptContext)
 			ptNode->nY = (int)(D2CommonUnitGetY(hUnit) << 3);
 			Wall2Last(&ptSquare->ptUnitNodes, ptNode);
 		}
-		if ((BYTE)hUnit->dwFlags & 128)
+		if (Wall2UnitIsReady(hUnit))
 		{
 			dwNode = pWall->dwNumNodes;
 			pWall->dwNumNodes = dwNode + 1;
@@ -561,7 +571,3 @@ static void __fastcall Wall2AddUnitNode(VIEWFRAME *ptFrame, VIEWCELL *ptSquare, 
 	ptCurr->ptNext = ptNode;
 }
 
-static void __fastcall sDeadReferences(void)
-{
-	Wall2TestWallBeforePlayer(0, 0);
-}

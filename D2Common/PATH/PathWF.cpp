@@ -1,7 +1,10 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\Path\\PathWF.cpp"
 #include "../D2Common.h"
-#include "../D2CommonImports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
+#include "../DATATBLS/DataTbls.h"
+#include "../SKILLS/SkillsLocal.h"
 
 #define WF_MAX_STEPS	201
 
@@ -48,7 +51,7 @@ static __inline BOOL PathWFTestNext(PTWFPATH ptPath, struct TARGETCOORD tCur, GA
 	nDir = ptPath->nDir;
 	ptPath->tNext.wX = (WORD)(tCur.wX + sgcanWFDirOffsets[nDir].nX);
 	ptPath->tNext.wY = (WORD)(tCur.wY + sgcanWFDirOffsets[nDir].nY);
-	return D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ptPath->tNext.wX, ptPath->tNext.wY, dwPattern, dwMask);
+	return CollisnTestPatternAny(hRoom, ptPath->tNext.wX, ptPath->tNext.wY, dwPattern, dwMask);
 }
 
 static __inline const int *PathWFBlockedTurns(PTWFPATH ptPath, int nHit)
@@ -455,7 +458,7 @@ int __fastcall PathWFFindLineDetour(PTPATHINFO ptPathInfo)
 		return 0;
 	for (; i < nCount; i++)
 	{
-		if (D2CommonCollisnTestPatternAnyRaw((DWORD)hRoom, ((struct TARGETCOORD *)adwLine)[i].wX, ((struct TARGETCOORD *)adwLine)[i].wY, dwPattern, dwMask) && !PathWFAroundObstacle(ptPathInfo, tFrom, adwLine, &i, &nCount, nReach - i, nLineDir))
+		if (CollisnTestPatternAny(hRoom, ((struct TARGETCOORD *)adwLine)[i].wX, ((struct TARGETCOORD *)adwLine)[i].wY, dwPattern, dwMask) && !PathWFAroundObstacle(ptPathInfo, tFrom, adwLine, &i, &nCount, nReach - i, nLineDir))
 			return PathWFTurningSquares(tStart, &ptPath->adwSteps[1], adwLine, i);
 		tFrom = *(struct TARGETCOORD *)&adwLine[i];
 	}

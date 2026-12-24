@@ -1,6 +1,7 @@
 #define D2_THIS_FILE "C:\\D2\\Source\\D2Common\\DRLG\\OutWild.cpp"
 #include "../D2Common.h"
-#include "D2Common.imports.h"
+#include "../D2CommonFog.h"
+#include "../D2CommonExt.h"
 #include "D2Macros.h"
 #include "Drlg.h"
 #include "OutWildLocal.h"
@@ -17,7 +18,7 @@ static void __fastcall sPlaceFills(DRLGLEVEL *ptLevel);
 
 static __inline int sCaveEntrancePreset(DRLGLEVEL *ptLevel)
 {
-	if (ptLevel->nLevelId == 2)
+	if (ptLevel->eLevelId == 2)
 		return 52;
 	return 51;
 }
@@ -38,7 +39,7 @@ void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
 	int nFarX;
 	int nFarY;
 
-	if (ptLevel->nLevelId != 2 && ptLevel->nLevelId != 3 && ptLevel->nLevelId != 17)
+	if (ptLevel->eLevelId != 2 && ptLevel->eLevelId != 3 && ptLevel->eLevelId != 17)
 	{
 		ptOutdoor = ptLevel->field_38.pOutdoor;
 		fWrapped = FALSE;
@@ -80,10 +81,10 @@ void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
 	}
 	OutdoorsMarkOutline(ptLevel);
 	OutdoorsMarkInterior(ptLevel);
-	if ((int)ptLevel->nLevelId >= 2 && (int)ptLevel->nLevelId <= 7)
+	if ((int)ptLevel->eLevelId >= 2 && (int)ptLevel->eLevelId <= 7)
 	{
 		OutdoorsRunLvlSubPass(ptLevel, 0, 4);
-		if (ptLevel->nLevelId != 39)
+		if (ptLevel->eLevelId != 39)
 		{
 			ptOutdoor = ptLevel->field_38.pOutdoor;
 			if (ptOutdoor->dwFlags & 12)
@@ -131,16 +132,16 @@ void __fastcall OutWildGenerate(DRLGLEVEL *ptLevel)
 		OutdoorsRunLvlSubPass(ptLevel, 3, 4);
 		OutdoorsBuildEntries(ptLevel);
 	}
-	if (ptLevel->nLevelId == 39)
+	if (ptLevel->eLevelId == 39)
 	{
 		OutdoorsRunLvlSubPass(ptLevel, 0, 4);
 		OutdoorsRunLvlSubPass(ptLevel, 1, 4);
 		OutdoorsRunLvlSubPass(ptLevel, 2, 4);
 		OutdoorsRunLvlSubPass(ptLevel, 3, 4);
 	}
-	if ((int)ptLevel->nLevelId >= 3 && (int)ptLevel->nLevelId <= 6)
+	if ((int)ptLevel->eLevelId >= 3 && (int)ptLevel->eLevelId <= 6)
 		OutdoorsPlaceWaypoint(ptLevel);
-	if ((int)ptLevel->nLevelId >= 2 && (int)ptLevel->nLevelId <= 7)
+	if ((int)ptLevel->eLevelId >= 2 && (int)ptLevel->eLevelId <= 7)
 		OutdoorsPlaceShrines(ptLevel, 5);
 	sPlaceFills(ptLevel);
 }
@@ -292,7 +293,7 @@ static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 	BOOL fFree;
 	DRLGCOORDS *ptTownCoords;
 
-	if (ptLevel->nLevelId == 39)
+	if (ptLevel->eLevelId == 39)
 		return;
 	ptOutdoor = ptLevel->field_38.pOutdoor;
 	if (ptOutdoor->dwFlags & 16)
@@ -325,7 +326,7 @@ static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 		OutdoorsStampPreset(ptLevel, 0, ptOutdoor->tCellRect.nSizeTileY - 6, 2, 1, FALSE);
 	if (ptOutdoor->dwFlags & 64)
 		return;
-	if (ptLevel->nLevelId == 2)
+	if (ptLevel->eLevelId == 2)
 	{
 		ptTownCoords = &DrlgGetLevel(ptLevel->ptAct, LEVEL_ACT_1_TOWN)->tCoords;
 		fAdded = OutdoorsPlaceFarthest(ptLevel, ptTownCoords, 52, -1, 1, 15);
@@ -339,7 +340,7 @@ static void __fastcall sPlaceTownEdges(DRLGLEVEL *ptLevel)
 
 static void __fastcall sPlaceFills(DRLGLEVEL *ptLevel)
 {
-	switch (ptLevel->nLevelId)
+	switch (ptLevel->eLevelId)
 	{
 	case 2:
 		OutdoorsPlacePresetNear(ptLevel, 46, -1);

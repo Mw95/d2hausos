@@ -730,7 +730,6 @@ BOOL __fastcall D2WinEditBoxOnKeyDown(D2WINEDITBOX *hChild, char chKey)
 		ptEditData->pfnEditPost(0);
 	return TRUE;
 }
-#line 966
 
 void __fastcall D2WinEditBoxSetMaxLength(D2WINEDITBOX *hChild, int nMaxLength)
 {

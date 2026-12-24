@@ -194,7 +194,7 @@ void __fastcall ErrorManagerArghHex(const char *pszPrefix, const void *pData, UI
 	BYTE c;
 
 	GetLocalTime(&tTime);
-	StormSStrPrintf(szTime, sizeof(szTime), "%02d:%02d:%02d.%03d  ", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
+	SStrPrintf(szTime, sizeof(szTime), "%02d:%02d:%02d.%03d  ", tTime.wHour, tTime.wMinute, tTime.wSecond, tTime.wMilliseconds);
 	StormSStrCopy(szBlank, "              ", sizeof(szBlank));
 	pbData = (const BYTE *)pData;
 	fFirst = TRUE;
@@ -211,7 +211,7 @@ void __fastcall ErrorManagerArghHex(const char *pszPrefix, const void *pData, UI
 			for (i = 0; i < nLine; i++)
 			{
 				nLength = strlen(szLine);
-				StormSStrPrintf(szLine + nLength, sizeof(szLine) - nLength, (i & 3) ? "%02X" : " %02X", pbData[i]);
+				SStrPrintf(szLine + nLength, sizeof(szLine) - nLength, (i & 3) ? "%02X" : " %02X", pbData[i]);
 			}
 			for (j = (16 - nLine) * 9 / 4 + 2; j; j--)
 				StormSStrAppend(szLine, " ", sizeof(szLine));

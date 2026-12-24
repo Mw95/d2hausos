@@ -450,10 +450,8 @@ static void __fastcall CritterStepRandom(UNIT *ptUnit, BYTE bStep, DWORD dwMode,
 static __inline void CritterModeHere(DWORD dwMode, UNIT *ptUnit)
 {
 	UNITMODEARGS tArgs;
-	int i;
 
-	for (i = 0; i < 7; i++)
-		((DWORD *)&tArgs)[i] = 0;
+	memset(&tArgs, 0, sizeof(tArgs));
 	tArgs.field_00 = D2CommonUnitGetX(ptUnit);
 	tArgs.field_04 = D2CommonUnitGetY(ptUnit);
 	MonsterOnMode(dwMode, ptUnit, &tArgs);

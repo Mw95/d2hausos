@@ -3,7 +3,7 @@
 #include "../DataTbls.h"
 #include "../D2Macros.h"
 #include "D2Lang.imports.h"
-typedef int UIUseItemPad01; typedef int UIUseItemPad02; typedef int UIUseItemPad03; typedef int UIUseItemPad04; typedef int UIUseItemPad05; typedef int UIUseItemPad06; typedef int UIUseItemPad07; typedef int UIUseItemPad08; typedef int UIUseItemPad09; typedef int UIUseItemPad10; typedef int UIUseItemPad11; typedef int UIUseItemPad12; typedef int UIUseItemPad13; typedef int UIUseItemPad14; typedef int UIUseItemPad15; typedef int UIUseItemPad16; typedef int UIUseItemPad17; typedef int UIUseItemPad18;
+
 #pragma pack(push, 1)
 
 struct USEITEMBUTTON
@@ -349,7 +349,6 @@ void __stdcall UIUseItemOnKeyClose(_PARAMS *ptMsg)
 void __fastcall UIUseItemDrawPanel(void)
 {
 	D2CELCONTEXT tCelContext;
-	DWORD dwInv;
 	USEITEMBUTTON *ptButton;
 	TEXTLINE *ptLine;
 	TEXTLINE *ptNext;
@@ -360,7 +359,7 @@ void __fastcall UIUseItemDrawPanel(void)
 	int nWidth, nLineY;
 	int nTop;
 	int i;
-	int nX, nY = 0;
+	int nX, nY;
 
 	if (sgdwUseItem1014391c)
 	{
@@ -381,8 +380,7 @@ void __fastcall UIUseItemDrawPanel(void)
 		dwFont = D2WinFontSet(1);
 		if (sgdwUseItemMode == 1 || sgdwUseItemMode == 0)
 		{
-			for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-				((DWORD *)&tCelContext)[i] = 0;
+			memset(&tCelContext, 0, sizeof(tCelContext));
 			tCelContext.dwDirection = 0;
 			if (sgdwUseItemMode == 0)
 				tCelContext.hCelFile = sghUseItemHoradric;
@@ -430,7 +428,6 @@ void __fastcall UIUseItemDrawPanel(void)
 						ptNext = ptLine->ptNext;
 #line 673
 						D2FREE2(ptLine->pwszText);
-#line 674
 						D2FREE2(ptLine);
 						nLineY += 20;
 						ptLine = ptNext;
@@ -449,8 +446,7 @@ void __fastcall UIUseItemDrawPanel(void)
 			hItem = UnitGetFromId(sgdwUseItemItem, 4);
 			if (!hItem)
 				return;
-			for (i = 0; i < (int)(sizeof tCelContext / sizeof(DWORD)); i++)
-				((DWORD *)&tCelContext)[i] = 0;
+			memset(&tCelContext, 0, sizeof(tCelContext));
 			if (!GFXUTILUnitGetCelContext(&tCelContext, hItem, 0, 0, 0, &dwCel, 1, (DWORD)-1))
 				return;
 			if (!D2CMPSpriteCacheGetContextCel(&tCelContext, 0, 1))

@@ -41,7 +41,7 @@ static __inline int CpuGetVendor(void)
 		return strcmp(szVendorId, "CyrixInstead") ? 0 : 3;
 }
 
-static __inline DWORD CpuGetCpuid1(void)
+DWORD CpuGetCpuid1(void)
 {
 	DWORD nCpuid1;
 
@@ -54,7 +54,7 @@ static __inline DWORD CpuGetCpuid1(void)
 	return nCpuid1;
 }
 
-static __inline DWORD CpuGetSpeed(void)
+DWORD CpuGetSpeed(void)
 {
 	__int64 qwStart, qwEnd;
 	DWORD dwTickStart, dwTickEnd;

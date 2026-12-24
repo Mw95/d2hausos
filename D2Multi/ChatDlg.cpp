@@ -8,7 +8,6 @@ extern int gnChatDlgUnused21; extern int gnChatDlgUnused22; extern int gnChatDlg
 extern int gnChatDlgUnused26; extern int gnChatDlgUnused27; extern int gnChatDlgUnused28; extern int gnChatDlgUnused29; extern int gnChatDlgUnused30;
 extern int gnChatDlgUnused31;
 
-#line 56
 
 struct D2CHATNAME
 {
