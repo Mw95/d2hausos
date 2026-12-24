@@ -31,7 +31,7 @@ static __inline UNIT *PartyGetCursorItem(void)
 
 	ptPlayer = UnitGetPlayer();
 	if (ptPlayer)
-		return (UNIT *)D2CommonINVENTORYGetCursorItem(ptPlayer->ptInventory);
+		return (UNIT *)INVENTORYGetCursorItem(ptPlayer->ptInventory);
 	return NULL;
 }
 
@@ -142,7 +142,7 @@ static __inline BOOL PartyDrawMembers(D2CELCONTEXT *ptCelContext, WORD wParty, D
 			PartyStepY(pnY, pnStep);
 			memset(ptCelContext, 0, sizeof(D2CELCONTEXT));
 			ptCelContext->hCelFile = hCel;
-			D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
+			D2GfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
 			fDrawn = TRUE;
 			*pnX += 56;
 		}
@@ -207,9 +207,9 @@ static __inline BOOL PartyDrawHireling(D2CELCONTEXT *ptCelContext, UNIT *ptPlaye
 	if (sgfPartyHirelingHover && sgdwPartyHirelingHoverTick && GetTickCount() - sgdwPartyHirelingHoverTick >= 700)
 		sgfPartyHirelingDropOk = TRUE;
 	if (sgfPartyHirelingDropOk)
-		D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 7, 0);
+		D2GfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 7, 0);
 	else
-		D2gfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
+		D2GfxScaleDrawCel(ptCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
 	return TRUE;
 }
@@ -278,7 +278,7 @@ void __fastcall PartyDrawIcons(void)
 		UIChangeState(19, 1, 0);
 	if (sgbPartyPopupHireling && !UIGetState(36) && UIChangeState(36, 0, 0))
 	{
-		StormSRegSaveValue("Diablo II", "PopupHireling", 0, 1);
+		SRegSaveValue("Diablo II", "PopupHireling", 0, 1);
 		sgbPartyPopupHireling = 0;
 	}
 	if (sgfPartyHirelingHover && sgfPartyHirelingDropOk)
@@ -320,8 +320,8 @@ static __inline void __fastcall PartyDrawLifeBar(DWORD dwId, int nX, DWORD dwPet
 		bColor = sgabPetColors[1];
 	if (nLife < 25)
 		bColor = sgabPetColors[2];
-	D2gfxScaleFillSpan(nX, 14, nRight, 19, (dwPetType & 0xFFFFFF00) | bColor, 5);
-	D2gfxScaleFillSpan(nRight, 14, nEnd, 19, 0, 5);
+	D2GfxScaleFillSpan(nX, 14, nRight, 19, (dwPetType & 0xFFFFFF00) | bColor, 5);
+	D2GfxScaleFillSpan(nRight, 14, nEnd, 19, 0, 5);
 }
 
 static __inline void __fastcall PartyDrawLabel(WORD *pwszText, int nX, int nY, DWORD dwArg)
@@ -463,7 +463,7 @@ static BOOL __fastcall PartyDrawSinglePet(UNIT *ptPlayer, int nKind, int *pnX, i
 	PartyStepY(pnY, pnStep);
 	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sgahPetIcons[nIcon];
-	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
+	D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
 	return TRUE;
 }
@@ -518,7 +518,7 @@ static BOOL __fastcall PartyDrawPetCount(UNIT *ptPlayer, int nKind, int *pnX, in
 	PartyStepY(pnY, pnStep);
 	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sgahPetIcons[nIcon];
-	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
+	D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
 	return TRUE;
 }
@@ -593,7 +593,7 @@ static BOOL __fastcall PartyDrawSummon(UNIT *ptPlayer, int nKind, int *pnX, int 
 	PartyStepY(pnY, pnStep);
 	memset(&tCelContext, 0, sizeof(tCelContext));
 	tCelContext.hCelFile = sgahPetIcons[nIcon];
-	D2gfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
+	D2GfxScaleDrawCel(&tCelContext, *pnX, 60, -1, 1, 0);
 	*pnX += 56;
 	return TRUE;
 }
@@ -649,7 +649,7 @@ void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
 	{
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
-		StormSMsgBreakHandlerChain(ptMsg);
+		SMsgBreakHandlerChain(ptMsg);
 	}
 	ptPlayer = UnitGetPlayer();
 	if (RosterPetsFindFirstOfKind(ptPlayer, 7, FALSE) != (DWORD)-1)
@@ -666,7 +666,7 @@ void __stdcall PartyOnKeySelectUnit(_PARAMS *ptMsg)
 	SelectSetPetInfoValue(ptPlayer, ptUnit, 1);
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
+	SMsgBreakHandlerChain(ptMsg);
 }
 
 static __inline BOOL PartyTestOnHirelingIcon(int nX, int nY)
@@ -693,7 +693,7 @@ void __stdcall PartyOnHirelingButtonUp(_PARAMS *ptMsg)
 	MsgSendCommandWord(97, 0);
 	ptMsg->dwHandled = 1;
 	ptMsg->dwResult = 0;
-	StormSMsgBreakHandlerChain(ptMsg);
+	SMsgBreakHandlerChain(ptMsg);
 }
 
 BOOL __fastcall PartyTestHirelingItem(BOOL fSound)
@@ -717,7 +717,7 @@ BOOL __fastcall PartyTestHirelingItem(BOOL fSound)
 	if (dwId == (DWORD)-1)
 		return FALSE;
 #line 1054
-	if (!D2CommonITEMSDataTestFlags(hItem, 16) || D2CommonITEMSDataTestFlags(hItem, 256))
+	if (!ITEMSDataTestFlagsDebug(hItem, 16) || ITEMSDataTestFlagsDebug(hItem, 256))
 	{
 		if (fSound)
 			UnitSndPlayEventById(dwId, 1, 85);
@@ -857,7 +857,7 @@ void __stdcall PartyOnHirelingButtonDown(_PARAMS *ptMsg)
 	{
 		ptMsg->dwHandled = 1;
 		ptMsg->dwResult = 0;
-		StormSMsgBreakHandlerChain(ptMsg);
+		SMsgBreakHandlerChain(ptMsg);
 		if (!UIGetState(35))
 			return;
 		if (UIGetState(36))
@@ -876,7 +876,7 @@ void __fastcall PartySetIconsShown(void)
 	sgnPetIconMode = 0;
 	UIChangeState(35, 0, 0);
 	dwValue = 0;
-	StormSRegLoadValue("Diablo II", "PopupHireling", 0, &dwValue);
+	SRegLoadValue("Diablo II", "PopupHireling", 0, &dwValue);
 	if (!dwValue)
 		sgbPartyPopupHireling = 1;
 }

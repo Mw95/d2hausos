@@ -36,7 +36,7 @@ BOOL __fastcall SkillsHolyFire(GAME *ptGame, UNIT *hUnit, int nLevel);
 void __fastcall SkillsHolyFireAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
 BOOL __fastcall SkillsHolyFreeze(GAME *ptGame, UNIT *hUnit, int nLevel);
 void __fastcall SkillsHolyFreezeAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
-void __fastcall SkillsHolyFreezeEnd(UNIT *hUnit, DWORD dwState);
+void __fastcall SUnitDmgChillEnd(UNIT *hUnit, DWORD dwState);
 BOOL __fastcall SkillsHolyShock(GAME *ptGame, UNIT *hUnit, int nLevel);
 void __fastcall SkillsHolyShockAffect(GAME *ptGame, UNIT *hUnit, UNIT *hTarget, int nLevel, DWORD dwArg);
 BOOL __fastcall SkillsThorns(GAME *ptGame, UNIT *hUnit, int nLevel);

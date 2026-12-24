@@ -7,12 +7,10 @@ BOOL __stdcall GuildsReceiveSave(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD
 	return TRUE;
 }
 
-#line 17
 void __fastcall GuildsSpawnRankObject(GAME *ptGame, int nLevelId, BYTE bRank)
 {
 }
 
-#line 20
 BOOL __stdcall GuildsReceiveRoster(WORD wGameId, DWORD dwUnused, WORD wChunk, WORD wOffset, WORD wTotal, const BYTE *pbChunk)
 {
 	return TRUE;

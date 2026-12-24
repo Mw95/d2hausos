@@ -7,11 +7,11 @@
 extern "C" DWORD __stdcall StormOrdinal494(DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal508(DWORD, DWORD, DWORD);
 extern "C" DWORD __stdcall StormOrdinal509(DWORD, DWORD, DWORD);
-#define StormSMemZero(pDest, dwBytes) \
+#define SMemZero(pDest, dwBytes) \
 	StormOrdinal494((DWORD)(pDest), (DWORD)(dwBytes))
-#define StormSStrCmp(pszString1, pszString2, dwMaxLength) \
+#define SStrCmp(pszString1, pszString2, dwMaxLength) \
 	((int)StormOrdinal508((DWORD)(pszString1), (DWORD)(pszString2), (DWORD)(dwMaxLength)))
-#define StormSStrCmpI(pszString1, pszString2, dwMaxLength) \
+#define SStrCmpI(pszString1, pszString2, dwMaxLength) \
 	((int)StormOrdinal509((DWORD)(pszString1), (DWORD)(pszString2), (DWORD)(dwMaxLength)))
 
 extern "C" DWORD __stdcall D2CMPOrdinal10078(DWORD);

@@ -29,7 +29,7 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	dwPhysical = pSysInfo->dwTotalPhysMemory;
 	if (dwPhysical < 23580672)
 	{
-		FogErrorManagerLog("This machine doesn't have enough physical memory (> %.2f MB) for minimal performance!", dwPhysical * (1.0f / 1048576.0f));
+		ErrorManagerLog("This machine doesn't have enough physical memory (> %.2f MB) for minimal performance!", dwPhysical * (1.0f / 1048576.0f));
 		exit(-1);
 	}
 	dwFree = dwPhysical - 11534336;
@@ -38,13 +38,13 @@ void __fastcall MemInitCaches(DWORD dwArg, BOOL fArg)
 	SoundHdrSetWaveBudget(dwSound);
 	if (fArg)
 		D2CMPTileCacheInit(dwArg, 6291456);
-	D2CMPSpriteCacheInitAll(dwArg, 25165824, 512000, dwFree);
+	D2CMPSpriteCacheInit(dwArg, 25165824, 512000, dwFree);
 	GfxInit(2097152);
 }
 
 DWORD __fastcall MemShutdownCaches(DWORD dwArg)
 {
-	TileCacheShutdown(dwArg);
-	SpriteCacheShutdown(dwArg);
+	D2CMPTileCacheShutdown(dwArg);
+	D2CMPSpriteCacheShutdown(dwArg);
 	return GfxShutdown();
 }

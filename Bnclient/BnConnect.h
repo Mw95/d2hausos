@@ -57,7 +57,7 @@ static __inline int BnConnectSendMessage(BYTE bMessage, const void *pData, DWORD
 	SMemCopy(abBuffer, &tHeader, sizeof(tHeader));
 	if (pData && dwSize < sizeof(abBuffer))
 		SMemCopy(abBuffer + sizeof(tHeader), pData, dwLength);
-	return FogSafesockSend(sgptConnection, (const char *)abBuffer, dwSize);
+	return SafesockSend(sgptConnection, (const char *)abBuffer, dwSize);
 }
 
 #endif
